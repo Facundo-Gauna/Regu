@@ -33,6 +33,8 @@ export interface EntradaMensajes {
   /** Día de la visita anterior (antes de registrar la de hoy). Sin valor: es la primera. */
   visitaAnterior?: Fecha | null;
   descartados?: readonly string[];
+  /** Avisos que otra parte de Inicio ya muestra («Lo próximo»): no se repiten. Prefijos de id: 'insc-final', 'insc-cursado'. */
+  yaEnPantalla?: readonly string[];
   region?: Region;
 }
 
@@ -160,5 +162,6 @@ export function mensajesDeHoy(e: EntradaMensajes): Mensaje[] {
 /** El mensaje para mostrar ahora (uno solo), o null. Los descartados no vuelven. */
 export function mensajeDelDia(e: EntradaMensajes): Mensaje | null {
   const descartados = new Set(e.descartados ?? []);
-  return mensajesDeHoy(e).find(m => !descartados.has(m.id)) ?? null;
+  const repetido = (id: string) => (e.yaEnPantalla ?? []).some(p => id.startsWith(`${p}-`));
+  return mensajesDeHoy(e).find(m => !descartados.has(m.id) && !repetido(m.id)) ?? null;
 }

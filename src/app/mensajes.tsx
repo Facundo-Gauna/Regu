@@ -15,7 +15,7 @@ const DESTINOS: Record<DestinoMensaje, () => string> = {
   progreso: () => enlaces.progreso(),
 };
 
-export function MensajeDelDia({ m }: { m: Modelo }) {
+export function MensajeDelDia({ m, yaEnPantalla }: { m: Modelo; yaEnPantalla?: string[] }) {
   const s = useStore();
   const ejemplo = s.modo !== 'normal';
   const mensaje = useMemo(
@@ -27,9 +27,10 @@ export function MensajeDelDia({ m }: { m: Modelo }) {
       hoyReal: s.hoyReal,
       visitaAnterior: s.visitaAnterior,
       descartados: s.prefs.mensajesDescartados,
+      yaEnPantalla,
       region: regionDe(m.plan.institucion.facultad),
     })),
-    [m, ejemplo, s.hoyReal, s.visitaAnterior, s.prefs.mensajesDescartados],
+    [m, ejemplo, s.hoyReal, s.visitaAnterior, s.prefs.mensajesDescartados, yaEnPantalla?.join()],
   );
 
   // La región con aria-live está siempre: así los lectores de pantalla anuncian el mensaje cuando aparece

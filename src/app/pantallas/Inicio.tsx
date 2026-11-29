@@ -29,7 +29,7 @@ export function Inicio({ m }: { m: Modelo }) {
     <div class="pagina">
       <p class="inicio__fecha">{fechaLarga(m.hoy)}</p>
 
-      <MensajeDelDia m={m} />
+      <MensajeDelDia m={m} yaEnPantalla={proxima?.tipo === 'finales-abierta' ? ['insc-final'] : proxima?.tipo === 'cursado-abierta' ? ['insc-cursado'] : undefined} />
 
       {v.vacio && (
         <Aviso tipo="info" titulo="Empecemos por lo que ya hiciste" accion={<a class="boton boton--primario boton--chico" href={enlaces.plan()}>Ir al plan</a>}>

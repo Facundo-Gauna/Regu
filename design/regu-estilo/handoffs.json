@@ -3,13 +3,13 @@
   "chosen": "03-sobremesa.html",
   "handoffs": {
     "03-sobremesa.html": {
-      "status": "in_progress",
+      "status": "implemented",
       "queued": false,
       "sentAt": "2026-11-29T19:24:16.190Z",
       "startedAt": "2026-11-29T19:28:32.800Z",
-      "implementedAt": null,
+      "implementedAt": "2026-11-29T19:41:55.721Z",
       "feature": "odd/tasks/problemas-0.1.md",
-      "note": "Aplicando Sobremesa con Fraunces incluida"
+      "note": "Aplicado en la rama fix/problemas-0.1; check 228/228, e2e 47/47"
     }
   }
 }

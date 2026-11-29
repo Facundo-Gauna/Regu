@@ -108,3 +108,9 @@ test('textos cortos, con voseo y sin groserías', () => {
     }
   }
 });
+
+test('no repite lo que «Lo próximo» ya dice: la inscripción abierta no sale dos veces', () => {
+  assert.equal(id('2026-07-14', { yaEnPantalla: ['insc-final'] }), null);
+  // Lo demás se sigue mostrando
+  assert.equal(id('2026-07-14', { yaEnPantalla: ['insc-cursado'] }), 'insc-final-2026-07-a');
+});

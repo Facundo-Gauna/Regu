@@ -77,7 +77,14 @@ export function Recorrido({ materiaId, ruta }: { materiaId: string; ruta: Ruta }
       let el = objetivo;
       if (el && !el.isConnected) el = hallarVisible(p.selector);
       const r = el?.getBoundingClientRect();
-      const c = r && r.width > 0 ? { top: r.top - AIRE, left: r.left - AIRE, width: r.width + 2 * AIRE, height: r.height + 2 * AIRE } : null;
+      // El recorte no sale de la pantalla: así el anillo se ve entero también en lo que toca un borde (el «?»)
+      const W = document.documentElement.clientWidth, H = window.innerHeight;
+      const caja = r && r.width > 0 && {
+        top: Math.max(r.top - AIRE, AIRE), left: Math.max(r.left - AIRE, AIRE),
+        right: Math.min(r.right + AIRE, W - AIRE), bottom: Math.min(r.bottom + AIRE, H - AIRE),
+      };
+      const c = caja && caja.right > caja.left && caja.bottom > caja.top
+        ? { top: caja.top, left: caja.left, width: caja.right - caja.left, height: caja.bottom - caja.top } : null;
       const alto = tarjeta.current?.offsetHeight ?? 0;
       const y = ubicarTarjeta(c && { top: c.top, bottom: c.top + c.height }, alto, window.innerHeight);
       const firma = JSON.stringify([c, y]);
