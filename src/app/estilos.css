@@ -1000,3 +1000,13 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
 .mes__punto { display: inline-block; box-sizing: border-box; width: 14px; height: 14px; border: 2px solid transparent; border-radius: 4px; }
 .mes__punto.mes__dia--feriado { background: var(--recursar-bg); }
 .mes__detalle { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: var(--radio-chico); background: var(--superficie-2); }
+
+/* ---------- Sistemas de notas ---------- */
+
+.sistemas { display: flex; flex-direction: column; gap: 8px; }
+.sistemas__titulo { font-size: 0.85rem; font-weight: 800; margin: 4px 0 0; }
+.sistema { display: flex; align-items: center; gap: 6px; }
+.sistema__usar { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; text-align: left; border: 1.5px solid var(--borde); border-radius: var(--radio-chico); background: var(--superficie); color: var(--texto); font: inherit; cursor: pointer; }
+.sistema__usar:hover { border-color: var(--borde-campo); }
+.sistema__usar strong { font-size: 0.92rem; overflow-wrap: anywhere; }
+.sistemas__guardar { padding-top: 12px; border-top: 1px dashed var(--borde); }

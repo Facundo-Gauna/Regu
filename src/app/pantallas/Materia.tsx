@@ -14,6 +14,7 @@ import { FormComoTeFue, FormCorreccion, FormEstado, FormEvaluacion, FormFinal } 
 import { referencia, type Modelo } from '../modelo.ts';
 import { BotonAyuda } from '../ayuda.tsx';
 import { FormCriterio } from '../criterio.tsx';
+import { FormSistema } from '../sistemas.tsx';
 import { NOMBRE_PERIODO, periodosInvalidos } from '../../vista/periodo.ts';
 import { GLOSARIO } from '../../vista/resultados.ts';
 import { Medidor } from '../medidor.tsx';
@@ -177,7 +178,7 @@ function ReglaCatedra({ regla, cursada }: { regla: ReglaCursada; cursada: Cursad
  * Cómo viene la cursada: las notas que fue cargando, con el promedio y la mínima. Es un resumen de lo cargado:
  * no afirma que vaya a promocionar ni a regularizar, porque eso lo define la planificación de cada cátedra.
  */
-function SeguimientoCursada({ cursada, regla, materiaId, abrirNota, editarNota, ponerNota, abrirUmbrales, abrirEstructura }: { cursada: Cursada; regla?: ReglaCursada; materiaId: string; abrirNota: () => void; editarNota: (e: Evaluacion) => void; ponerNota: (e: Evaluacion) => void; abrirUmbrales: () => void; abrirEstructura: () => void }) {
+function SeguimientoCursada({ cursada, regla, materiaId, abrirNota, editarNota, ponerNota, abrirUmbrales, abrirEstructura, abrirSistema }: { cursada: Cursada; regla?: ReglaCursada; materiaId: string; abrirNota: () => void; editarNota: (e: Evaluacion) => void; ponerNota: (e: Evaluacion) => void; abrirUmbrales: () => void; abrirEstructura: () => void; abrirSistema: () => void }) {
   const s = seguimientoCursada(cursada, regla);
   const hay = s.filas.length > 0;
   const { promocion, regular } = s.umbrales;
@@ -187,9 +188,8 @@ function SeguimientoCursada({ cursada, regla, materiaId, abrirNota, editarNota, 
     <Seccion titulo="Cómo viene la cursada" acciones={<Boton chico onClick={abrirNota}><Icono nombre="agregar" tam={16} /> Cargar nota</Boton>}>
       {!cursada.estructura && !s.criterio && (
         <div class="tarjeta definir">
-          <strong>Antes de las cuentas: ¿cómo se aprueba esta materia?</strong>
-          <p class="fila__detalle">Decime si cada nota tiene que llegar a un mínimo o si alcanza con el promedio.</p>
-          <Boton variante="primario" onClick={abrirUmbrales}>Definir cómo se aprueba</Boton>
+          <strong>¿Cómo se califica esta materia?</strong>
+          <Boton variante="primario" onClick={abrirSistema}>Elegir un sistema de notas</Boton>
         </div>
       )}
       {cursada.estructura ? (
@@ -254,9 +254,12 @@ function SeguimientoCursada({ cursada, regla, materiaId, abrirNota, editarNota, 
           <Condicion titulo="Para regularizar" r={veredictoCriterio(s, cursada.criterio).regular} />
         </div>
       )}
-      <Boton class="boton--organizar" onClick={abrirEstructura}>
-        <Icono nombre={cursada.estructura ? 'editar' : 'plan'} tam={16} /> {cursada.estructura ? 'Editar estructura' : 'Organizar mis notas por partes'}
-      </Boton>
+      <div class="botonera">
+        <Boton class="boton--organizar" onClick={abrirEstructura}>
+          <Icono nombre={cursada.estructura ? 'editar' : 'plan'} tam={16} /> {cursada.estructura ? 'Editar estructura' : 'Organizar mis notas por partes'}
+        </Boton>
+        <Boton variante="texto" onClick={abrirSistema}>Sistemas de notas</Boton>
+      </div>
       {regla && <ReglaCatedra regla={regla} cursada={cursada} />}
       <Referencias cursada={cursada} s={s} materiaId={materiaId} onAjustar={abrirUmbrales} />
       <BotonAyuda ruta="materia" texto="¿Cómo se cargan las notas?" clase="boton boton--texto" />
@@ -264,7 +267,7 @@ function SeguimientoCursada({ cursada, regla, materiaId, abrirNota, editarNota, 
   );
 }
 
-type Panel = 'estructura' | 'poner' | 'cursada' | 'empezar' | 'final' | 'aprobada' | 'correccion' | 'promocion' | 'regularidad' | 'libre' | 'nota' | 'umbrales' | null;
+type Panel = 'sistema' | 'estructura' | 'poner' | 'cursada' | 'empezar' | 'final' | 'aprobada' | 'correccion' | 'promocion' | 'regularidad' | 'libre' | 'nota' | 'umbrales' | null;
 
 /** Los tres pasos del camino: cursada, final y aprobada, con el actual marcado. */
 function Pasos({ c }: { c: Camino }) {
@@ -321,7 +324,7 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
   useEffect(() => {
     if (!recienEmpezada.current || item?.resumen.estado.estado !== 'cursando' || !vigente) return;
     recienEmpezada.current = false;
-    if (!seguimientoCursada(vigente, reglaDe(id, vigente.ciclo)).criterio) setPanel('umbrales');
+    if (!seguimientoCursada(vigente, reglaDe(id, vigente.ciclo)).criterio && !vigente.estructura) setPanel('sistema');
   }, [vigente?.id, item?.resumen.estado.estado]);
   if (!item) {
     return (
@@ -342,7 +345,7 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
     cursada: 'Cambiar estado', empezar: 'Empezar a cursarla', final: 'Cargar final', aprobada: 'Marcar como aprobada', correccion: 'Corregir el estado',
     promocion: 'Promocioné', regularidad: 'Regularicé', libre: 'Quedé libre',
     nota: evaluacionEditada ? 'Editar nota' : 'Cargar nota', umbrales: 'Cómo se aprueba',
-    estructura: 'Estructura de la cursada', poner: evaluacionEditada?.nombre ?? 'Cargar nota',
+    estructura: 'Estructura de la cursada', sistema: 'Sistema de notas', poner: evaluacionEditada?.nombre ?? 'Cargar nota',
   };
   const cursadaVigente = r.estado.cursadaVigente;
   const camino = caminoMateria(r);
@@ -449,6 +452,7 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
           abrirUmbrales={() => setPanel('umbrales')}
           ponerNota={e => { setEvaluacionEditada(e); setPanel('poner'); }}
           abrirEstructura={() => setPanel('estructura')}
+          abrirSistema={() => setPanel('sistema')}
         />
       )}
 
@@ -593,6 +597,7 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
         {panel === 'poner' && cursadaVigente && evaluacionEditada && (
           <TecladoNota actual={evaluacionEditada.nota} onElegir={nota => { actualizar(d => A.guardarEvaluacion(d, id, cursadaVigente.id, { ...evaluacionEditada, nota })); cerrar(); }} />
         )}
+        {panel === 'sistema' && cursadaVigente && <FormSistema m={m} materiaId={id} cursada={cursadaVigente} onListo={cerrar} onAMano={() => setPanel('umbrales')} />}
         {panel === 'estructura' && cursadaVigente && <EditorEstructura materiaId={id} cursada={cursadaVigente} onListo={cerrar} />}
         {panel === 'umbrales' && cursadaVigente && (
           <FormCriterio materiaId={id} cursada={cursadaVigente} s={seguimientoCursada(cursadaVigente, reglaDe(id, cursadaVigente.ciclo))} onListo={cerrar} />

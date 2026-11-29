@@ -28,10 +28,10 @@ export const AYUDAS: Record<Ruta['nombre'], Ayuda | null> = {
   materia: {
     titulo: 'Cómo cargar tus notas',
     pasos: [
-      { titulo: 'Primero, marcá que la cursás', texto: 'Con «Empezar a cursarla» aparece la sección «Cómo viene la cursada».' },
+      { titulo: 'Las pestañas', texto: 'Estado: qué te falta. Notas: tu cursada. Correlativas: qué necesita y qué desbloquea. Historial: cursadas y finales.' },
       { titulo: 'Cargar una nota', texto: 'Tocá «Cargar nota». Si todavía no te la dieron, dejala vacía.' },
       { titulo: 'Si tu cátedra pondera', texto: 'Con «Organizar mis notas por partes» armás partes (por ejemplo, RA) y porcentajes. Después tocás la casilla y elegís el número.' },
-      { titulo: 'Cómo se aprueba', texto: 'Decí si cada nota tiene que llegar a un mínimo o si alcanza con el promedio. Se cambia con «Ajustar».' },
+      { titulo: 'Sistema de notas', texto: 'Elegí uno común (por ejemplo, 2 parciales con promoción en 8) o uno tuyo. Lo podés guardar para otras materias y cambiar con «Ajustar».' },
       { titulo: 'Cuando sepas el resultado', texto: 'Tocá «Regularicé», «Promocioné» (aprobás sin final), «Quedé libre» o «Todavía no sé».' },
     ],
   },

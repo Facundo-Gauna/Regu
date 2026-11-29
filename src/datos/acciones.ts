@@ -3,8 +3,9 @@
 
 import type {
   Aprobacion, CicloLectivo, Cursada, DatosMateriaUsuario, DatosUsuario, EleccionElectiva, EstadoRequisitoUsuario, IntentoFinal,
-  CuatrimestreCalendario, PeriodoExamen, Id, Evaluacion, Umbrales, EstructuraCursada, CriterioAprobacion, CondicionNotas,
+  CuatrimestreCalendario, PeriodoExamen, Id, Evaluacion, Umbrales, EstructuraCursada, CriterioAprobacion, CondicionNotas, SistemaNotas,
 } from '../motor/tipos.ts';
+import { aplicarSistema } from '../vista/sistemas.ts';
 
 const ORDEN_CUATRIMESTRE = { '1C': 0, anual: 1, '2C': 2 } as const;
 
@@ -360,4 +361,29 @@ export function fijarUmbrales(datos: DatosUsuario, materiaId: Id, cursadaId: str
     if (umbrales) c.umbrales = umbrales;
     else delete c.umbrales;
   });
+}
+
+// ---------- Sistemas de notas ----------
+
+/** Usa un sistema de notas en una cursada: arma las evaluaciones (sin perder notas) y fija cómo se aprueba. */
+export function usarSistemaNotas(datos: DatosUsuario, materiaId: Id, cursadaId: string, sistema: SistemaNotas, nuevoId: () => Id): DatosUsuario {
+  const c = datos.materias.find(m => m.materiaId === materiaId)?.cursadas.find(x => x.id === cursadaId);
+  if (!c) return datos;
+  const r = aplicarSistema(c, sistema, nuevoId);
+  return fijarCriterio(guardarEstructura(datos, materiaId, cursadaId, r.estructura, r.evaluaciones), materiaId, cursadaId, r.criterio);
+}
+
+/** Guarda (o reemplaza, con el mismo id) un sistema propio para reutilizarlo. */
+export function guardarSistemaNotas(datos: DatosUsuario, sistema: SistemaNotas): DatosUsuario {
+  const copia = structuredClone(datos);
+  copia.sistemasNotas = [...(copia.sistemasNotas ?? []).filter(x => x.id !== sistema.id), structuredClone(sistema)];
+  return copia;
+}
+
+export function quitarSistemaNotas(datos: DatosUsuario, id: Id): DatosUsuario {
+  const copia = structuredClone(datos);
+  const lista = (copia.sistemasNotas ?? []).filter(x => x.id !== id);
+  if (lista.length) copia.sistemasNotas = lista;
+  else delete copia.sistemasNotas;
+  return copia;
 }

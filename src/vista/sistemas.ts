@@ -1,0 +1,90 @@
+// Sistemas de notas: formas comunes de calificar una cursada, listas para usar, y las que arma cada uno para reutilizar.
+// Son un punto de partida: la planificación de cada cátedra manda, y todo se puede ajustar después.
+
+import type { CondicionNotas, CriterioAprobacion, Cursada, EstructuraCursada, Evaluacion, Id, SistemaNotas, TipoEvaluacion } from '../motor/tipos.ts';
+
+const ev = (nombre: string, tipo: TipoEvaluacion = 'parcial') => ({ nombre, tipo });
+
+/** Las formas más comunes. Los nombres dicen lo que piden, para no tener que abrirlas. */
+export const SISTEMAS_GENERICOS: SistemaNotas[] = [
+  {
+    id: 'g-2p-cada-8-6', nombre: '2 parciales: promoción con 8, regular con 6',
+    evaluaciones: [ev('Parcial 1'), ev('Parcial 2')],
+    criterio: { promocion: { cadaInstanciaMin: 8 }, regular: { cadaInstanciaMin: 6 }, instancias: 2 },
+  },
+  {
+    id: 'g-2p-cada-7-6', nombre: '2 parciales: promoción con 7, regular con 6',
+    evaluaciones: [ev('Parcial 1'), ev('Parcial 2')],
+    criterio: { promocion: { cadaInstanciaMin: 7 }, regular: { cadaInstanciaMin: 6 }, instancias: 2 },
+  },
+  {
+    id: 'g-2p-prom-8', nombre: '2 parciales: promedio 8 para promoción, 6 en cada uno para regular',
+    evaluaciones: [ev('Parcial 1'), ev('Parcial 2')],
+    criterio: { promocion: { cadaInstanciaMin: 6, promedioMin: 8 }, regular: { cadaInstanciaMin: 6 }, instancias: 2 },
+  },
+  {
+    id: 'g-3p-cada-7-6', nombre: '3 parciales: promoción con 7, regular con 6',
+    evaluaciones: [ev('Parcial 1'), ev('Parcial 2'), ev('Parcial 3')],
+    criterio: { promocion: { cadaInstanciaMin: 7 }, regular: { cadaInstanciaMin: 6 }, instancias: 3 },
+  },
+  {
+    id: 'g-2p-tp-prom', nombre: '2 parciales y un TP: promedio 8 para promoción, 6 para regular',
+    evaluaciones: [ev('Parcial 1'), ev('Parcial 2'), ev('Trabajo práctico', 'tp')],
+    criterio: { promocion: { promedioMin: 8 }, regular: { promedioMin: 6 }, instancias: 3 },
+  },
+];
+
+const nota = (n: number) => n.toLocaleString('es-AR', { maximumFractionDigits: 2 });
+
+function frase(c: CondicionNotas): string {
+  const partes: string[] = [];
+  if (c.cadaInstanciaMin !== undefined) partes.push(`${nota(c.cadaInstanciaMin)} en cada nota`);
+  if (c.promedioMin !== undefined) partes.push(`promedio ${nota(c.promedioMin)}`);
+  return partes.join(' y ');
+}
+
+/** «Promoción: 8 en cada nota · Regular: 6 en cada nota». */
+export function describirCriterio(c: CriterioAprobacion): string {
+  return `Promoción: ${frase(c.promocion)} · Regular: ${frase(c.regular)}`;
+}
+
+/** Arma un sistema con lo que tiene la cursada (nombres, partes, porcentajes y cómo se aprueba). null si falta cómo se aprueba. */
+export function sistemaDeCursada(c: Cursada, nombre: string, id: Id): SistemaNotas | null {
+  if (!c.criterio) return null;
+  const partes = c.estructura?.partes ?? [];
+  // Un recuperatorio que reemplaza a otra nota no es parte del sistema: se agrega cuando hace falta
+  const evaluaciones = (c.evaluaciones ?? [])
+    .filter(e => !e.reemplazaA)
+    .map(e => {
+      const i = partes.findIndex(p => p.id === e.parte);
+      return { nombre: e.nombre, tipo: e.tipo, ...(i >= 0 ? { parte: i } : {}), ...(e.peso !== undefined ? { peso: e.peso } : {}) };
+    });
+  return {
+    id, nombre: nombre.trim(), evaluaciones, criterio: structuredClone(c.criterio),
+    ...(partes.length ? { partes: partes.map(p => ({ nombre: p.nombre, peso: p.peso })) } : {}),
+  };
+}
+
+/**
+ * Lo que queda en la cursada al usar un sistema: las notas que ya había se conservan (y si se llaman igual que una del
+ * sistema, ocupan su lugar); las que faltan se agregan vacías.
+ */
+export function aplicarSistema(c: Cursada, s: SistemaNotas, nuevoId: () => Id): { estructura: EstructuraCursada | null; evaluaciones: Evaluacion[]; criterio: CriterioAprobacion } {
+  const partes = (s.partes ?? []).map(p => ({ id: nuevoId(), nombre: p.nombre, peso: p.peso }));
+  const existentes = (c.evaluaciones ?? []).map(e => {
+    const copia = { ...e };
+    delete copia.parte;
+    delete copia.peso;
+    return copia;
+  });
+  const usadas = new Set<Id>();
+  const delSistema: Evaluacion[] = s.evaluaciones.map(x => {
+    const igual = existentes.find(e => !usadas.has(e.id) && e.nombre.trim().toLowerCase() === x.nombre.trim().toLowerCase());
+    if (igual) usadas.add(igual.id);
+    const parte = x.parte !== undefined ? partes[x.parte]?.id : undefined;
+    return { ...(igual ?? { id: nuevoId(), nombre: x.nombre, tipo: x.tipo, nota: null }), ...(parte ? { parte } : {}), ...(x.peso !== undefined ? { peso: x.peso } : {}) };
+  });
+  // Las que no coinciden con ninguna quedan: con partes van a la primera para que sigan contando
+  const resto = existentes.filter(e => !usadas.has(e.id)).map(e => (partes[0] && !e.reemplazaA ? { ...e, parte: partes[0].id } : e));
+  return { estructura: partes.length ? { partes } : null, evaluaciones: [...delSistema, ...resto], criterio: structuredClone(s.criterio) };
+}

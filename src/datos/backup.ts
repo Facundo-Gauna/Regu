@@ -8,7 +8,7 @@
 //  - una versión de esquema desconocida se rechaza.
 
 import type {
-  CalendarioUsuario, Cursada, DatosMateriaUsuario, DatosUsuario, EleccionElectiva, Evaluacion, EstadoRequisitoUsuario, IntentoFinal, Plan, Umbrales, EstructuraCursada, CriterioAprobacion, CondicionNotas,
+  CalendarioUsuario, Cursada, DatosMateriaUsuario, DatosUsuario, EleccionElectiva, Evaluacion, EstadoRequisitoUsuario, IntentoFinal, Plan, Umbrales, EstructuraCursada, CriterioAprobacion, CondicionNotas, SistemaNotas,
 } from '../motor/tipos.ts';
 import { esFechaValida } from '../motor/fechas.ts';
 
@@ -18,7 +18,7 @@ export const VERSION_ESQUEMA = 2;
 
 /** 2 si hay estructura de cursada: una app anterior la descartaría sin avisar, así que mejor que rechace. */
 function versionDe(datos: DatosUsuario): number {
-  const usaEstructura = datos.materias.some(m => m.cursadas.some(c => c.estructura || c.criterio || c.evaluaciones?.some(e => e.parte !== undefined || e.peso !== undefined)));
+  const usaEstructura = !!datos.sistemasNotas?.length || datos.materias.some(m => m.cursadas.some(c => c.estructura || c.criterio || c.evaluaciones?.some(e => e.parte !== undefined || e.peso !== undefined)));
   return usaEstructura ? 2 : 1;
 }
 
@@ -176,6 +176,24 @@ function leerCursada(l: Lector, x: unknown, ruta: string): Cursada | undefined {
     ...(criterio ? { criterio } : {}),
     ...(enEspera && resultado === 'cursando' ? { enEspera } : {}),
   };
+}
+
+/** Tolerante como la estructura: un sistema que no se entiende se descarta (no hace fallar la importación). */
+function leerSistema(x: unknown): SistemaNotas | undefined {
+  if (!esObj(x) || typeof x['id'] !== 'string' || !x['id'] || typeof x['nombre'] !== 'string' || !x['nombre'].trim()) return undefined;
+  const criterio = leerCriterio(x['criterio']);
+  if (!criterio || !Array.isArray(x['evaluaciones'])) return undefined;
+  const partes = Array.isArray(x['partes'])
+    ? x['partes'].flatMap(p => (esObj(p) && typeof p['nombre'] === 'string' && typeof p['peso'] === 'number' && p['peso'] > 0 ? [{ nombre: p['nombre'], peso: p['peso'] }] : []))
+    : [];
+  const evaluaciones = x['evaluaciones'].flatMap(e => {
+    if (!esObj(e) || typeof e['nombre'] !== 'string' || !e['nombre']) return [];
+    const tipo = (TIPOS_EVALUACION as readonly unknown[]).includes(e['tipo']) ? (e['tipo'] as SistemaNotas['evaluaciones'][number]['tipo']) : 'otra';
+    const parte = typeof e['parte'] === 'number' && Number.isInteger(e['parte']) && e['parte'] >= 0 && e['parte'] < partes.length ? e['parte'] : undefined;
+    const peso = typeof e['peso'] === 'number' && e['peso'] >= 0 && e['peso'] <= 100 ? e['peso'] : undefined;
+    return [{ nombre: e['nombre'], tipo, ...(parte !== undefined ? { parte } : {}), ...(peso !== undefined ? { peso } : {}) }];
+  });
+  return { id: x['id'], nombre: x['nombre'].trim(), evaluaciones, criterio, ...(partes.length ? { partes } : {}) };
 }
 
 /** Igual de tolerante que la estructura: si no se entiende, se ignora y la app vuelve a preguntar. */
@@ -399,6 +417,9 @@ export function leerBackup(entrada: unknown, plan?: Plan): ResultadoLectura {
     return ref && campo && 'valor' in o ? [{ ref, campo, valor: o['valor'], ...(typeof o['motivo'] === 'string' ? { motivo: o['motivo'] } : {}) }] : [];
   });
   if (correcciones.length) datos.correccionesPlan = correcciones;
+
+  const sistemas = l.lista(d, 'sistemasNotas', 'datos').flatMap(x => leerSistema(x) ?? []);
+  if (sistemas.length) datos.sistemasNotas = sistemas;
 
   if (d['horasPaquetes'] != null) {
     const h = l.objeto(d['horasPaquetes'], 'datos.horasPaquetes');

@@ -289,6 +289,18 @@ export interface CalendarioUsuario {
   feriados?: { fecha: Fecha; nombre: string }[];
 }
 
+/**
+ * Un sistema de notas reutilizable: qué evaluaciones hay y cómo se aprueba. Se aplica a una cursada con un toque.
+ * Las notas no se guardan acá: solo los nombres, las partes y los porcentajes.
+ */
+export interface SistemaNotas {
+  id: Id;
+  nombre: string;
+  evaluaciones: { nombre: string; tipo: TipoEvaluacion; /** Índice en `partes`. */ parte?: number; peso?: number }[];
+  partes?: { nombre: string; peso: number }[];
+  criterio: CriterioAprobacion;
+}
+
 export interface DatosUsuario {
   perfil: { planId: Id; calendarioId: Id; anioIngreso: number };
   materias: DatosMateriaUsuario[];
@@ -299,4 +311,6 @@ export interface DatosUsuario {
   horasPaquetes?: Record<Id, number>;
   /** Fechas que la facultad todavía no publicó en el calendario de referencia (ej. cursado del año siguiente). */
   calendario?: CalendarioUsuario;
+  /** Sistemas de notas que armó el usuario para reutilizar en otras materias. */
+  sistemasNotas?: SistemaNotas[];
 }
