@@ -27,7 +27,7 @@ Orden acordado: errores (1, 7+2, 3) → calendario (6) y recorrido (5) → dise�
 - [x] T8 S9 mensajes en la app según calendario, con tono y estilo (inline) — a1dcfbf
 - [ ] T9 e2e: falla intermitente de «Sin conexión» y su arrastre (inline)
 - [ ] T10 verificación visual: todas las pantallas en los 7 tonos a 320 px, y arreglos (worker)
-- [ ] T11 campos de preferencias de mensajes junto a las demás preferencias en `almacen.ts` (inline)
+- [x] T11 campos de preferencias de mensajes junto a las demás preferencias en `almacen.ts` (inline) — 3ac4336
 - [ ] T12 notificaciones con la app cerrada: opciones gratis y decisión del usuario (inline)
 
 ## Log
@@ -50,3 +50,4 @@ Orden acordado: errores (1, 7+2, 3) → calendario (6) y recorrido (5) → dise�
 - L16: T6 (worker) verificado: `npm run check` (228) y e2e 47 de 47. Captura revisada de Inicio en Atardecer a 390 px. Se quitó también la franja lateral de `.mensaje` (T8). Diferencias con la propuesta: sin insignias que prometan resultado, títulos de sección sin subtítulo y en peso 500.
 - L17: pendiente aparte (fuera de este pedido): el e2e falla de forma intermitente (≈3 de 10 corridas) en «Sin conexión» (`/workbox-*.js` pedido al servidor offline) y arrastra a las pruebas siguientes; no se reprodujo al repetir. Conviene aislar ese escenario.
 - L18: «Quiero que termines de verificar lo que no esta verificado y lo que quedo pendiente, si necesitas verlo puedes utilizar brave con la extension de claude.» (la extensión de Claude para Brave no está disponible como herramienta en esta sesión; se usan capturas de Brave/Firefox headless).
+- L19: decisión del usuario para T12: «Locales sin servidor (Brave/Chrome)»: interruptor «Avisarme» en Ajustes que pide permiso; Periodic Background Sync del service worker con la app instalada en Chromium; el mensaje se calcula con los datos del dispositivo y nada sale del celu. Riesgo: ítem 5 (cambia el service worker que sostiene el uso sin conexión): commit propio, verificación independiente y revisión.
