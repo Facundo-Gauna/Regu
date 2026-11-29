@@ -45,6 +45,7 @@ let feedbackFalla = false;
 let feedbackDemora = 0;
 let feedbackEstado = 502;
 let pedidosSinRed = [];
+let desdeSinRed = 0; // cuándo se cortó la red (para el mensaje de falla)
 let resultados = null;
 let parcial = null; // avance, por si el navegador se corta antes de terminar
 let liberarImagen = null;
@@ -57,6 +58,7 @@ const servidor = http.createServer((req, res) => {
   if (ruta === '/__sinred') {
     sinRed = url.searchParams.get('on') === '1';
     pedidosSinRed = [];
+    desdeSinRed = Date.now();
     return void res.end('ok');
   }
   if (ruta === '/api/feedback' && req.method === 'POST') {
@@ -106,7 +108,9 @@ const servidor = http.createServer((req, res) => {
   if (!ruta.startsWith(PREFIJO)) return void res.writeHead(404).end('fuera del prefijo');
   const rutaApp = '/' + ruta.slice(PREFIJO.length);
   if (sinRed) {
-    if (rutaApp !== '/sw.js') pedidosSinRed.push(ruta); // el navegador revisa sw.js por su cuenta; no cuenta
+    // El navegador revisa por su cuenta si hay una versión nueva del service worker (sw.js y los scripts que importa): esos
+    // pedidos llevan la cabecera «Service-Worker: script» y no los hace la app, así que no cuentan.
+    if (req.headers['service-worker'] !== 'script') pedidosSinRed.push(`${ruta} (${req.headers['sec-fetch-dest'] ?? 'sin destino'}, ${Date.now() - desdeSinRed} ms después de cortar)`);
     return void res.writeHead(503).end('sin conexión (simulada)');
   }
   const relativa = rutaApp === '/' ? 'index.html' : normalize(decodeURIComponent(rutaApp)).replace(/^[/\\]+/, '');

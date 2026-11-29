@@ -1,6 +1,7 @@
 // Estado de la app: datos del usuario, preferencias y modo. Un store mínimo (sin librerías) con persistencia.
 //
-// - Cada cambio actualiza el estado en el momento y se guarda en segundo plano, en orden.
+// - Cada cambio actualiza el estado en el momento y empieza a guardarse en ese mismo instante (en orden), para que cerrar
+//   o recargar la app enseguida no lo pierda.
 // - Modo ejemplo: datos de un estudiante de ejemplo en memoria; nunca se toca lo guardado.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -142,9 +143,26 @@ function iniciarRelojDeFecha(): void {
 
 // ---------- Datos ----------
 
+/**
+ * Empieza la escritura en el momento (no detrás de la anterior): si la app se cierra o se recarga enseguida, la escritura
+ * ya está en curso y termina igual. El orden lo garantiza IndexedDB (las escrituras sobre la misma tabla se aplican en el
+ * orden en que se pidieron). La cola solo sirve para esperar el guardado y reportar errores en orden.
+ */
+function escribirYa(escribir: () => Promise<void>): Promise<void> {
+  let escritura: Promise<void>;
+  try {
+    escritura = escribir();
+  } catch (e) {
+    escritura = Promise.reject(e);
+  }
+  escritura.catch(() => undefined); // el error se reporta en la cola, no como promesa sin atender
+  return escritura;
+}
+
 function guardar(datos: DatosUsuario): void {
+  const escritura = escribirYa(() => almacen.guardarUsuario(datos));
   colaGuardado = colaGuardado
-    .then(() => almacen.guardarUsuario(datos))
+    .then(() => escritura)
     .then(() => {
       if (estado.errorGuardado) emitir({ errorGuardado: undefined });
     })
@@ -201,7 +219,8 @@ export function guardarPrefs(cambio: Partial<Preferencias>): void {
   const prefs = { ...estado.prefs, ...cambio };
   emitir({ prefs });
   // En la misma cola que los datos: se guardan en orden y esperarGuardado() las incluye.
-  colaGuardado = colaGuardado.then(() => almacen.guardarPrefs(prefs)).catch(() => undefined);
+  const escritura = escribirYa(() => almacen.guardarPrefs(prefs));
+  colaGuardado = colaGuardado.then(() => escritura).catch(() => undefined);
 }
 
 // ---------- Modo ejemplo ----------

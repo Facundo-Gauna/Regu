@@ -74,6 +74,72 @@ test('los cambios se guardan en orden aunque se disparen seguidos', async () => 
   assert.equal((await recargar()).obtenerEstado().datos!.perfil.anioIngreso, 2020);
 });
 
+/**
+ * Simula que la página se cierra (o se recarga) en este instante: lo que la página vieja no haya empezado a escribir ya no
+ * se escribe (sus conexiones a IndexedDB no aceptan transacciones nuevas). Lo ya empezado termina, como en el navegador.
+ * Devuelve la función que deshace la simulación.
+ */
+function cerrarPagina(): () => void {
+  const proto = IDBDatabase.prototype;
+  const original = proto.transaction;
+  const nuevas = new WeakSet<IDBDatabase>();
+  const abrir = indexedDB.open.bind(indexedDB);
+  // Solo las conexiones que se abran después del cierre (la página recargada) pueden escribir.
+  indexedDB.open = ((...args: Parameters<IDBFactory['open']>) => {
+    const r = abrir(...args);
+    r.addEventListener('success', () => nuevas.add(r.result));
+    return r;
+  }) as IDBFactory['open'];
+  proto.transaction = function (this: IDBDatabase, ...args: Parameters<IDBDatabase['transaction']>) {
+    if (!nuevas.has(this)) throw new DOMException('La página se cerró', 'InvalidStateError');
+    return original.apply(this, args);
+  } as IDBDatabase['transaction'];
+  return () => {
+    proto.transaction = original;
+    indexedDB.open = abrir;
+  };
+}
+
+test('un cambio hecho justo antes de cerrar o recargar la app no se pierde', async () => {
+  const s = await recargar();
+  await s.esperarGuardado();
+  s.actualizar(d => A.fijarAnioIngreso(d, 2031));
+  s.actualizar(d => A.fijarAnioIngreso(d, 2032)); // un segundo cambio mientras el primero se escribe
+  s.guardarPrefs({ tema: 'violeta' });
+  const reabrir = cerrarPagina(); // se cierra enseguida, sin esperar el guardado
+  try {
+    const e = (await recargar()).obtenerEstado();
+    assert.equal(e.datos!.perfil.anioIngreso, 2032);
+    assert.equal(e.prefs.tema, 'violeta');
+  } finally {
+    reabrir();
+  }
+});
+
+test('si una escritura falla se avisa sin promesas sin atender, y el aviso se va con la siguiente que funciona', async () => {
+  const s = await recargar();
+  await s.esperarGuardado();
+  const sinAtender: unknown[] = [];
+  const anotar = (e: unknown) => void sinAtender.push(e);
+  process.on('unhandledRejection', anotar);
+  const reabrir = cerrarPagina(); // las escrituras de esta página fallan
+  try {
+    s.actualizar(d => A.fijarAnioIngreso(d, 2040));
+    s.guardarPrefs({ tema: 'oscuro' });
+    await s.esperarGuardado();
+    assert.match(s.obtenerEstado().errorGuardado ?? '', /La página se cerró/);
+  } finally {
+    reabrir();
+  }
+  s.actualizar(d => A.fijarAnioIngreso(d, 2041));
+  await s.esperarGuardado();
+  await new Promise(r => setImmediate(r));
+  process.off('unhandledRejection', anotar);
+  assert.equal(s.obtenerEstado().errorGuardado, undefined);
+  assert.deepEqual(sinAtender, []);
+  assert.equal((await recargar()).obtenerEstado().datos!.perfil.anioIngreso, 2041);
+});
+
 test('el modo ejemplo nunca toca lo guardado', async () => {
   const real = await recargar();
   await real.esperarGuardado();

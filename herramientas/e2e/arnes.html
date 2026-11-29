@@ -69,8 +69,21 @@
   const hallarExacto = (sel, t, raiz) => todos(sel, raiz).find(e => texto(e) === t);
   const seccion = titulo => todos('section.seccion').find(s => texto(s.querySelector('.seccion__titulo')) === titulo);
   const hoja = () => doc().querySelector('dialog[open]');
-  /** Las pestañas de la materia: Estado, Notas, Correlativas, Historial. */
-  const pestania = async nombre => clic(await esperar(() => hallarExacto('.pestanias__item', nombre), `la pestaña ${nombre}`), `la pestaña ${nombre}`);
+  /**
+   * Las pestañas de la materia: Estado, Notas, Correlativas, Historial. Al abrir una materia (o recargar) la app elige la
+   * pestaña inicial justo después de dibujarla, así que un toque inmediato puede quedar pisado: se toca hasta que la
+   * pestaña quede elegida y siga elegida un momento después.
+   */
+  const pestania = async nombre => {
+    const boton = () => hallarExacto('.pestanias__item', nombre);
+    await esperar(async () => {
+      const b = boton();
+      if (!b) return false;
+      if (b.getAttribute('aria-pressed') !== 'true') b.click();
+      await pausa(150);
+      return boton()?.getAttribute('aria-pressed') === 'true';
+    }, `la pestaña ${nombre} elegida`);
+  };
   const abrirMateria = async (id, nombre) => { irA(`#/materia/${id}`); await esperar(() => texto(doc().querySelector('h1')) === nombre, nombre); };
   /** En la hoja abierta: una de las cuatro opciones (y cómo se aprobó), la nota si hace falta, y Guardar. */
   async function elegirEstado(opcion, { forma, nota } = {}) {
