@@ -17,7 +17,7 @@ import { Materias } from './pantallas/Materias.tsx';
 import { Mas } from './pantallas/Mas.tsx';
 import { Plan } from './pantallas/Plan.tsx';
 import { Progreso } from './pantallas/Progreso.tsx';
-import { aplicarActualizacionApp, descartarActualizacion, guardarPrefs, salirModoEjemplo, useStore } from './store.ts';
+import { aplicarActualizacionApp, descartarActualizacion, guardarPrefs, registrarVisita, salirModoEjemplo, useStore } from './store.ts';
 
 function useRuta(): Ruta {
   const [ruta, setRuta] = useState<Ruta>(() => parseRuta(location.hash));
@@ -61,6 +61,12 @@ export function App() {
     window.scrollTo(0, 0);
     document.title = ruta.nombre === 'inicio' ? 'Regu' : `${TITULOS[ruta.nombre]} · Regu`;
   }, [ruta]);
+
+  // Registra la visita de hoy (para el saludo de «volviste» en Inicio): al abrir con datos y si cambia el día
+  const conPerfil = !s.cargando && !!s.datos && s.modo === 'normal';
+  useEffect(() => {
+    if (conPerfil) registrarVisita();
+  }, [conPerfil, s.hoyReal]);
 
   // El recorrido de bienvenida arranca al llegar a Inicio sin haberlo visto, y sigue aunque cambie la pantalla
   const [enRecorrido, setEnRecorrido] = useState(false);

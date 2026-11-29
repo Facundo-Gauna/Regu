@@ -12,12 +12,27 @@ import { fechaLocal } from '../datos/hoy.ts';
 import { crearAlmacen } from './almacen-idb.ts';
 import { borrarBorrador } from './borrador.ts';
 
+/**
+ * Preferencias con lo que usan los mensajes de Inicio. Campos opcionales: lo guardado antes se sigue leyendo igual.
+ */
+export type PreferenciasApp = Preferencias & {
+  /** Ids de los mensajes de Inicio que la persona cerró. */
+  mensajesDescartados?: string[];
+  /** Último día (real) en que se abrió la app. */
+  ultimaVisita?: Fecha;
+};
+
+/** Tope de ids descartados que se recuerdan (los más viejos ya no vuelven a aparecer: tienen el período en el id). */
+const MAX_DESCARTADOS = 60;
+
 export interface EstadoApp {
   cargando: boolean;
   /** Error al leer lo guardado: los datos existen pero no se pudieron interpretar. */
   errorCarga?: string;
   datos: DatosUsuario | null;
-  prefs: Preferencias;
+  prefs: PreferenciasApp;
+  /** Día de la visita anterior a esta, leído antes de registrar la de hoy. null = primera visita. */
+  visitaAnterior: Fecha | null;
   modo: 'normal' | 'ejemplo';
   /** Los datos sobreviven al cierre de la app (IndexedDB disponible). */
   persistente: boolean;
@@ -33,6 +48,7 @@ let estado: EstadoApp = {
   cargando: true,
   datos: null,
   prefs: {},
+  visitaAnterior: null,
   modo: 'normal',
   persistente: false,
   almacenamientoProtegido: null,
@@ -171,7 +187,26 @@ export async function borrarTodo(): Promise<void> {
 
 // ---------- Preferencias ----------
 
-export function guardarPrefs(cambio: Partial<Preferencias>): void {
+/**
+ * Registra que hoy (fecha real) se abrió la app con un perfil cargado. Primero guarda la visita anterior en memoria
+ * (para el saludo de «volviste») y recién después la pisa con la de hoy. En el modo ejemplo no se registra nada.
+ * La llama la app al abrirse y cuando cambia el día con la app abierta.
+ */
+export function registrarVisita(): void {
+  if (estado.modo !== 'normal' || estado.cargando || estado.errorCarga || !estado.datos) return;
+  const anterior = estado.prefs.ultimaVisita ?? null;
+  if (anterior === estado.hoyReal) return;
+  emitir({ visitaAnterior: anterior });
+  guardarPrefs({ ultimaVisita: estado.hoyReal });
+}
+
+/** Cierra un mensaje de Inicio: no vuelve a aparecer. */
+export function descartarMensaje(id: string): void {
+  const previos = (estado.prefs.mensajesDescartados ?? []).filter(x => x !== id);
+  guardarPrefs({ mensajesDescartados: [...previos, id].slice(-MAX_DESCARTADOS) });
+}
+
+export function guardarPrefs(cambio: Partial<PreferenciasApp>): void {
   const prefs = { ...estado.prefs, ...cambio };
   emitir({ prefs });
   // En la misma cola que los datos: se guardan en orden y esperarGuardado() las incluye.

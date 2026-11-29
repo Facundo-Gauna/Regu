@@ -621,6 +621,26 @@
     await esperar(() => doc().querySelector('.carrera-mini') && !hallar('.aviso', 'Hacé un backup'), 'que ya no pida el backup');
   });
 
+  await prueba('Mensaje del día (14/7/2026, inscripción a finales abierta): aparece arriba en Inicio, se cierra y no vuelve al recargar', async () => {
+    const mensaje = () => doc().querySelector('.mensaje');
+    irA('#/ajustes');
+    await escribir(await esperar(() => doc().querySelector('input[type=date]'), 'el campo de fecha simulada'), '2026-07-14');
+    irA('#/');
+    await esperar(() => texto(mensaje()).includes('inscripción a finales'), 'el mensaje de inscripción a finales');
+    afirmar(mensaje().closest('[aria-live=polite]'), 'el mensaje no está en una región aria-live');
+    afirmar(texto(mensaje()).includes('22/07'), `el mensaje no dice el cierre: ${texto(mensaje())}`);
+    await clic(mensaje().querySelector('button[aria-label="Cerrar mensaje"]'), 'el botón Cerrar mensaje');
+    await esperar(() => !mensaje(), 'que se cierre el mensaje');
+    await recargar();
+    await esperar(() => doc().querySelector('.carrera-mini'), 'Inicio tras recargar');
+    await pausa(300);
+    afirmar(!mensaje(), `el mensaje cerrado volvió tras recargar: ${texto(mensaje())}`);
+    // Se vuelve a la fecha de las pruebas siguientes
+    irA('#/ajustes');
+    await escribir(await esperar(() => doc().querySelector('input[type=date]'), 'el campo de fecha simulada'), '2026-11-23');
+    await esperar(() => hallar('.franja-fecha', 'Fecha simulada: 23/11/2026'), 'volver al 23/11/2026');
+  });
+
   await prueba('Cierre de cursada (ejemplo, 1/12/2026): "¿Cómo te fue?" → Regular saca la materia de la lista', async () => {
     await cargar(`${BASE}?ejemplo=1#/ajustes`);
     await escribir(await esperar(() => doc().querySelector('input[type=date]'), 'el campo de fecha simulada'), '2026-12-01');

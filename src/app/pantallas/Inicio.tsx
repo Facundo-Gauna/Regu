@@ -10,6 +10,7 @@ import { FormComoTeFue } from '../formularios.tsx';
 import type { Modelo } from '../modelo.ts';
 import { guardarPrefs, useStore } from '../store.ts';
 import { useInstalacion } from '../instalacion.ts';
+import { MensajeDelDia } from '../mensajes.tsx';
 
 const DIAS_RECORDATORIO_BACKUP = 14;
 
@@ -27,6 +28,8 @@ export function Inicio({ m }: { m: Modelo }) {
   return (
     <div class="pagina">
       <p class="inicio__fecha">{fechaLarga(m.hoy)}</p>
+
+      <MensajeDelDia m={m} />
 
       {v.vacio && (
         <Aviso tipo="info" titulo="Empecemos por lo que ya hiciste" accion={<a class="boton boton--primario boton--chico" href={enlaces.plan()}>Ir al plan</a>}>

@@ -1,0 +1,52 @@
+// Mensaje del día arriba en Inicio: uno por vez, con los colores del tono elegido, y se puede cerrar.
+
+import { useMemo } from 'preact/hooks';
+import { mensajeDelDia, regionDe, type DestinoMensaje } from '../vista/mensajes.ts';
+import { enlaces } from '../vista/rutas.ts';
+import { Icono } from './componentes.tsx';
+import type { Modelo } from './modelo.ts';
+import { descartarMensaje, useStore } from './store.ts';
+
+const DESTINOS: Record<DestinoMensaje, () => string> = {
+  finales: () => enlaces.finales(),
+  habilitadas: () => enlaces.materias('habilitadas'),
+  plan: () => enlaces.plan(),
+  cargar: () => enlaces.cargar(),
+  progreso: () => enlaces.progreso(),
+};
+
+export function MensajeDelDia({ m }: { m: Modelo }) {
+  const s = useStore();
+  const ejemplo = s.modo !== 'normal';
+  const mensaje = useMemo(
+    () => (ejemplo ? null : mensajeDelDia({
+      cal: m.cal,
+      resumen: m.resumen,
+      datos: m.datos,
+      hoy: m.hoy,
+      hoyReal: s.hoyReal,
+      visitaAnterior: s.visitaAnterior,
+      descartados: s.prefs.mensajesDescartados,
+      region: regionDe(m.plan.institucion.facultad),
+    })),
+    [m, ejemplo, s.hoyReal, s.visitaAnterior, s.prefs.mensajesDescartados],
+  );
+
+  // La región con aria-live está siempre: así los lectores de pantalla anuncian el mensaje cuando aparece
+  return (
+    <div class="mensaje-zona" aria-live="polite">
+      {mensaje && (
+        <section class="mensaje" aria-label="Mensaje de Regu">
+          <div class="mensaje__cuerpo">
+            <p class="mensaje__titulo">{mensaje.titulo}</p>
+            <p class="mensaje__texto">{mensaje.texto}</p>
+            {mensaje.accion && <a class="boton boton--primario boton--chico mensaje__accion" href={DESTINOS[mensaje.accion.destino]()}>{mensaje.accion.texto}</a>}
+          </div>
+          <button type="button" class="mensaje__cerrar" aria-label="Cerrar mensaje" onClick={() => descartarMensaje(mensaje.id)}>
+            <Icono nombre="cerrar" />
+          </button>
+        </section>
+      )}
+    </div>
+  );
+}

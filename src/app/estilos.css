@@ -780,6 +780,25 @@ input[type='number']::-webkit-inner-spin-button, input[type='number']::-webkit-o
 .proxima__titulo { font-size: 1.35rem; font-weight: 800; line-height: 1.2; text-wrap: balance; }
 .proxima__texto { color: var(--texto-suave); font-size: 0.92rem; }
 .proxima .boton { margin-top: 4px; }
+
+/* Inicio: mensaje del día. Usa el «cromo» del tono elegido (colores ya probados en los 7 tonos) */
+.mensaje-zona { display: contents; }
+.mensaje {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 14px 8px 14px 16px; border-radius: var(--radio);
+  background: var(--cromo); color: var(--cromo-texto);
+  border-left: 6px solid var(--cromo-acento); box-shadow: var(--sombra);
+}
+.mensaje__cuerpo { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.mensaje__titulo { font-weight: 800; font-size: 1.02rem; line-height: 1.25; text-wrap: balance; }
+.mensaje__texto { color: var(--cromo-suave); font-size: 0.9rem; }
+.mensaje .mensaje__accion { margin-top: 6px; background: var(--cromo-texto); border-color: var(--cromo-texto); color: var(--cromo); }
+.mensaje__cerrar {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: var(--toque); height: var(--toque); margin-top: -8px;
+  border: 0; border-radius: var(--radio-chico); background: transparent; color: var(--cromo-texto); cursor: pointer;
+}
+.mensaje :focus-visible { outline-color: var(--cromo-acento); }
 .portada--baja { padding-block: 16px 14px; gap: 8px; }
 .portada--baja .portada__cifras strong { font-size: 1.8rem; }
 
