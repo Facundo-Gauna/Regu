@@ -3,7 +3,7 @@
 import { useState } from 'preact/hooks';
 import type { Cursada, EstadoForzado, Evaluacion, ParteCursada, TipoEvaluacion } from '../motor/index.ts';
 import * as A from '../datos/acciones.ts';
-import { fechaDeCierre, periodoSugerido } from '../vista/cierres.ts';
+import { cicloAMostrar, fechaDeCierre, periodoSugerido, periodoTerminado } from '../vista/cierres.ts';
 import { admitePracticaPromocionada } from '../vista/resultados.ts';
 import { armarEstado, AYUDA_ESTADO, cierreDe, OPCIONES_ESTADO, type FormaElegida, type OpcionEstado } from '../vista/eleccion.ts';
 import { detalleCorto, presentarMateria } from '../vista/estados.ts';
@@ -43,6 +43,7 @@ export function FormEstado({ m, materiaId, inicial, onListo }: { m: Modelo; mate
   const [opcion, setOpcion] = useState<OpcionEstado>(inicial ?? opcionActual(item?.resumen.estado.estado));
   const [forma, setForma] = useState<FormaElegida>(item?.resumen.estado.forma ?? 'directa');
   const [ciclo, setCiclo] = useState(String(abierta?.ciclo ?? m.resumen.ciclo));
+  const [cicloEditado, setCicloEditado] = useState(false);
   const [elegido, setElegido] = useState<Cursada['cuatrimestre']>(fijo ?? item?.resumen.regimen ?? '1C');
   const [fecha, setFecha] = useState('');
   const [cambiarFecha, setCambiarFecha] = useState(false);
@@ -53,7 +54,7 @@ export function FormEstado({ m, materiaId, inicial, onListo }: { m: Modelo; mate
 
   // Cursando arranca en el período que corresponde; lo demás, en la cursada abierta si hay una
   const usaAbierta = !!abierta && opcion !== 'cursando';
-  const cicloTexto = opcion === 'cursando' && !abierta && ciclo === String(m.resumen.ciclo) ? String(sugerido.ciclo) : ciclo;
+  const cicloTexto = cicloAMostrar({ opcion, hayAbierta: !!abierta, editado: cicloEditado, tipeado: ciclo, sugerido: sugerido.ciclo });
   const cuatri = usaAbierta ? abierta!.cuatrimestre : (fijo ?? elegido);
   const cicloNum = usaAbierta ? abierta!.ciclo : entero(cicloTexto);
   const esFinal = opcion === 'aprobada' && forma === 'final';
@@ -87,7 +88,7 @@ export function FormEstado({ m, materiaId, inicial, onListo }: { m: Modelo; mate
       {pidePeriodo && (
         <div class="campos-fila">
           <Campo etiqueta={opcion === 'cursando' ? 'Año' : '¿Qué año la cursaste?'}>
-            <input type="number" inputMode="numeric" value={cicloTexto} onInput={e => setCiclo(valor(e))} min={1990} max={2200} required />
+            <input type="number" inputMode="numeric" value={cicloTexto} onInput={e => { setCiclo(valor(e)); setCicloEditado(true); }} min={1990} max={2200} required />
           </Campo>
           {fijo ? (
             <div class="campo">
@@ -102,6 +103,9 @@ export function FormEstado({ m, materiaId, inicial, onListo }: { m: Modelo; mate
       )}
       {opcion === 'cursando' && !usaAbierta && cicloNum !== null && cicloNum > m.resumen.ciclo && (
         <Aviso tipo="info">Se anota para el {NOMBRE_PERIODO[cuatri] === 'anual' ? 'cursado anual' : NOMBRE_PERIODO[cuatri]} {cicloNum}. Va a figurar como «cursando» cuando empiece.</Aviso>
+      )}
+      {opcion === 'cursando' && !usaAbierta && cicloNum !== null && periodoTerminado(m.cal, cicloNum, cuatri, m.hoy) && (
+        <Aviso tipo="info">Ese período ya terminó. Si ya sabés cómo te fue, elegí Regular, Libre o Aprobada.</Aviso>
       )}
       {opcion === 'regular' && admitePracticaPromocionada(materiaId) && (
         <label class="casilla">

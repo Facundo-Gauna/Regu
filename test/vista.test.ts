@@ -567,3 +567,19 @@ test('finales en calendario: grilla de lunes a domingo con los días de examen, 
   if (feriado) assert.equal(dias.find(d => d.fecha === feriado.fecha)!.feriado, feriado.nombre);
   if (turno.inscripcionDesde && turno.inscripcionDesde.startsWith(mes.clave)) assert.ok(dias.find(d => d.fecha === turno.inscripcionDesde)!.marcas.includes('inscripcion'));
 });
+
+test('año al cargar «cursando»: el sugerido es solo el inicial, nunca pisa lo que se escribe', async () => {
+  const { cicloAMostrar, periodoTerminado } = await import('../src/vista/cierres.ts');
+  // Sin tocar el campo: el sugerido (el 1C 2026 ya terminó → 2027)
+  assert.equal(cicloAMostrar({ opcion: 'cursando', hayAbierta: false, editado: false, tipeado: '2026', sugerido: 2027 }), '2027');
+  // Escribiendo 2026: queda 2026 (antes volvía solo a 2027)
+  assert.equal(cicloAMostrar({ opcion: 'cursando', hayAbierta: false, editado: true, tipeado: '2026', sugerido: 2027 }), '2026');
+  assert.equal(cicloAMostrar({ opcion: 'cursando', hayAbierta: false, editado: true, tipeado: '', sugerido: 2027 }), '');
+  // Otros estados o con cursada abierta: lo tipeado
+  assert.equal(cicloAMostrar({ opcion: 'regular', hayAbierta: false, editado: false, tipeado: '2026', sugerido: 2027 }), '2026');
+  assert.equal(cicloAMostrar({ opcion: 'cursando', hayAbierta: true, editado: false, tipeado: '2026', sugerido: 2027 }), '2026');
+  // ¿El período ya terminó? (para avisar)
+  assert.equal(periodoTerminado(cal, 2026, '1C', '2026-11-29'), true);
+  assert.equal(periodoTerminado(cal, 2026, '2C', '2026-10-15'), false);
+  assert.equal(periodoTerminado(cal, 2030, '1C', '2026-11-29'), false); // sin calendario: no se sabe, no avisa
+});
