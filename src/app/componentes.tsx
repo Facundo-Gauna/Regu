@@ -180,6 +180,24 @@ export function Barra({ valor, max, etiqueta, tono = 'aprobada' }: { valor: numb
   );
 }
 
+/** Avance en un anillo con la cifra adentro. Es una barra de progreso (role progressbar con sus valores); la cifra también va en texto. */
+export function Anillo({ valor, max, etiqueta }: { valor: number; max: number; etiqueta: string }) {
+  const r = 42;
+  const vuelta = 2 * Math.PI * r;
+  const parte = max > 0 ? Math.min(1, Math.max(0, valor / max)) : 0;
+  return (
+    <span class="anillo" role="progressbar" aria-valuenow={valor} aria-valuemin={0} aria-valuemax={max} aria-label={etiqueta}>
+      <svg class="anillo__dibujo" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+        <circle class="anillo__pista" cx="50" cy="50" r={r} />
+        {parte > 0 && <circle class="anillo__hecho" cx="50" cy="50" r={r} stroke-dasharray={`${(parte * vuelta).toFixed(1)} ${vuelta.toFixed(1)}`} />}
+      </svg>
+      <span class="anillo__centro" aria-hidden="true">
+        <strong>{valor}</strong> <span>de {max}</span>
+      </span>
+    </span>
+  );
+}
+
 export function Boton({ children, variante = 'secundario', chico = false, ...resto }: { variante?: 'primario' | 'secundario' | 'peligro' | 'texto'; chico?: boolean } & JSX.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button type="button" {...resto} class={`boton boton--${variante}${chico ? ' boton--chico' : ''}${resto.class ? ` ${String(resto.class)}` : ''}`}>

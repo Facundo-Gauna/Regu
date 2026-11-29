@@ -1,10 +1,10 @@
 import { useMemo } from 'preact/hooks';
 import { fechaLocal } from '../../datos/hoy.ts';
-import { modeloInicio, type MateriaEnCurso } from '../../vista/inicio.ts';
+import { estadoEnCurso, fraseCarrera, modeloInicio, type MateriaEnCurso } from '../../vista/inicio.ts';
 import { formatearNota, seguimientoCursada, type NivelNota } from '../../vista/seguimiento.ts';
 import { diasEntre, fechaCorta, fechaLarga, rango, relativo } from '../../vista/formato.ts';
 import { enlaces } from '../../vista/rutas.ts';
-import { Aviso, Barra, Boton, FilaMateria, Icono, Seccion } from '../componentes.tsx';
+import { Anillo, Aviso, Boton, FilaMateria, Icono, Seccion } from '../componentes.tsx';
 import { AccesosRapidos } from './Cargar.tsx';
 import { FormComoTeFue } from '../formularios.tsx';
 import type { Modelo } from '../modelo.ts';
@@ -39,15 +39,15 @@ export function Inicio({ m }: { m: Modelo }) {
 
       {proxima && (
         <section class="proxima" aria-label="Lo próximo">
-          <h1 class="proxima__titulo">{proxima.titulo}</h1>
+          <h1 class="proxima__titulo">{proxima.frase.antes}<em>{proxima.frase.cifra}</em>{proxima.frase.despues}</h1>
           <p class="proxima__texto">{proxima.texto}</p>
-          <a class="boton boton--primario" href={proxima.destino === 'finales' ? enlaces.finales() : proxima.destino === 'cargar' ? enlaces.cargar() : enlaces.materias(proxima.destino)}>{proxima.boton}</a>
+          <a class="boton boton--primario" href={proxima.destino === 'finales' ? enlaces.finales() : proxima.destino === 'cargar' ? enlaces.cargar() : proxima.destino === 'progreso' ? enlaces.progreso() : enlaces.materias(proxima.destino)}>{proxima.boton}</a>
         </section>
       )}
 
       <Seccion titulo="Tu cursada" acciones={v.enCurso.length > 0 ? <a class="enlace-seccion" href={enlaces.cargar()}>Cargar nota <Icono nombre="der" tam={14} /></a> : undefined}>
         {v.enCurso.length > 0 ? (
-          <ul class="lista">{v.enCurso.map(c => <TarjetaCursada key={c.id} m={m} c={c} />)}</ul>
+          <ul class="lista lista--simple cursada-lista">{v.enCurso.map(c => <TarjetaCursada key={c.id} m={m} c={c} />)}</ul>
         ) : (
           !v.vacio && <p class="seccion__texto">No estás cursando nada. Marcá una materia como «Cursando» desde el <a href={enlaces.plan()}>plan</a>.</p>
         )}
@@ -140,9 +140,12 @@ export function Inicio({ m }: { m: Modelo }) {
       )}
 
       <a class="tarjeta carrera-mini" href={enlaces.progreso()}>
-        <span class="carrera-mini__cab"><strong>Tu carrera</strong><span class="enlace-seccion">Progreso <Icono nombre="der" tam={14} /></span></span>
-        <Barra valor={v.cantidades.aprobadas} max={v.cantidades.total} etiqueta={`${v.cantidades.aprobadas} de ${v.cantidades.total} materias aprobadas`} />
-        <span class="fila__detalle">{v.cantidades.aprobadas} de {v.cantidades.total} aprobadas · {v.cantidades.regulares} regulares</span>
+        <Anillo valor={v.cantidades.aprobadas} max={v.cantidades.total} etiqueta={`${v.cantidades.aprobadas} de ${v.cantidades.total} materias aprobadas`} />
+        <span class="carrera-mini__texto">
+          <strong class="carrera-mini__titulo">{fraseCarrera(v.cantidades.aprobadas, v.cantidades.total)}</strong>
+          <span class="fila__detalle">{v.cantidades.aprobadas} de {v.cantidades.total} aprobadas · {v.cantidades.regulares} regulares</span>
+          <span class="enlace-seccion">Progreso <Icono nombre="der" tam={14} /></span>
+        </span>
       </a>
     </div>
   );
@@ -154,24 +157,27 @@ const TONO_NIVEL: Record<NivelNota, string> = { promocion: 'aprobada', regular: 
 function TarjetaCursada({ m, c }: { m: Modelo; c: MateriaEnCurso }) {
   const s = seguimientoCursada(c.cursada);
   const cerrar = c.porCerrar && !c.porCerrar.enEspera;
+  const estado = estadoEnCurso(c);
   return (
-    <li class="tarjeta cursada-inicio">
+    <li class="cursada-inicio">
       <div class="cursada-inicio__cab">
         <a class="fila__nombre" href={enlaces.materia(c.id)}>{c.nombre}</a>
         {!cerrar && <a class="boton boton--chico" href={enlaces.cargar(c.id)} aria-label={`Cargar nota de ${c.nombre}`}><Icono nombre="agregar" tam={16} /> Nota</a>}
       </div>
-      {s.filas.length > 0 ? (
-        <ul class="notas-mini" aria-label="Notas">
-          {s.filas.filter(f => f.vigente).slice(0, 8).map(f => (
-            <li key={f.evaluacion.id} class={`t-${TONO_NIVEL[f.nivel]}`}>
-              <span>{f.evaluacion.nombre}</span>
-              <strong>{f.evaluacion.nota !== null ? formatearNota(f.evaluacion.nota) : '–'}</strong>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <span class="fila__detalle">Sin notas todavía</span>
-      )}
+      <div class="cursada-inicio__cuerpo">
+        {s.filas.length > 0 && (
+          <ul class="notas-mini" aria-label="Notas">
+            {s.filas.filter(f => f.vigente).slice(0, 8).map(f => (
+              <li key={f.evaluacion.id} class={`t-${TONO_NIVEL[f.nivel]}`}>
+                <span>{f.evaluacion.nombre}</span>
+                <strong>{f.evaluacion.nota !== null ? formatearNota(f.evaluacion.nota) : '–'}</strong>
+              </li>
+            ))}
+          </ul>
+        )}
+        {/* Si terminó, la pregunta de abajo ya lo dice: la insignia sobraría */}
+        {!c.porCerrar && <span class={`insignia insignia--chica t-${estado.tono}`}><Icono nombre={estado.icono} tam={14} /><span>{estado.etiqueta}</span></span>}
+      </div>
       {c.resumen && <span class="fila__detalle">{c.resumen}</span>}
       {cerrar && (
         <div class="cursada-inicio__cierre">
