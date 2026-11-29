@@ -15,3 +15,9 @@ test('la ayuda de la materia explica cómo cargar y organizar las notas con los 
   const t = AYUDAS.materia!.pasos.map(p => p.texto).join(' ');
   for (const boton of ['Cargar nota', 'Organizar mis notas por partes', 'Ajustar', 'Promocioné']) assert.ok(t.includes(boton), boton);
 });
+
+test('el recorrido de bienvenida es corto: 3 a 6 pasos de una o dos frases', async () => {
+  const { PASOS_TUTORIAL } = await import('../src/vista/tutorial.ts');
+  assert.ok(PASOS_TUTORIAL.length >= 3 && PASOS_TUTORIAL.length <= 6);
+  for (const p of PASOS_TUTORIAL) assert.ok(p.titulo && p.texto.length <= 120, p.titulo);
+});

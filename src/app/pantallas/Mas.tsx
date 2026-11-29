@@ -1,5 +1,6 @@
 import { enlaces } from '../../vista/rutas.ts';
 import { Icono, type NombreIconoUi } from '../componentes.tsx';
+import { guardarPrefs } from '../store.ts';
 
 const OPCIONES: { href: string; icono: NombreIconoUi; titulo: string; detalle: string }[] = [
   { href: enlaces.calendario(), icono: 'calendario', titulo: 'Calendario', detalle: 'Cursado, turnos de final e inscripciones' },
@@ -25,6 +26,16 @@ export function Mas() {
             </a>
           </li>
         ))}
+        <li>
+          <a class="fila fila--menu" href={enlaces.inicio()} onClick={() => guardarPrefs({ tutorialVisto: false })}>
+            <Icono nombre="ayuda" tam={24} />
+            <span class="fila__principal">
+              <span class="fila__nombre">Cómo se usa</span>
+              <span class="fila__detalle">El recorrido de bienvenida, en 5 pasos</span>
+            </span>
+            <Icono nombre="der" />
+          </a>
+        </li>
       </ul>
     </div>
   );

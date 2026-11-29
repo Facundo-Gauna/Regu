@@ -19,6 +19,8 @@ export interface Preferencias {
   tema?: Tema;
   /** Accesos de carga rápida fijados en Inicio: una materia y, si tiene estructura, una de sus partes. */
   accesos?: { materiaId: string; parte?: string }[];
+  /** Ya vio el recorrido de bienvenida (se puede volver a ver desde Más). */
+  tutorialVisto?: boolean;
 }
 
 export interface Almacen {

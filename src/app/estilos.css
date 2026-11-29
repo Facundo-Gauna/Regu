@@ -262,7 +262,7 @@ small { font-size: 0.8em; }
 .pagina__titulo { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.01em; }
 
 .seccion { display: flex; flex-direction: column; gap: 12px; }
-.seccion__cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.seccion__cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .seccion__titulo {
   font-size: 1.05rem;
   font-weight: 800;
@@ -318,7 +318,7 @@ small { font-size: 0.8em; }
 .fila__aparte { padding: 4px 6px 0; }
 .destacado { color: var(--texto); font-weight: 700; }
 .fila-simple { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; }
-.fila-simple > div { display: flex; flex-direction: column; min-width: 0; }
+.fila-simple > div { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .fila-simple strong { overflow-wrap: anywhere; }
 
 /* ---------- Insignias, etiquetas ---------- */
@@ -697,7 +697,7 @@ details[open] > summary { margin-bottom: 4px; }
 .veredicto__detalle { font-size: 0.88rem; color: var(--texto-suave); }
 
 .plegable { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); }
-.plegable > summary { padding: 0 16px; list-style: none; font-size: 0.9rem; }
+.plegable > summary { gap: 12px; padding: 0 16px; list-style: none; font-size: 0.9rem; }
 .plegable > summary::-webkit-details-marker { display: none; }
 .plegable > summary::after { content: ''; flex: none; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); }
 .plegable[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
@@ -1010,3 +1010,18 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
 .sistema__usar:hover { border-color: var(--borde-campo); }
 .sistema__usar strong { font-size: 0.92rem; overflow-wrap: anywhere; }
 .sistemas__guardar { padding-top: 12px; border-top: 1px dashed var(--borde); }
+
+/* Que nada se pise en pantallas angostas: los encabezados y títulos se parten antes de chocar con un botón */
+.seccion__titulo, .fila__nombre, .tarjeta strong { min-width: 0; overflow-wrap: anywhere; }
+.pestanias { flex-wrap: wrap; overflow-x: visible; }
+@media (max-width: 360px) { .pestanias__item { font-size: 0.8rem; padding: 0 8px; } }
+
+/* ---------- Recorrido de bienvenida ---------- */
+
+.tutorial { display: flex; flex-direction: column; gap: 12px; }
+.tutorial__contador { font-size: 0.78rem; font-weight: 700; color: var(--texto-suave); }
+.tutorial__titulo { font-size: 1.25rem; font-weight: 800; }
+.tutorial__texto { font-size: 1rem; line-height: 1.45; }
+.tutorial__puntos { display: flex; gap: 6px; }
+.tutorial__puntos span { width: 8px; height: 8px; border-radius: 50%; background: var(--borde-campo); opacity: 0.4; }
+.tutorial__puntos span.activo { opacity: 1; background: var(--texto); }

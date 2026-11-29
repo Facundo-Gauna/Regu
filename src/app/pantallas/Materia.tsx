@@ -12,7 +12,6 @@ import { veredictoCursar, veredictoRendir, type Veredicto } from '../../vista/ve
 import { Aviso, Boton, Hoja, Icono, Insignia, Seccion, SinConfirmar, Vacio } from '../componentes.tsx';
 import { FormComoTeFue, FormCorreccion, FormEstado, FormEvaluacion, FormFinal } from '../formularios.tsx';
 import { referencia, type Modelo } from '../modelo.ts';
-import { BotonAyuda } from '../ayuda.tsx';
 import { FormCriterio } from '../criterio.tsx';
 import { FormSistema } from '../sistemas.tsx';
 import { NOMBRE_PERIODO, periodosInvalidos } from '../../vista/periodo.ts';
@@ -262,7 +261,6 @@ function SeguimientoCursada({ cursada, regla, materiaId, abrirNota, editarNota, 
       </div>
       {regla && <ReglaCatedra regla={regla} cursada={cursada} />}
       <Referencias cursada={cursada} s={s} materiaId={materiaId} onAjustar={abrirUmbrales} />
-      <BotonAyuda ruta="materia" texto="¿Cómo se cargan las notas?" clase="boton boton--texto" />
     </Seccion>
   );
 }
@@ -545,12 +543,12 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
                   <div class="fila-simple">
                     <div>
                       <strong>
-                        {datos.aprobacion.forma === 'directa' ? 'Aprobación directa' : datos.aprobacion.forma === 'final' ? 'Final' : 'Equivalencia'}
+                        {datos.aprobacion.forma === 'directa' ? 'Promoción' : datos.aprobacion.forma === 'final' ? 'Final' : 'Equivalencia'}
                         {datos.aprobacion.nota != null ? ` · ${datos.aprobacion.nota}` : ''}
                       </strong>
                       <span class="fila__detalle">
                         {fechaCorta(datos.aprobacion.fecha)}
-                        {datos.aprobacion.forma === 'directa' ? (datos.aprobacion.registradaEnMesa ? ' · registrada en mesa' : ' · falta registrar en mesa') : ''}
+                        {datos.aprobacion.forma === 'directa' ? (datos.aprobacion.registradaEnMesa ? ' · en el acta' : ' · falta pasarla al acta') : ''}
                       </span>
                     </div>
                     <BotonBorrar etiqueta="Quitar aprobación" onBorrar={() => actualizar(d => A.fijarAprobacion(d, id, null))} />
@@ -559,7 +557,7 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
                   <p class="seccion__texto">{r.estado.estado === 'aprobada' ? 'Está aprobada por el final o la cursada cargados.' : 'Sin aprobación cargada.'}</p>
                 )}
                 {datos?.aprobacion?.forma === 'directa' && datos.aprobacion.registradaEnMesa === false && (
-                  <Boton chico onClick={() => actualizar(d => A.fijarAprobacion(d, id, { ...datos.aprobacion!, registradaEnMesa: true }))}>Ya la registré en una mesa</Boton>
+                  <Boton chico onClick={() => actualizar(d => A.fijarAprobacion(d, id, { ...datos.aprobacion!, registradaEnMesa: true }))}>Ya está en el acta</Boton>
                 )}
               </Seccion>
 

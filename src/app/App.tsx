@@ -4,6 +4,7 @@ import { enlaces, parseRuta, pestaña, type Ruta } from '../vista/rutas.ts';
 import { Aviso, Boton, Icono, Logo, type NombreIconoUi } from './componentes.tsx';
 import { referencia, useModelo } from './modelo.ts';
 import { BotonAyuda } from './ayuda.tsx';
+import { Tutorial } from './tutorial.tsx';
 import { Ajustes } from './pantallas/Ajustes.tsx';
 import { Bienvenida } from './pantallas/Bienvenida.tsx';
 import { Calendario } from './pantallas/Calendario.tsx';
@@ -144,6 +145,7 @@ export function App() {
         {ruta.nombre === 'ajustes' && <Ajustes m={m} />}
         {ruta.nombre === 'mas' && <Mas />}
         {ruta.nombre === 'contanos' && <Contanos key={`${ruta.titulo}-${ruta.materiaId}`} m={m} ruta={ruta} />}
+        {s.modo === 'normal' && !s.prefs.tutorialVisto && ruta.nombre === 'inicio' && <Tutorial />}
         {ruta.nombre === 'cargar' && <Cargar key={`${ruta.materiaId}-${ruta.parte}`} m={m} materiaId={ruta.materiaId} parte={ruta.parte} />}
       </main>
     </div>
