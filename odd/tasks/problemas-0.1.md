@@ -19,8 +19,8 @@ Orden acordado: errores (1, 7+2, 3) → calendario (6) y recorrido (5) → dise�
 
 - [x] T1 S1 el año tipeado no se pisa con el sugerido (inline) — a7bcfde
 - [x] T2 S2 S7 validarCoherencia: correlativas a la fecha + orden de fechas, aviso con «guardar igual» (inline) — 754ff53
-- [ ] T3 S3 contraste en los 7 tonos + test AA (inline)
-- [ ] T4 S6 calendario académico Lista / Calendario (inline)
+- [x] T3 S3 contraste en los 7 tonos + test AA (inline) — b374d9e
+- [x] T4 S6 calendario académico Lista / Calendario (inline) — f8a0ceb
 - [ ] T5 S5 recorrido interactivo sobre la app (inline)
 - [ ] T6 S4 propuestas de diseño → elección del usuario → aplicar (inline)
 - [ ] T7 S8 compartir mejorado + nombre de archivo largo (inline)
@@ -32,3 +32,5 @@ Orden acordado: errores (1, 7+2, 3) → calendario (6) y recorrido (5) → dise�
 - L2: «Me sirve el orden, en las correlativas que el bloqueo sea con aviso y luego alcanza por ahora mejorar el boton de compartir.»
 - L3: causa de S1: `src/app/formularios.tsx:56` reemplaza el año tipeado igual a `resumen.ciclo` por `periodoSugerido` (ciclo+1 si el período ya cerró; hoy 2026-11-29).
 - L4: T1+T2 verificados: `npm run check` (197 tests) y `npm run e2e` (45 de 45).
+- L5: T3 verificado: test de contraste en 7 tonos, `npm run check` (204) y e2e 45 de 45 (dos corridas previas con fallas por tiempo agotado en pasos ajenos, que no se repitieron).
+- L6: T4 verificado: `npm run check` (205) y e2e 46 de 46. El e2e tiene fallas intermitentes por tiempo agotado (service worker, recarga) que no se repiten al correrlo de nuevo.
