@@ -52,6 +52,8 @@
   --habilitada-fg: #124b77; --habilitada-bg: #e0ebf5; --habilitada-fuerte: #124b77;
   --bloqueada-fg: #575046;  --bloqueada-bg: #ece7df;  --bloqueada-fuerte: #9f968a;
   --recursar-fg: #a91d0d;   --recursar-bg: #fde6e2;   --recursar-fuerte: #e0341f;
+  /* texto encima del color fuerte (sellos, días de examen, botón de peligro) */
+  --aprobada-sobre: #0b2413; --regular-sobre: #06243a; --peligro-sobre: #ffffff;
 
   --radio: 18px;
   --radio-chico: 12px;
@@ -69,7 +71,8 @@
   --texto-suave: #bdb4a8;
   --borde: #38322b;
   --borde-campo: #877d71;
-  --peligro: #c42a17;
+  --peligro: #f0503b;
+  --peligro-sobre: #1f0703;
   --foco: #8fc0ee;
   --activo-bg: #f2f2f2;
   --activo-fg: #1a1a1a;
@@ -94,7 +97,8 @@
     --texto-suave: #bdb4a8;
     --borde: #38322b;
     --borde-campo: #877d71;
-    --peligro: #c42a17;
+    --peligro: #f0503b;
+    --peligro-sobre: #1f0703;
     --foco: #8fc0ee;
     --activo-bg: #f2f2f2;
     --activo-fg: #1a1a1a;
@@ -211,7 +215,7 @@ small { font-size: 0.8em; }
   grid-template-columns: repeat(5, 1fr);
   background: var(--cromo);
   padding-bottom: env(safe-area-inset-bottom);
-  border-top: 1px solid #000;
+  border-top: 1px solid var(--cromo-linea);
 }
 .nav__logo { display: none; }
 .nav__item {
@@ -414,7 +418,7 @@ a.etiqueta { min-height: 32px; }
 .boton--primario { background: var(--accion); border-color: var(--accion); color: var(--accion-texto); }
 .boton--primario:hover:not(:disabled) { background: var(--accion-hover); border-color: var(--accion-hover); }
 .boton--secundario { background: var(--superficie); }
-.boton--peligro { background: var(--peligro); border-color: var(--peligro); color: #fff; }
+.boton--peligro { background: var(--peligro); border-color: var(--peligro); color: var(--peligro-sobre); }
 .boton--texto { border-color: transparent; padding: 0 10px; }
 .boton--chico { padding: 0 14px; font-size: 0.85rem; }
 .boton--icono { padding: 0; width: var(--toque); border-color: transparent; }
@@ -550,7 +554,7 @@ dialog.hoja::backdrop { background: rgb(0 0 0 / 0.6); }
 .encabezado-materia .insignia { background: var(--superficie); }
 .encabezado-materia .fila__detalle, .encabezado-materia__meta { color: var(--texto); }
 /* El detalle simpático: una materia aprobada lleva su sello */
-.encabezado-materia__sello { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--aprobada-fuerte); color: #fff; transform: rotate(-8deg); }
+.encabezado-materia__sello { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--aprobada-fuerte); color: var(--aprobada-sobre); transform: rotate(-8deg); }
 .encabezado-materia.t-aprobada h1 { padding-right: 60px; }
 .encabezado-materia h1 { font-size: 1.4rem; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
 .encabezado-materia__meta { font-size: 0.85rem; font-weight: 600; }
@@ -656,7 +660,7 @@ details[open] > summary { margin-bottom: 4px; }
 .agenda__item--mesas-moviles { --punto: var(--texto-suave); }
 .agenda__item--inscripcion-final { --punto: var(--aprobada-fuerte); }
 .agenda__item--inscripcion-cursado { --punto: var(--regular-fuerte); }
-.agenda__item--pasado { opacity: 0.55; }
+.agenda__item--pasado { color: var(--texto-suave); }
 .agenda__fecha { grid-area: fecha; font-size: 0.82rem; font-weight: 700; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
 .agenda__editar { grid-area: editar; }
 .agenda__cuerpo { grid-area: cuerpo; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
@@ -683,7 +687,7 @@ details[open] > summary { margin-bottom: 4px; }
 .franja-ejemplo .enlace-boton { color: var(--enlace); min-height: var(--toque); padding: 0 12px; }
 
 /* Fecha simulada: se ve en todas las pantallas, para no confiar en un cálculo hecho sobre un día que no es hoy */
-.cabecera__modo--fecha { background: var(--peligro); color: #fff; }
+.cabecera__modo--fecha { background: var(--peligro); color: var(--peligro-sobre); }
 .franja-fecha { background: var(--recursar-bg); color: var(--recursar-fg); border: 1px solid var(--recursar-fuerte); }
 .franja-fecha .enlace-boton { color: var(--recursar-fg); }
 
@@ -715,7 +719,7 @@ details[open] > summary { margin-bottom: 4px; }
 .camino__paso:not(:last-child)::after { content: ''; position: absolute; top: 15px; left: calc(50% + 20px); right: calc(-50% + 20px); height: 2px; background: var(--borde-campo); }
 .camino__paso--hecho:not(:last-child)::after { background: var(--aprobada-fuerte); }
 .camino__marca { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--borde-campo); background: var(--superficie); font-size: 0.85rem; font-weight: 800; color: var(--texto-suave); }
-.camino__paso--hecho .camino__marca { background: var(--aprobada-fuerte); border-color: var(--aprobada-fuerte); color: #fff; }
+.camino__paso--hecho .camino__marca { background: var(--aprobada-fuerte); border-color: var(--aprobada-fuerte); color: var(--aprobada-sobre); }
 .camino__paso--actual .camino__marca { background: var(--activo-bg); border-color: var(--activo-bg); color: var(--activo-fg); box-shadow: 0 0 0 3px color-mix(in srgb, var(--foco) 35%, transparent); }
 .camino__paso--omitido .camino__marca { border-style: dashed; }
 .camino__etiqueta { font-size: 0.85rem; font-weight: 700; }
@@ -740,7 +744,7 @@ input[type='number']::-webkit-inner-spin-button, input[type='number']::-webkit-o
 .nota__texto strong { overflow-wrap: anywhere; }
 /* La nota va en un recuadro con el color de su nivel; el nivel también se dice en texto (para lectores de pantalla) y al mantener apretado */
 .nota__valor { display: grid; place-items: center; min-width: 52px; height: 40px; padding: 0 10px; border-radius: var(--radio-chico); background: var(--bg); color: var(--fg); border: 1px solid color-mix(in srgb, var(--fuerte) 55%, transparent); font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.nota--reemplazada { opacity: 0.6; }
+.nota--reemplazada { color: var(--texto-suave); }
 .nota--reemplazada .nota__texto strong, .nota--reemplazada .nota__valor { text-decoration: line-through; }
 
 .seccion__cab .boton { flex: none; white-space: nowrap; }
@@ -990,7 +994,7 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
 .mes__semana { text-align: center; font-size: 0.72rem; font-weight: 800; color: var(--texto-suave); padding-bottom: 2px; }
 .mes__dia { aspect-ratio: 1; min-height: 38px; display: flex; align-items: center; justify-content: center; border: 2px solid transparent; border-radius: 10px; background: transparent; color: var(--texto); font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
 .mes__dia--fuera { opacity: 0.35; }
-.mes__dia--examen { background: var(--regular-fuerte); color: #fff; font-weight: 800; }
+.mes__dia--examen { background: var(--regular-fuerte); color: var(--regular-sobre); font-weight: 800; }
 .mes__dia--mesas-moviles { background: var(--cursando-bg); color: var(--cursando-fg); }
 .mes__dia--inscripcion { border-color: var(--habilitada-fuerte); }
 .mes__dia--feriado { text-decoration: line-through; color: var(--recursar-fg); }
