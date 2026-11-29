@@ -12,15 +12,6 @@ import { fechaLocal } from '../datos/hoy.ts';
 import { crearAlmacen } from './almacen-idb.ts';
 import { borrarBorrador } from './borrador.ts';
 
-/**
- * Preferencias con lo que usan los mensajes de Inicio. Campos opcionales: lo guardado antes se sigue leyendo igual.
- */
-export type PreferenciasApp = Preferencias & {
-  /** Ids de los mensajes de Inicio que la persona cerró. */
-  mensajesDescartados?: string[];
-  /** Último día (real) en que se abrió la app. */
-  ultimaVisita?: Fecha;
-};
 
 /** Tope de ids descartados que se recuerdan (los más viejos ya no vuelven a aparecer: tienen el período en el id). */
 const MAX_DESCARTADOS = 60;
@@ -30,7 +21,7 @@ export interface EstadoApp {
   /** Error al leer lo guardado: los datos existen pero no se pudieron interpretar. */
   errorCarga?: string;
   datos: DatosUsuario | null;
-  prefs: PreferenciasApp;
+  prefs: Preferencias;
   /** Día de la visita anterior a esta, leído antes de registrar la de hoy. null = primera visita. */
   visitaAnterior: Fecha | null;
   modo: 'normal' | 'ejemplo';
@@ -206,7 +197,7 @@ export function descartarMensaje(id: string): void {
   guardarPrefs({ mensajesDescartados: [...previos, id].slice(-MAX_DESCARTADOS) });
 }
 
-export function guardarPrefs(cambio: Partial<PreferenciasApp>): void {
+export function guardarPrefs(cambio: Partial<Preferencias>): void {
   const prefs = { ...estado.prefs, ...cambio };
   emitir({ prefs });
   // En la misma cola que los datos: se guardan en orden y esperarGuardado() las incluye.

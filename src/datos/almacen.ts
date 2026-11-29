@@ -21,6 +21,10 @@ export interface Preferencias {
   accesos?: { materiaId: string; parte?: string }[];
   /** Ya vio el recorrido de bienvenida (se puede volver a ver desde Más). */
   tutorialVisto?: boolean;
+  /** Ids de los mensajes de Inicio que la persona cerró (los últimos 60). */
+  mensajesDescartados?: string[];
+  /** Último día (real) en que se abrió la app. */
+  ultimaVisita?: Fecha;
 }
 
 export interface Almacen {
