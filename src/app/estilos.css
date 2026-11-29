@@ -994,6 +994,10 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
 .mes__semana { text-align: center; font-size: 0.72rem; font-weight: 800; color: var(--texto-suave); padding-bottom: 2px; }
 .mes__dia { aspect-ratio: 1; min-height: 38px; display: flex; align-items: center; justify-content: center; border: 2px solid transparent; border-radius: 10px; background: transparent; color: var(--texto); font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
 .mes__dia--fuera { opacity: 0.35; }
+.mes__dia--clases { background: var(--habilitada-bg); color: var(--habilitada-fg); }
+.mes__dia--receso { background: var(--bloqueada-bg); color: var(--bloqueada-fg); border-style: dashed; border-color: var(--bloqueada-fuerte); }
+.mes__dia--inscripcion-cursado { border-color: var(--cursando-fuerte); }
+.mes__dia--evento { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 3px; text-decoration-color: var(--cursando-fuerte); }
 .mes__dia--examen { background: var(--regular-fuerte); color: var(--regular-sobre); font-weight: 800; }
 .mes__dia--mesas-moviles { background: var(--cursando-bg); color: var(--cursando-fg); }
 .mes__dia--inscripcion { border-color: var(--habilitada-fuerte); }
@@ -1004,6 +1008,7 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
 .mes__leyenda span { display: inline-flex; align-items: center; gap: 6px; }
 .mes__punto { display: inline-block; box-sizing: border-box; width: 14px; height: 14px; border: 2px solid transparent; border-radius: 4px; }
 .mes__punto.mes__dia--feriado { background: var(--recursar-bg); }
+.mes__punto.mes__dia--evento { background: var(--cursando-fuerte); }
 .mes__detalle { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: var(--radio-chico); background: var(--superficie-2); }
 
 /* ---------- Sistemas de notas ---------- */

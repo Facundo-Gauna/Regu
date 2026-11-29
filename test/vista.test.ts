@@ -583,3 +583,19 @@ test('año al cargar «cursando»: el sugerido es solo el inicial, nunca pisa lo
   assert.equal(periodoTerminado(cal, 2026, '2C', '2026-10-15'), false);
   assert.equal(periodoTerminado(cal, 2030, '1C', '2026-11-29'), false); // sin calendario: no se sabe, no avisa
 });
+
+test('calendario académico en grilla: clases de lunes a viernes, recesos, inscripciones a cursar y eventos', async () => {
+  const { armarMes } = await import('../src/vista/mes.ts');
+  const dia = (mes: ReturnType<typeof armarMes>, f: string) => mes.semanas.flat().find(d => d.fecha === f)!;
+  const julio = armarMes(cal, '2026-07', '2026-11-29', 'academico');
+  assert.ok(dia(julio, '2026-07-01').marcas.includes('clases')); // miércoles del 1C
+  assert.ok(!dia(julio, '2026-07-04').marcas.includes('clases')); // sábado
+  assert.ok(dia(julio, '2026-07-07').marcas.includes('receso'));
+  assert.ok(!dia(julio, '2026-07-07').marcas.includes('clases'));
+  const junio = armarMes(cal, '2026-06', '2026-11-29', 'academico');
+  assert.ok(dia(junio, '2026-06-23').marcas.includes('evento')); // encuestas docentes
+  const inscripcion = construirAgenda(cal, '2026-07-01', '2026-08-31').find(i => i.tipo === 'inscripcion-cursado')!;
+  assert.ok(dia(armarMes(cal, inscripcion.desde.slice(0, 7), '2026-11-29', 'academico'), inscripcion.desde).marcas.includes('inscripcion-cursado'));
+  // La grilla de finales no cambia: sin clases ni recesos
+  assert.deepEqual(dia(armarMes(cal, '2026-07', '2026-11-29'), '2026-07-01').marcas, []);
+});

@@ -967,6 +967,21 @@
     await esperar(() => texto(doc().querySelector('.mes__titulo')) === 'enero 2027', 'el mes siguiente');
   });
 
+  await prueba('Calendario académico: se ve como lista o como calendario, con las clases y el receso marcados', async () => {
+    await cargar(`${BASE}?ejemplo=1#/ajustes`);
+    await escribir(await esperar(() => doc().querySelector('input[type=date]'), 'la fecha simulada'), '2026-07-01');
+    irA('#/calendario');
+    await esperar(() => doc().querySelector('.agenda'), 'la lista');
+    await clic(await esperar(() => hallarExacto('label.segmentado__opcion', 'Calendario'), 'la opción Calendario'), 'Calendario');
+    await esperar(() => texto(doc().querySelector('.mes__titulo')) === 'julio 2026', `el mes (${texto(doc().querySelector('.mes__titulo'))})`);
+    afirmar(!doc().querySelector('.agenda'), 'la lista no debería verse en modo calendario');
+    afirmar(doc().querySelector('.mes__dia--clases') && doc().querySelector('.mes__dia--receso'), 'faltan las clases o el receso marcados');
+    await clic(doc().querySelector('.mes__dia--receso'), 'un día de receso');
+    await esperar(() => hallar('.mes__detalle', 'Receso de invierno'), 'el detalle del receso');
+    await clic(hallarExacto('label.segmentado__opcion', 'Lista'), 'Lista');
+    await esperar(() => doc().querySelector('.agenda'), 'la lista de nuevo');
+  });
+
   await prueba('Ayuda: el «?» muestra los pasos de la pantalla y al cerrar el foco vuelve al botón', async () => {
     await cargar(`${BASE}?ejemplo=1#/materia/fisica-2`);
     const boton = await esperar(() => doc().querySelector('.cabecera .ayuda-boton'), 'el botón de ayuda');
