@@ -972,3 +972,10 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
 .turnos-mini__abierto { outline: 2px solid var(--accion); }
 .carrera-mini { display: flex; flex-direction: column; gap: 8px; color: var(--texto); text-decoration: none; }
 .carrera-mini__cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+/* ---------- Materia por pestañas ---------- */
+
+.pestanias { position: sticky; top: 0; z-index: 5; display: flex; gap: 4px; padding: 4px; margin: 0 -4px; overflow-x: auto; background: var(--fondo); scrollbar-width: none; }
+.pestanias__item { flex: 1 1 auto; min-height: var(--toque); padding: 0 10px; border: 0; border-radius: 999px; background: var(--superficie-2); color: var(--texto); font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+.pestanias__item--activa { background: var(--activo-bg); color: var(--activo-fg); }
+.encabezado-materia > .boton { align-self: flex-start; margin-top: 4px; }

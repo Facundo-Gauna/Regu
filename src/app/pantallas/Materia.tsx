@@ -299,8 +299,20 @@ function SiguientePaso({ c, abrir, m, id }: { c: Camino; abrir: (p: Exclude<Pane
 /** Los "Te faltan: …" ya se muestran como etiquetas con enlace: no se repiten en el texto. */
 const sinFaltan = (razones: string[]) => razones.filter(t => !t.startsWith('Te faltan'));
 
+type Pestania = 'resumen' | 'notas' | 'correlativas' | 'historial';
+const PESTANIAS: { clave: Pestania; etiqueta: string }[] = [
+  { clave: 'resumen', etiqueta: 'Estado' },
+  { clave: 'notas', etiqueta: 'Notas' },
+  { clave: 'correlativas', etiqueta: 'Correlativas' },
+  { clave: 'historial', etiqueta: 'Historial' },
+];
+
 export function Materia({ m, id }: { m: Modelo; id: string }) {
   const [panel, setPanel] = useState<Panel>(null);
+  const estadoInicial = m.items.find(i => i.id === id)?.resumen.estado.estado;
+  // Cursándola, lo que más se usa son las notas: se abre ahí
+  const [pestania, setPestania] = useState<Pestania>(estadoInicial === 'cursando' ? 'notas' : 'resumen');
+  useEffect(() => setPestania(m.items.find(i => i.id === id)?.resumen.estado.estado === 'cursando' ? 'notas' : 'resumen'), [id]);
   const [evaluacionEditada, setEvaluacionEditada] = useState<Evaluacion | undefined>(undefined);
   const recienEmpezada = useRef(false);
   const item = m.items.find(i => i.id === id);
@@ -327,7 +339,7 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
     setEvaluacionEditada(undefined);
   };
   const titulos: Record<Exclude<Panel, null>, string> = {
-    cursada: 'Cargar cursada', empezar: 'Empezar a cursarla', final: 'Cargar final', aprobada: 'Marcar como aprobada', correccion: 'Corregir el estado',
+    cursada: 'Cambiar estado', empezar: 'Empezar a cursarla', final: 'Cargar final', aprobada: 'Marcar como aprobada', correccion: 'Corregir el estado',
     promocion: 'Promocioné', regularidad: 'Regularicé', libre: 'Quedé libre',
     nota: evaluacionEditada ? 'Editar nota' : 'Cargar nota', umbrales: 'Cómo se aprueba',
     estructura: 'Estructura de la cursada', poner: evaluacionEditada?.nombre ?? 'Cargar nota',
@@ -366,6 +378,7 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
           )}
         </div>
         <p class="fila__detalle">{r.estado.corregido ? 'Estado corregido a mano.' : detalleCorto(r)}</p>
+        <Boton chico onClick={() => setPanel('cursada')}><Icono nombre="editar" tam={16} /> Cambiar estado</Boton>
       </header>
 
       {periodosInvalidos(m.datos, m.plan).filter(x => x.materiaId === id).map(x => {
@@ -378,43 +391,55 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
         );
       })}
 
-      <Seccion titulo="Tu camino">
-        <div class="tarjeta camino-tarjeta">
-          <Pasos c={camino} />
-          <details class="camino__glosa">
-            <summary>¿Qué es cursar, rendir y promocionar?</summary>
-            <p>{GLOSA}</p>
-            <dl class="glosario">
-              {GLOSARIO.map(g => (
-                <div key={g.termino}>
-                  <dt>{g.termino}</dt>
-                  <dd>{g.texto}</dd>
-                </div>
-              ))}
-            </dl>
-          </details>
-        </div>
-        {anotada && estadoActual === 'no-cursada' ? (
-          <div class="tarjeta siguiente">
-            <strong>Anotada para el {nombreCuatrimestre(anotada.cuatrimestre).toLowerCase()} {anotada.ciclo}</strong>
-            <p class="fila__detalle">Va a figurar como «cursando» cuando arranque. Podés sacarla desde «Cursadas».</p>
-          </div>
-        ) : (
-          <SiguientePaso c={camino} abrir={setPanel} m={m} id={id} />
-        )}
-      </Seccion>
+      <nav class="pestanias" aria-label="Secciones de la materia">
+        {PESTANIAS.filter(t => t.clave !== 'notas' || cursadaVigente).map(t => (
+          <button key={t.clave} type="button" class={`pestanias__item${pestania === t.clave ? ' pestanias__item--activa' : ''}`} aria-pressed={pestania === t.clave} onClick={() => setPestania(t.clave)}>
+            {t.etiqueta}
+          </button>
+        ))}
+      </nav>
 
-      {/* Las condiciones solo aparecen cuando hay algo que decidir: cursarla de nuevo, o rendir el final */}
-      {(estadoActual === 'no-cursada' || estadoActual === 'recursar' || estadoActual === 'regular') && (
-        <Seccion titulo="Qué podés hacer">
-          <div class="tarjeta veredictos">
-            {estadoActual !== 'regular' && <FilaVeredicto etiqueta="Cursar" v={veredictoCursar(r)} faltan={r.cursar.faltan} m={m} />}
-            {estadoActual === 'regular' && <FilaVeredicto etiqueta="Rendir" v={veredictoRendir(r)} faltan={r.rendir.faltan} m={m} />}
-          </div>
-        </Seccion>
+      {pestania === 'resumen' && (
+        <>
+          <Seccion titulo="Tu camino">
+            <div class="tarjeta camino-tarjeta">
+              <Pasos c={camino} />
+              <details class="camino__glosa">
+                <summary>¿Qué es cursar, rendir y promocionar?</summary>
+                <p>{GLOSA}</p>
+                <dl class="glosario">
+                  {GLOSARIO.map(g => (
+                    <div key={g.termino}>
+                      <dt>{g.termino}</dt>
+                      <dd>{g.texto}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </details>
+            </div>
+            {anotada && estadoActual === 'no-cursada' ? (
+              <div class="tarjeta siguiente">
+                <strong>Anotada para el {nombreCuatrimestre(anotada.cuatrimestre).toLowerCase()} {anotada.ciclo}</strong>
+                <p class="fila__detalle">Va a figurar como «cursando» cuando arranque. Podés sacarla desde «Cursadas».</p>
+              </div>
+            ) : (
+              <SiguientePaso c={camino} abrir={setPanel} m={m} id={id} />
+            )}
+          </Seccion>
+
+          {/* Las condiciones solo aparecen cuando hay algo que decidir: cursarla de nuevo, o rendir el final */}
+          {(estadoActual === 'no-cursada' || estadoActual === 'recursar' || estadoActual === 'regular') && (
+            <Seccion titulo="Qué podés hacer">
+              <div class="tarjeta veredictos">
+                {estadoActual !== 'regular' && <FilaVeredicto etiqueta="Cursar" v={veredictoCursar(r)} faltan={r.cursar.faltan} m={m} />}
+                {estadoActual === 'regular' && <FilaVeredicto etiqueta="Rendir" v={veredictoRendir(r)} faltan={r.rendir.faltan} m={m} />}
+              </div>
+            </Seccion>
+          )}
+        </>
       )}
 
-      {cursadaVigente && (
+      {pestania === 'notas' && cursadaVigente && (
         <SeguimientoCursada
           cursada={cursadaVigente}
           regla={reglaDe(id, cursadaVigente.ciclo)}
@@ -427,72 +452,18 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
         />
       )}
 
-      <details class="plegable">
-        <summary>Cómo se calculó</summary>
-        <div class="plegable__cuerpo">
-          <h3>Estado</h3>
-          <ul class="razones">{r.estado.razones.map(t => <li key={t}>{t}</li>)}</ul>
-          <h3>Para cursar</h3>
-          <ul class="razones">
-            {sinFaltan(r.cursar.razones).map(t => <li key={t}>{t}</li>)}
-            {r.cursar.excepcion && <li>{r.cursar.excepcion}</li>}
-          </ul>
-          <h3>Para rendir</h3>
-          <ul class="razones">
-            {sinFaltan(r.rendir.razones).map(t => <li key={t}>{t}</li>)}
-            {r.rendir.excepcion && <li>{r.rendir.excepcion}</li>}
-          </ul>
-        </div>
-      </details>
-
-      <Seccion titulo="Cursadas" acciones={<Boton chico onClick={() => setPanel('cursada')}><Icono nombre="agregar" tam={16} /> Cargar</Boton>}>
-        {datos?.cursadas.length ? (
-          <ul class="lista lista--simple">
-            {datos.cursadas.map(c => (
-              <li key={c.id} class="fila-simple">
-                <div>
-                  <strong>{nombreCuatrimestre(c.cuatrimestre)} {c.ciclo}</strong>
-                  <span class="fila__detalle">{RESULTADO_CURSADA[c.resultado]}{c.fechaResultado ? ` · cierre ${fechaCorta(c.fechaResultado)}` : ''}</span>
-                </div>
-                <BotonBorrar etiqueta="Borrar cursada" onBorrar={() => actualizar(d => A.quitarCursada(d, id, c.id))} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p class="seccion__texto">Todavía no cargaste cursadas.</p>
-        )}
-      </Seccion>
-
-      <Seccion titulo="Finales" acciones={<Boton chico onClick={() => setPanel('final')}><Icono nombre="agregar" tam={16} /> Cargar</Boton>}>
-        {datos?.finales.length ? (
-          <ul class="lista lista--simple">
-            {datos.finales.map((f, i) => (
-              <li key={`${f.fecha}-${i}`} class="fila-simple">
-                <div>
-                  <strong>{fechaCorta(f.fecha)} · {RESULTADO_FINAL[f.resultado]}{f.nota != null ? ` · ${f.nota}` : ''}</strong>
-                  <span class="fila__detalle">{f.resultado === 'ausente' ? 'No cuenta como aplazo' : f.soloTeorico ? 'Solo la parte teórica' : f.resultado === 'insuficiente' ? 'Cuenta como aplazo' : ''}</span>
-                </div>
-                <BotonBorrar etiqueta="Borrar final" onBorrar={() => actualizar(d => A.quitarFinal(d, id, i))} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p class="seccion__texto">Todavía no cargaste finales.</p>
-        )}
-      </Seccion>
-
-      <details class="plegable">
-        <summary>Correlativas</summary>
-        <div class="plegable__cuerpo correlativas">
+      {pestania === 'correlativas' && (
+        <>
+        <div class="tarjeta correlativas">
           <div>
             <h3>Para cursar necesitás</h3>
-            <p class="fila__detalle">Regulares (o aprobadas):</p>
+            <p class="fila__detalle">Regular (alcanza con regularizarla):</p>
             <Enlaces m={m} ids={rel.requiere.regularizadas} />
-            <p class="fila__detalle">Aprobadas:</p>
+            <p class="fila__detalle">Aprobada (por promoción o final):</p>
             <Enlaces m={m} ids={rel.requiere.aprobadas} />
           </div>
           <div>
-            <h3>Para rendir necesitás aprobadas</h3>
+            <h3>Para rendir el final necesitás aprobadas</h3>
             {rel.requiereParaRendir === 'todas' ? <span class="fila__detalle">Todas las materias del plan, las electivas y los requisitos</span> : <Enlaces m={m} ids={rel.requiereParaRendir} />}
           </div>
           <div>
@@ -504,56 +475,114 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
           </div>
           <a class="enlace-seccion" href={enlaces.plan(id)}>Verlo en el mapa del plan <Icono nombre="der" tam={14} /></a>
         </div>
-      </details>
-
-      <details class="plegable" open={hayAcciones}>
-        <summary>Aprobación y corrección manual</summary>
-        <div class="plegable__cuerpo">
-          <Seccion titulo="Aprobación" acciones={<Boton chico onClick={() => setPanel('aprobada')}><Icono nombre="check" tam={16} /> Marcar aprobada</Boton>}>
-            {datos?.aprobacion ? (
-              <div class="fila-simple">
-                <div>
-                  <strong>
-                    {datos.aprobacion.forma === 'directa' ? 'Aprobación directa' : datos.aprobacion.forma === 'final' ? 'Final' : 'Equivalencia'}
-                    {datos.aprobacion.nota != null ? ` · ${datos.aprobacion.nota}` : ''}
-                  </strong>
-                  <span class="fila__detalle">
-                    {fechaCorta(datos.aprobacion.fecha)}
-                    {datos.aprobacion.forma === 'directa' ? (datos.aprobacion.registradaEnMesa ? ' · registrada en mesa' : ' · falta registrar en mesa') : ''}
-                  </span>
-                </div>
-                <BotonBorrar etiqueta="Quitar aprobación" onBorrar={() => actualizar(d => A.fijarAprobacion(d, id, null))} />
-              </div>
-            ) : (
-              <p class="seccion__texto">{r.estado.estado === 'aprobada' ? 'Está aprobada por el final o la cursada cargados.' : 'Sin aprobación cargada.'}</p>
-            )}
-            {datos?.aprobacion?.forma === 'directa' && datos.aprobacion.registradaEnMesa === false && (
-              <Boton chico onClick={() => actualizar(d => A.fijarAprobacion(d, id, { ...datos.aprobacion!, registradaEnMesa: true }))}>Ya la registré en una mesa</Boton>
-            )}
-          </Seccion>
-
-          <Seccion titulo="Corrección manual" acciones={<Boton chico onClick={() => setPanel('correccion')}><Icono nombre="editar" tam={16} /> {datos?.correccion ? 'Editar' : 'Corregir'}</Boton>}>
-            {datos?.correccion ? (
-              <div class="fila-simple">
-                <div>
-                  <strong>Forzado a «{datos.correccion.estado}»</strong>
-                  <span class="fila__detalle">{datos.correccion.motivo} · {fechaCorta(datos.correccion.fecha)}</span>
-                </div>
-                <BotonBorrar etiqueta="Quitar corrección" onBorrar={() => actualizar(d => A.fijarCorreccion(d, id, null))} />
-              </div>
-            ) : (
-              <p class="seccion__texto">Si la cátedra decide algo distinto, podés forzar el estado.</p>
-            )}
-          </Seccion>
-
-          {datos && (
-            <div class="zona-peligro">
-              <BotonBorrar etiqueta="Borrar todos los datos de esta materia" onBorrar={() => actualizar(d => A.borrarMateria(d, id))} />
-              <span class="fila__detalle">Borra cursadas, finales, aprobación y corrección de esta materia.</span>
+          <details class="plegable">
+            <summary>Cómo se calculó</summary>
+            <div class="plegable__cuerpo">
+              <h3>Estado</h3>
+              <ul class="razones">{r.estado.razones.map(t => <li key={t}>{t}</li>)}</ul>
+              <h3>Para cursar</h3>
+              <ul class="razones">
+                {sinFaltan(r.cursar.razones).map(t => <li key={t}>{t}</li>)}
+                {r.cursar.excepcion && <li>{r.cursar.excepcion}</li>}
+              </ul>
+              <h3>Para rendir</h3>
+              <ul class="razones">
+                {sinFaltan(r.rendir.razones).map(t => <li key={t}>{t}</li>)}
+                {r.rendir.excepcion && <li>{r.rendir.excepcion}</li>}
+              </ul>
             </div>
-          )}
-        </div>
-      </details>
+          </details>
+        </>
+      )}
+
+      {pestania === 'historial' && (
+        <>
+          <Seccion titulo="Cursadas" acciones={<Boton chico onClick={() => setPanel('cursada')}><Icono nombre="agregar" tam={16} /> Cargar</Boton>}>
+            {datos?.cursadas.length ? (
+              <ul class="lista lista--simple">
+                {datos.cursadas.map(c => (
+                  <li key={c.id} class="fila-simple">
+                    <div>
+                      <strong>{nombreCuatrimestre(c.cuatrimestre)} {c.ciclo}</strong>
+                      <span class="fila__detalle">{RESULTADO_CURSADA[c.resultado]}{c.fechaResultado ? ` · cierre ${fechaCorta(c.fechaResultado)}` : ''}</span>
+                    </div>
+                    <BotonBorrar etiqueta="Borrar cursada" onBorrar={() => actualizar(d => A.quitarCursada(d, id, c.id))} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p class="seccion__texto">Todavía no cargaste cursadas.</p>
+            )}
+          </Seccion>
+
+          <Seccion titulo="Finales" acciones={<Boton chico onClick={() => setPanel('final')}><Icono nombre="agregar" tam={16} /> Cargar</Boton>}>
+            {datos?.finales.length ? (
+              <ul class="lista lista--simple">
+                {datos.finales.map((f, i) => (
+                  <li key={`${f.fecha}-${i}`} class="fila-simple">
+                    <div>
+                      <strong>{fechaCorta(f.fecha)} · {RESULTADO_FINAL[f.resultado]}{f.nota != null ? ` · ${f.nota}` : ''}</strong>
+                      <span class="fila__detalle">{f.resultado === 'ausente' ? 'No cuenta como aplazo' : f.soloTeorico ? 'Solo la parte teórica' : f.resultado === 'insuficiente' ? 'Cuenta como aplazo' : ''}</span>
+                    </div>
+                    <BotonBorrar etiqueta="Borrar final" onBorrar={() => actualizar(d => A.quitarFinal(d, id, i))} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p class="seccion__texto">Todavía no cargaste finales.</p>
+            )}
+          </Seccion>
+
+          <details class="plegable" open={hayAcciones}>
+            <summary>Aprobación y corrección a mano</summary>
+            <div class="plegable__cuerpo">
+              <Seccion titulo="Aprobación" acciones={<Boton chico onClick={() => setPanel('aprobada')}><Icono nombre="check" tam={16} /> Marcar aprobada</Boton>}>
+                {datos?.aprobacion ? (
+                  <div class="fila-simple">
+                    <div>
+                      <strong>
+                        {datos.aprobacion.forma === 'directa' ? 'Aprobación directa' : datos.aprobacion.forma === 'final' ? 'Final' : 'Equivalencia'}
+                        {datos.aprobacion.nota != null ? ` · ${datos.aprobacion.nota}` : ''}
+                      </strong>
+                      <span class="fila__detalle">
+                        {fechaCorta(datos.aprobacion.fecha)}
+                        {datos.aprobacion.forma === 'directa' ? (datos.aprobacion.registradaEnMesa ? ' · registrada en mesa' : ' · falta registrar en mesa') : ''}
+                      </span>
+                    </div>
+                    <BotonBorrar etiqueta="Quitar aprobación" onBorrar={() => actualizar(d => A.fijarAprobacion(d, id, null))} />
+                  </div>
+                ) : (
+                  <p class="seccion__texto">{r.estado.estado === 'aprobada' ? 'Está aprobada por el final o la cursada cargados.' : 'Sin aprobación cargada.'}</p>
+                )}
+                {datos?.aprobacion?.forma === 'directa' && datos.aprobacion.registradaEnMesa === false && (
+                  <Boton chico onClick={() => actualizar(d => A.fijarAprobacion(d, id, { ...datos.aprobacion!, registradaEnMesa: true }))}>Ya la registré en una mesa</Boton>
+                )}
+              </Seccion>
+
+              <Seccion titulo="Corrección manual" acciones={<Boton chico onClick={() => setPanel('correccion')}><Icono nombre="editar" tam={16} /> {datos?.correccion ? 'Editar' : 'Corregir'}</Boton>}>
+                {datos?.correccion ? (
+                  <div class="fila-simple">
+                    <div>
+                      <strong>Forzado a «{datos.correccion.estado}»</strong>
+                      <span class="fila__detalle">{datos.correccion.motivo} · {fechaCorta(datos.correccion.fecha)}</span>
+                    </div>
+                    <BotonBorrar etiqueta="Quitar corrección" onBorrar={() => actualizar(d => A.fijarCorreccion(d, id, null))} />
+                  </div>
+                ) : (
+                  <p class="seccion__texto">Si la cátedra decide algo distinto, podés forzar el estado.</p>
+                )}
+              </Seccion>
+
+              {datos && (
+                <div class="zona-peligro">
+                  <BotonBorrar etiqueta="Borrar todos los datos de esta materia" onBorrar={() => actualizar(d => A.borrarMateria(d, id))} />
+                  <span class="fila__detalle">Borra cursadas, finales, aprobación y corrección de esta materia.</span>
+                </div>
+              )}
+            </div>
+          </details>
+        </>
+      )}
 
       <Hoja abierta={panel !== null} titulo={panel ? titulos[panel] : ''} onCerrar={cerrar}>
         {panel === 'cursada' && <FormEstado m={m} materiaId={id} onListo={o => { recienEmpezada.current = o === 'cursando'; cerrar(); }} />}
