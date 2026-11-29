@@ -22,7 +22,7 @@ Orden acordado: errores (1, 7+2, 3) → calendario (6) y recorrido (5) → dise�
 - [x] T3 S3 contraste en los 7 tonos + test AA (inline) — b374d9e
 - [x] T4 S6 calendario académico Lista / Calendario (inline) — f8a0ceb
 - [x] T5 S5 recorrido interactivo sobre la app (inline) — bf82b43
-- [ ] T6 S4 propuestas de diseño → elección del usuario → aplicar (inline)
+- [x] T6 S4 propuestas de diseño → elección del usuario → aplicar (inline) — 6c60391
 - [x] T7 S8 compartir mejorado + nombre de archivo largo (inline) — 4c0926f
 - [x] T8 S9 mensajes en la app según calendario, con tono y estilo (inline) — a1dcfbf
 
@@ -42,3 +42,6 @@ Orden acordado: errores (1, 7+2, 3) → calendario (6) y recorrido (5) → dise�
 - L12: T8 (worker) verificado: `npm run check` (220) y e2e 47 de 47. Decisiones: campos nuevos de prefs (descartados, última visita) en `store.ts` extendiendo el tipo de `almacen.ts`; la visita se registra en App y una recarga el mismo día no repite «volviste». Sin verificación visual en 7 tonos a 320 px.
 - L13: T6 propuestas listas en `design/regu-estilo/` (01-cuaderno.html, 02-marcador.html, 03-sobremesa.html, README.md). Falta la elección del usuario.
 - L14: el usuario eligió «03 · Sobremesa» (`design/regu-estilo/03-sobremesa.html`). Serif elegida: Fraunces variable (OFL), incluida en `src/app/fuentes/` (normal e itálica, latin, wght) desde `@fontsource-variable/fraunces` 5.3.0, sin agregar dependencias. DESIGN.md se actualiza: se permite una segunda familia (Fraunces) solo para titulares, fecha, frases de Inicio y cifras.
+- L15: handoff del canvas «Implement design/regu-estilo/03-sobremesa.html» recibido; es la misma implementación de T6 que ya está en curso (worker mx28fpbb-5-jmc5), no se lanza otra.
+- L16: T6 (worker) verificado: `npm run check` (228) y e2e 47 de 47. Captura revisada de Inicio en Atardecer a 390 px. Se quitó también la franja lateral de `.mensaje` (T8). Diferencias con la propuesta: sin insignias que prometan resultado, títulos de sección sin subtítulo y en peso 500.
+- L17: pendiente aparte (fuera de este pedido): el e2e falla de forma intermitente (≈3 de 10 corridas) en «Sin conexión» (`/workbox-*.js` pedido al servidor offline) y arrastra a las pruebas siguientes; no se reprodujo al repetir. Conviene aislar ese escenario.
