@@ -25,6 +25,10 @@ Orden acordado: errores (1, 7+2, 3) → calendario (6) y recorrido (5) → dise�
 - [x] T6 S4 propuestas de diseño → elección del usuario → aplicar (inline) — 6c60391
 - [x] T7 S8 compartir mejorado + nombre de archivo largo (inline) — 4c0926f
 - [x] T8 S9 mensajes en la app según calendario, con tono y estilo (inline) — a1dcfbf
+- [ ] T9 e2e: falla intermitente de «Sin conexión» y su arrastre (inline)
+- [ ] T10 verificación visual: todas las pantallas en los 7 tonos a 320 px, y arreglos (worker)
+- [ ] T11 campos de preferencias de mensajes junto a las demás preferencias en `almacen.ts` (inline)
+- [ ] T12 notificaciones con la app cerrada: opciones gratis y decisión del usuario (inline)
 
 ## Log
 
@@ -45,3 +49,4 @@ Orden acordado: errores (1, 7+2, 3) → calendario (6) y recorrido (5) → dise�
 - L15: handoff del canvas «Implement design/regu-estilo/03-sobremesa.html» recibido; es la misma implementación de T6 que ya está en curso (worker mx28fpbb-5-jmc5), no se lanza otra.
 - L16: T6 (worker) verificado: `npm run check` (228) y e2e 47 de 47. Captura revisada de Inicio en Atardecer a 390 px. Se quitó también la franja lateral de `.mensaje` (T8). Diferencias con la propuesta: sin insignias que prometan resultado, títulos de sección sin subtítulo y en peso 500.
 - L17: pendiente aparte (fuera de este pedido): el e2e falla de forma intermitente (≈3 de 10 corridas) en «Sin conexión» (`/workbox-*.js` pedido al servidor offline) y arrastra a las pruebas siguientes; no se reprodujo al repetir. Conviene aislar ese escenario.
+- L18: «Quiero que termines de verificar lo que no esta verificado y lo que quedo pendiente, si necesitas verlo puedes utilizar brave con la extension de claude.» (la extensión de Claude para Brave no está disponible como herramienta en esta sesión; se usan capturas de Brave/Firefox headless).
