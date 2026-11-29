@@ -21,9 +21,9 @@ Orden acordado: errores (1, 7+2, 3) → calendario (6) y recorrido (5) → dise�
 - [x] T2 S2 S7 validarCoherencia: correlativas a la fecha + orden de fechas, aviso con «guardar igual» (inline) — 754ff53
 - [x] T3 S3 contraste en los 7 tonos + test AA (inline) — b374d9e
 - [x] T4 S6 calendario académico Lista / Calendario (inline) — f8a0ceb
-- [ ] T5 S5 recorrido interactivo sobre la app (inline)
+- [x] T5 S5 recorrido interactivo sobre la app (inline) — bf82b43
 - [ ] T6 S4 propuestas de diseño → elección del usuario → aplicar (inline)
-- [ ] T7 S8 compartir mejorado + nombre de archivo largo (inline)
+- [x] T7 S8 compartir mejorado + nombre de archivo largo (inline) — 4c0926f
 - [ ] T8 S9 mensajes en la app según calendario, con tono y estilo (inline)
 
 ## Log
@@ -36,3 +36,4 @@ Orden acordado: errores (1, 7+2, 3) → calendario (6) y recorrido (5) → dise�
 - L6: T4 verificado: `npm run check` (205) y e2e 46 de 46. El e2e tiene fallas intermitentes por tiempo agotado (service worker, recarga) que no se repiten al correrlo de nuevo.
 - L7: diseño de T5 (decisión técnica del orquestador): reemplazar la hoja de texto de `src/app/tutorial.tsx` por un recorrido sobre la app real. Cada paso (`src/vista/tutorial.ts`) tiene `ruta` (hash), `selector` de un elemento que existe aun sin datos, `titulo` y `texto` de una línea. El recorrido navega a la ruta, espera el elemento (con tope; si no aparece, muestra la tarjeta sin resaltar), lo lleva a la vista y lo resalta con un recorte (spotlight) más una tarjeta flotante con «Anterior», «Siguiente»/«Listo» y «Saltear». No obliga a hacer nada: no hay que tocar el elemento para avanzar. Pasos: Inicio (lo de ahora), Plan (tocá una materia para marcar cómo estás; mapa), una materia (pestañas Resumen/Notas/Correlativas/Historial), Finales (grilla de turnos), Calendario (Lista/Calendario), botón «?» de ayuda. Se abre la primera vez (`prefs.tutorialVisto`) y desde Más; al terminar o saltear vuelve a Inicio. Accesible: foco en la tarjeta, Escape = saltear, `aria-live`. Se ve bien en los 7 tonos y a 320 px.
 - L8: diseño de T7 (decisión técnica del orquestador, sin Google ni servidor): nombre de archivo indicativo y largo, igual para descargar y compartir: `regu-respaldo_<planId>_ingreso-<anioIngreso>_<YYYY-MM-DD>_<HHmm>.json` (función pura testeada). «Compartir» manda el archivo con Web Share (`navigator.canShare({ files })`) para que la persona elija Drive, WhatsApp o mail; sin soporte, cae a descargar con un aviso claro. Una línea de ayuda en Ajustes: «Guardalo en tu Drive o mandátelo por WhatsApp: si cambiás de celu, lo cargás desde la bienvenida». Al guardar o compartir se registra la fecha del último respaldo como ya se hace hoy.
+- L9: T5 (worker) y T7 verificados: `npm run check` (209) y e2e 46 de 46 (una corrida previa 39/46 con falla intermitente de «Sin conexión» y arrastre; no se repitió). T5 sin verificación visual en 7 tonos a 320 px.
