@@ -218,3 +218,15 @@ test('borrar todo: se borra también del almacenamiento', async () => {
   assert.equal(t.obtenerEstado().datos, null);
   assert.equal((await recargar()).obtenerEstado().datos, null);
 });
+
+test('borrar todo con un cambio en curso no resucita los datos', async () => {
+  const s = await recargar();
+  s.crearPerfil(plan.id, calendario.id, 2026);
+  s.actualizar(d => A.fijarAnioIngreso(d, 2050)); // en curso al pedir borrar
+  const borrado = s.borrarTodo();
+  s.actualizar(d => A.fijarAnioIngreso(d, 2051)); // mientras borrarTodo espera la cola
+  await borrado;
+  await s.esperarGuardado();
+  assert.equal(s.obtenerEstado().datos, null);
+  assert.equal((await recargar()).obtenerEstado().datos, null);
+});
