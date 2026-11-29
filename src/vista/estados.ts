@@ -31,7 +31,8 @@ export function presentarMateria(m: Pick<ResumenMateria, 'estado' | 'cursar'>): 
   const e = m.estado;
   switch (e.estado) {
     case 'aprobada':
-      if (e.pendienteRegistrarMesa) return { clave: 'aprobada-pendiente', etiqueta: 'Aprobada · sin registrar', icono: 'check-pendiente', tono: 'aprobada' };
+      // La nota se muestra siempre que esté: «sin registrar» parecía decir que faltaba cargarla
+      if (e.pendienteRegistrarMesa) return { clave: 'aprobada-pendiente', etiqueta: e.nota != null ? `Aprobada · ${e.nota}` : 'Aprobada', icono: 'check-pendiente', tono: 'aprobada' };
       return { clave: 'aprobada', etiqueta: e.nota != null ? `Aprobada · ${e.nota}` : 'Aprobada', icono: 'check', tono: 'aprobada' };
     case 'regular':
       if (e.promocionPractica) return { clave: 'regular-practica', etiqueta: 'Regular · final teórico', icono: 'mitad', tono: 'regular' };
@@ -52,10 +53,10 @@ export function detalleCorto(m: ResumenMateria): string {
   const e = m.estado;
   switch (e.estado) {
     case 'aprobada': {
-      if (e.pendienteRegistrarMesa) return 'Aprobación directa: inscribite a una mesa para que quede en el acta';
+      if (e.pendienteRegistrarMesa) return `Promoción${e.nota != null ? ` con ${e.nota}` : ''}: falta pasarla al acta en una mesa`;
       const cuando = e.fechaAprobacion ? ` · ${fechaCorta(e.fechaAprobacion)}` : '';
       if (e.corregido) return 'Estado corregido a mano';
-      return e.forma === 'directa' ? `Aprobación directa${cuando}` : e.forma === 'equivalencia' ? `Equivalencia${cuando}` : `Final${cuando}`;
+      return e.forma === 'directa' ? `Promoción${cuando}` : e.forma === 'equivalencia' ? `Equivalencia${cuando}` : `Final${cuando}`;
     }
     case 'regular': {
       const partes = [`${e.aplazos} de 4 aplazos`];

@@ -150,6 +150,7 @@ function leerCursada(l: Lector, x: unknown, ruta: string): Cursada | undefined {
   const cuatrimestre = l.opcion(o, 'cuatrimestre', ruta, CUATRIMESTRES);
   const resultado = l.opcion(o, 'resultado', ruta, RESULTADOS_CURSADA);
   const fechaResultado = l.fecha(o, 'fechaResultado', ruta, true);
+  const enEspera = l.fecha(o, 'enEspera', ruta, true);
   const evaluaciones = l.lista(o, 'evaluaciones', ruta).map((e, i) => leerEvaluacion(l, e, `${ruta}.evaluaciones[${i}]`)).filter((e): e is Evaluacion => !!e);
   let umbrales: Umbrales | undefined;
   if (o['umbrales'] != null) {
@@ -173,6 +174,7 @@ function leerCursada(l: Lector, x: unknown, ruta: string): Cursada | undefined {
     ...(umbrales ? { umbrales } : {}),
     ...(estructura ? { estructura } : {}),
     ...(criterio ? { criterio } : {}),
+    ...(enEspera && resultado === 'cursando' ? { enEspera } : {}),
   };
 }
 

@@ -105,7 +105,7 @@ export function calcularEstado(id: Id, datos: DatosMateriaUsuario | undefined, f
         fechaAprobacion: fechaAD,
         pendienteRegistrarMesa: true,
         cursadaVigente: ultima,
-        razones: ['Aprobación directa (falta cargar la nota y registrarla en mesa)'],
+        razones: ['Promoción (sin nota cargada; falta pasarla al acta en una mesa)'],
       };
     }
 

@@ -43,6 +43,8 @@ export interface CursadaPorCerrar {
   ciclo: number;
   cuatrimestre: Cursada['cuatrimestre'];
   fin: Fecha;
+  /** La persona dijo «todavía no sé»: se muestra más chico y no se le insiste. */
+  enEspera: boolean;
 }
 
 /** Cursadas marcadas como "cursando" cuyo cuatrimestre ya terminó: hay que preguntar cómo salió. */
@@ -51,8 +53,10 @@ export function cursadasPorCerrar(datos: DatosUsuario, cal: ConsultaCalendario, 
   for (const m of datos.materias) {
     const ultima = m.cursadas.at(-1);
     if (!ultima || ultima.resultado !== 'cursando') continue;
+    // Ya aprobada (por ejemplo, marcada desde el mapa): no hay nada que preguntar
+    if (m.aprobacion || m.finales.some(f => f.resultado === 'aprobado') || m.correccion) continue;
     const fin = finDeCursada(cal, ultima.ciclo, ultima.cuatrimestre);
-    if (fin && fin.fecha <= hoy) out.push({ materiaId: m.materiaId, cursadaId: ultima.id, ciclo: ultima.ciclo, cuatrimestre: ultima.cuatrimestre, fin: fin.fecha });
+    if (fin && fin.fecha <= hoy) out.push({ materiaId: m.materiaId, cursadaId: ultima.id, ciclo: ultima.ciclo, cuatrimestre: ultima.cuatrimestre, fin: fin.fecha, enEspera: !!ultima.enEspera });
   }
   return out.sort((a, b) => a.fin.localeCompare(b.fin));
 }

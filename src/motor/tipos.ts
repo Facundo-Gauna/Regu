@@ -227,6 +227,8 @@ export interface Cursada {
   umbrales?: Umbrales;
   /** Lo que se pide para promocionar y regularizar. Pesa más que la regla transcripta. */
   criterio?: CriterioAprobacion;
+  /** Terminó pero el resultado todavía está en duda: fecha en que lo dijo. No cambia el estado (sigue «cursando»). */
+  enEspera?: Fecha;
 }
 
 export interface IntentoFinal {

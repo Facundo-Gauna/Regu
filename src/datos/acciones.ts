@@ -206,6 +206,76 @@ export function declararResultado(datos: DatosUsuario, materiaId: Id, r: Resulta
   return nuevo;
 }
 
+/** «Todavía no sé cómo me fue»: la cursada sigue en curso, pero no se vuelve a preguntar arriba de todo. null la saca de la espera. */
+export function marcarEnEspera(datos: DatosUsuario, materiaId: Id, cursadaId: string, fecha: string | null): DatosUsuario {
+  return editarCursada(datos, materiaId, cursadaId, c => {
+    if (c.resultado !== 'cursando') return;
+    if (fecha) c.enEspera = fecha;
+    else delete c.enEspera;
+  });
+}
+
+// ---------- Los cuatro estados ----------
+
+type Periodo = { ciclo: number; cuatrimestre: Cursada['cuatrimestre'] };
+
+/**
+ * Lo que la persona elige para una materia: cuatro opciones. Regular y libre implican que la cursó; aprobada pregunta
+ * cómo (promoción o final). El modelo guardado no cambia: se traduce a cursadas, finales y aprobación.
+ */
+export type EstadoElegido =
+  | ({ estado: 'cursando' } & Periodo)
+  | ({ estado: 'regular' | 'libre'; /** Cierre de la cursada. */ fecha: string } & Periodo)
+  | ({
+      estado: 'aprobada';
+      forma: 'directa' | 'final' | 'equivalencia';
+      nota: number | null;
+      /** Fecha de la promoción, del final o de la equivalencia. */
+      fecha: string;
+      /** Promoción que todavía hay que pasar al acta inscribiéndose a una mesa. */
+      faltaActa?: boolean;
+      /** Cierre de la cursada regular, si se aprobó por final y no había cursada cargada. */
+      cierre?: string;
+    } & Partial<Periodo>);
+
+/**
+ * Fija el estado de una materia con una de las cuatro opciones. Reemplaza lo que lo contradiga (una aprobación vieja,
+ * un final aprobado) y cierra la cursada que estaba en curso, conservando sus notas.
+ */
+export function fijarEstado(datos: DatosUsuario, materiaId: Id, e: EstadoElegido): DatosUsuario {
+  // Lo que haría que el estado calculado no sea el elegido
+  let d = editarMateria(datos, materiaId, m => {
+    delete m.aprobacion;
+    m.finales = m.finales.filter(f => f.resultado !== 'aprobado');
+  });
+  const abierta = d.materias.find(m => m.materiaId === materiaId)?.cursadas.findLast(c => c.resultado === 'cursando');
+  const cerrar = (resultado: Cursada['resultado'], fecha: string, periodo?: Partial<Periodo>) => {
+    const p = abierta ?? (periodo?.ciclo !== undefined && periodo.cuatrimestre ? { ciclo: periodo.ciclo, cuatrimestre: periodo.cuatrimestre } : null);
+    if (p) d = agregarCursada(d, materiaId, { ciclo: p.ciclo, cuatrimestre: p.cuatrimestre, resultado, fechaResultado: fecha });
+  };
+
+  switch (e.estado) {
+    case 'cursando':
+      return agregarCursada(d, materiaId, { ciclo: e.ciclo, cuatrimestre: e.cuatrimestre, resultado: 'cursando' });
+    case 'regular':
+    case 'libre':
+      cerrar(e.estado, e.fecha, e);
+      return d;
+    case 'aprobada':
+      if (e.forma === 'directa') {
+        cerrar('aprobada-directa', e.fecha, e);
+        return fijarAprobacion(d, materiaId, { forma: 'directa', nota: e.nota, fecha: e.fecha, registradaEnMesa: !e.faltaActa });
+      }
+      if (e.forma === 'final') {
+        cerrar('regular', e.cierre && e.cierre <= e.fecha ? e.cierre : e.fecha, e);
+        return agregarFinal(d, materiaId, { fecha: e.fecha, resultado: 'aprobado', ...(e.nota != null ? { nota: e.nota } : {}) });
+      }
+      // Equivalencia: una cursada abierta sin datos ya no tiene sentido
+      if (abierta && sinDatos(abierta)) d = quitarCursada(d, materiaId, abierta.id);
+      return fijarAprobacion(d, materiaId, { forma: 'equivalencia', nota: e.nota, fecha: e.fecha });
+  }
+}
+
 // ---------- Notas de la cursada ----------
 
 function editarCursada(datos: DatosUsuario, materiaId: Id, cursadaId: string, cambio: (c: Cursada) => void): DatosUsuario {
