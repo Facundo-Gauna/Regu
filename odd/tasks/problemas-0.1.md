@@ -17,8 +17,8 @@ Orden acordado: errores (1, 7+2, 3) → calendario (6) y recorrido (5) → dise�
 
 ## Tasks
 
-- [ ] T1 S1 el año tipeado no se pisa con el sugerido (inline)
-- [ ] T2 S2 S7 validarCoherencia: correlativas a la fecha + orden de fechas, aviso con «guardar igual» (inline)
+- [x] T1 S1 el año tipeado no se pisa con el sugerido (inline) — a7bcfde
+- [x] T2 S2 S7 validarCoherencia: correlativas a la fecha + orden de fechas, aviso con «guardar igual» (inline) — 754ff53
 - [ ] T3 S3 contraste en los 7 tonos + test AA (inline)
 - [ ] T4 S6 calendario académico Lista / Calendario (inline)
 - [ ] T5 S5 recorrido interactivo sobre la app (inline)
@@ -31,3 +31,4 @@ Orden acordado: errores (1, 7+2, 3) → calendario (6) y recorrido (5) → dise�
 - L1: «Quiero que analices los problemas dentro de la carpeta cambios, estos son problemas o cosas a mejorar sin aun cambiar de version del proyecto. Analizalo y dime de forma concisa que cambios harias.»
 - L2: «Me sirve el orden, en las correlativas que el bloqueo sea con aviso y luego alcanza por ahora mejorar el boton de compartir.»
 - L3: causa de S1: `src/app/formularios.tsx:56` reemplaza el año tipeado igual a `resumen.ciclo` por `periodoSugerido` (ciclo+1 si el período ya cerró; hoy 2026-11-29).
+- L4: T1+T2 verificados: `npm run check` (197 tests) y `npm run e2e` (45 de 45).
