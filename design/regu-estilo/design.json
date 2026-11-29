@@ -1,0 +1,10 @@
+{
+  "title": "Regu · más estilo en Inicio y en la app",
+  "brief": "Tres direcciones visuales para Inicio (fecha, Lo próximo, Tu cursada, Para rendir, Tu carrera), con encabezado, navegación y una fila de lista con insignia, a 390 px en un tono claro y uno oscuro; textos más estéticos sin perder el tono cálido y sereno ni el contraste AA",
+  "feature": "odd/tasks/problemas-0.1.md",
+  "artboards": [
+    { "file": "01-cuaderno.html", "title": "Cuaderno (Claro y Oscuro)", "tradeoff": "Cambio chico y seguro, solo tipografía y espacios; menos llamativo que las otras dos", "width": 920, "height": 2300 },
+    { "file": "02-marcador.html", "title": "Marcador (UTN y Océano)", "tradeoff": "Mucha personalidad y cifras de tablero; más denso y más ruidoso, y cambia el color del botón principal dentro del cromo", "width": 920, "height": 2200 },
+    { "file": "03-sobremesa.html", "title": "Sobremesa (Atardecer y Violeta)", "tradeoff": "La más cálida y con más carácter; rompe la regla de una sola familia y obliga a incluir una fuente serif", "width": 920, "height": 2200 }
+  ]
+}
