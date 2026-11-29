@@ -82,6 +82,16 @@ export function Inicio({ m }: { m: Modelo }) {
         )}
       </Seccion>
 
+      {v.proximo && v.paraCursar.length > 0 && (
+        <Seccion titulo={`Para cursar en el ${v.proximo.cuatrimestre} ${v.proximo.ciclo}`} acciones={<a class="enlace-seccion" href={enlaces.materias('habilitadas')}>{v.paraCursar.length} habilitadas <Icono nombre="der" tam={14} /></a>}>
+          <p class="seccion__texto">
+            {v.proximo.ventana
+              ? `Inscripción${v.proximo.ventana.estimada ? ' (estimada)' : ''}: ${rango(v.proximo.ventana.desde, v.proximo.ventana.hasta)}.`
+              : 'Todavía no hay fechas de inscripción.'}
+          </p>
+        </Seccion>
+      )}
+
       {v.riesgos.length > 0 && (
         <Seccion titulo="Atención">
           <ul class="lista">

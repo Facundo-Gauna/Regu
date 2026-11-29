@@ -53,6 +53,8 @@ export interface EntradaEstado {
   /** Texto tal cual lo escribió (puede estar vacío). */
   nota?: string;
   faltaActa?: boolean;
+  /** Regular con la práctica promocionada. */
+  practica?: boolean;
   /** Hay una cursada en curso: se cierra esa y no hace falta el año. */
   hayAbierta?: boolean;
 }
@@ -78,7 +80,7 @@ export function armarEstado(cal: ConsultaCalendario, hoy: Fecha, e: EntradaEstad
       return { estado: { estado: 'cursando', ciclo: ciclo!, cuatrimestre: e.cuatrimestre } };
     case 'regular':
     case 'libre':
-      return { estado: { estado: e.opcion, ciclo: ciclo ?? 0, cuatrimestre: e.cuatrimestre, fecha: cierre() } };
+      return { estado: { estado: e.opcion, ciclo: ciclo ?? 0, cuatrimestre: e.cuatrimestre, fecha: cierre(), ...(e.opcion === 'regular' && e.practica ? { practica: true } : {}) } };
     case 'aprobada': {
       const nota = leerNota(e.nota);
       if (nota === 'mal') return { error: 'La nota de una materia aprobada va de 6 a 10' };

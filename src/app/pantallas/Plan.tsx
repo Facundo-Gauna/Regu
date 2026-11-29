@@ -99,7 +99,9 @@ export function Plan({ m, inicial }: { m: Modelo; inicial?: string }) {
     const ultima = niveles[niveles.length - 1]?.getBoundingClientRect();
     if (!primera || !ultima) return;
     const natural = (ultima.right - primera.left) / (escalaRef.current || 1);
-    const visible = caja.clientWidth - 8;
+    // Ancho útil del marco: sin su relleno y con un margen para que no aparezca la barra de desplazamiento
+    const estilo = getComputedStyle(caja);
+    const visible = caja.clientWidth - parseFloat(estilo.paddingLeft) - parseFloat(estilo.paddingRight) - 4;
     setEscala(escalaAjustada(visible, natural));
   };
   const cambiarEscala = (delta: number) => setEscala(e => limitarEscala(e + delta));

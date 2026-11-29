@@ -4,6 +4,7 @@ import { useState } from 'preact/hooks';
 import type { Cursada, EstadoForzado, Evaluacion, ParteCursada, TipoEvaluacion } from '../motor/index.ts';
 import * as A from '../datos/acciones.ts';
 import { fechaDeCierre, periodoSugerido } from '../vista/cierres.ts';
+import { admitePracticaPromocionada } from '../vista/resultados.ts';
 import { armarEstado, AYUDA_ESTADO, cierreDe, OPCIONES_ESTADO, type FormaElegida, type OpcionEstado } from '../vista/eleccion.ts';
 import { detalleCorto, presentarMateria } from '../vista/estados.ts';
 import { fechaCorta } from '../vista/formato.ts';
@@ -47,6 +48,7 @@ export function FormEstado({ m, materiaId, inicial, onListo }: { m: Modelo; mate
   const [cambiarFecha, setCambiarFecha] = useState(false);
   const [nota, setNota] = useState('');
   const [faltaActa, setFaltaActa] = useState(false);
+  const [practica, setPractica] = useState(item?.resumen.estado.promocionPractica ?? false);
   const [error, setError] = useState('');
 
   // Cursando arranca en el período que corresponde; lo demás, en la cursada abierta si hay una
@@ -62,8 +64,8 @@ export function FormEstado({ m, materiaId, inicial, onListo }: { m: Modelo; mate
   const guardar = (e: Event) => {
     e.preventDefault();
     const r = armarEstado(m.cal, m.hoy, {
-      opcion, forma, ciclo: cicloNum, cuatrimestre: cuatri, nota, faltaActa, hayAbierta: usaAbierta,
-      ...(esFinal || esEquivalencia ? { fecha: fecha || (esEquivalencia ? m.hoy : '') } : cambiarFecha || !deducido ? { fecha } : {}),
+      opcion, forma, ciclo: cicloNum, cuatrimestre: cuatri, nota, faltaActa, practica, hayAbierta: usaAbierta,
+      ...(esFinal || esEquivalencia ? { fecha: fecha || m.hoy } : cambiarFecha || !deducido ? { fecha } : {}),
     });
     if ('error' in r) return setError(r.error);
     actualizar(d => A.fijarEstado(d, materiaId, r.estado));
@@ -97,6 +99,15 @@ export function FormEstado({ m, materiaId, inicial, onListo }: { m: Modelo; mate
               opciones={[{ valor: '1C', etiqueta: '1.er cuat.' }, { valor: '2C', etiqueta: '2.º cuat.' }, { valor: 'anual', etiqueta: 'Anual' }]} />
           )}
         </div>
+      )}
+      {opcion === 'cursando' && !usaAbierta && cicloNum !== null && cicloNum > m.resumen.ciclo && (
+        <Aviso tipo="info">Se anota para el {NOMBRE_PERIODO[cuatri] === 'anual' ? 'cursado anual' : NOMBRE_PERIODO[cuatri]} {cicloNum}. Va a figurar como «cursando» cuando empiece.</Aviso>
+      )}
+      {opcion === 'regular' && admitePracticaPromocionada(materiaId) && (
+        <label class="casilla">
+          <input type="checkbox" checked={practica} onChange={e => setPractica(e.currentTarget.checked)} />
+          <span>Con la práctica promocionada (el final es solo teórico)</span>
+        </label>
       )}
       {(esFinal || esEquivalencia) && (
         <Campo etiqueta={esFinal ? 'Fecha del final' : 'Fecha'}>

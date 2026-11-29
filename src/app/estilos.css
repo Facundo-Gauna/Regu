@@ -572,13 +572,13 @@ details[open] > summary { margin-bottom: 4px; }
 /* Una sola tira horizontal en todos los tamaños: así los conectores funcionan igual en el celular y en la PC */
 .mapa-marco { overflow-x: auto; margin: 0 -16px; padding: 4px 16px 14px; scrollbar-width: thin; }
 .mapa { position: relative; display: flex; gap: 32px; width: max-content; min-width: 100%; align-items: flex-start; }
-.mapa__nivel { position: relative; z-index: 1; flex: 0 0 158px; }
+.mapa__nivel { position: relative; z-index: 1; flex: 0 0 158px; width: 158px; }
 .mapa__titulo { font-size: 0.95rem; font-weight: 800; padding: 0 0 8px; margin-bottom: 10px; border-bottom: 1px solid var(--borde-campo); }
 .mapa__lista { display: flex; flex-direction: column; gap: 10px; }
 @media (min-width: 900px) {
   .mapa-marco { margin: 0; padding-inline: 0; }
   .mapa { width: auto; gap: 24px; }
-  .mapa__nivel { flex: 1 1 0; min-width: 136px; }
+  .mapa__nivel { flex: 1 1 0; width: auto; min-width: 136px; }
 }
 
 /* Los caminos van detrás de las tarjetas: solo se ven en los espacios entre ellas */
@@ -946,7 +946,7 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
 .chip-materia__relacion--aprobada { color: var(--aprobada-fg); }
 /* Compacto: para ver el mapa entero, solo el nombre (más grande) y el ícono del estado */
 .mapa--compacto { gap: 14px; }
-.mapa--compacto .mapa__nivel { flex: 0 0 120px; min-width: 0; }
+.mapa--compacto .mapa__nivel { flex: 0 0 120px; width: 120px; min-width: 0; }
 .mapa--compacto .chip-materia { min-height: 64px; }
 .mapa--compacto .chip-materia__nombre { font-size: 1rem; overflow-wrap: break-word; hyphens: auto; }
 .mapa--compacto .chip-materia__falta { display: none; }
@@ -969,7 +969,7 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
 .notas-mini strong { font-size: 0.95rem; }
 .turnos-mini { display: flex; flex-direction: column; gap: 6px; }
 .turnos-mini li { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: var(--radio-chico); background: var(--superficie-2); }
-.turnos-mini__abierto { outline: 2px solid var(--accion); }
+.turnos-mini__abierto { outline: 2px solid var(--habilitada-fuerte); }
 .carrera-mini { display: flex; flex-direction: column; gap: 8px; color: var(--texto); text-decoration: none; }
 .carrera-mini__cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 

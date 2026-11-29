@@ -98,3 +98,9 @@ test('fechas deducidas: el cierre sale del calendario, la anual cierra con el 2.
   const p = armarEstado(cal, hoy, { opcion: 'aprobada', forma: 'directa', ciclo: 2026, cuatrimestre: '1C', nota: '' });
   assert.deepEqual(p, { estado: { estado: 'aprobada', forma: 'directa', nota: null, fecha: '2026-07-03', ciclo: 2026, cuatrimestre: '1C' } });
 });
+
+test('cuatro estados: regular con la práctica promocionada deja el final solo teórico', () => {
+  const d = A.fijarEstado(usuario([]), 'fisica-2', { estado: 'regular', ciclo: 2026, cuatrimestre: '2C', fecha: '2026-11-27', practica: true });
+  const e = resumen(d, '2026-12-01', 'fisica-2').estado;
+  assert.deepEqual([e.estado, e.promocionPractica], ['regular', true]);
+});

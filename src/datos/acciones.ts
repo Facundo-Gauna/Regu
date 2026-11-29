@@ -226,7 +226,7 @@ type Periodo = { ciclo: number; cuatrimestre: Cursada['cuatrimestre'] };
  */
 export type EstadoElegido =
   | ({ estado: 'cursando' } & Periodo)
-  | ({ estado: 'regular' | 'libre'; /** Cierre de la cursada. */ fecha: string } & Periodo)
+  | ({ estado: 'regular' | 'libre'; /** Cierre de la cursada. */ fecha: string; /** Regular con la práctica promocionada (final solo teórico). */ practica?: boolean } & Periodo)
   | ({
       estado: 'aprobada';
       forma: 'directa' | 'final' | 'equivalencia';
@@ -260,7 +260,7 @@ export function fijarEstado(datos: DatosUsuario, materiaId: Id, e: EstadoElegido
       return agregarCursada(d, materiaId, { ciclo: e.ciclo, cuatrimestre: e.cuatrimestre, resultado: 'cursando' });
     case 'regular':
     case 'libre':
-      cerrar(e.estado, e.fecha, e);
+      cerrar(e.estado === 'regular' && e.practica ? 'promocion-practica' : e.estado, e.fecha, e);
       return d;
     case 'aprobada':
       if (e.forma === 'directa') {
