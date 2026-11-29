@@ -38,8 +38,9 @@ export const AYUDAS: Record<Ruta['nombre'], Ayuda | null> = {
     titulo: 'Cómo usar el Plan',
     pasos: [
       { titulo: 'Ver correlativas', texto: 'Tocá una materia: las líneas llenas son lo que necesita y las punteadas lo que desbloquea.' },
-      { titulo: 'Cargar lo que ya hiciste', texto: 'Con la materia elegida, tocá «Editar estado».' },
-      { titulo: 'Moverte por los años', texto: 'Deslizá hacia los costados.' },
+      { titulo: 'Regular o aprobada', texto: 'Cada correlativa dice si te la piden regular o aprobada (por promoción o final, es lo mismo). Las líneas verdes piden aprobada.' },
+      { titulo: 'Cargar lo que ya hiciste', texto: 'Con la materia elegida, tocá «Editar estado» y elegí: cursando, regular, libre o aprobada.' },
+      { titulo: 'Ver el mapa entero', texto: 'Tocá «Ver completo», usá − y +, o pellizcá con dos dedos. Deslizá para moverte por los años.' },
     ],
   },
   finales: {

@@ -933,3 +933,24 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
 .ayuda-chica { font-size: 0.85rem; color: var(--texto-suave); }
 .ayuda-chica > summary { cursor: pointer; color: var(--enlace); font-weight: 600; width: fit-content; }
 .ayuda-chica > p { margin: 0.35rem 0 0; }
+
+/* ---------- Zoom del mapa y correlativas regular / aprobada ---------- */
+
+.titulo-con-ayuda { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.zoom { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.zoom .boton--secundario { width: var(--toque); padding: 0; font-size: 1.2rem; }
+.zoom__valor { min-width: 3.5em; text-align: center; font-size: 0.8rem; font-weight: 700; color: var(--texto-suave); }
+/* El pellizco con dos dedos lo maneja el mapa: el desplazamiento con un dedo sigue siendo del navegador */
+.mapa-marco { touch-action: pan-x pan-y; }
+.conector--aprobada { stroke: var(--aprobada-fuerte); }
+.chip-materia__relacion--aprobada { color: var(--aprobada-fg); }
+/* Compacto: para ver el mapa entero, solo el nombre (más grande) y el ícono del estado */
+.mapa--compacto { gap: 14px; }
+.mapa--compacto .mapa__nivel { flex: 0 0 120px; min-width: 0; }
+.mapa--compacto .chip-materia { min-height: 64px; }
+.mapa--compacto .chip-materia__nombre { font-size: 1rem; overflow-wrap: break-word; hyphens: auto; }
+.mapa--compacto .chip-materia__falta { display: none; }
+.mapa--compacto .chip-materia__estado { font-size: 0; gap: 0; }
+.mapa--compacto .chip-materia__estado .icono { width: 20px; height: 20px; }
+.mapa--compacto .chip-materia__relacion { font-size: 0.85rem; }
+@media (min-width: 900px) { .mapa--compacto { width: max-content; } }

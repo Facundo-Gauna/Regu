@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { columnasPlan, relacionadas, relaciones } from '../../vista/mapa.ts';
+import { columnasPlan, escalaAjustada, exigencia, limitarEscala, PASO_ESCALA, relacionadas, relaciones, textoExigencia } from '../../vista/mapa.ts';
 import { repartirAnclas, trazar, type Caja } from '../../vista/conectores.ts';
 import { detalleCorto } from '../../vista/estados.ts';
 import type { ItemLista } from '../../vista/materias.ts';
@@ -13,8 +13,13 @@ const NOMBRE_NIVEL = ['', '1.er año', '2.º año', '3.er año', '4.º año', '5
 interface Conector {
   clave: string;
   tipo: 'requisito' | 'desbloquea';
+  /** Se pide aprobada (promoción o final), no alcanza con regular. */
+  aprobada: boolean;
   d: string;
 }
+
+/** Debajo de esta escala las tarjetas muestran solo el nombre, más grande, para que se lea el mapa entero. */
+const ESCALA_COMPACTA = 0.75;
 
 /** Lo que le falta a una materia bloqueada, en una línea corta para la tarjeta. */
 function faltaCorta(i: ItemLista): string | null {
@@ -29,7 +34,11 @@ export function Plan({ m, inicial }: { m: Modelo; inicial?: string }) {
   const [seleccion, setSeleccion] = useState<string | null>(inicial ?? null);
   const [editando, setEditando] = useState<string | null>(null);
   const [conectores, setConectores] = useState<Conector[]>([]);
+  const [escala, setEscala] = useState(1);
   const mapa = useRef<HTMLDivElement>(null);
+  const marco = useRef<HTMLDivElement>(null);
+  const escalaRef = useRef(escala);
+  escalaRef.current = escala;
   const tarjetas = useRef(new Map<string, HTMLButtonElement>());
 
   // Un enlace con ?sel=<id> deja esa materia seleccionada
@@ -48,9 +57,11 @@ export function Plan({ m, inicial }: { m: Modelo; inicial?: string }) {
     const origen = seleccion ? tarjetas.current.get(seleccion) : undefined;
     if (!cont || !relac || !origen) return setConectores([]);
     const base = cont.getBoundingClientRect();
+    // Con zoom, lo medido está escalado y el SVG dibuja sin escalar
+    const k = escalaRef.current || 1;
     const caja = (el: Element): Caja => {
       const r = el.getBoundingClientRect();
-      return { izq: r.left - base.left, der: r.right - base.left, arriba: r.top - base.top, abajo: r.bottom - base.top };
+      return { izq: (r.left - base.left) / k, der: (r.right - base.left) / k, arriba: (r.top - base.top) / k, abajo: (r.bottom - base.top) / k };
     };
     const centro = caja(origen);
     const otros = [...relac]
@@ -64,15 +75,68 @@ export function Plan({ m, inicial }: { m: Modelo; inicial?: string }) {
       const anclas = repartirAnclas(centro, grupo.map(x => (x.caja.arriba + x.caja.abajo) / 2));
       grupo.forEach((x, k) => {
         const d = tipo === 'requisito' ? trazar(x.caja, centro, { y2: anclas[k] }) : trazar(centro, x.caja, { y1: anclas[k] });
-        nuevos.push({ clave: `${tipo}-${x.id}`, tipo, d });
+        const e = tipo === 'requisito' ? exigencia(m.plan, seleccion!, x.id) : exigencia(m.plan, x.id, seleccion!);
+        nuevos.push({ clave: `${tipo}-${x.id}`, tipo, aprobada: e.cursar !== 'regular', d });
       });
     }
     setConectores(nuevos);
-  }, [seleccion, relac]);
+  }, [seleccion, relac, m.plan]);
 
   useLayoutEffect(() => {
     medir();
-  }, [medir, columnas]);
+  }, [medir, columnas, escala]);
+
+  /** Ver el mapa entero a lo ancho: mide el ancho sin zoom y ajusta, con los topes de siempre. */
+  const verCompleto = () => {
+    const cont = mapa.current;
+    const caja = marco.current;
+    if (!cont || !caja) return;
+    // Se mide en modo compacto, que es el que se usa para verlo entero
+    cont.classList.add('mapa--compacto');
+    // Se mide de la primera a la última columna (el SVG de las líneas no cuenta)
+    const niveles = cont.querySelectorAll('.mapa__nivel');
+    const primera = niveles[0]?.getBoundingClientRect();
+    const ultima = niveles[niveles.length - 1]?.getBoundingClientRect();
+    if (!primera || !ultima) return;
+    const natural = (ultima.right - primera.left) / (escalaRef.current || 1);
+    const visible = caja.clientWidth - 8;
+    setEscala(escalaAjustada(visible, natural));
+  };
+  const cambiarEscala = (delta: number) => setEscala(e => limitarEscala(e + delta));
+
+  // Pellizco con dos dedos y Ctrl + rueda: zoom con topes, sin agrandar toda la página
+  useEffect(() => {
+    const caja = marco.current;
+    if (!caja) return;
+    let inicio: { distancia: number; escala: number } | null = null;
+    const distancia = (t: TouchList) => Math.hypot(t[0]!.clientX - t[1]!.clientX, t[0]!.clientY - t[1]!.clientY);
+    const empieza = (e: TouchEvent) => {
+      if (e.touches.length === 2) inicio = { distancia: distancia(e.touches), escala: escalaRef.current };
+    };
+    const mueve = (e: TouchEvent) => {
+      if (!inicio || e.touches.length !== 2) return;
+      e.preventDefault();
+      setEscala(limitarEscala(inicio.escala * (distancia(e.touches) / inicio.distancia)));
+    };
+    const termina = (e: TouchEvent) => {
+      if (e.touches.length < 2) inicio = null;
+    };
+    const rueda = (e: WheelEvent) => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      setEscala(x => limitarEscala(x - Math.sign(e.deltaY) * 0.1));
+    };
+    caja.addEventListener('touchstart', empieza, { passive: true });
+    caja.addEventListener('touchmove', mueve, { passive: false });
+    caja.addEventListener('touchend', termina);
+    caja.addEventListener('wheel', rueda, { passive: false });
+    return () => {
+      caja.removeEventListener('touchstart', empieza);
+      caja.removeEventListener('touchmove', mueve);
+      caja.removeEventListener('touchend', termina);
+      caja.removeEventListener('wheel', rueda);
+    };
+  }, []);
 
   // Si cambia el tamaño (girar el celular, cargar la tipografía), los caminos se recalculan
   useEffect(() => {
@@ -102,12 +166,10 @@ export function Plan({ m, inicial }: { m: Modelo; inicial?: string }) {
   return (
     <div class="pagina pagina--ancha">
       <h1 class="pagina__titulo">Plan de estudios</h1>
-      {m.datos.materias.length === 0 ? (
+      {m.datos.materias.length === 0 && (
         <Aviso tipo="info" titulo="Marcá lo que ya hiciste">
-          Tocá una materia y después <strong>Editar estado</strong> para cargar cómo te fue.
+          Tocá una materia y después <strong>Editar estado</strong>.
         </Aviso>
-      ) : (
-        !seleccion && <p class="seccion__texto">Tocá una materia para ver qué necesita y qué desbloquea.</p>
       )}
 
       <div class="leyenda" aria-label="Referencias de colores">
@@ -119,14 +181,22 @@ export function Plan({ m, inicial }: { m: Modelo; inicial?: string }) {
         ))}
         {seleccion && (
           <span class="leyenda__camino" aria-hidden="true">
-            <svg width="30" height="8" viewBox="0 0 30 8"><path class="conector" d="M1 4H29" /></svg> necesita
+            <svg width="30" height="8" viewBox="0 0 30 8"><path class="conector" d="M1 4H29" /></svg> necesita regular
+            <svg width="30" height="8" viewBox="0 0 30 8"><path class="conector conector--aprobada" d="M1 4H29" /></svg> necesita aprobada
             <svg width="30" height="8" viewBox="0 0 30 8"><path class="conector conector--desbloquea" d="M1 4H29" /></svg> desbloquea
           </span>
         )}
       </div>
 
-      <div class="mapa-marco" tabIndex={0} role="region" aria-label="Mapa del plan de estudios, se desplaza hacia los costados">
-        <div class="mapa" ref={mapa}>
+      <div class="zoom" role="group" aria-label="Zoom del mapa">
+        <Boton chico variante="secundario" aria-label="Alejar" onClick={() => cambiarEscala(-PASO_ESCALA)} disabled={escala <= limitarEscala(0)}>−</Boton>
+        <span class="zoom__valor" aria-live="polite">{Math.round(escala * 100)} %</span>
+        <Boton chico variante="secundario" aria-label="Acercar" onClick={() => cambiarEscala(PASO_ESCALA)} disabled={escala >= limitarEscala(99)}>+</Boton>
+        {escala < 1 ? <Boton chico variante="texto" onClick={() => setEscala(1)}>Tamaño normal</Boton> : <Boton chico variante="texto" onClick={verCompleto}>Ver completo</Boton>}
+      </div>
+
+      <div class="mapa-marco" ref={marco} tabIndex={0} role="region" aria-label="Mapa del plan de estudios, se desplaza hacia los costados">
+        <div class={`mapa${escala < ESCALA_COMPACTA ? ' mapa--compacto' : ''}`} ref={mapa} style={{ zoom: escala }}>
           <svg class="mapa__conectores" aria-hidden="true" focusable="false">
             <defs>
               <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto">
@@ -134,7 +204,7 @@ export function Plan({ m, inicial }: { m: Modelo; inicial?: string }) {
               </marker>
             </defs>
             {conectores.map(c => (
-              <path key={c.clave} class={`conector${c.tipo === 'desbloquea' ? ' conector--desbloquea' : ''}`} d={c.d} markerEnd="url(#flecha)" />
+              <path key={c.clave} class={`conector${c.aprobada ? ' conector--aprobada' : ''}${c.tipo === 'desbloquea' ? ' conector--desbloquea' : ''}`} d={c.d} markerEnd="url(#flecha)" />
             ))}
           </svg>
           {columnas.map(c => (
@@ -143,6 +213,7 @@ export function Plan({ m, inicial }: { m: Modelo; inicial?: string }) {
               <ul class="mapa__lista">
                 {c.items.map(i => {
                   const tipo = relac?.get(i.id);
+                  const pide = tipo === 'requisito' ? textoExigencia(exigencia(m.plan, seleccion!, i.id)) : tipo === 'desbloquea' ? textoExigencia(exigencia(m.plan, i.id, seleccion!)) : '';
                   const falta = faltaCorta(i);
                   const clases = ['chip-materia', `t-${i.presentacion.tono}`];
                   if (seleccion === i.id) clases.push('chip-materia--elegida');
@@ -167,7 +238,11 @@ export function Plan({ m, inicial }: { m: Modelo; inicial?: string }) {
                           {i.presentacion.etiqueta}
                         </span>
                         {falta && <span class="chip-materia__falta">{falta}</span>}
-                        {tipo && <span class="chip-materia__relacion">{tipo === 'requisito' ? 'necesaria' : 'desbloquea'}</span>}
+                        {tipo && (
+                          <span class={`chip-materia__relacion${pide.startsWith('aprobada') ? ' chip-materia__relacion--aprobada' : ''}`}>
+                            {tipo === 'requisito' ? `necesita ${pide || 'cumplida'}` : `desbloquea${pide ? ` · con ${pide}` : ''}`}
+                          </span>
+                        )}
                       </button>
                     </li>
                   );

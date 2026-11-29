@@ -504,3 +504,27 @@ test('carga rápida: solo las materias que se están cursando, no las ya aprobad
   assert.deepEqual(lista.filter(x => x.item.resumen.estado.estado !== 'cursando'), []);
   assert.ok(lista.some(x => x.item.id === 'fisica-2'));
 });
+
+test('mapa: cada correlativa dice si se pide regular o aprobada (promoción o final)', async () => {
+  const { exigencia, textoExigencia } = await import('../src/vista/mapa.ts');
+  const conRegular = plan.materias.find(m => m.correlativas.cursar.regularizadas.length > 0)!;
+  const req = conRegular.correlativas.cursar.regularizadas[0]!;
+  const e = exigencia(plan, conRegular.id, req);
+  assert.equal(e.cursar, 'regular');
+  assert.match(textoExigencia(e), /^regular/);
+  const conAprobada = plan.materias.find(m => m.correlativas.cursar.aprobadas.length > 0)!;
+  const ea = exigencia(plan, conAprobada.id, conAprobada.correlativas.cursar.aprobadas[0]!);
+  assert.deepEqual([ea.cursar, textoExigencia(ea)], ['aprobada', 'aprobada']);
+  assert.deepEqual(exigencia(plan, conRegular.id, conRegular.id), { cursar: null, rendir: false });
+  assert.equal(textoExigencia({ cursar: null, rendir: true }), 'aprobada p/ rendir');
+});
+
+test('mapa: el zoom tiene topes y «ver completo» ajusta al ancho', async () => {
+  const { limitarEscala, escalaAjustada, ESCALA_MIN, ESCALA_MAX } = await import('../src/vista/mapa.ts');
+  assert.equal(limitarEscala(10), ESCALA_MAX);
+  assert.equal(limitarEscala(0.01), ESCALA_MIN);
+  assert.equal(limitarEscala(Number.NaN), 1);
+  assert.equal(escalaAjustada(328, 656), 0.5);
+  assert.equal(escalaAjustada(1200, 900), 1, 'no agranda');
+  assert.equal(escalaAjustada(100, 5000), ESCALA_MIN, 'no achica sin fin');
+});

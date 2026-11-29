@@ -59,3 +59,42 @@ export function relacionadas(plan: Plan, id: Id): Map<Id, 'requisito' | 'desbloq
   for (const x of [...r.desbloqueaCursar, ...r.desbloqueaRendir]) if (!mapa.has(x)) mapa.set(x, 'desbloquea');
   return mapa;
 }
+
+/** Cómo tiene que estar `requerida` para `materia`: regular o aprobada para cursarla, y si hace falta aprobada para rendirla. */
+export interface Exigencia {
+  cursar: 'regular' | 'aprobada' | null;
+  rendir: boolean;
+}
+
+export function exigencia(plan: Plan, materia: Id, requerida: Id): Exigencia {
+  const m = [...plan.materias, ...plan.electivas].find(x => x.id === materia);
+  if (!m) return { cursar: null, rendir: false };
+  const c = m.correlativas;
+  const cursar = c.cursar.aprobadas.includes(requerida) ? 'aprobada' : c.cursar.regularizadas.includes(requerida) ? 'regular' : null;
+  return { cursar, rendir: c.rendir.aprobadas !== 'todas' && c.rendir.aprobadas.includes(requerida) };
+}
+
+/** Texto corto para la tarjeta: qué estado se le pide a la correlativa. Promoción y final son lo mismo: aprobada. */
+export function textoExigencia(e: Exigencia): string {
+  if (e.cursar === 'aprobada') return 'aprobada';
+  if (e.cursar === 'regular') return 'regular';
+  return e.rendir ? 'aprobada p/ rendir' : '';
+}
+
+// ---------- Zoom del mapa ----------
+
+/** Topes del zoom: ni tan chico que no se lea, ni tan grande que no entre una tarjeta. */
+export const ESCALA_MIN = 0.4;
+export const ESCALA_MAX = 1.6;
+export const PASO_ESCALA = 0.15;
+
+export function limitarEscala(x: number): number {
+  if (!Number.isFinite(x)) return 1;
+  return Math.round(Math.min(ESCALA_MAX, Math.max(ESCALA_MIN, x)) * 100) / 100;
+}
+
+/** La escala para ver el mapa entero a lo ancho, sin pasar de 1 ni bajar del tope. */
+export function escalaAjustada(anchoVisible: number, anchoNatural: number): number {
+  if (anchoVisible <= 0 || anchoNatural <= 0) return 1;
+  return limitarEscala(Math.min(1, anchoVisible / anchoNatural));
+}
