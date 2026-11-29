@@ -600,7 +600,7 @@
     await esperar(() => texto(doc().querySelector('.encabezado-materia')).includes('Aprobada · 7'), 'los datos siguen intactos');
   });
 
-  await prueba('Exportar backup: el recordatorio desaparece, el archivo es válido y se llama con la fecha', async () => {
+  await prueba('Descargar backup: el recordatorio desaparece, el archivo es válido y su nombre dice plan, ingreso, fecha y hora', async () => {
     irA('#/');
     await esperar(() => hallar('.aviso', 'Hacé un backup'), 'el recordatorio de backup (nunca exportó)');
     irA('#/ajustes');
@@ -609,14 +609,14 @@
     let nombre = null;
     W.URL.createObjectURL = b => { blob = b; return 'blob:prueba'; }; // se intercepta la descarga para poder leer el archivo
     W.HTMLAnchorElement.prototype.click = function () { nombre = this.download; };
-    await clic(await esperar(() => hallar('button', 'Exportar backup'), 'el botón Exportar backup'));
+    await clic(await esperar(() => hallar('button', 'Descargar backup'), 'el botón Descargar backup'));
     await esperar(() => blob, 'que se genere el archivo');
     const json = JSON.parse(await blob.text());
     afirmar(json.app === 'regu' && json.schemaVersion === 1, `cabecera del backup: ${json.app} v${json.schemaVersion}`);
     afirmar(json.datos.materias.some(m => m.materiaId === 'fisica-1'), 'el backup no incluye los datos cargados');
-    afirmar(nombre === 'regu-backup-2026-11-23.json', `nombre de la descarga: ${nombre}`);
+    afirmar(/^regu-respaldo_utn-frvm-isi-2023_ingreso-\d{4}_\d{4}-\d{2}-\d{2}_\d{4}\.json$/.test(nombre ?? ''), `nombre de la descarga: ${nombre}`);
     window.backupExportado = json;
-    await esperar(() => hallar('.aviso--ok', 'regu-backup-2026-11-23.json'), 'el aviso de descarga');
+    await esperar(() => hallar('.aviso--ok', nombre), 'el aviso de descarga');
     irA('#/');
     await esperar(() => doc().querySelector('.carrera-mini') && !hallar('.aviso', 'Hacé un backup'), 'que ya no pida el backup');
   });
@@ -738,7 +738,7 @@
 
   await prueba('Restaurar: el backup exportado se importa desde la bienvenida y deja todo igual', async () => {
     afirmar(window.backupExportado, 'no hay un backup exportado en una prueba anterior');
-    await enviarBackup(window.backupExportado, 'regu-backup-2026-11-23.json');
+    await enviarBackup(window.backupExportado, 'regu-respaldo_utn-frvm-isi-2023_ingreso-2026_2026-11-23_1200.json');
     await esperar(() => hallar('.aviso--ok', 'es válido'), 'el aviso de backup válido');
     await clic(hallar('button', 'Importar'));
     await esperar(() => doc().querySelector('.cabecera'), 'que abra la app con los datos');

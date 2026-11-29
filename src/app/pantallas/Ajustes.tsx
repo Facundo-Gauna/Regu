@@ -1,7 +1,7 @@
 import { useState } from 'preact/hooks';
 import type { DatosUsuario } from '../../motor/index.ts';
 import * as A from '../../datos/acciones.ts';
-import { crearBackup, leerBackupTexto, serializarBackup } from '../../datos/backup.ts';
+import { crearBackup, leerBackupTexto, nombreRespaldo, serializarBackup } from '../../datos/backup.ts';
 import { fechaLocal } from '../../datos/hoy.ts';
 import { fechaCorta } from '../../vista/formato.ts';
 import { TEMAS } from '../../vista/temas.ts';
@@ -81,7 +81,7 @@ export function Ajustes({ m }: { m: Modelo }) {
 
   const exportar = () => {
     const ahora = new Date();
-    const nombre = `regu-backup-${m.hoy}.json`;
+    const nombre = nombreRespaldo(m.datos, ahora);
     descargar(nombre, serializarBackup(crearBackup(m.datos, ahora)));
     guardarPrefs({ ultimoBackup: ahora.toISOString() });
     setExportado(nombre);
@@ -89,9 +89,9 @@ export function Ajustes({ m }: { m: Modelo }) {
 
   const compartir = async () => {
     const ahora = new Date();
-    const archivo = new File([serializarBackup(crearBackup(m.datos, ahora))], `regu-backup-${m.hoy}.json`, { type: 'application/json' });
+    const archivo = new File([serializarBackup(crearBackup(m.datos, ahora))], nombreRespaldo(m.datos, ahora), { type: 'application/json' });
     try {
-      await navigator.share({ files: [archivo], title: 'Backup de Regu' });
+      await navigator.share({ files: [archivo], title: 'Respaldo de Regu', text: 'Mis datos de Regu. Para recuperarlos, cargá este archivo desde la bienvenida.' });
       guardarPrefs({ ultimoBackup: ahora.toISOString() });
     } catch {
       /* el usuario canceló */
@@ -143,16 +143,21 @@ export function Ajustes({ m }: { m: Modelo }) {
         <Seccion titulo="Tus datos">
           {!s.persistente && (
             <Aviso tipo="alerta" titulo="Este navegador no guarda datos">
-              Todo se pierde al cerrar la app. Exportá un backup seguido, o abrí Regu en una ventana normal.
+              Todo se pierde al cerrar la app. Descargá un backup seguido, o abrí Regu en una ventana normal.
             </Aviso>
           )}
           <p class="seccion__texto">
             Todo queda en este dispositivo; solo sale lo que vos mandás desde «Contanos». {s.prefs.ultimoBackup ? `Último backup: ${fechaCorta(fechaLocal(new Date(s.prefs.ultimoBackup)))}.` : 'Todavía no hiciste un backup.'}
           </p>
           <div class="botonera">
-            <Boton variante="primario" onClick={exportar}><Icono nombre="descargar" /> Exportar backup</Boton>
-            {puedeCompartir && <Boton onClick={() => void compartir()}>Compartir backup</Boton>}
+            {puedeCompartir && <Boton variante="primario" onClick={() => void compartir()}>Guardar en Drive o compartir</Boton>}
+            <Boton variante={puedeCompartir ? 'secundario' : 'primario'} onClick={exportar}><Icono nombre="descargar" /> Descargar backup</Boton>
           </div>
+          <p class="nota-ayuda">
+            {puedeCompartir
+              ? 'Elegí Drive, WhatsApp o mail. Si cambiás de celu, cargás ese archivo desde la bienvenida.'
+              : 'Subí el archivo a tu Drive o mandátelo por mail. Si cambiás de compu o de celu, lo cargás desde la bienvenida.'}
+          </p>
           {exportado && <Aviso tipo="ok">Se descargó {exportado}. Guardalo en un lugar seguro (Drive, mail, otra carpeta).</Aviso>}
           <ImportarBackup />
           <Campo etiqueta="Recordarme el backup cada (días)">

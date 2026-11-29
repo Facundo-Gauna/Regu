@@ -137,7 +137,7 @@ export function App() {
             <button type="button" class="enlace-boton" onClick={() => guardarPrefs({ fechaSimulada: null })}>Volver a hoy</button>
           </div>
         )}
-        {s.errorGuardado && <Aviso tipo="error" titulo="No se pudieron guardar los cambios">{s.errorGuardado}. Exportá un backup desde Ajustes.</Aviso>}
+        {s.errorGuardado && <Aviso tipo="error" titulo="No se pudieron guardar los cambios">{s.errorGuardado}. Descargá un backup desde Ajustes.</Aviso>}
         {s.actualizacionDisponible && (
           <Aviso tipo="info" titulo="Hay una versión nueva de Regu" accion={<div class="botonera"><Boton chico variante="primario" onClick={aplicarActualizacionApp}>Actualizar</Boton><Boton chico variante="texto" onClick={descartarActualizacion}>Después</Boton></div>}>
             Tus datos no se tocan.
