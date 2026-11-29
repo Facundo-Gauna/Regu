@@ -1,14 +1,14 @@
-import { useMemo, useState } from 'preact/hooks';
-import * as A from '../../datos/acciones.ts';
+import { useMemo } from 'preact/hooks';
 import { fechaLocal } from '../../datos/hoy.ts';
-import { modeloInicio } from '../../vista/inicio.ts';
-import { diasEntre, fechaCorta, fechaLarga, plural, rango, relativo } from '../../vista/formato.ts';
+import { modeloInicio, type MateriaEnCurso } from '../../vista/inicio.ts';
+import { formatearNota, seguimientoCursada, type NivelNota } from '../../vista/seguimiento.ts';
+import { diasEntre, fechaCorta, fechaLarga, rango, relativo } from '../../vista/formato.ts';
 import { enlaces } from '../../vista/rutas.ts';
 import { Aviso, Barra, Boton, FilaMateria, Icono, Seccion } from '../componentes.tsx';
 import { AccesosRapidos } from './Cargar.tsx';
 import { FormComoTeFue } from '../formularios.tsx';
 import type { Modelo } from '../modelo.ts';
-import { actualizar, guardarPrefs, useStore } from '../store.ts';
+import { guardarPrefs, useStore } from '../store.ts';
 import { useInstalacion } from '../instalacion.ts';
 
 const DIAS_RECORDATORIO_BACKUP = 14;
@@ -22,71 +22,65 @@ export function Inicio({ m }: { m: Modelo }) {
   const diasSinBackup = s.prefs.ultimoBackup ? diasEntre(fechaLocal(new Date(s.prefs.ultimoBackup)), s.hoyReal) : null;
   const recordarBackup = s.modo === 'normal' && !v.vacio && (diasSinBackup === null || diasSinBackup >= (s.prefs.recordatorioBackupDias ?? DIAS_RECORDATORIO_BACKUP));
 
+  const proxima = v.proxima && v.proxima.tipo !== 'cargar-notas' ? v.proxima : null;
+
   return (
     <div class="pagina">
-      {v.proxima && !(v.proxima.tipo === 'cargar-notas' && s.prefs.accesos?.length) && (
-        <section class="proxima" aria-label="Lo próximo">
-          <h1 class="proxima__titulo">{v.proxima.titulo}</h1>
-          <p class="proxima__texto">{v.proxima.texto}</p>
-          <a class="boton boton--primario" href={v.proxima.destino === 'finales' ? enlaces.finales() : v.proxima.destino === 'cargar' ? enlaces.cargar() : enlaces.materias(v.proxima.destino)}>{v.proxima.boton}</a>
-        </section>
-      )}
-
-      <AccesosRapidos m={m} ocultarVacio={v.proxima?.tipo === 'cargar-notas'} />
-
-      <header class={`portada${v.proxima ? ' portada--baja' : ''}`}>
-        <p class="portada__fecha">{fechaLarga(m.hoy)} <span class="portada__ciclo">· ciclo {v.ciclo}</span></p>
-        <div class="portada__cifras" aria-label="Resumen de la carrera">
-          <div><strong>{v.cantidades.aprobadas}</strong><span>aprobadas</span></div>
-          <div><strong>{v.cantidades.cursando}</strong><span>cursando</span></div>
-          <div><strong>{v.cantidades.regulares}</strong><span>regulares</span></div>
-        </div>
-        <Barra valor={v.cantidades.aprobadas} max={v.cantidades.total} etiqueta={`${v.cantidades.aprobadas} de ${v.cantidades.total} materias aprobadas`} />
-        <p class="portada__pie">{v.cantidades.aprobadas} de {v.cantidades.total} materias obligatorias aprobadas</p>
-        {v.regular.regular && <p class="portada__pie">Estudiante regular · {v.regular.aprobadasCicloActual} de {v.regular.meta} materias aprobadas este ciclo</p>}
-      </header>
+      <p class="inicio__fecha">{fechaLarga(m.hoy)}</p>
 
       {v.vacio && (
         <Aviso tipo="info" titulo="Empecemos por lo que ya hiciste" accion={<a class="boton boton--primario boton--chico" href={enlaces.plan()}>Ir al plan</a>}>
-          Marcá en el plan lo que aprobaste, regularizaste o estás cursando.
+          Tocá cada materia en el plan y marcá cómo estás.
         </Aviso>
       )}
 
-      {instalacion?.movil && s.modo === 'normal' && !v.vacio && !s.prefs.instalacionDescartada && (
-        <Aviso
-          tipo="info"
-          titulo="Usá Regu como app"
-          accion={<div class="botonera">
-            {instalacion.guia.tipo === 'boton' && <Boton chico variante="primario" onClick={instalacion.instalar}>Instalar</Boton>}
-            <Boton chico variante="texto" onClick={() => guardarPrefs({ instalacionDescartada: true })}>No, gracias</Boton>
-          </div>}
-        >
-          Queda en tu pantalla de inicio, abre más rápido y funciona sin conexión. {instalacion.guia.tipo === 'pasos' && instalacion.guia.pasos}
-        </Aviso>
+      {proxima && (
+        <section class="proxima" aria-label="Lo próximo">
+          <h1 class="proxima__titulo">{proxima.titulo}</h1>
+          <p class="proxima__texto">{proxima.texto}</p>
+          <a class="boton boton--primario" href={proxima.destino === 'finales' ? enlaces.finales() : proxima.destino === 'cargar' ? enlaces.cargar() : enlaces.materias(proxima.destino)}>{proxima.boton}</a>
+        </section>
       )}
 
-      {recordarBackup && (
-        <Aviso tipo="alerta" titulo="Hacé un backup" accion={<a class="boton boton--chico" href={enlaces.ajustes()}>Ajustes</a>}>
-          {diasSinBackup === null ? 'Todavía no exportaste tus datos.' : `Hace ${diasSinBackup} días que no exportás tus datos.`} Es lo único que los recupera si el navegador los borra.
-        </Aviso>
-      )}
+      <Seccion titulo="Tu cursada" acciones={v.enCurso.length > 0 ? <a class="enlace-seccion" href={enlaces.cargar()}>Cargar nota <Icono nombre="der" tam={14} /></a> : undefined}>
+        {v.enCurso.length > 0 ? (
+          <ul class="lista">{v.enCurso.map(c => <TarjetaCursada key={c.id} m={m} c={c} />)}</ul>
+        ) : (
+          !v.vacio && <p class="seccion__texto">No estás cursando nada. Marcá una materia como «Cursando» desde el <a href={enlaces.plan()}>plan</a>.</p>
+        )}
+      </Seccion>
 
-      {v.porCerrar.length > 0 && (
-        <Seccion titulo="¿Cómo te fue en el cursado?">
-          <p class="seccion__texto">Terminó el cuatrimestre. ¿Qué resultado tuviste?</p>
-          <ul class="lista">
-            {v.porCerrar.map(c => (
-              <li key={c.materiaId} class="tarjeta tarjeta--cierre">
-                <div class="fila__principal">
-                  <a class="fila__nombre" href={enlaces.materia(c.materiaId)}>{c.nombre}</a>
-                  <span class="fila__detalle">{c.cuatrimestre === 'anual' ? 'Anual' : c.cuatrimestre} {c.ciclo} · terminó el {fechaCorta(c.fin)}</span>
-                </div>
-                <FormComoTeFue m={m} materiaId={c.materiaId} onListo={() => {}} />
+      <AccesosRapidos m={m} ocultarVacio />
+
+      <Seccion titulo="Para rendir" acciones={<a class="enlace-seccion" href={enlaces.finales()}>Finales <Icono nombre="der" tam={14} /></a>}>
+        {v.turnos.length > 0 ? (
+          <ul class="turnos-mini">
+            {v.turnos.map(t => (
+              <li key={t.periodo.id} class={t.abierta ? 'turnos-mini__abierto' : undefined}>
+                <strong>{t.periodo.tipo === 'mesas-moviles' ? 'Mesas móviles' : 'Turno'} {rango(t.periodo.desde, t.periodo.hasta)}</strong>
+                <span class="fila__detalle">
+                  {t.abierta ? `Inscripción abierta hasta el ${fechaCorta(t.cierre!)}` : t.periodo.inscripcionDesde ? `Inscripción ${relativo(t.periodo.inscripcionDesde, m.hoy)}` : 'Inscripción sin fecha'}
+                </span>
               </li>
             ))}
           </ul>
-        </Seccion>
-      )}
+        ) : (
+          <p class="seccion__texto">No hay turnos cargados en el calendario.</p>
+        )}
+        {v.rendir.length > 0 ? (
+          <>
+            <ul class="lista">{v.rendir.slice(0, 4).map(i => <li key={i.id}><FilaMateria item={i} /></li>)}</ul>
+            {v.rendir.length > 4 && <a class="enlace-seccion" href={enlaces.finales()}>y {v.rendir.length - 4} más</a>}
+          </>
+        ) : (
+          !v.vacio && <p class="seccion__texto">Todavía no tenés materias para rendir.</p>
+        )}
+        {v.pendientesMesa.length > 0 && (
+          <Aviso tipo="info" titulo="Promociones para pasar al acta">
+            Inscribite a una mesa: {v.pendientesMesa.map(i => i.nombre).join(', ')}.
+          </Aviso>
+        )}
+      </Seccion>
 
       {v.riesgos.length > 0 && (
         <Seccion titulo="Atención">
@@ -106,73 +100,78 @@ export function Inicio({ m }: { m: Modelo }) {
         </Seccion>
       )}
 
-      <Seccion titulo="Finales" acciones={<a class="enlace-seccion" href={enlaces.finales()}>Ver todo <Icono nombre="der" tam={14} /></a>}>
-        {v.inscripcionesFinal.length > 0 ? (
-          <ul class="lista">
-            {v.inscripcionesFinal.map(({ periodo, cierre }) => (
-              <li key={periodo.id} class="tarjeta tarjeta--destacada">
-                <strong>Inscripción abierta</strong>
-                <span>Finales del {rango(periodo.desde, periodo.hasta)}</span>
-                <span class="fila__detalle">Hasta 48 h hábiles antes de cada examen (el último cierra el {fechaCorta(cierre)}).</span>
-              </li>
-            ))}
-          </ul>
-        ) : v.proxima?.tipo === 'finales-pronto' ? null : v.proximoPeriodo ? (
-          <div class="tarjeta">
-            <strong>Próximo turno: {rango(v.proximoPeriodo.desde, v.proximoPeriodo.hasta)}</strong>
-            <span class="fila__detalle">
-              {v.proximoPeriodo.inscripcionDesde ? `La inscripción abre el ${fechaCorta(v.proximoPeriodo.inscripcionDesde)} (${relativo(v.proximoPeriodo.inscripcionDesde, m.hoy)}).` : 'La inscripción todavía no tiene fecha.'}
-            </span>
-          </div>
-        ) : (
-          <p class="seccion__texto">No hay turnos de final cargados en el calendario.</p>
-        )}
-        {v.rendir.length > 0 ? (
-          <>
-            <p class="seccion__texto">Podés rendir {plural(v.rendir.length, 'materia', 'materias')} ahora:</p>
-            <ul class="lista">{v.rendir.slice(0, 3).map(i => <li key={i.id}><FilaMateria item={i} /></li>)}</ul>
-            {v.rendir.length > 3 && <a class="enlace-seccion" href={enlaces.finales()}>y {v.rendir.length - 3} más</a>}
-          </>
-        ) : (
-          !v.vacio && <p class="seccion__texto">Todavía no tenés materias regulares para rendir.</p>
-        )}
-        {v.pendientesMesa.length > 0 && (
-          <Aviso tipo="info" titulo="Aprobación directa sin registrar">
-            Inscribite a una mesa para que quede en el acta: {v.pendientesMesa.map(i => i.nombre).join(', ')}.
-          </Aviso>
-        )}
-      </Seccion>
-
-      {v.proximo && (
-        <Seccion titulo={`Para cursar en el ${v.proximo.cuatrimestre} ${v.proximo.ciclo}`} acciones={<a class="enlace-seccion" href={enlaces.materias('habilitadas')}>Habilitadas <Icono nombre="der" tam={14} /></a>}>
-          <p class="seccion__texto">
-            {v.proximo.inicio ? `Empieza${v.proximo.estimado ? ' aproximadamente' : ''} el ${fechaCorta(v.proximo.inicio)}. ` : ''}
-            {v.proximo.ventana
-              ? `Inscripción${v.proximo.ventana.estimada ? ' (estimada)' : ''}: ${rango(v.proximo.ventana.desde, v.proximo.ventana.hasta)}.`
-              : 'Todavía no hay fechas de inscripción.'}
-            {v.proximo.estimado && <> <a href={enlaces.calendario()}>Cargá las fechas reales</a> cuando salgan.</>}
-          </p>
-          {v.paraCursar.length > 0 ? (
-            <>
-              <ul class="lista">{v.paraCursar.slice(0, 4).map(i => <li key={i.id}><FilaMateria item={i} nivel /></li>)}</ul>
-              {v.paraCursar.length > 4 && <a class="enlace-seccion" href={enlaces.materias('habilitadas')}>y {v.paraCursar.length - 4} más</a>}
-            </>
-          ) : (
-            <p class="seccion__texto">{v.vacio ? 'Cargá tu estado para ver qué podés cursar.' : 'No hay materias habilitadas que arranquen en ese cuatrimestre.'}</p>
-          )}
-        </Seccion>
-      )}
-
       {!v.regular.regular && (
-        <Seccion titulo="Estudiante regular">
-          <div class="tarjeta tarjeta--alerta">
-            <strong>Sos estudiante no regular</strong>
-            <span class="fila__detalle">{v.regular.razon}</span>
-            <span class="fila__detalle">Aprobadas en el ciclo {v.ciclo}: {v.regular.aprobadasCicloActual} de {v.regular.meta}</span>
-          </div>
-        </Seccion>
+        <div class="tarjeta tarjeta--alerta">
+          <strong>Sos estudiante no regular</strong>
+          <span class="fila__detalle">{v.regular.razon} Aprobadas en el ciclo {v.ciclo}: {v.regular.aprobadasCicloActual} de {v.regular.meta}.</span>
+        </div>
       )}
 
+      {instalacion?.movil && s.modo === 'normal' && !v.vacio && !s.prefs.instalacionDescartada && (
+        <Aviso
+          tipo="info"
+          titulo="Usá Regu como app"
+          accion={<div class="botonera">
+            {instalacion.guia.tipo === 'boton' && <Boton chico variante="primario" onClick={instalacion.instalar}>Instalar</Boton>}
+            <Boton chico variante="texto" onClick={() => guardarPrefs({ instalacionDescartada: true })}>No, gracias</Boton>
+          </div>}
+        >
+          Queda en tu pantalla de inicio y funciona sin conexión. {instalacion.guia.tipo === 'pasos' && instalacion.guia.pasos}
+        </Aviso>
+      )}
+
+      {recordarBackup && (
+        <Aviso tipo="alerta" titulo="Hacé un backup" accion={<a class="boton boton--chico" href={enlaces.ajustes()}>Ajustes</a>}>
+          {diasSinBackup === null ? 'Todavía no exportaste tus datos.' : `Hace ${diasSinBackup} días que no exportás tus datos.`}
+        </Aviso>
+      )}
+
+      <a class="tarjeta carrera-mini" href={enlaces.progreso()}>
+        <span class="carrera-mini__cab"><strong>Tu carrera</strong><span class="enlace-seccion">Progreso <Icono nombre="der" tam={14} /></span></span>
+        <Barra valor={v.cantidades.aprobadas} max={v.cantidades.total} etiqueta={`${v.cantidades.aprobadas} de ${v.cantidades.total} materias aprobadas`} />
+        <span class="fila__detalle">{v.cantidades.aprobadas} de {v.cantidades.total} aprobadas · {v.cantidades.regulares} regulares</span>
+      </a>
     </div>
+  );
+}
+
+const TONO_NIVEL: Record<NivelNota, string> = { promocion: 'aprobada', regular: 'regular', debajo: 'recursar', pendiente: 'bloqueada' };
+
+/** Una materia en curso: sus notas a la vista y, si terminó, «¿cómo te fue?». */
+function TarjetaCursada({ m, c }: { m: Modelo; c: MateriaEnCurso }) {
+  const s = seguimientoCursada(c.cursada);
+  const cerrar = c.porCerrar && !c.porCerrar.enEspera;
+  return (
+    <li class="tarjeta cursada-inicio">
+      <div class="cursada-inicio__cab">
+        <a class="fila__nombre" href={enlaces.materia(c.id)}>{c.nombre}</a>
+        {!cerrar && <a class="boton boton--chico" href={enlaces.cargar(c.id)} aria-label={`Cargar nota de ${c.nombre}`}><Icono nombre="agregar" tam={16} /> Nota</a>}
+      </div>
+      {s.filas.length > 0 ? (
+        <ul class="notas-mini" aria-label="Notas">
+          {s.filas.filter(f => f.vigente).slice(0, 8).map(f => (
+            <li key={f.evaluacion.id} class={`t-${TONO_NIVEL[f.nivel]}`}>
+              <span>{f.evaluacion.nombre}</span>
+              <strong>{f.evaluacion.nota !== null ? formatearNota(f.evaluacion.nota) : '–'}</strong>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <span class="fila__detalle">Sin notas todavía</span>
+      )}
+      {c.resumen && <span class="fila__detalle">{c.resumen}</span>}
+      {cerrar && (
+        <div class="cursada-inicio__cierre">
+          <strong>Terminó la cursada. ¿Cómo te fue?</strong>
+          <FormComoTeFue m={m} materiaId={c.id} onListo={() => {}} />
+        </div>
+      )}
+      {c.porCerrar?.enEspera && (
+        <details class="ayuda-chica">
+          <summary>Esperando el resultado · ya sé cómo me fue</summary>
+          <FormComoTeFue m={m} materiaId={c.id} onListo={() => {}} />
+        </details>
+      )}
+    </li>
   );
 }

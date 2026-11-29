@@ -1,9 +1,10 @@
 // Modelo de la pantalla de Inicio: qué le conviene hacer al usuario ahora.
 
-import type { ConsultaCalendario, Cuatrimestre, DatosUsuario, EstudianteRegular, Fecha, PeriodoExamen, Plan, Resumen } from '../motor/index.ts';
+import type { ConsultaCalendario, Cuatrimestre, Cursada, DatosUsuario, EstudianteRegular, Fecha, PeriodoExamen, Plan, Resumen } from '../motor/index.ts';
 import { sumarAnios, sumarDias } from '../motor/fechas.ts';
 import { cursadasPorCerrar, type CursadaPorCerrar } from './cierres.ts';
-import { aItem, cumpleFiltro, listarItems, type ItemLista } from './materias.ts';
+import { aItem, cumpleFiltro, enCurso, listarItems, type ItemLista } from './materias.ts';
+import { resumenCorto } from './seguimiento.ts';
 
 export interface ProximoCuatrimestre {
   ciclo: number;
@@ -80,8 +81,29 @@ function proximaAccion(m: Omit<ModeloInicio, 'proxima'>): ProximaAccion | null {
   return null;
 }
 
+/** Una materia que estás cursando, con sus notas, y si ya hay que contar cómo te fue. */
+export interface MateriaEnCurso {
+  id: string;
+  nombre: string;
+  cursada: Cursada;
+  /** «Promedio 7,5 (2 notas)», o null sin notas. */
+  resumen: string | null;
+  /** Terminó el período: se pregunta cómo te fue (o quedó en espera). */
+  porCerrar: CursadaPorCerrar | null;
+}
+
+/** Un turno de finales próximo o en curso, con su inscripción. */
+export interface TurnoProximo {
+  periodo: PeriodoExamen;
+  abierta: boolean;
+  /** Último día para inscribirse, si está abierta. */
+  cierre?: Fecha;
+}
+
 export interface ModeloInicio {
   proxima: ProximaAccion | null;
+  enCurso: MateriaEnCurso[];
+  turnos: TurnoProximo[];
   hoy: Fecha;
   ciclo: number;
   porCerrar: (CursadaPorCerrar & { nombre: string })[];
@@ -117,10 +139,21 @@ export function modeloInicio(resumen: Resumen, datos: DatosUsuario, plan: Plan, 
     }
   }
 
+  const porCerrar = cursadasPorCerrar(datos, cal, hoy).map(c => ({ ...c, nombre: nombre(c.materiaId) }));
+  const abiertas = new Map(resumen.calendario.inscripcionesFinalAbiertas.map(p => [p.id, p.cierre]));
   const modelo: Omit<ModeloInicio, 'proxima'> = {
     hoy,
     ciclo: resumen.ciclo,
-    porCerrar: cursadasPorCerrar(datos, cal, hoy).map(c => ({ ...c, nombre: nombre(c.materiaId) })),
+    // Primero las que hay que cerrar (sin las que quedaron en espera), después el resto
+    enCurso: enCurso(items)
+      .map(({ item, cursada }) => ({ id: item.id, nombre: item.nombre, cursada, resumen: resumenCorto(cursada), porCerrar: porCerrar.find(c => c.materiaId === item.id) ?? null }))
+      .sort((a, b) => Number(!!b.porCerrar && !b.porCerrar.enEspera) - Number(!!a.porCerrar && !a.porCerrar.enEspera)),
+    turnos: [...cal.cal.periodosExamen]
+      .filter(p => p.hasta >= hoy)
+      .sort((a, b) => a.desde.localeCompare(b.desde))
+      .slice(0, 2)
+      .map(periodo => ({ periodo, abierta: abiertas.has(periodo.id), ...(abiertas.has(periodo.id) ? { cierre: abiertas.get(periodo.id)! } : {}) })),
+    porCerrar,
     inscripcionesFinal: resumen.calendario.inscripcionesFinalAbiertas.map(({ cierre, ...periodo }) => ({ periodo, cierre })),
     proximoPeriodo: resumen.calendario.proximoPeriodoExamen,
     rendir: items.filter(i => cumpleFiltro(i, 'rendir')),

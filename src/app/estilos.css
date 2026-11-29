@@ -954,3 +954,21 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
 .mapa--compacto .chip-materia__estado .icono { width: 20px; height: 20px; }
 .mapa--compacto .chip-materia__relacion { font-size: 0.85rem; }
 @media (min-width: 900px) { .mapa--compacto { width: max-content; } }
+
+/* ---------- Inicio: lo de ahora ---------- */
+
+.inicio__fecha { font-size: 0.85rem; font-weight: 700; color: var(--texto-suave); }
+.inicio__fecha::first-letter { text-transform: uppercase; }
+.cursada-inicio { display: flex; flex-direction: column; gap: 10px; border-left: 4px solid var(--cursando-fuerte); }
+.cursada-inicio__cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cursada-inicio__cab .fila__nombre { min-width: 0; overflow-wrap: anywhere; }
+.cursada-inicio__cab .boton { flex: none; }
+.cursada-inicio__cierre { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px dashed var(--borde); }
+.notas-mini { display: flex; flex-wrap: wrap; gap: 6px; }
+.notas-mini li { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--bg); color: var(--fg); font-size: 0.78rem; font-weight: 600; }
+.notas-mini strong { font-size: 0.95rem; }
+.turnos-mini { display: flex; flex-direction: column; gap: 6px; }
+.turnos-mini li { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: var(--radio-chico); background: var(--superficie-2); }
+.turnos-mini__abierto { outline: 2px solid var(--accion); }
+.carrera-mini { display: flex; flex-direction: column; gap: 8px; color: var(--texto); text-decoration: none; }
+.carrera-mini__cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; }

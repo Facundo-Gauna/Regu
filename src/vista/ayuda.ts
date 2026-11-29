@@ -11,9 +11,10 @@ export const AYUDAS: Record<Ruta['nombre'], Ayuda | null> = {
   inicio: {
     titulo: 'Cómo usar Inicio',
     pasos: [
-      { titulo: 'Lo próximo', texto: 'La primera tarjeta es lo más urgente de hoy: una inscripción, una mesa o una nota por cargar.' },
-      { titulo: 'Cargar una nota rápido', texto: 'En «Cargar nota» elegí la materia. Con «Fijar en Inicio» queda a un toque.' },
-      { titulo: 'Cuando termina el cuatrimestre', texto: 'Aparece «¿Cómo te fue en el cursado?»: marcá Regularicé, Promocioné o Quedé libre.' },
+      { titulo: 'Tu cursada', texto: 'Arriba están las materias que cursás con sus notas. Con «Nota» cargás una nueva.' },
+      { titulo: 'Cuando termina la cursada', texto: 'Aparece «¿Cómo te fue?»: Promocioné, Regularicé, Quedé libre o Todavía no sé (te lo vuelve a ofrecer más chico).' },
+      { titulo: 'Para rendir', texto: 'Los próximos turnos de final y las materias que ya podés rendir.' },
+      { titulo: 'Tu carrera', texto: 'Al final, cuánto llevás. El detalle está en Progreso (menú Más).' },
     ],
   },
   materias: {
@@ -31,7 +32,7 @@ export const AYUDAS: Record<Ruta['nombre'], Ayuda | null> = {
       { titulo: 'Cargar una nota', texto: 'Tocá «Cargar nota». Si todavía no te la dieron, dejala vacía.' },
       { titulo: 'Si tu cátedra pondera', texto: 'Con «Organizar mis notas por partes» armás partes (por ejemplo, RA) y porcentajes. Después tocás la casilla y elegís el número.' },
       { titulo: 'Cómo se aprueba', texto: 'Decí si cada nota tiene que llegar a un mínimo o si alcanza con el promedio. Se cambia con «Ajustar».' },
-      { titulo: 'Cuando sepas el resultado', texto: 'En «Tu camino» tocá «Regularicé», «Promocioné» (aprobás sin final) o «Quedé libre».' },
+      { titulo: 'Cuando sepas el resultado', texto: 'Tocá «Regularicé», «Promocioné» (aprobás sin final), «Quedé libre» o «Todavía no sé».' },
     ],
   },
   plan: {

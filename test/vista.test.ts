@@ -528,3 +528,21 @@ test('mapa: el zoom tiene topes y «ver completo» ajusta al ancho', async () =>
   assert.equal(escalaAjustada(1200, 900), 1, 'no agranda');
   assert.equal(escalaAjustada(100, 5000), ESCALA_MIN, 'no achica sin fin');
 });
+
+test('inicio: primero lo que cursás con sus notas, y los turnos de final próximos con su inscripción', () => {
+  const d = datosEjemplo();
+  const m = inicioDe(d, '2026-11-28');
+  assert.deepEqual(m.enCurso.map(c => c.id).sort(), ['comunicacion-datos', 'diseno-sistemas-informacion', 'fisica-2', 'probabilidad-estadistica']);
+  // Terminó el 2C: todas piden «¿cómo te fue?»
+  assert.ok(m.enCurso.every(c => c.porCerrar));
+  const fisica = m.enCurso.find(c => c.id === 'fisica-2')!;
+  assert.match(fisica.resumen ?? '', /Promedio/);
+  // «Todavía no sé»: sigue en la lista, pero se ordena después de las que esperan respuesta
+  const espera = A.marcarEnEspera(d, 'comunicacion-datos', d.materias.find(x => x.materiaId === 'comunicacion-datos')!.cursadas.at(-1)!.id, '2026-11-28');
+  const m2 = inicioDe(espera, '2026-11-28');
+  assert.equal(m2.enCurso.at(-1)!.id, 'comunicacion-datos');
+  assert.equal(m2.enCurso.at(-1)!.porCerrar?.enEspera, true);
+  // Turnos: los próximos dos, en orden
+  assert.ok(m.turnos.length > 0 && m.turnos.length <= 2);
+  assert.ok(m.turnos.every(t => t.periodo.hasta >= '2026-11-28'));
+});
