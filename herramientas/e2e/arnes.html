@@ -190,23 +190,39 @@
     await esperar(() => aprobadasInicio() === '1', 'la cifra de aprobadas');
   });
 
-  await prueba('Recorrido de bienvenida: aparece la primera vez en Inicio, se saltea, no vuelve y se reabre desde Más', async () => {
-    const h = await esperar(() => hoja() && texto(hoja()).includes('Cómo se usa Regu') && hoja(), 'el recorrido');
-    afirmar(texto(h).includes('1 de 5'), `el recorrido dice: ${texto(h).slice(0, 120)}`);
-    await clic(hallar('dialog[open] button', 'Siguiente'), 'Siguiente');
-    await esperar(() => texto(hoja()).includes('2 de 5'), 'el paso 2');
-    await clic(hallar('dialog[open] button', 'Saltear'), 'Saltear');
-    await esperarHojaCerrada();
+  await prueba('Recorrido de bienvenida: aparece la primera vez en Inicio, lleva al Plan resaltando el mapa, se saltea con Escape, no vuelve y se reabre desde Más', async () => {
+    const tarjeta = () => doc().querySelector('.recorrido__tarjeta');
+    const centro = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    /** El recorte está sobre el elemento (mismo centro). */
+    const resalta = sel => {
+      const foco = doc().querySelector('.recorrido__foco'), el = doc().querySelector(sel);
+      if (!foco || !el) return false;
+      const [a, b] = [centro(foco), centro(el)];
+      return Math.abs(a[0] - b[0]) < 3 && Math.abs(a[1] - b[1]) < 3;
+    };
+    irA('#/');
+    await esperar(() => tarjeta() && texto(tarjeta()).includes('1 de 6'), 'la tarjeta del recorrido');
+    afirmar(!hoja(), 'el recorrido no es una hoja: la app queda a la vista');
+    afirmar(tarjeta().getAttribute('role') === 'dialog' && tarjeta().querySelector('[aria-live]'), 'la tarjeta es accesible');
+    await esperar(() => resalta('.contenido .seccion'), 'el resaltado en Inicio');
+    await clic(hallar('.recorrido__tarjeta button', 'Siguiente'), 'Siguiente');
+    await esperar(() => ventana().location.hash === '#/plan', 'que el recorrido lleve al plan');
+    await esperar(() => texto(tarjeta()).includes('2 de 6') && texto(tarjeta()).includes('Tu plan'), 'el paso del plan');
+    await esperar(() => resalta('.mapa-marco'), 'el resaltado sobre el mapa');
+    afirmar(doc().activeElement === tarjeta(), 'el foco está en la tarjeta');
+    doc().activeElement.dispatchEvent(new (ventana().KeyboardEvent)('keydown', { key: 'Escape', bubbles: true }));
+    await esperar(() => !tarjeta() && !doc().querySelector('.recorrido__foco'), 'que Escape cierre el recorrido');
+    await esperar(() => ventana().location.hash === '#/', 'volver a Inicio');
     await pausa(200);
     await recargar();
     await esperar(() => doc().querySelector('.carrera-mini'), 'Inicio tras recargar');
     await pausa(300);
-    afirmar(!hoja(), 'el recorrido volvió a aparecer');
+    afirmar(!tarjeta(), 'el recorrido volvió a aparecer');
     irA('#/mas');
     await clic(await esperar(() => hallar('a.fila--menu', 'Cómo se usa'), 'Cómo se usa en Más'));
-    await esperar(() => hoja() && texto(hoja()).includes('Cómo se usa Regu'), 'el recorrido otra vez');
-    await clic(hallar('dialog[open] button', 'Saltear'), 'Saltear');
-    await esperarHojaCerrada();
+    await esperar(() => tarjeta() && texto(tarjeta()).includes('1 de 6'), 'el recorrido otra vez');
+    await clic(hallar('.recorrido__tarjeta button', 'Saltear'), 'Saltear');
+    await esperar(() => !tarjeta(), 'que Saltear cierre el recorrido');
   });
 
   await prueba('Mapa del plan: elegir una materia dibuja un camino por cada materia relacionada, y quitar la selección los borra', async () => {

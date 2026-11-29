@@ -1028,10 +1028,36 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
 
 /* ---------- Recorrido de bienvenida ---------- */
 
-.tutorial { display: flex; flex-direction: column; gap: 12px; }
-.tutorial__contador { font-size: 0.78rem; font-weight: 700; color: var(--texto-suave); }
-.tutorial__titulo { font-size: 1.25rem; font-weight: 800; }
-.tutorial__texto { font-size: 1rem; line-height: 1.45; }
-.tutorial__puntos { display: flex; gap: 6px; }
-.tutorial__puntos span { width: 8px; height: 8px; border-radius: 50%; background: var(--borde-campo); opacity: 0.4; }
-.tutorial__puntos span.activo { opacity: 1; background: var(--texto); }
+/* Sobre la app real: un recorte que oscurece todo menos lo resaltado y una tarjeta flotante. No bloquea la pantalla. */
+.recorrido { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
+.recorrido__foco {
+  position: fixed;
+  border-radius: var(--radio-chico);
+  box-shadow: 0 0 0 3px var(--foco), 0 0 0 200vmax color-mix(in srgb, var(--negro) 55%, transparent);
+}
+.recorrido__tarjeta {
+  position: fixed;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: var(--superficie);
+  color: var(--texto);
+  border: 1px solid var(--borde-campo);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  pointer-events: auto;
+}
+.recorrido__tarjeta:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.recorrido__contador { font-size: 0.78rem; font-weight: 700; color: var(--texto-suave); }
+.recorrido__titulo { font-size: 1.15rem; font-weight: 800; overflow-wrap: anywhere; }
+.recorrido__texto { font-size: 0.95rem; line-height: 1.45; }
+.recorrido__puntos { display: flex; gap: 6px; }
+.recorrido__puntos span { width: 8px; height: 8px; border-radius: 50%; background: var(--borde-campo); }
+.recorrido__puntos span.activo { background: var(--texto); }

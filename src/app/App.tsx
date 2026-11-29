@@ -4,7 +4,7 @@ import { enlaces, parseRuta, pestaña, type Ruta } from '../vista/rutas.ts';
 import { Aviso, Boton, Icono, Logo, type NombreIconoUi } from './componentes.tsx';
 import { referencia, useModelo } from './modelo.ts';
 import { BotonAyuda } from './ayuda.tsx';
-import { Tutorial } from './tutorial.tsx';
+import { Recorrido } from './tutorial.tsx';
 import { Ajustes } from './pantallas/Ajustes.tsx';
 import { Bienvenida } from './pantallas/Bienvenida.tsx';
 import { Calendario } from './pantallas/Calendario.tsx';
@@ -61,6 +61,14 @@ export function App() {
     window.scrollTo(0, 0);
     document.title = ruta.nombre === 'inicio' ? 'Regu' : `${TITULOS[ruta.nombre]} · Regu`;
   }, [ruta]);
+
+  // El recorrido de bienvenida arranca al llegar a Inicio sin haberlo visto, y sigue aunque cambie la pantalla
+  const [enRecorrido, setEnRecorrido] = useState(false);
+  const pideRecorrido = !s.cargando && !!s.datos && s.modo === 'normal' && !s.prefs.tutorialVisto;
+  useEffect(() => {
+    if (!pideRecorrido) setEnRecorrido(false);
+    else if (ruta.nombre === 'inicio' && parseRuta(location.hash).nombre === 'inicio') setEnRecorrido(true); // no al irse de Inicio
+  }, [pideRecorrido, ruta]);
 
   if (!referencia.ok) {
     return (
@@ -145,9 +153,9 @@ export function App() {
         {ruta.nombre === 'ajustes' && <Ajustes m={m} />}
         {ruta.nombre === 'mas' && <Mas />}
         {ruta.nombre === 'contanos' && <Contanos key={`${ruta.titulo}-${ruta.materiaId}`} m={m} ruta={ruta} />}
-        {s.modo === 'normal' && !s.prefs.tutorialVisto && ruta.nombre === 'inicio' && <Tutorial />}
         {ruta.nombre === 'cargar' && <Cargar key={`${ruta.materiaId}-${ruta.parte}`} m={m} materiaId={ruta.materiaId} parte={ruta.parte} />}
       </main>
+      {enRecorrido && pideRecorrido && <Recorrido materiaId={m.plan.materias[0]?.id ?? ''} ruta={ruta} />}
     </div>
   );
 }
