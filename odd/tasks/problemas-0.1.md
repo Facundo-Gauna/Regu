@@ -1,0 +1,33 @@
+# Problemas 0.1 — arreglos sin cambiar de versión
+
+Problemas listados en `cambios/problemas_0.1.md`. Rama `fix/problemas-0.1`, un commit por bloque.
+Orden acordado: errores (1, 7+2, 3) → calendario (6) y recorrido (5) → diseño (4) → compartir (8) y notificaciones (9).
+
+## Specs
+
+- S1 (año 2026): "Cuando edito estado de una materia no me deja poner 2026 como fecha en año, porque esta mal o bien??."
+- S2 (fechas coherentes): "El sistema no valida las fechas de las que se indican , por ejemplo puedo poner que promocione analisis matematico 1 en 2025 y luego que promocione analisis 2 en 2023, como que no tiene sentido y esto pasa para todas las materias. Esto incluye evaluar si la materia esta regularizada o no, es decir algunas materias no necesitan estar aprobadas para cursarlas como ya lo manejas, pero este sistema lo debe manejar."
+- S3 (contraste por tono): "Quiero que veas que hay varios cuadros o textos que en algunos fondos no se notan, con fondo me refiero a los tonos que tiene el sistema. Debes hacer que estos se vean independientemente del tono. Gestiona la implementacion."
+- S4 (estética): "Me gustaria que el panel de inicio tenga textos mas esteticos asi como haya mas estilo en toda la app, utiliza skills de diseño y demas para poder llevar mejor esto. Asi como skills de organizacion de frontend."
+- S5 (recorrido): "El modo de como se usa Regu deberia de ser mas interactivo, que no te obligue a hacer nada por ejemplo anotarte a una materia ni nada, pero que te haga un recorrido al menos, ahora son cuadros con texto que dicen y en definitiva no se termina de entender el sistema entero."
+- S6 (calendario): "El calendario esta bien pero podria ser mas claro para comprender y ademas en la parte de calendario academico no utilizas calendarios, me gustaria que alli pongas las dos formas tanto la que esta como una forma mas visual de verlo."
+- S7 (correlativas al cargar estado): "El sistema como dije antes habilita anotarse como aprobado o cursando o libre o cursado, es decir cualquier estado a materias que no cumplen con las correlativas." Decisión (L2): bloqueo con aviso, dejando guardar igual.
+- S8 (guardar datos): "Analiza la posibilidad de integrar en el sistema una forma de almacenar la data.json en el drive del usuario [...] el nombre del archivo debe ser indicativo y largo para evitar perdidas de datos." Decisión (L2): "alcanza por ahora mejorar el boton de compartir".
+- S9 (notificaciones): "Analiza tambien la idea implementar notifiaciones preguntando como va la cursada o el fin del año en todo caso, o mas mensajes para recordarle a usuario de usar el sistema. Estos mensajes como notificaciones me gustarian que fueran con estilos segun el tono que tenga el usuario y ademas con un tono amigable inclusive gracioso. Ten en cuenta la ubicacion de la universidad para el tono del lenguaje."
+
+## Tasks
+
+- [ ] T1 S1 el año tipeado no se pisa con el sugerido (inline)
+- [ ] T2 S2 S7 validarCoherencia: correlativas a la fecha + orden de fechas, aviso con «guardar igual» (inline)
+- [ ] T3 S3 contraste en los 7 tonos + test AA (inline)
+- [ ] T4 S6 calendario académico Lista / Calendario (inline)
+- [ ] T5 S5 recorrido interactivo sobre la app (inline)
+- [ ] T6 S4 propuestas de diseño → elección del usuario → aplicar (inline)
+- [ ] T7 S8 compartir mejorado + nombre de archivo largo (inline)
+- [ ] T8 S9 mensajes en la app según calendario, con tono y estilo (inline)
+
+## Log
+
+- L1: «Quiero que analices los problemas dentro de la carpeta cambios, estos son problemas o cosas a mejorar sin aun cambiar de version del proyecto. Analizalo y dime de forma concisa que cambios harias.»
+- L2: «Me sirve el orden, en las correlativas que el bloqueo sea con aviso y luego alcanza por ahora mejorar el boton de compartir.»
+- L3: causa de S1: `src/app/formularios.tsx:56` reemplaza el año tipeado igual a `resumen.ciclo` por `periodoSugerido` (ciclo+1 si el período ya cerró; hoy 2026-11-29).
