@@ -21,6 +21,8 @@ Regu es una PWA personal, local y sin cuentas que le dice a un estudiante de Ing
 
 Verificación al 24/11/2026: 169 tests, 41 pruebas e2e, contrastes de la paleta recalculados en tema claro y oscuro. Se corre todo con `npm run check` y `npm run e2e`.
 
+**Cambios 0.1** (rama `feat/cambios-0.1`, pedidos en `cambios/cambios_0.1.md`, seguimiento en `odd/tasks/cambios-0.1.md`): cuatro estados para cargar una materia (cursando, regular, libre, aprobada) y «¿Cómo te fue?» con «Todavía no sé»; arreglados los dos errores reportados (marcar aprobada desde el mapa seguía preguntando por la promoción; la nota de una promoción sin pasar al acta no se veía). Mapa con zoom limitado (40 % a 160 %), «Ver completo» y correlativas que dicen si piden regular o aprobada. Inicio con la cursada y sus notas primero, después finales, al final la carrera. Materia en pestañas (Estado, Notas, Correlativas, Historial). Finales en un calendario mensual. Sistemas de notas comunes y propios reutilizables. Recorrido de bienvenida en 5 pasos (se reabre desde Más). Verificado: 190 tests y 45 pruebas e2e en Firefox. **Sin probar en un celular real**: el pellizco con dos dedos del mapa y la lectura del mapa compacto.
+
 ## Qué falta, en orden de prioridad
 
 1. **Confirmar las reglas de 1.er año con quien cursa** (están transcriptas pero ninguna está confirmada: cada una trae su lista de dudas) y completar lo que falta. Física I, Arquitectura y Sistemas y Procesos tienen interpretaciones a verificar; Análisis Matemático I tiene una contradicción en el texto («promedio 6(siete)»). Quedan **como texto, sin calcular**: Algoritmos (se mide en puntos), Análisis Matemático I y Álgebra (ponderaciones por resultado de aprendizaje). Después, las reglas de 2.º año en adelante.

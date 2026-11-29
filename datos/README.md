@@ -123,6 +123,9 @@ La fuente de verdad de la forma de los datos es el código: `DatosUsuario` en `s
 - `correccionesPlan`: arreglos del usuario sobre datos de referencia (ej. un régimen mal transcripto). Se aplican encima del plan sin modificarlo.
 - `calendario`: fechas que el usuario cargó y que todavía no están en el calendario de referencia (ej. el cursado del año siguiente). Un ítem con el mismo `id` reemplaza al de referencia; el resto se agrega.
 - `evaluaciones` (por cursada): `nota` es de 1 a 10 o `null` (todavía sin nota); `tipo` es `parcial`, `tp`, `recuperatorio` u `otra`; `reemplazaA` apunta a la evaluación cuya nota reemplaza un recuperatorio. `umbrales` son las referencias del usuario; si faltan se usa la regla general 8 / 6 marcada como sin confirmar. Al volver a guardar una cursada se conservan sus notas.
+- `enEspera` (por cursada, opcional): fecha en que la persona contestó «Todavía no sé» a «¿Cómo te fue?». Solo vale en una cursada `cursando`; no cambia el estado, solo evita volver a preguntar arriba de todo en Inicio.
+- `sistemasNotas` (opcional): sistemas de notas propios para reutilizar en otras materias. Cada uno tiene `id`, `nombre`, `evaluaciones` (`nombre`, `tipo`, y opcionalmente `parte` como índice en `partes` y `peso`), `partes` opcionales (`nombre`, `peso`) y `criterio` (como el de una cursada). No guarda notas. Al importar, un sistema que no se entiende se descarta sin hacer fallar la importación. Si hay alguno, el backup se escribe con `schemaVersion: 2`.
+- **Cuatro estados en la interfaz** (cursando, regular, libre, aprobada por promoción, final o equivalencia): se traducen a cursadas, finales y aprobación con `fijarEstado` (`src/datos/acciones.ts`). El formato guardado no cambió, así que los datos anteriores se leen igual.
 - Las **mesas de examen por materia** todavía no tienen lugar en el modelo (CAL-4).
 - Las preferencias de la app (tema, fecha simulada, último backup) **no** forman parte del backup.
 

@@ -17,17 +17,19 @@ Orden acordado: errores → estados → mapa → inicio → materia → finales 
 
 ## Tasks
 
-- T1 S9 errores (inline) — commit: pendiente
-- T2 S7 cuatro estados + «¿cómo te fue?» con «todavía no sé» (inline) — pendiente
-- T3 S1 S3 mapa (inline) — pendiente
-- T4 S6 inicio (inline) — pendiente
-- T5 S5 materia por pestañas (inline) — pendiente
-- T6 S4 finales en calendario (inline) — pendiente
-- T7 S8 sistemas de notas reutilizables (inline) — pendiente
-- T8 S2 ayuda a pedido, tutorial y recorte de textos (inline) — pendiente
+- [x] T1 S9 errores (inline) — 0628df4, b1f303e (textos que se pisaban), 43ed351
+- [x] T2 S7 cuatro estados + «¿cómo te fue?» con «todavía no sé» (inline) — d842f92
+- [x] T3 S1 S3 mapa (inline) — 75ca96f, 43ed351
+- [x] T4 S6 inicio (inline) — 010c1e7
+- [x] T5 S5 materia por pestañas (inline) — fce4251
+- [x] T6 S4 finales en calendario (inline) — 2a0793f
+- [x] T7 S8 sistemas de notas reutilizables (inline) — 00fc1ec
+- [x] T8 S2 ayuda a pedido, tutorial y recorte de textos (inline) — b1f303e
 
 ## Log
 
 - L1: pedido original: «Quiero que analices el directorio cambios [...] Antes de implementar nada dime de manera concisa que harias.»
 - L2: «1. me sirve el orden. 2. cambia a 4 estados y que maneje el fin de la cursada preguntando como te fue, dejando la opcion de que todavia esta en duda. 3. implementa de forma directa ahora. NO utilices subagentes aqui.»
 - L3: los 4 estados son de la interfaz: el modelo guardado (`ResultadoCursada`) no cambia, así que no hay migración de datos. Se agrega solo `Cursada.enEspera` (opcional).
+- L4: verificado con `npm run check` (190 tests) y `npm run e2e` (45 de 45 en Firefox 160). Capturas a 320–390 px de Plan, Inicio, Materia, Finales y Sistemas. Sin celular real.
+- L5: decisiones: «Práctica promocionada» quedó como casilla dentro de Regular (solo en las materias que la tienen); «Para cursar en…» sigue en Inicio, debajo de los finales; la promoción sin pasar al acta muestra la nota y avisa aparte.
