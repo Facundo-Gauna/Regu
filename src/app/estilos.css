@@ -926,3 +926,10 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
 .criterio__nivel h3 { font-size: 1.05rem; font-weight: 800; }
 .referencias__valores dt small { display: block; font-size: 0.76rem; font-weight: 600; line-height: 1.25; }
 .definir { gap: 10px; border: 2px solid var(--foco); }
+
+/* ---------- Cuatro estados y fin de cursada ---------- */
+
+.como-te-fue { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 0.5rem; }
+.ayuda-chica { font-size: 0.85rem; color: var(--texto-suave); }
+.ayuda-chica > summary { cursor: pointer; color: var(--enlace); font-weight: 600; width: fit-content; }
+.ayuda-chica > p { margin: 0.35rem 0 0; }

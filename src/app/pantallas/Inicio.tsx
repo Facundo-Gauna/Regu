@@ -6,7 +6,7 @@ import { diasEntre, fechaCorta, fechaLarga, plural, rango, relativo } from '../.
 import { enlaces } from '../../vista/rutas.ts';
 import { Aviso, Barra, Boton, FilaMateria, Icono, Seccion } from '../componentes.tsx';
 import { AccesosRapidos } from './Cargar.tsx';
-import { HojaMateria, type AccionRapida, type InicialCursada } from '../formularios.tsx';
+import { FormComoTeFue } from '../formularios.tsx';
 import type { Modelo } from '../modelo.ts';
 import { actualizar, guardarPrefs, useStore } from '../store.ts';
 import { useInstalacion } from '../instalacion.ts';
@@ -17,7 +17,6 @@ export function Inicio({ m }: { m: Modelo }) {
   const s = useStore();
   const v = useMemo(() => modeloInicio(m.resumen, m.datos, m.plan, m.cal, m.hoy), [m]);
   const instalacion = useInstalacion();
-  const [hoja, setHoja] = useState<{ id: string; accion: AccionRapida; inicial?: InicialCursada } | null>(null);
 
   // El recordatorio usa la fecha real, no la simulada: un backup viejo es viejo aunque se simule otro día.
   const diasSinBackup = s.prefs.ultimoBackup ? diasEntre(fechaLocal(new Date(s.prefs.ultimoBackup)), s.hoyReal) : null;
@@ -82,11 +81,7 @@ export function Inicio({ m }: { m: Modelo }) {
                   <a class="fila__nombre" href={enlaces.materia(c.materiaId)}>{c.nombre}</a>
                   <span class="fila__detalle">{c.cuatrimestre === 'anual' ? 'Anual' : c.cuatrimestre} {c.ciclo} · terminó el {fechaCorta(c.fin)}</span>
                 </div>
-                <div class="botonera">
-                  <Boton chico onClick={() => actualizar(d => A.agregarCursada(d, c.materiaId, { ciclo: c.ciclo, cuatrimestre: c.cuatrimestre, resultado: 'regular', fechaResultado: c.fin }))}>Regularicé</Boton>
-                  <Boton chico onClick={() => setHoja({ id: c.materiaId, accion: 'cursada', inicial: { ciclo: c.ciclo, cuatrimestre: c.cuatrimestre, resultado: 'aprobada-directa', fechaResultado: c.fin } })}>Promocioné</Boton>
-                  <Boton chico variante="texto" onClick={() => actualizar(d => A.agregarCursada(d, c.materiaId, { ciclo: c.ciclo, cuatrimestre: c.cuatrimestre, resultado: 'libre', fechaResultado: c.fin }))}>Quedé libre</Boton>
-                </div>
+                <FormComoTeFue m={m} materiaId={c.materiaId} onListo={() => {}} />
               </li>
             ))}
           </ul>
@@ -178,7 +173,6 @@ export function Inicio({ m }: { m: Modelo }) {
         </Seccion>
       )}
 
-      {hoja && <HojaMateria m={m} materiaId={hoja.id} accion={hoja.accion} inicialCursada={hoja.inicial} onCerrar={() => setHoja(null)} />}
     </div>
   );
 }

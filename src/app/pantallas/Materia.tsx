@@ -10,7 +10,7 @@ import { enlaces } from '../../vista/rutas.ts';
 import { caminoMateria, GLOSA, type Camino } from '../../vista/camino.ts';
 import { veredictoCursar, veredictoRendir, type Veredicto } from '../../vista/veredicto.ts';
 import { Aviso, Boton, Hoja, Icono, Insignia, Seccion, SinConfirmar, Vacio } from '../componentes.tsx';
-import { FormAprobacion, FormCorreccion, FormCursada, FormEvaluacion, FormFinal, FormResultado } from '../formularios.tsx';
+import { FormComoTeFue, FormCorreccion, FormEstado, FormEvaluacion, FormFinal } from '../formularios.tsx';
 import { referencia, type Modelo } from '../modelo.ts';
 import { BotonAyuda } from '../ayuda.tsx';
 import { FormCriterio } from '../criterio.tsx';
@@ -283,19 +283,13 @@ function Pasos({ c }: { c: Camino }) {
 }
 
 /** Qué sigue ahora, con la única acción que corresponde al estado. */
-function SiguientePaso({ c, abrir }: { c: Camino; abrir: (p: Exclude<Panel, null>) => void }) {
+function SiguientePaso({ c, abrir, m, id }: { c: Camino; abrir: (p: Exclude<Panel, null>) => void; m: Modelo; id: string }) {
   return (
     <div class="tarjeta siguiente">
       <strong>{c.titulo}</strong>
       <p class="fila__detalle">{c.texto}</p>
       {c.accion === 'empezar' && <Boton variante="primario" onClick={() => abrir('empezar')}>Empezar a cursarla</Boton>}
-      {c.accion === 'resultado' && (
-        <div class="botonera">
-          <Boton onClick={() => abrir('promocion')}>Promocioné</Boton>
-          <Boton onClick={() => abrir('regularidad')}>Regularicé</Boton>
-          <Boton onClick={() => abrir('libre')}>Quedé libre</Boton>
-        </div>
-      )}
+      {c.accion === 'resultado' && <FormComoTeFue m={m} materiaId={id} onListo={() => {}} />}
       {c.accion === 'final' && <Boton variante="primario" onClick={() => abrir('final')}>Cargar resultado del final</Boton>}
       {c.accion === 'recursar' && <Boton variante="primario" onClick={() => abrir('empezar')}>Volver a cursarla</Boton>}
     </div>
@@ -406,7 +400,7 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
             <p class="fila__detalle">Va a figurar como «cursando» cuando arranque. Podés sacarla desde «Cursadas».</p>
           </div>
         ) : (
-          <SiguientePaso c={camino} abrir={setPanel} />
+          <SiguientePaso c={camino} abrir={setPanel} m={m} id={id} />
         )}
       </Seccion>
 
@@ -562,8 +556,8 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
       </details>
 
       <Hoja abierta={panel !== null} titulo={panel ? titulos[panel] : ''} onCerrar={cerrar}>
-        {panel === 'cursada' && <FormCursada m={m} materiaId={id} onListo={cerrar} />}
-        {panel === 'empezar' && <FormCursada m={m} materiaId={id} simple onListo={() => { recienEmpezada.current = true; cerrar(); }} />}
+        {panel === 'cursada' && <FormEstado m={m} materiaId={id} onListo={o => { recienEmpezada.current = o === 'cursando'; cerrar(); }} />}
+        {panel === 'empezar' && <FormEstado m={m} materiaId={id} inicial="cursando" onListo={o => { recienEmpezada.current = o === 'cursando'; cerrar(); }} />}
         {panel === 'nota' && cursadaVigente && (
           <FormEvaluacion m={m} materiaId={id} cursadaId={cursadaVigente.id} existentes={cursadaVigente.evaluaciones ?? []} inicial={evaluacionEditada} {...(cursadaVigente.estructura ? { partes: cursadaVigente.estructura.partes } : {})} onListo={cerrar} />
         )}
@@ -574,11 +568,8 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
         {panel === 'umbrales' && cursadaVigente && (
           <FormCriterio materiaId={id} cursada={cursadaVigente} s={seguimientoCursada(cursadaVigente, reglaDe(id, cursadaVigente.ciclo))} onListo={cerrar} />
         )}
-        {panel === 'promocion' && <FormResultado m={m} materiaId={id} resultado="aprobada-directa" onListo={cerrar} />}
-        {panel === 'regularidad' && <FormResultado m={m} materiaId={id} resultado="regular" onListo={cerrar} />}
-        {panel === 'libre' && <FormResultado m={m} materiaId={id} resultado="libre" onListo={cerrar} />}
         {panel === 'final' && <FormFinal m={m} materiaId={id} onListo={cerrar} />}
-        {panel === 'aprobada' && <FormAprobacion m={m} materiaId={id} onListo={cerrar} />}
+        {panel === 'aprobada' && <FormEstado m={m} materiaId={id} inicial="aprobada" onListo={cerrar} />}
         {panel === 'correccion' && <FormCorreccion m={m} materiaId={id} onListo={cerrar} />}
       </Hoja>
     </div>

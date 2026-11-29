@@ -1,15 +1,15 @@
 // Formularios de carga: cursada, final, aprobación y corrección manual. Más la hoja de acciones rápidas de una materia.
 
 import { useState } from 'preact/hooks';
-import type { Cursada, EstadoForzado, Evaluacion, ParteCursada, Fecha, ResultadoCursada, TipoEvaluacion } from '../motor/index.ts';
+import type { Cursada, EstadoForzado, Evaluacion, ParteCursada, TipoEvaluacion } from '../motor/index.ts';
 import * as A from '../datos/acciones.ts';
-import { construirCursada, fechaDeCierre, finDeCursada, periodoSugerido } from '../vista/cierres.ts';
+import { fechaDeCierre, periodoSugerido } from '../vista/cierres.ts';
+import { armarEstado, AYUDA_ESTADO, cierreDe, OPCIONES_ESTADO, type FormaElegida, type OpcionEstado } from '../vista/eleccion.ts';
 import { detalleCorto, presentarMateria } from '../vista/estados.ts';
 import { fechaCorta } from '../vista/formato.ts';
 
 import { enlaces } from '../vista/rutas.ts';
 import { NOMBRE_PERIODO, periodoFijo } from '../vista/periodo.ts';
-import { resultadosPara } from '../vista/resultados.ts';
 import { Aviso, Boton, Campo, Hoja, Icono, Insignia, Segmentado } from './componentes.tsx';
 import type { Modelo } from './modelo.ts';
 import { actualizar } from './store.ts';
@@ -21,159 +21,162 @@ function entero(s: string): number | null {
   return /^\d+$/.test(s.trim()) ? Number(s) : null;
 }
 
-// ---------- Cursada ----------
+// ---------- Los cuatro estados ----------
 
-
-export interface InicialCursada {
-  ciclo?: number;
-  cuatrimestre?: Cursada['cuatrimestre'];
-  resultado?: ResultadoCursada;
-  fechaResultado?: Fecha;
+/** El estado elegido que corresponde a lo que la materia ya tiene. */
+export function opcionActual(estado: string | undefined): OpcionEstado {
+  return estado === 'aprobada' ? 'aprobada' : estado === 'regular' ? 'regular' : estado === 'recursar' ? 'libre' : 'cursando';
 }
 
 /**
- * `simple`: solo para empezar a cursar (o volver a cursar): sin elegir resultado, con el período que corresponde sugerido.
- * Sin `simple` es el formulario completo, para cargar lo que ya pasó.
+ * Cuatro opciones para decir cómo estás con una materia: cursando, regular, libre o aprobada.
+ * Pregunta el año, el cuatrimestre solo si el plan no lo fija, y la fecha solo si no se puede deducir.
  */
-export function FormCursada({ m, materiaId, inicial, simple = false, onListo }: { m: Modelo; materiaId: string; inicial?: InicialCursada; simple?: boolean; onListo: () => void }) {
+export function FormEstado({ m, materiaId, inicial, onListo }: { m: Modelo; materiaId: string; inicial?: OpcionEstado; onListo: (o: OpcionEstado) => void }) {
   const item = m.items.find(i => i.id === materiaId);
-  const regimen = item?.resumen.regimen;
-  const sugerido = periodoSugerido(m.cal, regimen ?? null, m.hoy, m.resumen.ciclo);
-  const [ciclo, setCiclo] = useState(String(inicial?.ciclo ?? (simple ? sugerido.ciclo : m.resumen.ciclo)));
+  const datos = m.datos.materias.find(x => x.materiaId === materiaId);
+  const abierta = datos?.cursadas.findLast(c => c.resultado === 'cursando');
   const delPlan = [...m.plan.materias, ...m.plan.electivas].find(x => x.id === materiaId);
   const fijo = periodoFijo(delPlan);
-  // Al cerrar una cursada que ya existe se respeta su período, aunque esté mal: se corrige desde la materia
-  const bloqueado = inicial?.cuatrimestre ?? fijo;
-  const [elegido, setCuatri] = useState<Cursada['cuatrimestre']>(simple ? sugerido.cuatrimestre : (regimen ?? '1C'));
-  const cuatri = bloqueado ?? elegido;
-  const [resultado, setResultado] = useState<ResultadoCursada>(simple ? 'cursando' : (inicial?.resultado ?? 'regular'));
-  const [cierre, setCierre] = useState(inicial?.fechaResultado ?? '');
+  const sugerido = periodoSugerido(m.cal, item?.resumen.regimen ?? null, m.hoy, m.resumen.ciclo);
+  const [opcion, setOpcion] = useState<OpcionEstado>(inicial ?? opcionActual(item?.resumen.estado.estado));
+  const [forma, setForma] = useState<FormaElegida>(item?.resumen.estado.forma ?? 'directa');
+  const [ciclo, setCiclo] = useState(String(abierta?.ciclo ?? m.resumen.ciclo));
+  const [elegido, setElegido] = useState<Cursada['cuatrimestre']>(fijo ?? item?.resumen.regimen ?? '1C');
+  const [fecha, setFecha] = useState('');
+  const [cambiarFecha, setCambiarFecha] = useState(false);
   const [nota, setNota] = useState('');
-  const [registrada, setRegistrada] = useState(false);
+  const [faltaActa, setFaltaActa] = useState(false);
   const [error, setError] = useState('');
 
-  const cicloNum = entero(ciclo);
-  const delCalendario = cicloNum !== null ? finDeCursada(m.cal, cicloNum, cuatri) : null;
-  const necesitaCierre = resultado !== 'cursando';
+  // Cursando arranca en el período que corresponde; lo demás, en la cursada abierta si hay una
+  const usaAbierta = !!abierta && opcion !== 'cursando';
+  const cicloTexto = opcion === 'cursando' && !abierta && ciclo === String(m.resumen.ciclo) ? String(sugerido.ciclo) : ciclo;
+  const cuatri = usaAbierta ? abierta!.cuatrimestre : (fijo ?? elegido);
+  const cicloNum = usaAbierta ? abierta!.ciclo : entero(cicloTexto);
+  const esFinal = opcion === 'aprobada' && forma === 'final';
+  const esEquivalencia = opcion === 'aprobada' && forma === 'equivalencia';
+  const pidePeriodo = !usaAbierta && !esFinal && !esEquivalencia;
+  const deducido = cicloNum !== null && opcion !== 'cursando' && !esFinal && !esEquivalencia ? cierreDe(m.cal, cicloNum, cuatri, m.hoy) : null;
 
   const guardar = (e: Event) => {
     e.preventDefault();
-    if (cicloNum === null) return setError('Indicá el ciclo lectivo (por ejemplo, 2026)');
-    const r = construirCursada(m.cal, { ciclo: cicloNum, cuatrimestre: cuatri, resultado, fechaResultado: cierre || undefined });
-    if ('error' in r) return setError(r.error);
-    const notaNum = nota.trim() === '' ? null : entero(nota);
-    if (resultado === 'aprobada-directa' && nota.trim() !== '' && (notaNum === null || notaNum < 6 || notaNum > 10)) return setError('La nota de una aprobación directa va de 6 a 10');
-    actualizar(d => {
-      let nuevo = A.agregarCursada(d, materiaId, r.cursada);
-      if (resultado === 'aprobada-directa' && notaNum !== null) {
-        nuevo = A.fijarAprobacion(nuevo, materiaId, { forma: 'directa', nota: notaNum, fecha: r.cursada.fechaResultado ?? m.hoy, registradaEnMesa: registrada });
-      }
-      return nuevo;
+    const r = armarEstado(m.cal, m.hoy, {
+      opcion, forma, ciclo: cicloNum, cuatrimestre: cuatri, nota, faltaActa, hayAbierta: usaAbierta,
+      ...(esFinal || esEquivalencia ? { fecha: fecha || (esEquivalencia ? m.hoy : '') } : cambiarFecha || !deducido ? { fecha } : {}),
     });
-    onListo();
+    if ('error' in r) return setError(r.error);
+    actualizar(d => A.fijarEstado(d, materiaId, r.estado));
+    onListo(opcion);
   };
 
   return (
     <form class="formulario" onSubmit={guardar}>
-      <div class="campos-fila">
-        <Campo etiqueta="Ciclo lectivo">
-          <input type="number" inputMode="numeric" value={ciclo} onInput={e => setCiclo(valor(e))} min={1990} max={2200} required />
-        </Campo>
-        {bloqueado ? (
-          <div class="campo">
-            <span class="campo__etiqueta">Se cursa</span>
-            <p class="periodo-fijo">{NOMBRE_PERIODO[bloqueado]}</p>
-          </div>
-        ) : (
-          <Segmentado
-            nombre="cuatri"
-            etiqueta="Período"
-            valor={cuatri}
-            onCambio={setCuatri}
-            opciones={[{ valor: '1C', etiqueta: '1.er cuat.' }, { valor: '2C', etiqueta: '2.º cuat.' }, { valor: 'anual', etiqueta: 'Anual' }]}
-          />
-        )}
-      </div>
-      {!bloqueado && <p class="nota-ayuda">El plan no confirma cuándo se dicta: elegí el período en que la cursás.</p>}
-      {simple && cicloNum !== null && cicloNum > m.resumen.ciclo && (
-        <Aviso tipo="info">El período de este año ya terminó, así que se anota para el {cuatri === 'anual' ? 'cursado anual' : cuatri === '1C' ? '1.er cuatrimestre' : '2.º cuatrimestre'} {cicloNum}. Va a figurar como «cursando» cuando empiece.</Aviso>
+      <Segmentado nombre="estado" etiqueta="¿Cómo estás con esta materia?" valor={opcion} onCambio={v => { setOpcion(v); setError(''); }} opciones={OPCIONES_ESTADO} />
+      <details class="ayuda-chica">
+        <summary>¿Qué significa?</summary>
+        <p>{AYUDA_ESTADO[opcion]}</p>
+      </details>
+      {opcion === 'aprobada' && (
+        <Segmentado nombre="forma" etiqueta="¿Cómo la aprobaste?" valor={forma} onCambio={setForma}
+          opciones={[{ valor: 'directa', etiqueta: 'Promoción' }, { valor: 'final', etiqueta: 'Final' }, { valor: 'equivalencia', etiqueta: 'Equivalencia' }]} />
       )}
-      {!simple && <Segmentado nombre="resultado" etiqueta="¿Cómo te fue?" valor={resultado} onCambio={setResultado} opciones={resultadosPara(materiaId)} />}
-      {necesitaCierre && (
-        <Campo
-          etiqueta="Fecha de cierre del cursado"
-          ayuda={delCalendario ? `Si la dejás vacía se usa el fin del cursado: ${fechaCorta(delCalendario.fecha)}` : undefined}
-          error={!delCalendario && !cierre ? 'El calendario no trae este período: indicá la fecha' : undefined}
-        >
-          <input type="date" value={cierre} onInput={e => setCierre(valor(e))} required={!delCalendario} />
-        </Campo>
-      )}
-      {resultado === 'aprobada-directa' && (
-        <>
-          <Campo etiqueta="Nota (opcional)" ayuda="Si todavía no la sabés, queda marcada como pendiente de registrar en mesa">
-            <input type="number" inputMode="numeric" min={6} max={10} value={nota} onInput={e => setNota(valor(e))} />
+      {usaAbierta && <p class="nota-ayuda">Cursada {NOMBRE_PERIODO[abierta!.cuatrimestre]} {abierta!.ciclo}</p>}
+      {pidePeriodo && (
+        <div class="campos-fila">
+          <Campo etiqueta={opcion === 'cursando' ? 'Año' : '¿Qué año la cursaste?'}>
+            <input type="number" inputMode="numeric" value={cicloTexto} onInput={e => setCiclo(valor(e))} min={1990} max={2200} required />
           </Campo>
-          <label class="casilla">
-            <input type="checkbox" checked={registrada} onChange={e => setRegistrada(e.currentTarget.checked)} />
-            <span>Ya la registré en una mesa de examen</span>
-          </label>
-        </>
+          {fijo ? (
+            <div class="campo">
+              <span class="campo__etiqueta">Se cursa</span>
+              <p class="periodo-fijo">{NOMBRE_PERIODO[fijo]}</p>
+            </div>
+          ) : (
+            <Segmentado nombre="cuatri" etiqueta="Período" valor={elegido} onCambio={setElegido}
+              opciones={[{ valor: '1C', etiqueta: '1.er cuat.' }, { valor: '2C', etiqueta: '2.º cuat.' }, { valor: 'anual', etiqueta: 'Anual' }]} />
+          )}
+        </div>
+      )}
+      {(esFinal || esEquivalencia) && (
+        <Campo etiqueta={esFinal ? 'Fecha del final' : 'Fecha'}>
+          <input type="date" value={fecha || m.hoy} onInput={e => setFecha(valor(e))} max={m.hoy} required />
+        </Campo>
+      )}
+      {opcion !== 'cursando' && !esFinal && !esEquivalencia && (
+        deducido && !cambiarFecha ? (
+          <p class="nota-ayuda">
+            Cierre: {fechaCorta(deducido.fecha)}{deducido.estimada ? ' (estimado)' : ''}{' '}
+            <button type="button" class="enlace-boton" onClick={() => { setFecha(deducido.fecha); setCambiarFecha(true); }}>Cambiar</button>
+          </p>
+        ) : (
+          <Campo etiqueta="Fecha de cierre de la cursada">
+            <input type="date" value={fecha} onInput={e => setFecha(valor(e))} required />
+          </Campo>
+        )
+      )}
+      {opcion === 'aprobada' && (
+        <Campo etiqueta={esFinal ? 'Nota' : 'Nota (si la sabés)'}>
+          <input type="number" inputMode="numeric" min={6} max={10} value={nota} onInput={e => setNota(valor(e))} required={esFinal} />
+        </Campo>
+      )}
+      {opcion === 'aprobada' && forma === 'directa' && (
+        <label class="casilla">
+          <input type="checkbox" checked={faltaActa} onChange={e => setFaltaActa(e.currentTarget.checked)} />
+          <span>Todavía tengo que pasarla al acta en una mesa</span>
+        </label>
       )}
       {error && <Aviso tipo="error">{error}</Aviso>}
-      <Boton type="submit" variante="primario">{simple ? 'Empezar a cursarla' : 'Guardar cursada'}</Boton>
+      <Boton type="submit" variante="primario">Guardar</Boton>
     </form>
   );
 }
 
-// ---------- Resultado de la cursada en curso ----------
+// ---------- Fin de la cursada ----------
 
-const TEXTO_RESULTADO = {
-  'aprobada-directa': { titulo: 'Promoción', texto: 'Aprobás la materia sin rendir el final.', boton: 'Confirmar promoción' },
-  regular: { titulo: 'Regular', texto: 'Cursaste y te queda rendir el final en una mesa.', boton: 'Confirmar: regularicé' },
-  libre: { titulo: 'Libre', texto: 'No alcanzaste la regularidad: tenés que volver a cursar la materia.', boton: 'Confirmar: quedé libre' },
-} as const;
-
-/**
- * El usuario cuenta cómo le fue en la cursada que tenía en curso. Se registra con la fecha de hoy (con tope en el fin del
- * cuatrimestre), así el estado cambia en el momento aunque el cuatrimestre todavía no haya terminado.
- */
-export function FormResultado({ m, materiaId, resultado, onListo }: { m: Modelo; materiaId: string; resultado: keyof typeof TEXTO_RESULTADO; onListo: () => void }) {
+/** ¿Cómo te fue? Promocioné, regularicé, quedé libre o todavía no sé. La fecha es hoy, con tope en el fin del período. */
+export function FormComoTeFue({ m, materiaId, onListo }: { m: Modelo; materiaId: string; onListo: () => void }) {
   const actual = m.datos.materias.find(x => x.materiaId === materiaId)?.cursadas.findLast(c => c.resultado === 'cursando');
+  const [promo, setPromo] = useState(false);
   const [nota, setNota] = useState('');
-  const [registrada, setRegistrada] = useState(false);
+  const [faltaActa, setFaltaActa] = useState(false);
   const [error, setError] = useState('');
-  const t = TEXTO_RESULTADO[resultado];
-  if (!actual) return <Aviso tipo="alerta">Esta materia no tiene una cursada en curso. Cargala desde «Cursadas».</Aviso>;
-
-  const confirmar = (e: Event) => {
+  if (!actual) return null;
+  const fecha = fechaDeCierre(m.cal, actual.ciclo, actual.cuatrimestre, m.hoy);
+  const declarar = (resultado: 'regular' | 'libre') => { actualizar(d => A.declararResultado(d, materiaId, { resultado, fecha })); onListo(); };
+  const confirmarPromo = (e: Event) => {
     e.preventDefault();
     const n = nota.trim() === '' ? null : entero(nota);
-    if (resultado === 'aprobada-directa' && nota.trim() !== '' && (n === null || n < 6 || n > 10)) return setError('La nota de una promoción va de 6 a 10');
-    const fecha = fechaDeCierre(m.cal, actual.ciclo, actual.cuatrimestre, m.hoy);
-    actualizar(d => A.declararResultado(d, materiaId, { resultado, fecha, nota: n, registradaEnMesa: registrada }));
+    if (nota.trim() !== '' && (n === null || n < 6 || n > 10)) return setError('La nota de una promoción va de 6 a 10');
+    actualizar(d => A.declararResultado(d, materiaId, { resultado: 'aprobada-directa', fecha, nota: n, registradaEnMesa: !faltaActa }));
     onListo();
   };
 
+  if (promo) {
+    return (
+      <form class="formulario" onSubmit={confirmarPromo}>
+        <Campo etiqueta="Nota (si la sabés)">
+          <input type="number" inputMode="numeric" min={6} max={10} value={nota} onInput={e => setNota(valor(e))} autoFocus />
+        </Campo>
+        <label class="casilla">
+          <input type="checkbox" checked={faltaActa} onChange={e => setFaltaActa(e.currentTarget.checked)} />
+          <span>Todavía tengo que pasarla al acta en una mesa</span>
+        </label>
+        {error && <Aviso tipo="error">{error}</Aviso>}
+        <div class="botonera">
+          <Boton type="submit" variante="primario">Confirmar promoción</Boton>
+          <Boton variante="texto" onClick={() => setPromo(false)}>Volver</Boton>
+        </div>
+      </form>
+    );
+  }
   return (
-    <form class="formulario" onSubmit={confirmar}>
-      <div>
-        <strong>{t.titulo}</strong>
-        <p class="fila__detalle">{t.texto}</p>
-      </div>
-      {resultado === 'aprobada-directa' && (
-        <>
-          <Campo etiqueta="Nota (opcional)" ayuda="Si todavía no la sabés, queda como pendiente de registrar en mesa">
-            <input type="number" inputMode="numeric" min={6} max={10} value={nota} onInput={e => setNota(valor(e))} />
-          </Campo>
-          <label class="casilla">
-            <input type="checkbox" checked={registrada} onChange={e => setRegistrada(e.currentTarget.checked)} />
-            <span>Ya la registré en una mesa de examen</span>
-          </label>
-        </>
-      )}
-      {error && <Aviso tipo="error">{error}</Aviso>}
-      <Boton type="submit" variante="primario">{t.boton}</Boton>
-    </form>
+    <div class="como-te-fue">
+      <Boton onClick={() => setPromo(true)}><Icono nombre="check" tam={18} /> Promocioné</Boton>
+      <Boton onClick={() => declarar('regular')}>Regularicé</Boton>
+      <Boton onClick={() => declarar('libre')}>Quedé libre</Boton>
+      {!actual.enEspera && <Boton variante="texto" onClick={() => { actualizar(d => A.marcarEnEspera(d, materiaId, actual.id, m.hoy)); onListo(); }}>Todavía no sé</Boton>}
+    </div>
   );
 }
 
@@ -329,62 +332,6 @@ export function FormFinal({ m, materiaId, onListo }: { m: Modelo; materiaId: str
   );
 }
 
-// ---------- Aprobación ----------
-
-type Forma = 'directa' | 'final' | 'equivalencia';
-
-export function FormAprobacion({ m, materiaId, onListo }: { m: Modelo; materiaId: string; onListo: () => void }) {
-  const [forma, setForma] = useState<Forma>('final');
-  const [fecha, setFecha] = useState<string>(m.hoy);
-  const [nota, setNota] = useState('');
-  const [registrada, setRegistrada] = useState(true);
-  const [error, setError] = useState('');
-
-  const guardar = (e: Event) => {
-    e.preventDefault();
-    if (!fecha) return setError('Indicá la fecha');
-    const n = nota.trim() === '' ? null : entero(nota);
-    if (nota.trim() !== '' && (n === null || n < 6 || n > 10)) return setError('La nota va de 6 a 10');
-    if (forma === 'final' && n === null) return setError('Indicá la nota del final');
-    actualizar(d => {
-      if (forma === 'final') return A.agregarFinal(d, materiaId, { fecha, resultado: 'aprobado', nota: n! });
-      return A.fijarAprobacion(d, materiaId, forma === 'directa' ? { forma, nota: n, fecha, registradaEnMesa: registrada } : { forma, nota: n, fecha });
-    });
-    onListo();
-  };
-
-  return (
-    <form class="formulario" onSubmit={guardar}>
-      <p class="nota-ayuda">Para materias que ya tenés aprobadas. Si la estás cursando, contalo desde «Tu camino».</p>
-      <Segmentado
-        nombre="forma"
-        etiqueta="¿Cómo la aprobaste?"
-        valor={forma}
-        onCambio={setForma}
-        opciones={[
-          { valor: 'final', etiqueta: 'Con final', detalle: 'Rendiste el examen y aprobaste.' },
-          { valor: 'directa', etiqueta: 'Promoción (aprobación directa)', detalle: 'La aprobaste sin final.' },
-          { valor: 'equivalencia', etiqueta: 'Equivalencia', detalle: 'Te la reconocieron de otro plan o carrera.' },
-        ]}
-      />
-      <Campo etiqueta={forma === 'final' ? 'Fecha del examen' : 'Fecha de aprobación'}>
-        <input type="date" value={fecha} onInput={e => setFecha(valor(e))} required />
-      </Campo>
-      <Campo etiqueta={forma === 'final' ? 'Nota' : 'Nota (opcional)'} ayuda={forma === 'equivalencia' ? 'Las equivalencias no cuentan para el promedio ni para estudiante regular' : undefined}>
-        <input type="number" inputMode="numeric" min={6} max={10} value={nota} onInput={e => setNota(valor(e))} required={forma === 'final'} />
-      </Campo>
-      {forma === 'directa' && (
-        <label class="casilla">
-          <input type="checkbox" checked={registrada} onChange={e => setRegistrada(e.currentTarget.checked)} />
-          <span>Ya la registré en una mesa de examen</span>
-        </label>
-      )}
-      {error && <Aviso tipo="error">{error}</Aviso>}
-      <Boton type="submit" variante="primario">Marcar como aprobada</Boton>
-    </form>
-  );
-}
-
 // ---------- Corrección manual ----------
 
 const ESTADOS: { valor: EstadoForzado; etiqueta: string }[] = [
@@ -421,27 +368,16 @@ export function FormCorreccion({ m, materiaId, onListo }: { m: Modelo; materiaId
   );
 }
 
-// ---------- Hoja de acciones rápidas de una materia ----------
+// ---------- Hoja rápida de una materia (desde el mapa, Inicio o Finales) ----------
 
-export type AccionRapida = 'cursada' | 'final' | 'aprobada' | null;
-
-export function HojaMateria({ m, materiaId, accion: accionInicial, inicialCursada, onCerrar }: { m: Modelo; materiaId: string | null; accion?: AccionRapida; inicialCursada?: InicialCursada; onCerrar: () => void }) {
-  const [accion, setAccion] = useState<AccionRapida>(null);
-  const [claveAccion, setClaveAccion] = useState<string | null>(null);
+export function HojaMateria({ m, materiaId, accion, onCerrar }: { m: Modelo; materiaId: string | null; accion?: 'final' | 'como-te-fue'; onCerrar: () => void }) {
+  const [final, setFinal] = useState(false);
   const item = materiaId ? m.items.find(i => i.id === materiaId) : undefined;
-
-  // Reinicia la acción cuando se abre otra materia
-  const clave = `${materiaId}|${accionInicial ?? ''}`;
-  if (claveAccion !== clave) {
-    setClaveAccion(clave);
-    setAccion(accionInicial ?? null);
-  }
-
   const cerrar = () => {
-    setAccion(null);
+    setFinal(false);
     onCerrar();
   };
-  const volver = () => setAccion(null);
+  const verFinal = final || accion === 'final';
 
   return (
     <Hoja abierta={!!item} titulo={item?.nombre ?? ''} onCerrar={cerrar}>
@@ -451,27 +387,17 @@ export function HojaMateria({ m, materiaId, accion: accionInicial, inicialCursad
             <Insignia p={presentarMateria(item.resumen)} />
             <span class="fila__detalle">{detalleCorto(item.resumen)}</span>
           </div>
-          {accion === null && (
-            <div class="acciones-rapidas">
-              <Boton onClick={() => setAccion('aprobada')}><Icono nombre="check" /> <span class="accion__texto">Aprobada<small>Ya la tenés: por final, promoción o equivalencia</small></span></Boton>
-              <Boton onClick={() => setAccion('cursada')}><Icono nombre="play" /> <span class="accion__texto">Cursada<small>La estás cursando, o contar cómo te fue</small></span></Boton>
-              <Boton onClick={() => setAccion('final')}><Icono nombre="finales" /> <span class="accion__texto">Cargar final<small>Rendiste una mesa: aprobado, aplazo o ausente</small></span></Boton>
-              {m.datos.materias.some(x => x.materiaId === item.id) && (
-                <Boton variante="texto" onClick={() => { actualizar(d => A.borrarMateria(d, item.id)); cerrar(); }}>
-                  <Icono nombre="borrar" /> Borrar sus datos
-                </Boton>
-              )}
-              <a class="boton boton--texto" href={enlaces.materia(item.id)} onClick={cerrar}>Ver detalle completo <Icono nombre="der" tam={16} /></a>
-            </div>
-          )}
-          {accion !== null && (
+          {verFinal ? (
+            <FormFinal m={m} materiaId={item.id} onListo={cerrar} />
+          ) : accion === 'como-te-fue' ? (
+            <FormComoTeFue m={m} materiaId={item.id} onListo={cerrar} />
+          ) : (
             <>
-              <Boton variante="texto" chico onClick={volver}><Icono nombre="izq" tam={16} /> Volver</Boton>
-              {accion === 'aprobada' && <FormAprobacion m={m} materiaId={item.id} onListo={cerrar} />}
-              {accion === 'cursada' && <FormCursada m={m} materiaId={item.id} inicial={inicialCursada} onListo={cerrar} />}
-              {accion === 'final' && <FormFinal m={m} materiaId={item.id} onListo={cerrar} />}
+              <FormEstado key={item.id} m={m} materiaId={item.id} onListo={cerrar} />
+              {item.resumen.estado.estado === 'regular' && <Boton variante="texto" onClick={() => setFinal(true)}><Icono nombre="finales" tam={16} /> Rendí el final</Boton>}
             </>
           )}
+          <a class="boton boton--texto" href={enlaces.materia(item.id)} onClick={cerrar}>Ver todo de la materia <Icono nombre="der" tam={16} /></a>
         </>
       )}
     </Hoja>
