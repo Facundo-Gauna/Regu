@@ -979,3 +979,24 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
 .pestanias__item { flex: 1 1 auto; min-height: var(--toque); padding: 0 10px; border: 0; border-radius: 999px; background: var(--superficie-2); color: var(--texto); font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
 .pestanias__item--activa { background: var(--activo-bg); color: var(--activo-fg); }
 .encabezado-materia > .boton { align-self: flex-start; margin-top: 4px; }
+
+/* ---------- Finales en un mes ---------- */
+
+.mes { gap: 10px; }
+.mes__cab { display: flex; align-items: center; justify-content: space-between; }
+.mes__titulo { font-size: 1rem; text-transform: capitalize; }
+.mes__grilla { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.mes__semana { text-align: center; font-size: 0.72rem; font-weight: 800; color: var(--texto-suave); padding-bottom: 2px; }
+.mes__dia { aspect-ratio: 1; min-height: 38px; display: flex; align-items: center; justify-content: center; border: 2px solid transparent; border-radius: 10px; background: transparent; color: var(--texto); font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+.mes__dia--fuera { opacity: 0.35; }
+.mes__dia--examen { background: var(--regular-fuerte); color: #fff; font-weight: 800; }
+.mes__dia--mesas-moviles { background: var(--cursando-bg); color: var(--cursando-fg); }
+.mes__dia--inscripcion { border-color: var(--habilitada-fuerte); }
+.mes__dia--feriado { text-decoration: line-through; color: var(--recursar-fg); }
+.mes__dia--hoy { box-shadow: inset 0 0 0 2px var(--texto); }
+.mes__dia--elegido { outline: 3px solid var(--foco); outline-offset: 1px; }
+.mes__leyenda { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.75rem; font-weight: 700; }
+.mes__leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.mes__punto { display: inline-block; box-sizing: border-box; width: 14px; height: 14px; border: 2px solid transparent; border-radius: 4px; }
+.mes__punto.mes__dia--feriado { background: var(--recursar-bg); }
+.mes__detalle { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: var(--radio-chico); background: var(--superficie-2); }

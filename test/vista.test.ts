@@ -546,3 +546,24 @@ test('inicio: primero lo que cursás con sus notas, y los turnos de final próxi
   assert.ok(m.turnos.length > 0 && m.turnos.length <= 2);
   assert.ok(m.turnos.every(t => t.periodo.hasta >= '2026-11-28'));
 });
+
+test('finales en calendario: grilla de lunes a domingo con los días de examen, inscripción y feriados', async () => {
+  const { armarMes, mesInicial, moverMes } = await import('../src/vista/mes.ts');
+  assert.equal(moverMes('2026-12', 1), '2027-01');
+  assert.equal(moverMes('2027-01', -1), '2026-12');
+  const turno = calendario.periodosExamen.find(p => p.tipo === 'turno' && p.desde >= '2026-11-23')!;
+  assert.equal(mesInicial(cal, '2026-11-23'), turno.desde.slice(0, 7));
+  const mes = armarMes(cal, turno.desde.slice(0, 7), '2026-11-23');
+  // Semanas completas, que empiezan el lunes
+  for (const s of mes.semanas) assert.equal(s.length, 7);
+  const dias = mes.semanas.flat();
+  assert.equal(new Date(`${dias[0]!.fecha}T12:00:00Z`).getUTCDay(), 1);
+  const primerExamen = dias.find(d => d.fecha === turno.desde)!;
+  assert.ok(primerExamen.marcas.includes('examen'));
+  // Los findes dentro del turno no se marcan como examen
+  assert.ok(dias.filter(d => d.finde).every(d => !d.marcas.includes('examen')));
+  // Feriados del calendario
+  const feriado = calendario.feriados.find(f => f.fecha.startsWith(mes.clave));
+  if (feriado) assert.equal(dias.find(d => d.fecha === feriado.fecha)!.feriado, feriado.nombre);
+  if (turno.inscripcionDesde && turno.inscripcionDesde.startsWith(mes.clave)) assert.ok(dias.find(d => d.fecha === turno.inscripcionDesde)!.marcas.includes('inscripcion'));
+});

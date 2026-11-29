@@ -47,7 +47,8 @@ export const AYUDAS: Record<Ruta['nombre'], Ayuda | null> = {
   finales: {
     titulo: 'Cómo usar Finales',
     pasos: [
-      { titulo: 'Turnos', texto: 'Arriba está el próximo. La inscripción se hace en autogestión, hasta 48 h hábiles antes del examen.' },
+      { titulo: 'El calendario', texto: 'Los días azules son de examen y los recuadrados, de inscripción. Tocá un día para ver qué pasa y qué podés rendir.' },
+      { titulo: 'Inscripción', texto: 'Se hace en autogestión, hasta 48 h hábiles antes del examen.' },
       { titulo: 'Podés rendir', texto: 'Son tus materias regulares con las correlativas listas.' },
       { titulo: 'Después del examen', texto: 'Tocá «Cargar resultado»: aprobado, aplazo o ausente.' },
     ],

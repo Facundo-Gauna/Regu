@@ -1,4 +1,6 @@
 import { useState } from 'preact/hooks';
+import { armarMes, mesInicial, moverMes, type Dia } from '../../vista/mes.ts';
+import type { ItemLista } from '../../vista/materias.ts';
 import { fechaCorta, plural, rango, relativo } from '../../vista/formato.ts';
 import { enlaces } from '../../vista/rutas.ts';
 import { Aviso, Boton, FilaMateria, Icono, Seccion, SinConfirmar, Vacio } from '../componentes.tsx';
@@ -17,8 +19,6 @@ export function Finales({ m }: { m: Modelo }) {
   const periodos = m.cal.cal.periodosExamen.filter(p => p.hasta >= m.hoy).slice(0, 3);
   const abiertas = new Set(m.resumen.calendario.inscripcionesFinalAbiertas.map(p => p.id));
 
-  // A la vista: el próximo turno y los que tengan la inscripción abierta
-  const esPrincipal = (p: (typeof periodos)[number]) => p.id === periodos[0]?.id || abiertas.has(p.id);
   const turno = (p: (typeof periodos)[number]) => (
     <li key={p.id} class={`tarjeta${abiertas.has(p.id) ? ' tarjeta--destacada' : ''}`}>
       <strong>{p.tipo === 'mesas-moviles' ? 'Mesas móviles' : 'Turno de finales'} · {rango(p.desde, p.hasta)}</strong>
@@ -41,17 +41,13 @@ export function Finales({ m }: { m: Modelo }) {
     <div class="pagina">
       <h1 class="pagina__titulo">Finales</h1>
 
-      <Seccion titulo="Turnos" acciones={<a class="enlace-seccion" href={enlaces.calendario()}>Calendario <Icono nombre="der" tam={14} /></a>}>
+      <Seccion titulo="Fechas de examen" acciones={<a class="enlace-seccion" href={enlaces.calendario()}>Calendario <Icono nombre="der" tam={14} /></a>}>
+        <CalendarioFinales m={m} puede={puede} />
         {periodos.length ? (
-          <>
-            <ul class="lista">{periodos.filter(esPrincipal).map(turno)}</ul>
-            {periodos.some(p => !esPrincipal(p)) && (
-              <details class="plegable">
-                <summary>Turnos siguientes ({periodos.filter(p => !esPrincipal(p)).length})</summary>
-                <div class="plegable__cuerpo"><ul class="lista">{periodos.filter(p => !esPrincipal(p)).map(turno)}</ul></div>
-              </details>
-            )}
-          </>
+          <details class="plegable">
+            <summary>Ver los turnos como lista</summary>
+            <div class="plegable__cuerpo"><ul class="lista">{periodos.map(turno)}</ul></div>
+          </details>
         ) : (
           <p class="seccion__texto">No hay turnos próximos en el calendario. Podés cargarlos desde Calendario.</p>
         )}
@@ -105,8 +101,8 @@ export function Finales({ m }: { m: Modelo }) {
       )}
 
       {pendientes.length > 0 && (
-        <Seccion titulo="Aprobación directa sin registrar">
-          <Aviso tipo="info">Para que la nota quede en el acta, inscribite a una mesa de examen de estas materias.</Aviso>
+        <Seccion titulo="Promociones para pasar al acta">
+          <Aviso tipo="info">Inscribite a una mesa de estas materias para que la nota quede en el acta.</Aviso>
           <ul class="lista">{pendientes.map(i => <li key={i.id}><FilaMateria item={i} /></li>)}</ul>
         </Seccion>
       )}
@@ -129,6 +125,62 @@ export function Finales({ m }: { m: Modelo }) {
       </Seccion>
 
       <HojaMateria m={m} materiaId={cargando} accion="final" onCerrar={() => setCargando(null)} />
+    </div>
+  );
+}
+
+const DIAS_SEMANA = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+const NOMBRE_MARCA = { examen: 'Turno de finales', 'mesas-moviles': 'Mesas móviles', inscripcion: 'Inscripción', feriado: 'Feriado' } as const;
+
+/** Los turnos en un mes, como el calendario de la facultad. Tocar un día muestra qué pasa y qué podés rendir. */
+function CalendarioFinales({ m, puede }: { m: Modelo; puede: ItemLista[] }) {
+  const [clave, setClave] = useState(() => mesInicial(m.cal, m.hoy));
+  const [elegido, setElegido] = useState<Dia | null>(null);
+  const mes = armarMes(m.cal, clave, m.hoy);
+  const mover = (n: number) => { setClave(moverMes(clave, n)); setElegido(null); };
+  const etiqueta = (d: Dia) => [`${d.numero}`, ...d.marcas.map(x => NOMBRE_MARCA[x]), d.hoy ? 'hoy' : ''].filter(Boolean).join(', ');
+
+  return (
+    <div class="tarjeta mes">
+      <div class="mes__cab">
+        <button type="button" class="boton boton--icono" aria-label="Mes anterior" onClick={() => mover(-1)}><Icono nombre="izq" /></button>
+        <strong class="mes__titulo">{mes.titulo}</strong>
+        <button type="button" class="boton boton--icono" aria-label="Mes siguiente" onClick={() => mover(1)}><Icono nombre="der" /></button>
+      </div>
+      <div class="mes__grilla" role="grid" aria-label={mes.titulo}>
+        {DIAS_SEMANA.map((d, i) => <span key={i} class="mes__semana" aria-hidden="true">{d}</span>)}
+        {mes.semanas.flat().map(d => (
+          <button
+            key={d.fecha}
+            type="button"
+            class={['mes__dia', d.delMes ? '' : 'mes__dia--fuera', d.hoy ? 'mes__dia--hoy' : '', ...d.marcas.map(x => `mes__dia--${x}`), elegido?.fecha === d.fecha ? 'mes__dia--elegido' : ''].filter(Boolean).join(' ')}
+            aria-label={etiqueta(d)}
+            aria-pressed={elegido?.fecha === d.fecha}
+            onClick={() => setElegido(elegido?.fecha === d.fecha ? null : d)}
+          >
+            {d.numero}
+          </button>
+        ))}
+      </div>
+      <div class="mes__leyenda" aria-hidden="true">
+        <span><i class="mes__punto mes__dia--examen" /> Examen</span>
+        <span><i class="mes__punto mes__dia--inscripcion" /> Inscripción</span>
+        <span><i class="mes__punto mes__dia--mesas-moviles" /> Mesas móviles</span>
+        <span><i class="mes__punto mes__dia--feriado" /> Feriado</span>
+      </div>
+      {elegido && (
+        <div class="mes__detalle" aria-live="polite">
+          <strong>{fechaCorta(elegido.fecha)}</strong>
+          {elegido.feriado && <span class="fila__detalle">Feriado: {elegido.feriado}</span>}
+          {elegido.eventos.map(e => (
+            <span key={e.clave} class="fila__detalle">{e.titulo}: {rango(e.desde, e.hasta)}{e.detalle ? ` · ${e.detalle}` : ''}</span>
+          ))}
+          {elegido.marcas.some(x => x === 'examen' || x === 'mesas-moviles') && (
+            <span class="fila__detalle">{puede.length ? `Podés rendir: ${puede.map(i => i.nombre).join(', ')}.` : 'Todavía no tenés materias para rendir.'} Las mesas de cada materia se ven en autogestión.</span>
+          )}
+          {!elegido.eventos.length && !elegido.feriado && <span class="fila__detalle">Sin exámenes ni inscripciones.</span>}
+        </div>
+      )}
     </div>
   );
 }
