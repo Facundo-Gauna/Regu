@@ -77,3 +77,17 @@ export function periodoSugerido(cal: ConsultaCalendario, regimen: '1C' | '2C' | 
   const fin = finDeCursada(cal, cicloActual, cuatrimestre);
   return { ciclo: fin && fin.fecha < hoy ? cicloActual + 1 : cicloActual, cuatrimestre };
 }
+
+/** ¿El período ya terminó según el calendario? Sin datos del calendario no se sabe: false. */
+export function periodoTerminado(cal: ConsultaCalendario, ciclo: number, cuatrimestre: Cursada['cuatrimestre'], hoy: Fecha): boolean {
+  const fin = finDeCursada(cal, ciclo, cuatrimestre);
+  return !!fin && fin.fecha < hoy;
+}
+
+/**
+ * Año que muestra el campo «Año» del formulario de estado. Al elegir «cursando» sin cursada abierta arranca en el sugerido,
+ * pero apenas el usuario escribe manda lo escrito: antes, escribir el año actual lo volvía a pisar con el sugerido.
+ */
+export function cicloAMostrar(p: { opcion: string; hayAbierta: boolean; editado: boolean; tipeado: string; sugerido: number }): string {
+  return p.opcion === 'cursando' && !p.hayAbierta && !p.editado ? String(p.sugerido) : p.tipeado;
+}

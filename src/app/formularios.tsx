@@ -3,11 +3,12 @@
 import { useState } from 'preact/hooks';
 import type { Cursada, EstadoForzado, Evaluacion, ParteCursada, TipoEvaluacion } from '../motor/index.ts';
 import * as A from '../datos/acciones.ts';
-import { fechaDeCierre, periodoSugerido } from '../vista/cierres.ts';
+import { cicloAMostrar, fechaDeCierre, periodoSugerido, periodoTerminado } from '../vista/cierres.ts';
 import { admitePracticaPromocionada } from '../vista/resultados.ts';
 import { armarEstado, AYUDA_ESTADO, cierreDe, OPCIONES_ESTADO, type FormaElegida, type OpcionEstado } from '../vista/eleccion.ts';
 import { detalleCorto, presentarMateria } from '../vista/estados.ts';
 import { fechaCorta } from '../vista/formato.ts';
+import { validarCoherencia, type Incoherencia } from '../vista/coherencia.ts';
 
 import { enlaces } from '../vista/rutas.ts';
 import { NOMBRE_PERIODO, periodoFijo } from '../vista/periodo.ts';
@@ -20,6 +21,20 @@ const valor = (e: EventoEntrada) => e.currentTarget.value;
 
 function entero(s: string): number | null {
   return /^\d+$/.test(s.trim()) ? Number(s) : null;
+}
+
+/** Fechas que no cierran con las correlativas: avisa y deja guardar igual. */
+function AvisoCoherencia({ avisos, onGuardarIgual }: { avisos: Incoherencia[]; onGuardarIgual: () => void }) {
+  if (!avisos.length) return null;
+  return (
+    <Aviso tipo="alerta" titulo="Las fechas no cierran con las correlativas">
+      <ul class="lista-avisos">
+        {avisos.map(a => <li key={a.materiaId + a.texto}><strong>{a.nombre}:</strong> {a.texto}</li>)}
+      </ul>
+      <p>Revisá el año o la fecha. Si es una equivalencia o un caso especial, podés guardar igual.</p>
+      <div><Boton type="button" chico onClick={onGuardarIgual}>Guardar igual</Boton></div>
+    </Aviso>
+  );
 }
 
 // ---------- Los cuatro estados ----------
@@ -43,6 +58,7 @@ export function FormEstado({ m, materiaId, inicial, onListo }: { m: Modelo; mate
   const [opcion, setOpcion] = useState<OpcionEstado>(inicial ?? opcionActual(item?.resumen.estado.estado));
   const [forma, setForma] = useState<FormaElegida>(item?.resumen.estado.forma ?? 'directa');
   const [ciclo, setCiclo] = useState(String(abierta?.ciclo ?? m.resumen.ciclo));
+  const [cicloEditado, setCicloEditado] = useState(false);
   const [elegido, setElegido] = useState<Cursada['cuatrimestre']>(fijo ?? item?.resumen.regimen ?? '1C');
   const [fecha, setFecha] = useState('');
   const [cambiarFecha, setCambiarFecha] = useState(false);
@@ -50,10 +66,11 @@ export function FormEstado({ m, materiaId, inicial, onListo }: { m: Modelo; mate
   const [faltaActa, setFaltaActa] = useState(false);
   const [practica, setPractica] = useState(item?.resumen.estado.promocionPractica ?? false);
   const [error, setError] = useState('');
+  const [avisos, setAvisos] = useState<Incoherencia[]>([]);
 
   // Cursando arranca en el período que corresponde; lo demás, en la cursada abierta si hay una
   const usaAbierta = !!abierta && opcion !== 'cursando';
-  const cicloTexto = opcion === 'cursando' && !abierta && ciclo === String(m.resumen.ciclo) ? String(sugerido.ciclo) : ciclo;
+  const cicloTexto = cicloAMostrar({ opcion, hayAbierta: !!abierta, editado: cicloEditado, tipeado: ciclo, sugerido: sugerido.ciclo });
   const cuatri = usaAbierta ? abierta!.cuatrimestre : (fijo ?? elegido);
   const cicloNum = usaAbierta ? abierta!.ciclo : entero(cicloTexto);
   const esFinal = opcion === 'aprobada' && forma === 'final';
@@ -61,20 +78,22 @@ export function FormEstado({ m, materiaId, inicial, onListo }: { m: Modelo; mate
   const pidePeriodo = !usaAbierta && !esFinal && !esEquivalencia;
   const deducido = cicloNum !== null && opcion !== 'cursando' && !esFinal && !esEquivalencia ? cierreDe(m.cal, cicloNum, cuatri, m.hoy) : null;
 
-  const guardar = (e: Event) => {
-    e.preventDefault();
+  const guardar = (e?: Event, igual = false) => {
+    e?.preventDefault();
     const r = armarEstado(m.cal, m.hoy, {
       opcion, forma, ciclo: cicloNum, cuatrimestre: cuatri, nota, faltaActa, practica, hayAbierta: usaAbierta,
       ...(esFinal || esEquivalencia ? { fecha: fecha || m.hoy } : cambiarFecha || !deducido ? { fecha } : {}),
     });
     if ('error' in r) return setError(r.error);
+    const av = validarCoherencia(m.plan, m.calendario, A.fijarEstado(m.datos, materiaId, r.estado), materiaId);
+    if (av.length && !igual) return setAvisos(av);
     actualizar(d => A.fijarEstado(d, materiaId, r.estado));
     onListo(opcion);
   };
 
   return (
     <form class="formulario" onSubmit={guardar}>
-      <Segmentado nombre="estado" etiqueta="¿Cómo estás con esta materia?" valor={opcion} onCambio={v => { setOpcion(v); setError(''); }} opciones={OPCIONES_ESTADO} />
+      <Segmentado nombre="estado" etiqueta="¿Cómo estás con esta materia?" valor={opcion} onCambio={v => { setOpcion(v); setError(''); setAvisos([]); }} opciones={OPCIONES_ESTADO} />
       <details class="ayuda-chica">
         <summary>¿Qué significa?</summary>
         <p>{AYUDA_ESTADO[opcion]}</p>
@@ -87,7 +106,7 @@ export function FormEstado({ m, materiaId, inicial, onListo }: { m: Modelo; mate
       {pidePeriodo && (
         <div class="campos-fila">
           <Campo etiqueta={opcion === 'cursando' ? 'Año' : '¿Qué año la cursaste?'}>
-            <input type="number" inputMode="numeric" value={cicloTexto} onInput={e => setCiclo(valor(e))} min={1990} max={2200} required />
+            <input type="number" inputMode="numeric" value={cicloTexto} onInput={e => { setCiclo(valor(e)); setCicloEditado(true); }} min={1990} max={2200} required />
           </Campo>
           {fijo ? (
             <div class="campo">
@@ -102,6 +121,9 @@ export function FormEstado({ m, materiaId, inicial, onListo }: { m: Modelo; mate
       )}
       {opcion === 'cursando' && !usaAbierta && cicloNum !== null && cicloNum > m.resumen.ciclo && (
         <Aviso tipo="info">Se anota para el {NOMBRE_PERIODO[cuatri] === 'anual' ? 'cursado anual' : NOMBRE_PERIODO[cuatri]} {cicloNum}. Va a figurar como «cursando» cuando empiece.</Aviso>
+      )}
+      {opcion === 'cursando' && !usaAbierta && cicloNum !== null && periodoTerminado(m.cal, cicloNum, cuatri, m.hoy) && (
+        <Aviso tipo="info">Ese período ya terminó. Si ya sabés cómo te fue, elegí Regular, Libre o Aprobada.</Aviso>
       )}
       {opcion === 'regular' && admitePracticaPromocionada(materiaId) && (
         <label class="casilla">
@@ -138,6 +160,7 @@ export function FormEstado({ m, materiaId, inicial, onListo }: { m: Modelo; mate
         </label>
       )}
       {error && <Aviso tipo="error">{error}</Aviso>}
+      <AvisoCoherencia avisos={avisos} onGuardarIgual={() => guardar(undefined, true)} />
       <Boton type="submit" variante="primario">Guardar</Boton>
     </form>
   );
@@ -297,9 +320,10 @@ export function FormFinal({ m, materiaId, onListo }: { m: Modelo; materiaId: str
   const [nota, setNota] = useState('');
   const [soloTeorico, setSoloTeorico] = useState(false);
   const [error, setError] = useState('');
+  const [avisos, setAvisos] = useState<Incoherencia[]>([]);
 
-  const guardar = (e: Event) => {
-    e.preventDefault();
+  const guardar = (e?: Event, igual = false) => {
+    e?.preventDefault();
     if (!fecha) return setError('Indicá la fecha del examen');
     let notaNum: number | undefined;
     if (resultado !== 'ausente') {
@@ -309,7 +333,10 @@ export function FormFinal({ m, materiaId, onListo }: { m: Modelo; materiaId: str
       if (resultado === 'insuficiente' && (n < 1 || n > 5)) return setError('Un aplazo va de 1 a 5');
       notaNum = n;
     }
-    actualizar(d => A.agregarFinal(d, materiaId, { fecha, resultado, ...(notaNum !== undefined ? { nota: notaNum } : {}), ...(soloTeorico ? { soloTeorico: true } : {}) }));
+    const intento = { fecha, resultado, ...(notaNum !== undefined ? { nota: notaNum } : {}), ...(soloTeorico ? { soloTeorico: true } : {}) };
+    const av = resultado === 'aprobado' ? validarCoherencia(m.plan, m.calendario, A.agregarFinal(m.datos, materiaId, intento), materiaId) : [];
+    if (av.length && !igual) return setAvisos(av);
+    actualizar(d => A.agregarFinal(d, materiaId, intento));
     onListo();
   };
 
@@ -338,6 +365,7 @@ export function FormFinal({ m, materiaId, onListo }: { m: Modelo; materiaId: str
         </label>
       )}
       {error && <Aviso tipo="error">{error}</Aviso>}
+      <AvisoCoherencia avisos={avisos} onGuardarIgual={() => guardar(undefined, true)} />
       <Boton type="submit" variante="primario">Guardar final</Boton>
     </form>
   );

@@ -1,6 +1,7 @@
 // Estado de la app: datos del usuario, preferencias y modo. Un store mínimo (sin librerías) con persistencia.
 //
-// - Cada cambio actualiza el estado en el momento y se guarda en segundo plano, en orden.
+// - Cada cambio actualiza el estado en el momento y empieza a guardarse en ese mismo instante (en orden), para que cerrar
+//   o recargar la app enseguida no lo pierda.
 // - Modo ejemplo: datos de un estudiante de ejemplo en memoria; nunca se toca lo guardado.
 
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -12,12 +13,18 @@ import { fechaLocal } from '../datos/hoy.ts';
 import { crearAlmacen } from './almacen-idb.ts';
 import { borrarBorrador } from './borrador.ts';
 
+
+/** Tope de ids descartados que se recuerdan (los más viejos ya no vuelven a aparecer: tienen el período en el id). */
+const MAX_DESCARTADOS = 60;
+
 export interface EstadoApp {
   cargando: boolean;
   /** Error al leer lo guardado: los datos existen pero no se pudieron interpretar. */
   errorCarga?: string;
   datos: DatosUsuario | null;
   prefs: Preferencias;
+  /** Día de la visita anterior a esta, leído antes de registrar la de hoy. null = primera visita. */
+  visitaAnterior: Fecha | null;
   modo: 'normal' | 'ejemplo';
   /** Los datos sobreviven al cierre de la app (IndexedDB disponible). */
   persistente: boolean;
@@ -33,6 +40,7 @@ let estado: EstadoApp = {
   cargando: true,
   datos: null,
   prefs: {},
+  visitaAnterior: null,
   modo: 'normal',
   persistente: false,
   almacenamientoProtegido: null,
@@ -135,9 +143,26 @@ function iniciarRelojDeFecha(): void {
 
 // ---------- Datos ----------
 
+/**
+ * Empieza la escritura en el momento (no detrás de la anterior): si la app se cierra o se recarga enseguida, la escritura
+ * ya está en curso y termina igual. El orden lo garantiza IndexedDB (las escrituras sobre la misma tabla se aplican en el
+ * orden en que se pidieron). La cola solo sirve para esperar el guardado y reportar errores en orden.
+ */
+function escribirYa(escribir: () => Promise<void>): Promise<void> {
+  let escritura: Promise<void>;
+  try {
+    escritura = escribir();
+  } catch (e) {
+    escritura = Promise.reject(e);
+  }
+  escritura.catch(() => undefined); // el error se reporta en la cola, no como promesa sin atender
+  return escritura;
+}
+
 function guardar(datos: DatosUsuario): void {
+  const escritura = escribirYa(() => almacen.guardarUsuario(datos));
   colaGuardado = colaGuardado
-    .then(() => almacen.guardarUsuario(datos))
+    .then(() => escritura)
     .then(() => {
       if (estado.errorGuardado) emitir({ errorGuardado: undefined });
     })
@@ -171,11 +196,31 @@ export async function borrarTodo(): Promise<void> {
 
 // ---------- Preferencias ----------
 
+/**
+ * Registra que hoy (fecha real) se abrió la app con un perfil cargado. Primero guarda la visita anterior en memoria
+ * (para el saludo de «volviste») y recién después la pisa con la de hoy. En el modo ejemplo no se registra nada.
+ * La llama la app al abrirse y cuando cambia el día con la app abierta.
+ */
+export function registrarVisita(): void {
+  if (estado.modo !== 'normal' || estado.cargando || estado.errorCarga || !estado.datos) return;
+  const anterior = estado.prefs.ultimaVisita ?? null;
+  if (anterior === estado.hoyReal) return;
+  emitir({ visitaAnterior: anterior });
+  guardarPrefs({ ultimaVisita: estado.hoyReal });
+}
+
+/** Cierra un mensaje de Inicio: no vuelve a aparecer. */
+export function descartarMensaje(id: string): void {
+  const previos = (estado.prefs.mensajesDescartados ?? []).filter(x => x !== id);
+  guardarPrefs({ mensajesDescartados: [...previos, id].slice(-MAX_DESCARTADOS) });
+}
+
 export function guardarPrefs(cambio: Partial<Preferencias>): void {
   const prefs = { ...estado.prefs, ...cambio };
   emitir({ prefs });
   // En la misma cola que los datos: se guardan en orden y esperarGuardado() las incluye.
-  colaGuardado = colaGuardado.then(() => almacen.guardarPrefs(prefs)).catch(() => undefined);
+  const escritura = escribirYa(() => almacen.guardarPrefs(prefs));
+  colaGuardado = colaGuardado.then(() => escritura).catch(() => undefined);
 }
 
 // ---------- Modo ejemplo ----------

@@ -11,6 +11,7 @@ export const AYUDAS: Record<Ruta['nombre'], Ayuda | null> = {
   inicio: {
     titulo: 'Cómo usar Inicio',
     pasos: [
+      { titulo: 'Mensaje del día', texto: 'Arriba puede aparecer uno (inscripciones, fin de cuatri). Cerralo y no vuelve. Con la app instalada en Chrome, Brave o Edge, en Ajustes → Avisos te llega como notificación.' },
       { titulo: 'Tu cursada', texto: 'Arriba están las materias que cursás con sus notas. Con «Nota» cargás una nueva.' },
       { titulo: 'Cuando termina la cursada', texto: 'Aparece «¿Cómo te fue?»: Promocioné, Regularicé, Quedé libre o Todavía no sé (te lo vuelve a ofrecer más chico).' },
       { titulo: 'Para rendir', texto: 'Los próximos turnos de final y las materias que ya podés rendir.' },

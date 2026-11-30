@@ -39,10 +39,11 @@ El MVP está **completo y probado**. Las reglas de aprobación están cargadas s
 - **Progreso:** promedios con y sin aplazos, electivas, requisitos y avance hacia el título intermedio y el final.
 - **Backup:** exportás e importás tus datos en un archivo.
 - **Funciona sin conexión** y se instala como app (Android e iOS), con tema claro y oscuro.
+- **Mensajes y avisos:** arriba en Inicio aparece un mensaje del momento (inscripciones, fin de cuatrimestre, balance del año). Con «Avisarme» (Ajustes → Avisos) llega también como notificación con la app cerrada: se calcula en el dispositivo, sin servidor, y solo funciona con la app instalada en Chrome, Brave o Edge (en Firefox y en iOS el navegador no lo permite).
 
 ## Cómo está pensado
 
-- **Local primero.** Sin cuentas: los datos viven en IndexedDB y se respaldan en un archivo. Lo único con servidor es «Contanos» (`api/feedback.ts`), para mandar comentarios.
+- **Local primero.** Sin cuentas: los datos viven en IndexedDB y se respaldan en un archivo. Lo único con servidor es «Contanos» (`api/feedback.ts`), para mandar comentarios. Los avisos tampoco usan servidor: el service worker (`src/sw.ts`) los calcula cuando el navegador lo despierta (Periodic Background Sync).
 - **Un motor puro.** El estado de una materia **se calcula** a partir de los hechos cargados (cursadas, finales, notas, correcciones) y de la fecha; nunca se guarda. Es una función de `(plan, calendario, datos, fecha)`, así que se prueba con cualquier fecha.
 - **Datos de referencia separados de los tuyos.** El plan y el calendario son archivos versionados que se validan al arrancar; tus datos los referencian por id.
 - **Honestidad con lo que no se sabe.** Lo que la facultad no publica (horas de electivas, correlativas de las electivas del plan 2023) queda marcado "por confirmar" y no se presenta como un hecho.

@@ -4,7 +4,8 @@ import type { ConsultaCalendario, Cuatrimestre, Cursada, DatosUsuario, Estudiant
 import { sumarAnios, sumarDias } from '../motor/fechas.ts';
 import { cursadasPorCerrar, type CursadaPorCerrar } from './cierres.ts';
 import { aItem, cumpleFiltro, enCurso, listarItems, type ItemLista } from './materias.ts';
-import { resumenCorto } from './seguimiento.ts';
+import type { Icono, Tono } from './estados.ts';
+import { resumenCorto, seguimientoCursada } from './seguimiento.ts';
 
 export interface ProximoCuatrimestre {
   ciclo: number;
@@ -42,43 +43,144 @@ export interface AvisoRiesgo {
   gravedad: 'atencion' | 'urgente';
 }
 
+/** Una frase con la cifra que importa aparte, para resaltarla en pantalla sin armar HTML. */
+export interface Frase {
+  antes: string;
+  cifra: string;
+  despues: string;
+}
+
+/** La frase entera, como se lee. */
+export const textoFrase = (f: Frase): string => `${f.antes}${f.cifra}${f.despues}`;
+
 /** Lo más urgente para hacer hoy. Una sola cosa. */
 export interface ProximaAccion {
-  tipo: 'finales-abierta' | 'cursado-abierta' | 'finales-pronto' | 'registrar-mesa' | 'cargar-notas';
+  tipo: 'finales-abierta' | 'cursado-abierta' | 'finales-pronto' | 'registrar-mesa' | 'cargar-notas' | 'carrera-completa';
   titulo: string;
+  /** Lo mismo que el título, dicho como una frase con la cifra resaltada. */
+  frase: Frase;
   texto: string;
-  destino: 'finales' | 'habilitadas' | 'cargar';
+  destino: 'finales' | 'habilitadas' | 'cargar' | 'progreso';
   boton: string;
 }
 
 const DIAS_PRONTO = 30;
 
-function proximaAccion(m: Omit<ModeloInicio, 'proxima'>): ProximaAccion | null {
+const contar = (n: number, singular: string, plural: string) => `${n} ${n === 1 ? singular : plural}`;
+const materias = (n: number) => contar(n, 'materia', 'materias');
+const promociones = (n: number) => contar(n, 'promoción', 'promociones');
+
+/** Lo que mira «Lo próximo» del modelo de Inicio. */
+export type DatosProxima = Pick<ModeloInicio, 'vacio' | 'porCerrar' | 'inscripcionesFinal' | 'rendir' | 'pendientesMesa' | 'proximo' | 'paraCursar' | 'proximoPeriodo' | 'cantidades' | 'hoy'>;
+
+export function proximaAccion(m: DatosProxima): ProximaAccion | null {
   // Si hay cursadas por cerrar, «¿Cómo te fue?» ya está arriba de todo: no se compite con eso
   if (m.vacio || m.porCerrar.length > 0) return null;
-  const materias = (n: number) => `${n} ${n === 1 ? 'materia' : 'materias'}`;
+  const rendir = m.rendir.length;
+  const mesa = m.pendientesMesa.length;
+  // Qué hay para rendir: las materias o, si no hay ninguna, las promociones que faltan pasar al acta
+  const paraRendir = rendir ? { cifra: materias(rendir), despues: ' para rendir.' } : { cifra: promociones(mesa), despues: ' para registrar en una mesa.' };
+  const textoRendir = rendir ? `Podés rendir ${materias(rendir)}.` : mesa === 1 ? 'Tenés una promoción para registrar en mesa.' : `Tenés ${promociones(mesa)} para registrar en mesa.`;
   const abierta = m.inscripcionesFinal[0];
-  if (abierta && (m.rendir.length || m.pendientesMesa.length)) {
-    return { tipo: 'finales-abierta', titulo: 'Inscripción a finales abierta', texto: `Podés rendir ${materias(m.rendir.length)}. La última inscripción cierra el ${formatear(abierta.cierre)}.`, destino: 'finales', boton: 'Ver finales' };
+  if (abierta && (rendir || mesa)) {
+    const cierre = abierta.cierre === m.hoy ? 'hoy' : `el ${formatear(abierta.cierre)}`;
+    return {
+      tipo: 'finales-abierta',
+      titulo: 'Inscripción a finales abierta',
+      frase: { antes: 'La inscripción a finales está abierta: tenés ', ...paraRendir },
+      texto: `${textoRendir} La última inscripción cierra ${cierre}.`,
+      destino: 'finales',
+      boton: 'Ver finales',
+    };
   }
   const v = m.proximo?.ventana;
   if (v && v.desde <= m.hoy && m.hoy <= v.hasta && m.paraCursar.length) {
-    return { tipo: 'cursado-abierta', titulo: `Inscribite a cursar${v.estimada ? ' (fecha estimada)' : ''}`, texto: `Hasta el ${formatear(v.hasta)}. Tenés ${materias(m.paraCursar.length)} para anotarte.`, destino: 'habilitadas', boton: 'Ver cuáles' };
+    return {
+      tipo: 'cursado-abierta',
+      titulo: `Inscribite a cursar${v.estimada ? ' (fecha estimada)' : ''}`,
+      frase: { antes: v.estimada ? 'La inscripción a cursar debería estar abierta: tenés ' : 'La inscripción a cursar está abierta: tenés ', cifra: materias(m.paraCursar.length), despues: ' para anotarte.' },
+      texto: `Hasta el ${formatear(v.hasta)}${v.estimada ? ' (fecha estimada)' : ''}. Tenés ${materias(m.paraCursar.length)} para anotarte.`,
+      destino: 'habilitadas',
+      boton: 'Ver cuáles',
+    };
   }
   const abre = m.proximoPeriodo?.inscripcionDesde;
-  if (abre && abre > m.hoy && (m.rendir.length || m.pendientesMesa.length)) {
+  if (abre && abre > m.hoy && (rendir || mesa)) {
     const dias = diasEntre(m.hoy, abre);
     if (dias <= DIAS_PRONTO) {
-      return { tipo: 'finales-pronto', titulo: `Finales: la inscripción abre en ${dias} ${dias === 1 ? 'día' : 'días'}`, texto: `El ${formatear(abre)}. ${m.rendir.length ? `Podés rendir ${materias(m.rendir.length)}.` : 'Tenés una promoción para registrar en mesa.'}`, destino: 'finales', boton: 'Ver finales' };
+      return {
+        tipo: 'finales-pronto',
+        titulo: `Finales: la inscripción abre en ${dias} ${dias === 1 ? 'día' : 'días'}`,
+        frase: dias === 1 ? { antes: '', cifra: 'Mañana', despues: ' abre la inscripción a finales.' } : { antes: 'En ', cifra: `${dias} días`, despues: ' abre la inscripción a finales.' },
+        texto: `El ${formatear(abre)}. ${textoRendir}`,
+        destino: 'finales',
+        boton: 'Ver finales',
+      };
     }
   }
   if (m.cantidades.cursando) {
-    return { tipo: 'cargar-notas', titulo: '¿Te dieron alguna nota?', texto: `Estás cursando ${materias(m.cantidades.cursando)}.`, destino: 'cargar', boton: 'Cargar notas' };
+    return {
+      tipo: 'cargar-notas',
+      titulo: '¿Te dieron alguna nota?',
+      frase: { antes: 'Estás cursando ', cifra: materias(m.cantidades.cursando), despues: '. ¿Te dieron alguna nota?' },
+      texto: `Estás cursando ${materias(m.cantidades.cursando)}.`,
+      destino: 'cargar',
+      boton: 'Cargar notas',
+    };
   }
-  if (m.pendientesMesa.length) {
-    return { tipo: 'registrar-mesa', titulo: 'Registrá tu promoción en una mesa', texto: m.pendientesMesa.map(i => i.nombre).join(', '), destino: 'finales', boton: 'Ver finales' };
+  if (mesa) {
+    return {
+      tipo: 'registrar-mesa',
+      titulo: mesa === 1 ? 'Registrá tu promoción en una mesa' : 'Registrá tus promociones en una mesa',
+      frase: { antes: 'Tenés ', cifra: promociones(mesa), despues: ' para registrar en una mesa.' },
+      texto: m.pendientesMesa.map(i => i.nombre).join(', '),
+      destino: 'finales',
+      boton: 'Ver finales',
+    };
+  }
+  const { aprobadas, total } = m.cantidades;
+  if (total > 0 && aprobadas === total) {
+    return {
+      tipo: 'carrera-completa',
+      titulo: 'Aprobaste todas las materias obligatorias',
+      frase: total === 1
+        ? { antes: 'Aprobaste ', cifra: 'la única materia', despues: ' obligatoria del plan.' }
+        : { antes: 'Aprobaste las ', cifra: `${total} materias`, despues: ' obligatorias del plan.' },
+      texto: 'Mirá el resumen de tu carrera en Progreso.',
+      destino: 'progreso',
+      boton: 'Ver progreso',
+    };
   }
   return null;
+}
+
+/** El título de «Tu carrera» según cuánto aprobaste. No exagera: con 0 dice que falta arrancar. */
+export function fraseCarrera(aprobadas: number, total: number): string {
+  if (total <= 0) return 'Tu carrera';
+  if (aprobadas <= 0) return 'Tu carrera, por arrancar';
+  if (aprobadas >= total) return 'Tu carrera, completa';
+  const r = aprobadas / total;
+  if (r < 0.25) return 'Tu carrera, en marcha';
+  if (r < 0.5) return 'Tu carrera, un cuarto adentro';
+  if (r < 0.75) return 'Tu carrera, por la mitad';
+  return 'Tu carrera, en la recta final';
+}
+
+/** La insignia de una materia en curso en Inicio: cómo vienen las notas cargadas, sin prometer un resultado. */
+export interface EstadoEnCurso {
+  etiqueta: string;
+  icono: Icono;
+  tono: Tono;
+}
+
+export function estadoEnCurso(c: Pick<MateriaEnCurso, 'cursada' | 'porCerrar'>): EstadoEnCurso {
+  if (c.porCerrar?.enEspera) return { etiqueta: 'Esperando el resultado', icono: 'info', tono: 'bloqueada' };
+  if (c.porCerrar) return { etiqueta: 'Terminó', icono: 'info', tono: 'cursando' };
+  const s = seguimientoCursada(c.cursada);
+  if (s.conNota === 0) return { etiqueta: 'Sin notas', icono: 'play', tono: 'cursando' };
+  if (s.debajo.length) return { etiqueta: s.debajo.length === 1 ? '1 nota baja' : `${s.debajo.length} notas bajas`, icono: 'alerta', tono: 'recursar' };
+  if (s.enPromocion === s.conNota) return { etiqueta: s.conNota === 1 ? 'Nota de promoción' : 'Notas de promoción', icono: 'check', tono: 'aprobada' };
+  return { etiqueta: s.conNota === 1 ? 'Nota de regular' : 'Notas de regular o más', icono: 'mitad', tono: 'regular' };
 }
 
 /** Una materia que estás cursando, con sus notas, y si ya hay que contar cómo te fue. */

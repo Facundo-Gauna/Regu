@@ -69,8 +69,21 @@
   const hallarExacto = (sel, t, raiz) => todos(sel, raiz).find(e => texto(e) === t);
   const seccion = titulo => todos('section.seccion').find(s => texto(s.querySelector('.seccion__titulo')) === titulo);
   const hoja = () => doc().querySelector('dialog[open]');
-  /** Las pestañas de la materia: Estado, Notas, Correlativas, Historial. */
-  const pestania = async nombre => clic(await esperar(() => hallarExacto('.pestanias__item', nombre), `la pestaña ${nombre}`), `la pestaña ${nombre}`);
+  /**
+   * Las pestañas de la materia: Estado, Notas, Correlativas, Historial. Al abrir una materia (o recargar) la app elige la
+   * pestaña inicial justo después de dibujarla, así que un toque inmediato puede quedar pisado: se toca hasta que la
+   * pestaña quede elegida y siga elegida un momento después.
+   */
+  const pestania = async nombre => {
+    const boton = () => hallarExacto('.pestanias__item', nombre);
+    await esperar(async () => {
+      const b = boton();
+      if (!b) return false;
+      if (b.getAttribute('aria-pressed') !== 'true') b.click();
+      await pausa(150);
+      return boton()?.getAttribute('aria-pressed') === 'true';
+    }, `la pestaña ${nombre} elegida`);
+  };
   const abrirMateria = async (id, nombre) => { irA(`#/materia/${id}`); await esperar(() => texto(doc().querySelector('h1')) === nombre, nombre); };
   /** En la hoja abierta: una de las cuatro opciones (y cómo se aprobó), la nota si hace falta, y Guardar. */
   async function elegirEstado(opcion, { forma, nota } = {}) {
@@ -190,23 +203,39 @@
     await esperar(() => aprobadasInicio() === '1', 'la cifra de aprobadas');
   });
 
-  await prueba('Recorrido de bienvenida: aparece la primera vez en Inicio, se saltea, no vuelve y se reabre desde Más', async () => {
-    const h = await esperar(() => hoja() && texto(hoja()).includes('Cómo se usa Regu') && hoja(), 'el recorrido');
-    afirmar(texto(h).includes('1 de 5'), `el recorrido dice: ${texto(h).slice(0, 120)}`);
-    await clic(hallar('dialog[open] button', 'Siguiente'), 'Siguiente');
-    await esperar(() => texto(hoja()).includes('2 de 5'), 'el paso 2');
-    await clic(hallar('dialog[open] button', 'Saltear'), 'Saltear');
-    await esperarHojaCerrada();
+  await prueba('Recorrido de bienvenida: aparece la primera vez en Inicio, lleva al Plan resaltando el mapa, se saltea con Escape, no vuelve y se reabre desde Más', async () => {
+    const tarjeta = () => doc().querySelector('.recorrido__tarjeta');
+    const centro = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    /** El recorte está sobre el elemento (mismo centro). */
+    const resalta = sel => {
+      const foco = doc().querySelector('.recorrido__foco'), el = doc().querySelector(sel);
+      if (!foco || !el) return false;
+      const [a, b] = [centro(foco), centro(el)];
+      return Math.abs(a[0] - b[0]) < 3 && Math.abs(a[1] - b[1]) < 3;
+    };
+    irA('#/');
+    await esperar(() => tarjeta() && texto(tarjeta()).includes('1 de 6'), 'la tarjeta del recorrido');
+    afirmar(!hoja(), 'el recorrido no es una hoja: la app queda a la vista');
+    afirmar(tarjeta().getAttribute('role') === 'dialog' && tarjeta().querySelector('[aria-live]'), 'la tarjeta es accesible');
+    await esperar(() => resalta('.contenido .seccion'), 'el resaltado en Inicio');
+    await clic(hallar('.recorrido__tarjeta button', 'Siguiente'), 'Siguiente');
+    await esperar(() => ventana().location.hash === '#/plan', 'que el recorrido lleve al plan');
+    await esperar(() => texto(tarjeta()).includes('2 de 6') && texto(tarjeta()).includes('Tu plan'), 'el paso del plan');
+    await esperar(() => resalta('.mapa-marco'), 'el resaltado sobre el mapa');
+    afirmar(doc().activeElement === tarjeta(), 'el foco está en la tarjeta');
+    doc().activeElement.dispatchEvent(new (ventana().KeyboardEvent)('keydown', { key: 'Escape', bubbles: true }));
+    await esperar(() => !tarjeta() && !doc().querySelector('.recorrido__foco'), 'que Escape cierre el recorrido');
+    await esperar(() => ventana().location.hash === '#/', 'volver a Inicio');
     await pausa(200);
     await recargar();
     await esperar(() => doc().querySelector('.carrera-mini'), 'Inicio tras recargar');
     await pausa(300);
-    afirmar(!hoja(), 'el recorrido volvió a aparecer');
+    afirmar(!tarjeta(), 'el recorrido volvió a aparecer');
     irA('#/mas');
     await clic(await esperar(() => hallar('a.fila--menu', 'Cómo se usa'), 'Cómo se usa en Más'));
-    await esperar(() => hoja() && texto(hoja()).includes('Cómo se usa Regu'), 'el recorrido otra vez');
-    await clic(hallar('dialog[open] button', 'Saltear'), 'Saltear');
-    await esperarHojaCerrada();
+    await esperar(() => tarjeta() && texto(tarjeta()).includes('1 de 6'), 'el recorrido otra vez');
+    await clic(hallar('.recorrido__tarjeta button', 'Saltear'), 'Saltear');
+    await esperar(() => !tarjeta(), 'que Saltear cierre el recorrido');
   });
 
   await prueba('Mapa del plan: elegir una materia dibuja un camino por cada materia relacionada, y quitar la selección los borra', async () => {
@@ -584,7 +613,7 @@
     await esperar(() => texto(doc().querySelector('.encabezado-materia')).includes('Aprobada · 7'), 'los datos siguen intactos');
   });
 
-  await prueba('Exportar backup: el recordatorio desaparece, el archivo es válido y se llama con la fecha', async () => {
+  await prueba('Descargar backup: el recordatorio desaparece, el archivo es válido y su nombre dice plan, ingreso, fecha y hora', async () => {
     irA('#/');
     await esperar(() => hallar('.aviso', 'Hacé un backup'), 'el recordatorio de backup (nunca exportó)');
     irA('#/ajustes');
@@ -593,16 +622,49 @@
     let nombre = null;
     W.URL.createObjectURL = b => { blob = b; return 'blob:prueba'; }; // se intercepta la descarga para poder leer el archivo
     W.HTMLAnchorElement.prototype.click = function () { nombre = this.download; };
-    await clic(await esperar(() => hallar('button', 'Exportar backup'), 'el botón Exportar backup'));
+    await clic(await esperar(() => hallar('button', 'Descargar backup'), 'el botón Descargar backup'));
     await esperar(() => blob, 'que se genere el archivo');
     const json = JSON.parse(await blob.text());
     afirmar(json.app === 'regu' && json.schemaVersion === 1, `cabecera del backup: ${json.app} v${json.schemaVersion}`);
     afirmar(json.datos.materias.some(m => m.materiaId === 'fisica-1'), 'el backup no incluye los datos cargados');
-    afirmar(nombre === 'regu-backup-2026-11-23.json', `nombre de la descarga: ${nombre}`);
+    afirmar(/^regu-respaldo_utn-frvm-isi-2023_ingreso-\d{4}_\d{4}-\d{2}-\d{2}_\d{4}\.json$/.test(nombre ?? ''), `nombre de la descarga: ${nombre}`);
     window.backupExportado = json;
-    await esperar(() => hallar('.aviso--ok', 'regu-backup-2026-11-23.json'), 'el aviso de descarga');
+    await esperar(() => hallar('.aviso--ok', nombre), 'el aviso de descarga');
     irA('#/');
     await esperar(() => doc().querySelector('.carrera-mini') && !hallar('.aviso', 'Hacé un backup'), 'que ya no pida el backup');
+  });
+
+  await prueba('Mensaje del día (14/7/2026, inscripción a finales abierta): aparece arriba en Inicio, se cierra y no vuelve al recargar', async () => {
+    const mensaje = () => doc().querySelector('.mensaje');
+    irA('#/ajustes');
+    await escribir(await esperar(() => doc().querySelector('input[type=date]'), 'el campo de fecha simulada'), '2026-07-14');
+    irA('#/');
+    await esperar(() => texto(mensaje()).includes('inscripción a finales'), 'el mensaje de inscripción a finales');
+    afirmar(mensaje().closest('[aria-live=polite]'), 'el mensaje no está en una región aria-live');
+    afirmar(texto(mensaje()).includes('22/07'), `el mensaje no dice el cierre: ${texto(mensaje())}`);
+    await clic(mensaje().querySelector('button[aria-label="Cerrar mensaje"]'), 'el botón Cerrar mensaje');
+    await esperar(() => !mensaje(), 'que se cierre el mensaje');
+    await recargar();
+    await esperar(() => doc().querySelector('.carrera-mini'), 'Inicio tras recargar');
+    await pausa(300);
+    afirmar(!mensaje(), `el mensaje cerrado volvió tras recargar: ${texto(mensaje())}`);
+    // Se vuelve a la fecha de las pruebas siguientes
+    irA('#/ajustes');
+    await escribir(await esperar(() => doc().querySelector('input[type=date]'), 'el campo de fecha simulada'), '2026-11-23');
+    await esperar(() => hallar('.franja-fecha', 'Fecha simulada: 23/11/2026'), 'volver al 23/11/2026');
+  });
+
+  await prueba('Avisos en Firefox (sin Periodic Background Sync): «Avisarme» queda deshabilitado con una línea honesta, Inicio sigue igual y el modo ejemplo no lo ofrece', async () => {
+    irA('#/ajustes');
+    const casilla = await esperar(() => hallar('label.casilla', 'Avisarme')?.querySelector('input[type=checkbox]'), 'el interruptor Avisarme');
+    afirmar(casilla.disabled && !casilla.checked, `Avisarme debería estar apagado y deshabilitado (disabled=${casilla.disabled}, checked=${casilla.checked})`);
+    const nota = texto(doc().querySelector('.avisos__nota'));
+    afirmar(nota === 'Funciona solo con Regu instalada en Chrome, Brave o Edge. Los mensajes te siguen apareciendo en Inicio.', `la explicación dice: «${nota}»`);
+    irA('#/');
+    await esperar(() => doc().querySelector('.carrera-mini'), 'Inicio');
+    await cargar(`${BASE}?ejemplo=1#/ajustes`);
+    await esperar(() => texto(doc().querySelector('h1')) === 'Ajustes', 'Ajustes en el modo ejemplo');
+    afirmar(!hallar('label.casilla', 'Avisarme'), 'el modo ejemplo no debería ofrecer avisos');
   });
 
   await prueba('Cierre de cursada (ejemplo, 1/12/2026): "¿Cómo te fue?" → Regular saca la materia de la lista', async () => {
@@ -722,7 +784,7 @@
 
   await prueba('Restaurar: el backup exportado se importa desde la bienvenida y deja todo igual', async () => {
     afirmar(window.backupExportado, 'no hay un backup exportado en una prueba anterior');
-    await enviarBackup(window.backupExportado, 'regu-backup-2026-11-23.json');
+    await enviarBackup(window.backupExportado, 'regu-respaldo_utn-frvm-isi-2023_ingreso-2026_2026-11-23_1200.json');
     await esperar(() => hallar('.aviso--ok', 'es válido'), 'el aviso de backup válido');
     await clic(hallar('button', 'Importar'));
     await esperar(() => doc().querySelector('.cabecera'), 'que abra la app con los datos');
@@ -965,6 +1027,21 @@
     await esperar(() => hallar('.mes__detalle', 'Podés rendir'), 'el detalle del día');
     await clic(doc().querySelector('.mes__cab button[aria-label="Mes siguiente"]'), 'Mes siguiente');
     await esperar(() => texto(doc().querySelector('.mes__titulo')) === 'enero 2027', 'el mes siguiente');
+  });
+
+  await prueba('Calendario académico: se ve como lista o como calendario, con las clases y el receso marcados', async () => {
+    await cargar(`${BASE}?ejemplo=1#/ajustes`);
+    await escribir(await esperar(() => doc().querySelector('input[type=date]'), 'la fecha simulada'), '2026-07-01');
+    irA('#/calendario');
+    await esperar(() => doc().querySelector('.agenda'), 'la lista');
+    await clic(await esperar(() => hallarExacto('label.segmentado__opcion', 'Calendario'), 'la opción Calendario'), 'Calendario');
+    await esperar(() => texto(doc().querySelector('.mes__titulo')) === 'julio 2026', `el mes (${texto(doc().querySelector('.mes__titulo'))})`);
+    afirmar(!doc().querySelector('.agenda'), 'la lista no debería verse en modo calendario');
+    afirmar(doc().querySelector('.mes__dia--clases') && doc().querySelector('.mes__dia--receso'), 'faltan las clases o el receso marcados');
+    await clic(doc().querySelector('.mes__dia--receso'), 'un día de receso');
+    await esperar(() => hallar('.mes__detalle', 'Receso de invierno'), 'el detalle del receso');
+    await clic(hallarExacto('label.segmentado__opcion', 'Lista'), 'Lista');
+    await esperar(() => doc().querySelector('.agenda'), 'la lista de nuevo');
   });
 
   await prueba('Ayuda: el «?» muestra los pasos de la pantalla y al cerrar el foco vuelve al botón', async () => {

@@ -16,13 +16,22 @@ A pedido del usuario hay cuatro además de claro y oscuro: **UTN** (crema con en
 
 ## Tipografía
 
-Montserrat incluida en la app (funciona sin conexión). Títulos de sección en minúscula con inicial mayúscula, peso 800. No se agrega una segunda familia.
+Dirección «Sobremesa»: la app se lee como una conversación. Dos familias, las dos incluidas en la app (funcionan sin conexión, licencia OFL):
+
+- **Montserrat** para todo lo demás: textos, listas, insignias, botones y controles (incluidas las notas que se tocan, como el teclado o los recuadros de nota).
+- **Fraunces** (variable, `--fuente-serif`) solo para titulares (títulos de página y de sección, nombre de la materia, título de las hojas), la fecha de Inicio (en cursiva), la frase de «Lo próximo» y las cifras grandes (notas, cifras, marcador, el anillo de «Tu carrera»). No se usa en ningún otro lugar.
+
+Títulos de sección en minúscula con inicial mayúscula, en Fraunces peso 500.
+
+Texto agrandado (150 %, 320 px): las palabras no se parten. El nombre de la materia y el título de las hojas topean su tamaño al ancho para que la palabra más larga del plan entre entera (siguen más grandes que el texto); sin guiones automáticos, y partir una palabra queda como último recurso. En el encabezado el título va entero o no va (nunca una letra suelta con «…»), las marcas «Fecha simulada» y «Ejemplo» se apilan antes de empujar el logo o el «?», y las etiquetas de la barra crecen con el texto hasta el ancho de su columna (más no entra: «Materias» es una sola palabra). En la frase de «Lo próximo» la cifra que importa va en negrita con el color de enlace del tono, sin subrayado; la frase se arma con los datos y se lee bien con 0, 1 o muchas, y con la carrera terminada.
 
 ## Forma y espacio
 
 - Radio grande (`--radio`, 18px) en tarjetas; `--radio-chico` (12px) en controles; 24px en portadas.
 - Más aire entre secciones que dentro de una fila.
 - Sin franjas de color a un lado ni barras ámbar en títulos. Sin tarjetas dentro de tarjetas.
+- En Inicio, «Tu cursada» es una sola superficie con una fila por materia (sin la franja lateral que tenía antes) y cada fila cierra con una insignia (ícono y texto) que describe las notas cargadas, sin prometer un resultado.
+- «Tu carrera» es un anillo con la cifra adentro; es una barra de progreso accesible (con sus valores) y el número también va en texto.
 
 ## Estado en pantalla
 

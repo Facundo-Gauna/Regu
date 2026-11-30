@@ -1,12 +1,27 @@
 /* Regu — estilos.
    Identidad inspirada en la UTN FRVM: ámbar #F5A800 sobre negro #1a1a1a y blanco, Montserrat en pesos altos, formas simples.
-   No usa el logo ni el asterisco oficial. Montserrat va incluida en la app (licencia OFL, ver fuentes/MONTSERRAT-OFL.txt). */
+   No usa el logo ni el asterisco oficial. Montserrat va incluida en la app (licencia OFL, ver fuentes/MONTSERRAT-OFL.txt).
+   Fraunces (OFL, ver fuentes/FRAUNCES-OFL.txt) es la segunda familia, solo para titulares, la fecha y la frase de Inicio y las cifras. */
 
 @font-face {
   font-family: 'Montserrat';
   src: url('./fuentes/montserrat-latin-wght-normal.woff2') format('woff2-variations');
   font-weight: 100 900;
   font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Fraunces';
+  src: url('./fuentes/fraunces-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Fraunces';
+  src: url('./fuentes/fraunces-latin-wght-italic.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: italic;
   font-display: swap;
 }
 
@@ -52,12 +67,15 @@
   --habilitada-fg: #124b77; --habilitada-bg: #e0ebf5; --habilitada-fuerte: #124b77;
   --bloqueada-fg: #575046;  --bloqueada-bg: #ece7df;  --bloqueada-fuerte: #9f968a;
   --recursar-fg: #a91d0d;   --recursar-bg: #fde6e2;   --recursar-fuerte: #e0341f;
+  /* texto encima del color fuerte (sellos, días de examen, botón de peligro) */
+  --aprobada-sobre: #0b2413; --regular-sobre: #06243a; --peligro-sobre: #ffffff;
 
   --radio: 18px;
   --radio-chico: 12px;
   --toque: 44px;
   --ancho-lectura: 720px;
   --fuente: 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --fuente-serif: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Georgia, 'Noto Serif', serif;
 }
 
 :root[data-tema='oscuro'], :root[data-tema='violeta'], :root[data-tema='oceano'] {
@@ -69,7 +87,8 @@
   --texto-suave: #bdb4a8;
   --borde: #38322b;
   --borde-campo: #877d71;
-  --peligro: #c42a17;
+  --peligro: #f0503b;
+  --peligro-sobre: #1f0703;
   --foco: #8fc0ee;
   --activo-bg: #f2f2f2;
   --activo-fg: #1a1a1a;
@@ -94,7 +113,8 @@
     --texto-suave: #bdb4a8;
     --borde: #38322b;
     --borde-campo: #877d71;
-    --peligro: #c42a17;
+    --peligro: #f0503b;
+    --peligro-sobre: #1f0703;
     --foco: #8fc0ee;
     --activo-bg: #f2f2f2;
     --activo-fg: #1a1a1a;
@@ -190,7 +210,13 @@ small { font-size: 0.8em; }
   color: var(--cromo-acento);
 }
 .cabecera__logo { color: var(--cromo-acento); text-decoration: none; display: flex; }
-.cabecera__titulo { flex: 1; color: var(--cromo-texto); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.02em; }
+/* El título va entero o no va: si no entra, pasa a una segunda fila que queda oculta (el ::before ocupa la primera;
+   lleva un espacio de ancho cero porque vacío Chrome y Firefox no lo cuentan para partir la fila). Nunca queda una letra suelta con «…» */
+.cabecera__titulo { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-content: flex-start; height: 1.5em; line-height: 1.5; overflow: hidden; white-space: nowrap; color: var(--cromo-texto); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.02em; }
+.cabecera__titulo::before { content: '\200B'; }
+.cabecera__logo { flex: none; }
+/* Las marcas de modo se apilan si no entran una al lado de la otra, en vez de empujar el logo o el «?» fuera de la pantalla */
+.cabecera__modos { flex: 0 1 auto; min-width: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 6px; }
 .cabecera__modo { background: var(--cromo-acento); color: var(--cromo); font-weight: 800; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; }
 
 .contenido {
@@ -211,7 +237,7 @@ small { font-size: 0.8em; }
   grid-template-columns: repeat(5, 1fr);
   background: var(--cromo);
   padding-bottom: env(safe-area-inset-bottom);
-  border-top: 1px solid #000;
+  border-top: 1px solid var(--cromo-linea);
 }
 .nav__logo { display: none; }
 .nav__item {
@@ -228,6 +254,15 @@ small { font-size: 0.8em; }
   text-decoration: none;
 }
 .nav__item--activo { color: var(--cromo-acento); font-weight: 800; }
+/* Con el texto agrandado (150 %) las cinco etiquetas no entran: se topean al ancho de la columna y, si igual no entran, se cortan con «…» en vez de pisarse */
+@media (max-width: 899px) {
+  /* Tope medido: «Materias» en 800 mide 4,6 em y cada columna es un quinto de la barra menos 4px de margen; la letra crece
+     con el texto hasta ese ancho (12,8 px a 320 px, 15,7 px a 390 px). Más grande no entra en cinco columnas (una palabra
+     sola no se puede partir en dos líneas) y sin etiqueta se perdería el nombre de la sección. */
+  .nav { container-type: inline-size; }
+  .nav__item { min-width: 0; padding-inline: 2px; font-size: min(0.75rem, (20cqi - 4px) / 4.7); }
+  .nav__item > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
 .nav__item .icono { box-sizing: content-box; max-width: none; padding: 3px 14px; border-radius: 999px; }
 .nav__item--activo .icono { background: var(--cromo-acento); color: var(--cromo); }
 .nav__item:focus-visible { outline-color: var(--cromo-acento); outline-offset: -3px; }
@@ -259,14 +294,17 @@ small { font-size: 0.8em; }
 
 .pagina { display: flex; flex-direction: column; gap: 28px; }
 .pagina--ancha { max-width: none; }
-.pagina__titulo { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.01em; }
+/* Sobremesa: titulares en serif (Fraunces); el resto de la app sigue en Montserrat */
+.pagina__titulo { font-family: var(--fuente-serif); font-size: 2rem; font-weight: 500; line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; }
 
 .seccion { display: flex; flex-direction: column; gap: 12px; }
 .seccion__cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .seccion__titulo {
-  font-size: 1.05rem;
-  font-weight: 800;
-  line-height: 1.25;
+  font-family: var(--fuente-serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
 }
 .seccion__texto { color: var(--texto-suave); font-size: 0.92rem; }
 .seccion__n { font-size: 0.8rem; font-weight: 700; color: var(--texto-suave); }
@@ -375,14 +413,17 @@ a.etiqueta { min-height: 32px; }
   font-size: 0.9rem;
 }
 .aviso > .icono { flex: none; margin-top: 2px; }
-.aviso__texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+/* Angosto o con texto grande: el botón del aviso pasa abajo en vez de dejar el texto en una columna de una palabra */
+.aviso { flex-wrap: wrap; }
+.aviso__texto { flex: 1 1 min(10rem, calc(100% - 32px)); min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .aviso__texto strong { font-weight: 800; }
-.aviso__accion { flex: none; align-self: center; }
+.aviso__accion { flex: none; align-self: center; margin-left: auto; }
 .aviso--info { border-color: var(--habilitada-fuerte); background: var(--habilitada-bg); color: var(--habilitada-fg); }
 .aviso--ok { border-color: var(--aprobada-fuerte); background: var(--aprobada-bg); color: var(--aprobada-fg); }
 .aviso--alerta { border-color: var(--borde-campo); background: var(--superficie-2); color: var(--texto); }
 .aviso--error { border-color: var(--recursar-fuerte); background: var(--recursar-bg); color: var(--recursar-fg); }
 .aviso a { color: inherit; font-weight: 700; }
+.lista-avisos { margin: 0 0 4px; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; list-style: disc; }
 .aviso .botonera { margin-top: 6px; }
 
 .vacio { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 32px 16px; text-align: center; color: var(--texto-suave); }
@@ -399,7 +440,8 @@ a.etiqueta { min-height: 32px; }
   justify-content: center;
   gap: 8px;
   min-height: var(--toque);
-  padding: 0 18px;
+  /* Aire arriba y abajo: si el texto ocupa dos líneas no queda pegado al borde */
+  padding: 6px 18px;
   border: 1.5px solid var(--borde-campo);
   border-radius: var(--radio-chico);
   background: transparent;
@@ -413,9 +455,9 @@ a.etiqueta { min-height: 32px; }
 .boton--primario { background: var(--accion); border-color: var(--accion); color: var(--accion-texto); }
 .boton--primario:hover:not(:disabled) { background: var(--accion-hover); border-color: var(--accion-hover); }
 .boton--secundario { background: var(--superficie); }
-.boton--peligro { background: var(--peligro); border-color: var(--peligro); color: #fff; }
-.boton--texto { border-color: transparent; padding: 0 10px; }
-.boton--chico { padding: 0 14px; font-size: 0.85rem; }
+.boton--peligro { background: var(--peligro); border-color: var(--peligro); color: var(--peligro-sobre); }
+.boton--texto { border-color: transparent; padding: 6px 10px; }
+.boton--chico { padding: 6px 14px; font-size: 0.85rem; }
 .boton--icono { padding: 0; width: var(--toque); border-color: transparent; }
 .botonera { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .acciones-rapidas { display: flex; flex-direction: column; gap: 10px; }
@@ -424,8 +466,13 @@ a.etiqueta { min-height: 32px; }
 /* ---------- Formularios ---------- */
 
 .formulario { display: flex; flex-direction: column; gap: 16px; }
-.formulario--linea { display: grid; grid-template-columns: 1fr 88px auto; align-items: end; gap: 10px; }
-.campos-fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.formulario--linea { display: grid; grid-template-columns: minmax(0, 1fr) 88px auto; align-items: end; gap: 10px; }
+/* Angosto: el desplegable va en su propia línea; si no, queda aplastado y su etiqueta se pisa con la de al lado */
+@media (max-width: 599px) {
+  .formulario--linea { grid-template-columns: 88px auto; justify-content: start; }
+  .formulario--linea > :first-child { grid-column: 1 / -1; }
+}
+.campos-fila { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
 .campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .campo__etiqueta { font-size: 0.8rem; font-weight: 700; color: var(--texto); }
 .campo__ayuda, .nota-ayuda { font-size: 0.78rem; color: var(--texto-suave); }
@@ -506,7 +553,9 @@ dialog.hoja {
 dialog.hoja::backdrop { background: rgb(0 0 0 / 0.6); }
 .hoja__cuerpo { display: flex; flex-direction: column; max-height: 92dvh; padding-bottom: env(safe-area-inset-bottom); }
 .hoja__cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 8px 12px 20px; border-bottom: 1px solid var(--borde); }
-.hoja__cab h2 { font-size: 1.05rem; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+/* El título puede ser el nombre de una materia: el tamaño se topea al ancho para que «Comunicaciones» (8 em) entre entera junto a la cruz */
+.hoja__cab { container-type: inline-size; }
+.hoja__cab h2 { min-width: 0; font-family: var(--fuente-serif); font-size: min(1.3rem, 10cqi); font-weight: 500; line-height: 1.2; overflow-wrap: break-word; }
 .hoja__contenido { display: flex; flex-direction: column; gap: 16px; padding: 16px 20px 24px; overflow-y: auto; }
 .hoja__estado { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 @media (min-width: 700px) { dialog.hoja { margin: auto; border-radius: 16px; } }
@@ -527,7 +576,7 @@ dialog.hoja::backdrop { background: rgb(0 0 0 / 0.6); }
 .portada__ciclo { color: var(--cromo-acento); font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
 .portada__cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0; }
 .portada__cifras div { display: flex; flex-direction: column; }
-.portada__cifras strong { font-size: 2.4rem; font-weight: 800; line-height: 1; color: var(--cromo-acento); font-variant-numeric: tabular-nums; }
+.portada__cifras strong { font-family: var(--fuente-serif); font-size: 2.4rem; font-weight: 700; line-height: 1; color: var(--cromo-acento); font-variant-numeric: tabular-nums; }
 .portada__cifras span { font-size: 0.75rem; color: var(--cromo-suave); font-weight: 600; }
 .portada__pie { font-size: 0.8125rem; color: var(--cromo-suave); text-wrap: pretty; }
 .portada .barra { background: var(--cromo-linea); }
@@ -538,20 +587,25 @@ dialog.hoja::backdrop { background: rgb(0 0 0 / 0.6); }
 
 .cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .cifra { display: flex; flex-direction: column; gap: 2px; padding: 12px; background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); }
-.cifra strong { font-size: 1.6rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cifra strong { font-family: var(--fuente-serif); font-size: 1.6rem; font-weight: 700; line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; }
 .cifra small { font-weight: 600; color: var(--texto-suave); }
 .cifra span { font-size: 0.72rem; color: var(--texto-suave); font-weight: 600; }
 
 /* ---------- Detalle de materia ---------- */
 
 .volver { display: inline-flex; align-items: center; gap: 4px; min-height: var(--toque); font-weight: 700; text-decoration: none; font-size: 0.9rem; }
-.encabezado-materia { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 20px 20px 18px; background: var(--bg, var(--superficie)); border-radius: 24px; }
+.encabezado-materia { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 20px 20px 18px; background: var(--bg, var(--superficie)); border-radius: 24px; container-type: inline-size; }
 .encabezado-materia .insignia { background: var(--superficie); }
 .encabezado-materia .fila__detalle, .encabezado-materia__meta { color: var(--texto); }
 /* El detalle simpático: una materia aprobada lleva su sello */
-.encabezado-materia__sello { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--aprobada-fuerte); color: #fff; transform: rotate(-8deg); }
-.encabezado-materia.t-aprobada h1 { padding-right: 60px; }
-.encabezado-materia h1 { font-size: 1.4rem; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.encabezado-materia__sello { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--aprobada-fuerte); color: var(--aprobada-sobre); transform: rotate(-8deg); }
+/* Lugar para el sello solo a la altura del sello: si una palabra larga no entra al lado, baja y usa todo el ancho */
+.encabezado-materia.t-aprobada h1::before { content: ''; float: right; width: 60px; height: 50px; }
+/* Con «break-word» la palabra se partiría al lado del sello en vez de bajar */
+.encabezado-materia.t-aprobada h1 { overflow-wrap: normal; }
+/* Palabras enteras: el tamaño se topea al ancho para que la palabra más larga del plan («Comunicaciones», 8 em) entre en una línea.
+   Sin guiones automáticos (en Linux no hay diccionario de español y el corte queda «Administraci/ón»); partir es el último recurso */
+.encabezado-materia h1 { font-family: var(--fuente-serif); font-size: clamp(1.1rem, 12cqi, 1.6rem); font-weight: 600; line-height: 1.15; overflow-wrap: break-word; }
 .encabezado-materia__meta { font-size: 0.85rem; font-weight: 600; }
 .encabezado-materia__estado { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .faltan { display: flex; flex-direction: column; gap: 6px; }
@@ -655,7 +709,7 @@ details[open] > summary { margin-bottom: 4px; }
 .agenda__item--mesas-moviles { --punto: var(--texto-suave); }
 .agenda__item--inscripcion-final { --punto: var(--aprobada-fuerte); }
 .agenda__item--inscripcion-cursado { --punto: var(--regular-fuerte); }
-.agenda__item--pasado { opacity: 0.55; }
+.agenda__item--pasado { color: var(--texto-suave); }
 .agenda__fecha { grid-area: fecha; font-size: 0.82rem; font-weight: 700; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
 .agenda__editar { grid-area: editar; }
 .agenda__cuerpo { grid-area: cuerpo; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
@@ -682,7 +736,7 @@ details[open] > summary { margin-bottom: 4px; }
 .franja-ejemplo .enlace-boton { color: var(--enlace); min-height: var(--toque); padding: 0 12px; }
 
 /* Fecha simulada: se ve en todas las pantallas, para no confiar en un cálculo hecho sobre un día que no es hoy */
-.cabecera__modo--fecha { background: var(--peligro); color: #fff; }
+.cabecera__modo--fecha { background: var(--peligro); color: var(--peligro-sobre); }
 .franja-fecha { background: var(--recursar-bg); color: var(--recursar-fg); border: 1px solid var(--recursar-fuerte); }
 .franja-fecha .enlace-boton { color: var(--recursar-fg); }
 
@@ -714,7 +768,7 @@ details[open] > summary { margin-bottom: 4px; }
 .camino__paso:not(:last-child)::after { content: ''; position: absolute; top: 15px; left: calc(50% + 20px); right: calc(-50% + 20px); height: 2px; background: var(--borde-campo); }
 .camino__paso--hecho:not(:last-child)::after { background: var(--aprobada-fuerte); }
 .camino__marca { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--borde-campo); background: var(--superficie); font-size: 0.85rem; font-weight: 800; color: var(--texto-suave); }
-.camino__paso--hecho .camino__marca { background: var(--aprobada-fuerte); border-color: var(--aprobada-fuerte); color: #fff; }
+.camino__paso--hecho .camino__marca { background: var(--aprobada-fuerte); border-color: var(--aprobada-fuerte); color: var(--aprobada-sobre); }
 .camino__paso--actual .camino__marca { background: var(--activo-bg); border-color: var(--activo-bg); color: var(--activo-fg); box-shadow: 0 0 0 3px color-mix(in srgb, var(--foco) 35%, transparent); }
 .camino__paso--omitido .camino__marca { border-style: dashed; }
 .camino__etiqueta { font-size: 0.85rem; font-weight: 700; }
@@ -739,7 +793,7 @@ input[type='number']::-webkit-inner-spin-button, input[type='number']::-webkit-o
 .nota__texto strong { overflow-wrap: anywhere; }
 /* La nota va en un recuadro con el color de su nivel; el nivel también se dice en texto (para lectores de pantalla) y al mantener apretado */
 .nota__valor { display: grid; place-items: center; min-width: 52px; height: 40px; padding: 0 10px; border-radius: var(--radio-chico); background: var(--bg); color: var(--fg); border: 1px solid color-mix(in srgb, var(--fuerte) 55%, transparent); font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.nota--reemplazada { opacity: 0.6; }
+.nota--reemplazada { color: var(--texto-suave); }
 .nota--reemplazada .nota__texto strong, .nota--reemplazada .nota__valor { text-decoration: line-through; }
 
 .seccion__cab .boton { flex: none; white-space: nowrap; }
@@ -770,11 +824,31 @@ input[type='number']::-webkit-inner-spin-button, input[type='number']::-webkit-o
 ::selection { background: color-mix(in srgb, var(--foco) 30%, transparent); }
 .seccion__titulo::first-letter { text-transform: uppercase; }
 
-/* Inicio: lo próximo va primero; la portada queda de resumen, más baja */
-.proxima { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 20px; border-radius: 24px; background: var(--superficie); border: 2px solid var(--texto); }
-.proxima__titulo { font-size: 1.35rem; font-weight: 800; line-height: 1.2; text-wrap: balance; }
+/* Inicio: lo próximo va primero, como una frase en serif con la cifra resaltada (no es un enlace: va sin subrayado) */
+.proxima { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 22px 20px 20px; border-radius: 28px; background: var(--superficie-2); color: var(--texto); }
+.proxima__titulo { font-family: var(--fuente-serif); font-size: 1.9rem; font-weight: 400; line-height: 1.12; letter-spacing: -0.01em; text-wrap: balance; }
+.proxima__titulo em { font-style: normal; font-weight: 700; color: var(--enlace); white-space: nowrap; }
 .proxima__texto { color: var(--texto-suave); font-size: 0.92rem; }
-.proxima .boton { margin-top: 4px; }
+.proxima .boton { margin-top: 2px; }
+
+/* Inicio: mensaje del día. Usa el «cromo» del tono elegido (colores ya probados en los 7 tonos) */
+.mensaje-zona { display: contents; }
+.mensaje {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 14px 8px 14px 16px; border-radius: var(--radio);
+  background: var(--cromo); color: var(--cromo-texto);
+  border: 1px solid var(--cromo-linea); box-shadow: var(--sombra);
+}
+.mensaje__cuerpo { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.mensaje__titulo { font-weight: 800; font-size: 1.02rem; line-height: 1.25; text-wrap: balance; }
+.mensaje__texto { color: var(--cromo-suave); font-size: 0.9rem; }
+.mensaje .mensaje__accion { margin-top: 6px; background: var(--cromo-texto); border-color: var(--cromo-texto); color: var(--cromo); }
+.mensaje__cerrar {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: var(--toque); height: var(--toque); margin-top: -8px;
+  border: 0; border-radius: var(--radio-chico); background: transparent; color: var(--cromo-texto); cursor: pointer;
+}
+.mensaje :focus-visible { outline-color: var(--cromo-acento); }
 .portada--baja { padding-block: 16px 14px; gap: 8px; }
 .portada--baja .portada__cifras strong { font-size: 1.8rem; }
 
@@ -797,7 +871,7 @@ input[type='number']::-webkit-inner-spin-button, input[type='number']::-webkit-o
 .parte > .etiqueta { align-self: flex-start; }
 .parte__cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .parte h3 { font-size: 1.05rem; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
-.parte__nota { font-size: 1.6rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.parte__nota { font-family: var(--fuente-serif); font-size: 1.7rem; font-weight: 700; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
 .parte--suelta { border-style: dashed; border-color: var(--borde-campo); background: transparent; }
 .items { display: flex; flex-direction: column; }
 .item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
@@ -830,7 +904,7 @@ input[type='number']::-webkit-inner-spin-button, input[type='number']::-webkit-o
 .marcador { display: flex; flex-direction: column; gap: 12px; padding: 20px 18px; background: var(--cromo); color: var(--cromo-texto); border: 1px solid var(--borde); border-radius: 24px; }
 .marcador__titulo { font-size: 1rem; line-height: 1.35; }
 .marcador__titulo small { display: block; margin-top: 4px; font-size: 0.85rem; font-weight: 600; color: var(--cromo-suave); }
-.marcador__nota { font-size: 2.8rem; font-weight: 800; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-left: 6px; color: var(--cromo-acento); }
+.marcador__nota { font-family: var(--fuente-serif); font-size: 2.8rem; font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-left: 6px; color: var(--cromo-acento); }
 .marcador__detalle, .marcador .razones { font-size: 0.85rem; color: var(--cromo-suave); }
 .marcador .condicion { padding-top: 12px; border-top: 1px solid var(--cromo-linea); }
 .marcador .medidor { background: var(--cromo-linea); }
@@ -846,10 +920,10 @@ input[type='number']::-webkit-inner-spin-button, input[type='number']::-webkit-o
 .referencias__cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .referencias__cab h3 { font-size: 1rem; font-weight: 800; line-height: 1.25; }
 .referencias__cab .boton { flex: none; }
-.referencias__valores { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; }
+.referencias__valores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr)); gap: 8px; }
 .referencias__valores div { display: flex; flex-direction: column-reverse; justify-content: flex-end; text-align: center; align-items: center; gap: 2px; padding: 10px 6px; border-radius: var(--radio-chico); background: var(--bg); color: var(--fg); }
-.referencias__valores dt { font-size: 0.84rem; font-weight: 700; }
-.referencias__valores dd { font-size: 2rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.referencias__valores dt { font-size: 0.84rem; font-weight: 700; overflow-wrap: anywhere; }
+.referencias__valores dd { font-family: var(--fuente-serif); font-size: 2rem; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .referencias__origen { font-size: 0.85rem; font-weight: 700; }
 
 .contador { display: flex; flex-direction: column; gap: 6px; }
@@ -862,7 +936,7 @@ input[type='number']::-webkit-inner-spin-button, input[type='number']::-webkit-o
 .parte { box-shadow: var(--sombra); }
 .parte--suelta { box-shadow: none; }
 .item__nota, .nota__valor { min-height: 48px; }
-.cifra strong { font-size: 2rem; letter-spacing: -0.02em; }
+.cifra strong { font-size: 2rem; letter-spacing: -0.01em; }
 .fila--menu > .icono:first-child, .acceso > .icono { box-sizing: content-box; max-width: none; padding: 10px; border-radius: 14px; background: var(--superficie-2); color: var(--texto); }
 .acceso > .icono { align-self: flex-start; margin-bottom: 4px; }
 .acceso { box-shadow: var(--sombra); border: 1px solid var(--borde); }
@@ -885,17 +959,16 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
 .pasos-ayuda p { color: var(--texto-suave); font-size: 0.92rem; }
 .cabecera { gap: 8px; }
 
-/* Encabezado angosto: el título se recorta antes de empujar el «?» fuera de la pantalla */
-.cabecera__titulo { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cabecera__modo { flex: none; white-space: nowrap; }
+/* Encabezado angosto: una marca solo parte su texto en dos líneas si ni apilada entra */
+.cabecera__modo { flex: 0 1 auto; text-align: center; line-height: 1.2; }
+/* Las dos marcas a la vez, más juntas: a 390 px siguen en una fila */
+.cabecera__modos:has(> :nth-child(2)) .cabecera__modo { letter-spacing: 0.02em; padding-inline: 6px; }
 @media (max-width: 380px) {
   .cabecera { gap: 6px; padding-inline: 12px; }
   .cabecera__modo { font-size: 0.68rem; letter-spacing: 0.02em; padding-inline: 6px; }
   .cifra { padding: 12px 8px; }
   .cifra strong { font-size: 1.6rem; }
 }
-/* Con las dos etiquetas a la vez no queda lugar para el título: mejor nada que una letra suelta */
-@media (max-width: 420px) { .cabecera:has(.cabecera__modo + .cabecera__modo) .cabecera__titulo { visibility: hidden; } }
 
 /* ---------- Selector de tema ---------- */
 
@@ -908,7 +981,7 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
 
 /* ---------- Resultados y período ---------- */
 
-.periodo-fijo { display: block; line-height: var(--toque); font-weight: 800; }
+.periodo-fijo { display: flex; align-items: center; min-height: var(--toque); line-height: 1.2; font-weight: 800; overflow-wrap: break-word; }
 .periodo-fijo::first-letter { text-transform: uppercase; }
 .segmentado--lista .segmentado__opciones { flex-direction: column; }
 .segmentado--lista .segmentado__opcion { padding: 10px 14px; border-radius: var(--radio-chico); }
@@ -948,7 +1021,7 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
 .mapa--compacto { gap: 14px; }
 .mapa--compacto .mapa__nivel { flex: 0 0 120px; width: 120px; min-width: 0; }
 .mapa--compacto .chip-materia { min-height: 64px; }
-.mapa--compacto .chip-materia__nombre { font-size: 1rem; overflow-wrap: break-word; hyphens: auto; }
+.mapa--compacto .chip-materia__nombre { font-size: 0.92rem; overflow-wrap: anywhere; hyphens: auto; }
 .mapa--compacto .chip-materia__falta { display: none; }
 .mapa--compacto .chip-materia__estado { font-size: 0; gap: 0; }
 .mapa--compacto .chip-materia__estado .icono { width: 20px; height: 20px; }
@@ -957,21 +1030,41 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
 
 /* ---------- Inicio: lo de ahora ---------- */
 
-.inicio__fecha { font-size: 0.85rem; font-weight: 700; color: var(--texto-suave); }
+/* La fecha, en serif cursiva: Inicio se lee como una conversación */
+.inicio__fecha { font-family: var(--fuente-serif); font-style: italic; font-size: 1.15rem; font-weight: 400; color: var(--texto-suave); }
 .inicio__fecha::first-letter { text-transform: uppercase; }
-.cursada-inicio { display: flex; flex-direction: column; gap: 10px; border-left: 4px solid var(--cursando-fuerte); }
-.cursada-inicio__cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.cursada-inicio__cab .fila__nombre { min-width: 0; overflow-wrap: anywhere; }
+/* Tu cursada: una sola superficie con filas (sin tarjetas adentro ni franja lateral); cada fila cierra con su insignia */
+.cursada-lista { box-shadow: var(--sombra); }
+.cursada-inicio { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; }
+.cursada-inicio__cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+/* Si el nombre no entra al lado de «Nota» sin cortar palabras (texto grande), el botón baja */
+.cursada-inicio__cab .fila__nombre { flex: 1 1 14ch; min-width: 0; overflow-wrap: anywhere; hyphens: auto; }
+.cursada-inicio__cuerpo .insignia { max-width: 100%; white-space: normal; }
 .cursada-inicio__cab .boton { flex: none; }
+.cursada-inicio__cuerpo { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 12px; }
 .cursada-inicio__cierre { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 1px dashed var(--borde); }
+/* Cada nota: la cifra grande en serif sobre su color de nivel, el nombre abajo */
 .notas-mini { display: flex; flex-wrap: wrap; gap: 6px; }
-.notas-mini li { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--bg); color: var(--fg); font-size: 0.78rem; font-weight: 600; }
-.notas-mini strong { font-size: 0.95rem; }
+.notas-mini li { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 2px; min-width: 3.25rem; padding: 6px 10px 5px; border-radius: var(--radio-chico); background: var(--bg); color: var(--fg); font-size: 0.72rem; font-weight: 600; line-height: 1.2; }
+.notas-mini strong { font-family: var(--fuente-serif); font-size: 1.6rem; font-weight: 700; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
 .turnos-mini { display: flex; flex-direction: column; gap: 6px; }
 .turnos-mini li { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: var(--radio-chico); background: var(--superficie-2); }
+.turnos-mini strong { font-family: var(--fuente-serif); font-size: 1.15rem; font-weight: 600; line-height: 1.25; }
 .turnos-mini__abierto { outline: 2px solid var(--habilitada-fuerte); }
-.carrera-mini { display: flex; flex-direction: column; gap: 8px; color: var(--texto); text-decoration: none; }
-.carrera-mini__cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+/* Tu carrera: un anillo con la cifra adentro; los valores también van en texto */
+.carrera-mini { display: flex; flex-direction: row; align-items: center; gap: 18px; color: var(--texto); text-decoration: none; }
+.carrera-mini__texto { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.carrera-mini__titulo { font-family: var(--fuente-serif); font-size: 1.35rem; font-weight: 500; line-height: 1.15; text-wrap: balance; }
+.carrera-mini .enlace-seccion { min-height: 0; color: var(--enlace); }
+.anillo { position: relative; flex: none; width: 104px; height: 104px; }
+.anillo__dibujo { width: 100%; height: 100%; max-width: none; transform: rotate(-90deg); }
+.anillo circle { fill: none; stroke-width: 10; }
+.anillo__pista { stroke: var(--superficie-2); }
+.anillo__hecho { stroke: var(--aprobada-fuerte); stroke-linecap: round; }
+.anillo__centro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.anillo__centro strong { font-family: var(--fuente-serif); font-size: 2.2rem; font-weight: 700; font-variant-numeric: lining-nums; }
+.anillo__centro span { margin-top: 2px; font-size: 0.72rem; font-weight: 700; color: var(--texto-suave); }
+@media (max-width: 340px) { .carrera-mini { flex-direction: column; align-items: flex-start; } }
 
 /* ---------- Materia por pestañas ---------- */
 
@@ -984,12 +1077,16 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
 
 .mes { gap: 10px; }
 .mes__cab { display: flex; align-items: center; justify-content: space-between; }
-.mes__titulo { font-size: 1rem; text-transform: capitalize; }
-.mes__grilla { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.mes__titulo { font-family: var(--fuente-serif); font-size: 1.2rem; font-weight: 600; text-transform: capitalize; }
+.mes__grilla { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .mes__semana { text-align: center; font-size: 0.72rem; font-weight: 800; color: var(--texto-suave); padding-bottom: 2px; }
-.mes__dia { aspect-ratio: 1; min-height: 38px; display: flex; align-items: center; justify-content: center; border: 2px solid transparent; border-radius: 10px; background: transparent; color: var(--texto); font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+.mes__dia { aspect-ratio: 1; min-width: 0; min-height: 38px; display: flex; align-items: center; justify-content: center; border: 2px solid transparent; border-radius: 10px; background: transparent; color: var(--texto); font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
 .mes__dia--fuera { opacity: 0.35; }
-.mes__dia--examen { background: var(--regular-fuerte); color: #fff; font-weight: 800; }
+.mes__dia--clases { background: var(--habilitada-bg); color: var(--habilitada-fg); }
+.mes__dia--receso { background: var(--bloqueada-bg); color: var(--bloqueada-fg); border-style: dashed; border-color: var(--bloqueada-fuerte); }
+.mes__dia--inscripcion-cursado { border-color: var(--cursando-fuerte); }
+.mes__dia--evento { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 3px; text-decoration-color: var(--cursando-fuerte); }
+.mes__dia--examen { background: var(--regular-fuerte); color: var(--regular-sobre); font-weight: 800; }
 .mes__dia--mesas-moviles { background: var(--cursando-bg); color: var(--cursando-fg); }
 .mes__dia--inscripcion { border-color: var(--habilitada-fuerte); }
 .mes__dia--feriado { text-decoration: line-through; color: var(--recursar-fg); }
@@ -999,6 +1096,14 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
 .mes__leyenda span { display: inline-flex; align-items: center; gap: 6px; }
 .mes__punto { display: inline-block; box-sizing: border-box; width: 14px; height: 14px; border: 2px solid transparent; border-radius: 4px; }
 .mes__punto.mes__dia--feriado { background: var(--recursar-bg); }
+/* La muestra repite el borde del día (la regla general de .mes__punto lo dejaba transparente) */
+.mes__punto.mes__dia--inscripcion { border-color: var(--habilitada-fuerte); }
+.mes__punto.mes__dia--inscripcion-cursado { border-color: var(--cursando-fuerte); }
+.mes__punto.mes__dia--receso { border-style: dashed; border-color: var(--bloqueada-fuerte); }
+/* Las muestras de solo fondo llevan un contorno: en los tonos oscuros el fondo tenue casi no se ve sobre la tarjeta */
+.mes__punto.mes__dia--clases, .mes__punto.mes__dia--mesas-moviles, .mes__punto.mes__dia--feriado { border: 1px solid var(--borde-campo); }
+@media (max-width: 380px) { .mes { padding-inline: 12px; } .mes__grilla { gap: 3px; } }
+.mes__punto.mes__dia--evento { background: var(--cursando-fuerte); }
 .mes__detalle { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: var(--radio-chico); background: var(--superficie-2); }
 
 /* ---------- Sistemas de notas ---------- */
@@ -1013,15 +1118,50 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
 
 /* Que nada se pise en pantallas angostas: los encabezados y títulos se parten antes de chocar con un botón */
 .seccion__titulo, .fila__nombre, .tarjeta strong { min-width: 0; overflow-wrap: anywhere; }
+/* Los títulos de sección (serif) no se parten a mitad de palabra: si no entran junto al botón, el botón baja (la cabecera envuelve) */
+.seccion__titulo { overflow-wrap: break-word; }
 .pestanias { flex-wrap: wrap; overflow-x: visible; }
 @media (max-width: 360px) { .pestanias__item { font-size: 0.8rem; padding: 0 8px; } }
+/* Si no entran las cuatro en una fila, dos y dos: así ninguna queda sola y estirada a lo ancho */
+@media (max-width: 379px) { .pestanias { display: grid; grid-template-columns: 1fr 1fr; } }
 
 /* ---------- Recorrido de bienvenida ---------- */
 
-.tutorial { display: flex; flex-direction: column; gap: 12px; }
-.tutorial__contador { font-size: 0.78rem; font-weight: 700; color: var(--texto-suave); }
-.tutorial__titulo { font-size: 1.25rem; font-weight: 800; }
-.tutorial__texto { font-size: 1rem; line-height: 1.45; }
-.tutorial__puntos { display: flex; gap: 6px; }
-.tutorial__puntos span { width: 8px; height: 8px; border-radius: 50%; background: var(--borde-campo); opacity: 0.4; }
-.tutorial__puntos span.activo { opacity: 1; background: var(--texto); }
+/* Sobre la app real: un recorte que oscurece todo menos lo resaltado y una tarjeta flotante. No bloquea la pantalla. */
+.recorrido { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
+.recorrido__foco {
+  position: fixed;
+  border-radius: var(--radio-chico);
+  /* Anillo doble (fondo y foco): se ve también sobre el encabezado, que en claro y oscuro es casi del color del foco */
+  box-shadow: 0 0 0 2px var(--fondo), 0 0 0 5px var(--foco), 0 0 0 200vmax color-mix(in srgb, var(--negro) 55%, transparent);
+}
+.recorrido__tarjeta {
+  position: fixed;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: var(--superficie);
+  color: var(--texto);
+  border: 1px solid var(--borde-campo);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  pointer-events: auto;
+}
+.recorrido__tarjeta:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.recorrido__contador { font-size: 0.78rem; font-weight: 700; color: var(--texto-suave); }
+.recorrido__titulo { font-size: 1.15rem; font-weight: 800; overflow-wrap: anywhere; }
+.recorrido__texto { font-size: 0.95rem; line-height: 1.45; }
+.recorrido__puntos { display: flex; gap: 6px; }
+/* Los tres botones en una fila a 320 px; «Saltear» va al final */
+.recorrido__tarjeta .botonera { gap: 6px; }
+.recorrido__tarjeta .boton--texto { padding-inline: 8px; }
+.recorrido__tarjeta .botonera > .boton--texto:last-child:not(:first-child) { margin-left: auto; }
+.recorrido__puntos span { width: 8px; height: 8px; border-radius: 50%; background: var(--borde-campo); }
+.recorrido__puntos span.activo { background: var(--texto); }

@@ -4,7 +4,7 @@ import { enlaces, parseRuta, pestaña, type Ruta } from '../vista/rutas.ts';
 import { Aviso, Boton, Icono, Logo, type NombreIconoUi } from './componentes.tsx';
 import { referencia, useModelo } from './modelo.ts';
 import { BotonAyuda } from './ayuda.tsx';
-import { Tutorial } from './tutorial.tsx';
+import { Recorrido } from './tutorial.tsx';
 import { Ajustes } from './pantallas/Ajustes.tsx';
 import { Bienvenida } from './pantallas/Bienvenida.tsx';
 import { Calendario } from './pantallas/Calendario.tsx';
@@ -17,7 +17,7 @@ import { Materias } from './pantallas/Materias.tsx';
 import { Mas } from './pantallas/Mas.tsx';
 import { Plan } from './pantallas/Plan.tsx';
 import { Progreso } from './pantallas/Progreso.tsx';
-import { aplicarActualizacionApp, descartarActualizacion, guardarPrefs, salirModoEjemplo, useStore } from './store.ts';
+import { aplicarActualizacionApp, descartarActualizacion, guardarPrefs, registrarVisita, salirModoEjemplo, useStore } from './store.ts';
 
 function useRuta(): Ruta {
   const [ruta, setRuta] = useState<Ruta>(() => parseRuta(location.hash));
@@ -62,6 +62,20 @@ export function App() {
     document.title = ruta.nombre === 'inicio' ? 'Regu' : `${TITULOS[ruta.nombre]} · Regu`;
   }, [ruta]);
 
+  // Registra la visita de hoy (para el saludo de «volviste» en Inicio): al abrir con datos y si cambia el día
+  const conPerfil = !s.cargando && !!s.datos && s.modo === 'normal';
+  useEffect(() => {
+    if (conPerfil) registrarVisita();
+  }, [conPerfil, s.hoyReal]);
+
+  // El recorrido de bienvenida arranca al llegar a Inicio sin haberlo visto, y sigue aunque cambie la pantalla
+  const [enRecorrido, setEnRecorrido] = useState(false);
+  const pideRecorrido = !s.cargando && !!s.datos && s.modo === 'normal' && !s.prefs.tutorialVisto;
+  useEffect(() => {
+    if (!pideRecorrido) setEnRecorrido(false);
+    else if (ruta.nombre === 'inicio' && parseRuta(location.hash).nombre === 'inicio') setEnRecorrido(true); // no al irse de Inicio
+  }, [pideRecorrido, ruta]);
+
   if (!referencia.ok) {
     return (
       <main class="pantalla-error">
@@ -100,8 +114,12 @@ export function App() {
       <header class="cabecera">
         <a href={enlaces.inicio()} class="cabecera__logo" aria-label="Regu, ir al inicio"><Logo alto={24} /></a>
         <span class="cabecera__titulo">{TITULOS[ruta.nombre]}</span>
-        {m.simulada && <span class="cabecera__modo cabecera__modo--fecha">Fecha simulada</span>}
-        {s.modo === 'ejemplo' && <span class="cabecera__modo">Ejemplo</span>}
+        {(m.simulada || s.modo === 'ejemplo') && (
+          <span class="cabecera__modos">
+            {m.simulada && <span class="cabecera__modo cabecera__modo--fecha">Fecha simulada</span>}
+            {s.modo === 'ejemplo' && <span class="cabecera__modo">Ejemplo</span>}
+          </span>
+        )}
         <BotonAyuda key={ruta.nombre} ruta={ruta.nombre} />
       </header>
 
@@ -129,7 +147,7 @@ export function App() {
             <button type="button" class="enlace-boton" onClick={() => guardarPrefs({ fechaSimulada: null })}>Volver a hoy</button>
           </div>
         )}
-        {s.errorGuardado && <Aviso tipo="error" titulo="No se pudieron guardar los cambios">{s.errorGuardado}. Exportá un backup desde Ajustes.</Aviso>}
+        {s.errorGuardado && <Aviso tipo="error" titulo="No se pudieron guardar los cambios">{s.errorGuardado}. Descargá un backup desde Ajustes.</Aviso>}
         {s.actualizacionDisponible && (
           <Aviso tipo="info" titulo="Hay una versión nueva de Regu" accion={<div class="botonera"><Boton chico variante="primario" onClick={aplicarActualizacionApp}>Actualizar</Boton><Boton chico variante="texto" onClick={descartarActualizacion}>Después</Boton></div>}>
             Tus datos no se tocan.
@@ -145,9 +163,9 @@ export function App() {
         {ruta.nombre === 'ajustes' && <Ajustes m={m} />}
         {ruta.nombre === 'mas' && <Mas />}
         {ruta.nombre === 'contanos' && <Contanos key={`${ruta.titulo}-${ruta.materiaId}`} m={m} ruta={ruta} />}
-        {s.modo === 'normal' && !s.prefs.tutorialVisto && ruta.nombre === 'inicio' && <Tutorial />}
         {ruta.nombre === 'cargar' && <Cargar key={`${ruta.materiaId}-${ruta.parte}`} m={m} materiaId={ruta.materiaId} parte={ruta.parte} />}
       </main>
+      {enRecorrido && pideRecorrido && <Recorrido materiaId={m.plan.materias[0]?.id ?? ''} ruta={ruta} />}
     </div>
   );
 }

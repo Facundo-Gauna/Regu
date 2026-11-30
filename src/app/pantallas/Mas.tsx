@@ -1,4 +1,5 @@
 import { enlaces } from '../../vista/rutas.ts';
+import { TOTAL_PASOS } from '../../vista/tutorial.ts';
 import { Icono, type NombreIconoUi } from '../componentes.tsx';
 import { guardarPrefs } from '../store.ts';
 
@@ -31,7 +32,7 @@ export function Mas() {
             <Icono nombre="ayuda" tam={24} />
             <span class="fila__principal">
               <span class="fila__nombre">Cómo se usa</span>
-              <span class="fila__detalle">El recorrido de bienvenida, en 5 pasos</span>
+              <span class="fila__detalle">{`Un paseo por la app, en ${TOTAL_PASOS} pasos`}</span>
             </span>
             <Icono nombre="der" />
           </a>

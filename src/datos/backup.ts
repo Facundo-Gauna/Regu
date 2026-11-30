@@ -40,6 +40,17 @@ export function crearBackup(datos: DatosUsuario, ahora: Date = new Date()): Back
   return { app: APP, schemaVersion: versionDe(datos), exportado: ahora.toISOString(), datos: structuredClone(datos) };
 }
 
+/**
+ * Nombre del archivo de respaldo: largo e indicativo (plan, año de ingreso, fecha y hora local) para que no se pise
+ * con otro ni se pierda entre las descargas. Ej.: regu-respaldo_utn-frvm-isi-2023_ingreso-2024_2026-11-29_0905.json
+ */
+export function nombreRespaldo(datos: DatosUsuario, ahora: Date = new Date()): string {
+  const dos = (n: number) => String(n).padStart(2, '0');
+  const plan = datos.perfil.planId.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'plan';
+  const fecha = `${ahora.getFullYear()}-${dos(ahora.getMonth() + 1)}-${dos(ahora.getDate())}`;
+  return `regu-respaldo_${plan}_ingreso-${datos.perfil.anioIngreso}_${fecha}_${dos(ahora.getHours())}${dos(ahora.getMinutes())}.json`;
+}
+
 export function serializarBackup(b: BackupUsuario): string {
   return JSON.stringify(b, null, 2);
 }

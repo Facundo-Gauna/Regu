@@ -8,11 +8,13 @@ import { Aviso, Boton, Campo, Hoja, Icono, Segmentado } from '../componentes.tsx
 import type { Modelo } from '../modelo.ts';
 import { actualizar } from '../store.ts';
 import { referencia } from '../modelo.ts';
+import { GrillaMes } from '../mes.tsx';
 
 type Edicion = { tipo: 'cuatrimestre'; inicial?: CuatrimestreCalendario } | { tipo: 'periodo'; inicial?: PeriodoExamen } | null;
 
 export function Calendario({ m }: { m: Modelo }) {
   const [edicion, setEdicion] = useState<Edicion>(null);
+  const [vista, setVista] = useState<'lista' | 'mes'>('lista');
   const desde = `${m.hoy.slice(0, 7)}-01`;
   const hasta = sumarDias(m.hoy, 430);
   const meses = useMemo(() => agruparPorMes(construirAgenda(m.cal, desde, hasta), desde), [m]);
@@ -22,8 +24,8 @@ export function Calendario({ m }: { m: Modelo }) {
   // Abre mirando lo que viene: lo que ya pasó queda arriba, fuera de la vista
   const proximo = useRef<HTMLLIElement>(null);
   useEffect(() => {
-    proximo.current?.scrollIntoView({ block: 'start' });
-  }, []);
+    if (vista === 'lista') proximo.current?.scrollIntoView({ block: 'start' });
+  }, [vista]);
   const primeroVigente = meses.flatMap(x => x.items).find(i => i.hasta >= m.hoy)?.clave;
 
   const editar = (i: ItemAgenda) => {
@@ -45,8 +47,12 @@ export function Calendario({ m }: { m: Modelo }) {
         <Boton chico onClick={() => setEdicion({ tipo: 'cuatrimestre' })}><Icono nombre="agregar" tam={16} /> Cursado</Boton>
         <Boton chico onClick={() => setEdicion({ tipo: 'periodo' })}><Icono nombre="agregar" tam={16} /> Turno de finales</Boton>
       </div>
+      <Segmentado nombre="vista-calendario" etiqueta="Ver como" valor={vista} onCambio={setVista}
+        opciones={[{ valor: 'lista', etiqueta: 'Lista' }, { valor: 'mes', etiqueta: 'Calendario' }]} />
 
-      {meses.map(mes => (
+      {vista === 'mes' && <GrillaMes m={m} vista="academico" inicial={m.hoy.slice(0, 7)} />}
+
+      {vista === 'lista' && meses.map(mes => (
         <section key={mes.clave} class="seccion">
           <div class="seccion__cab"><h2 class="seccion__titulo">{mes.titulo}</h2></div>
           <ul class="agenda">

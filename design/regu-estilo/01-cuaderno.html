@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regu · Dirección 01 · Cuaderno</title>
+<style>
+/* Dirección 01 — Cuaderno: jerarquía por tamaño y peso, cifras grandes, menos cajas. Solo Montserrat. */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; padding: 32px; background: #d9d4cc; font-family: 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; color: #221e19; }
+h1, h2, h3, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+.tablero__cab { max-width: 844px; margin: 0 0 24px; }
+.tablero__cab h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+.tablero__cab p { font-size: 0.9rem; color: #4a433b; margin-top: 4px; max-width: 70ch; }
+.duo { display: flex; gap: 64px; align-items: flex-start; }
+.columna { width: 390px; display: flex; flex-direction: column; gap: 16px; }
+.columna__rotulo { font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: #3a342d; }
+
+/* ---------- Tonos (valores de src/app/estilos.css) ---------- */
+.tono-claro {
+  color-scheme: light;
+  --fondo: #f7f4ef; --superficie: #fffdfa; --superficie-2: #efeae2; --texto: #221e19; --texto-suave: #5f574d; --borde: #e5ded2; --borde-campo: #8b8174;
+  --foco: #124b77; --enlace: #124b77;
+  --cromo: #1a1a1a; --cromo-texto: #ffffff; --cromo-suave: #d6d1c9; --cromo-linea: #38332d; --cromo-acento: #f5a800;
+  --accion: #f5a800; --accion-texto: #1a1a1a;
+  --sombra: 0 1px 1px rgb(60 42 20 / 0.05), 0 3px 8px rgb(60 42 20 / 0.05), 0 12px 28px rgb(60 42 20 / 0.06);
+  --aprobada-fg: #17612b; --aprobada-bg: #e2f4e6; --aprobada-fuerte: #2e9e4a;
+  --regular-fg: #0a628c; --regular-bg: #dff1fa; --regular-fuerte: #1b9ad6;
+  --cursando-fg: #5b2a7a; --cursando-bg: #f1e8f7; --cursando-fuerte: #7f42a2;
+  --bloqueada-fg: #575046; --bloqueada-bg: #ece7df; --bloqueada-fuerte: #9f968a;
+  --recursar-fg: #a91d0d; --recursar-bg: #fde6e2; --recursar-fuerte: #e0341f;
+}
+.tono-oscuro {
+  color-scheme: dark;
+  --fondo: #161310; --superficie: #211d19; --superficie-2: #2d2823; --texto: #f4f0ea; --texto-suave: #bdb4a8; --borde: #38322b; --borde-campo: #877d71;
+  --foco: #8fc0ee; --enlace: #8fc0ee;
+  --cromo: #1a1a1a; --cromo-texto: #ffffff; --cromo-suave: #d6d1c9; --cromo-linea: #38332d; --cromo-acento: #f5a800;
+  --accion: #f5a800; --accion-texto: #1a1a1a;
+  --sombra: 0 1px 2px rgb(0 0 0 / 0.4);
+  --aprobada-fg: #86e29d; --aprobada-bg: #173222; --aprobada-fuerte: #3fb850;
+  --regular-fg: #72cdf7; --regular-bg: #10303f; --regular-fuerte: #2aa8e4;
+  --cursando-fg: #d9b8f0; --cursando-bg: #2d1c3b; --cursando-fuerte: #a76bd0;
+  --bloqueada-fg: #bdb4a8; --bloqueada-bg: #2d2823; --bloqueada-fuerte: #766d62;
+  --recursar-fg: #ff8f80; --recursar-bg: #3d1814; --recursar-fuerte: #f0503b;
+}
+.t-aprobada { --fg: var(--aprobada-fg); --bg: var(--aprobada-bg); --fuerte: var(--aprobada-fuerte); }
+.t-regular { --fg: var(--regular-fg); --bg: var(--regular-bg); --fuerte: var(--regular-fuerte); }
+.t-cursando { --fg: var(--cursando-fg); --bg: var(--cursando-bg); --fuerte: var(--cursando-fuerte); }
+.t-bloqueada { --fg: var(--bloqueada-fg); --bg: var(--bloqueada-bg); --fuerte: var(--bloqueada-fuerte); }
+.t-recursar { --fg: var(--recursar-fg); --bg: var(--recursar-bg); --fuerte: var(--recursar-fuerte); }
+
+/* ---------- Teléfono ---------- */
+.telefono { position: relative; width: 390px; background: var(--fondo); color: var(--texto); border-radius: 28px; overflow: hidden; box-shadow: 0 20px 50px rgb(0 0 0 / 0.25); }
+a { color: var(--enlace); }
+:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; border-radius: 4px; }
+.icono { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.cabecera { display: flex; align-items: center; gap: 14px; padding: 12px 16px; background: var(--cromo); color: var(--cromo-acento); }
+.cabecera .logo { height: 24px; width: auto; }
+.cabecera__titulo { flex: 1; color: var(--cromo-texto); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.02em; }
+.cabecera__ayuda { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 999px; color: var(--cromo-texto); background: none; border: 0; font: inherit; font-weight: 800; }
+
+.contenido { padding: 24px 20px 32px; display: flex; flex-direction: column; gap: 40px; }
+
+/* Fecha: rótulo con aire, no texto gris perdido */
+.fecha { display: flex; flex-direction: column; gap: 2px; }
+.fecha__dia { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.035em; line-height: 1; }
+.fecha__resto { font-size: 0.95rem; font-weight: 600; color: var(--texto-suave); }
+.fecha__resto b { color: var(--texto); font-weight: 700; }
+
+/* Lo próximo: la cifra manda */
+.proxima { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; align-items: end; padding: 22px 20px 20px; background: var(--superficie); border-radius: 24px; box-shadow: var(--sombra); }
+.rotulo { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--texto-suave); }
+.proxima .rotulo { grid-column: 1 / -1; margin-bottom: 6px; }
+.proxima__cifra { font-size: 4.5rem; font-weight: 800; line-height: 0.82; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+.proxima__titulo { font-size: 1.2rem; font-weight: 700; line-height: 1.2; text-wrap: balance; padding-bottom: 2px; }
+.proxima__titulo span { display: block; font-weight: 500; color: var(--texto-suave); font-size: 0.95rem; }
+.proxima__texto { grid-column: 1 / -1; margin-top: 12px; font-size: 0.92rem; color: var(--texto-suave); }
+.proxima .boton { grid-column: 1 / -1; justify-self: start; margin-top: 10px; }
+
+.boton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 20px; border-radius: 12px; border: 1.5px solid var(--borde-campo); background: transparent; color: var(--texto); font: inherit; font-weight: 700; font-size: 0.92rem; text-decoration: none; }
+.boton--primario { background: var(--accion); border-color: var(--accion); color: var(--accion-texto); }
+.boton--chico { min-height: 44px; padding: 0 12px; font-size: 0.85rem; }
+
+/* Secciones: titular grande + cifra en peso liviano */
+.seccion { display: flex; flex-direction: column; gap: 14px; }
+.seccion__cab { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.seccion__titulo { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; }
+.seccion__titulo small { font-size: 1.55rem; font-weight: 300; color: var(--texto-suave); margin-left: 6px; letter-spacing: -0.02em; }
+.enlace-seccion { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; font-size: 0.85rem; font-weight: 700; text-decoration: none; }
+.enlace-seccion .icono { width: 14px; height: 14px; }
+
+/* Cursada: una tarjeta por materia, sin franja lateral; las notas son columnas de cifras */
+.cursada { display: flex; flex-direction: column; gap: 12px; }
+.tarjeta { background: var(--superficie); border: 1px solid var(--borde); border-radius: 18px; box-shadow: var(--sombra); padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+.tarjeta__cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tarjeta__nombre { font-weight: 700; font-size: 1.02rem; line-height: 1.25; color: var(--texto); text-decoration: none; text-wrap: balance; }
+.notas { display: flex; gap: 22px; }
+.nota { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.nota__valor { display: flex; align-items: center; gap: 4px; font-size: 1.9rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--fg, var(--texto)); }
+.nota__valor .icono { width: 15px; height: 15px; stroke-width: 2.6; }
+.nota__valor--vacia { color: var(--texto-suave); font-weight: 300; }
+.nota__nombre { font-size: 0.75rem; font-weight: 600; color: var(--texto-suave); white-space: nowrap; }
+.tarjeta__resumen { font-size: 0.84rem; color: var(--texto-suave); padding-top: 10px; border-top: 1px solid var(--borde); }
+.tarjeta__resumen b { color: var(--texto); font-weight: 700; }
+
+/* Para rendir: el turno como dato grande, las materias en lista simple */
+.turno { display: flex; align-items: center; gap: 16px; }
+.turno__fecha { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 92px; padding: 10px 12px; border-radius: 14px; background: var(--superficie-2); }
+.turno__fecha strong { white-space: nowrap; font-size: 1.5rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.turno__fecha span { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--texto-suave); }
+.turno__texto { display: flex; flex-direction: column; gap: 2px; }
+.turno__texto strong { font-weight: 700; }
+.detalle { font-size: 0.82rem; color: var(--texto-suave); line-height: 1.35; }
+
+.lista-simple { background: var(--superficie); border: 1px solid var(--borde); border-radius: 18px; }
+.lista-simple > li + li { border-top: 1px solid var(--borde); }
+.fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 12px 16px; color: var(--texto); text-decoration: none; }
+.fila__principal { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.fila__nombre { font-weight: 700; line-height: 1.25; }
+.insignia { display: inline-flex; align-items: center; gap: 5px; flex: none; padding: 4px 10px 4px 7px; background: var(--bg); color: var(--fg); border: 1px solid color-mix(in srgb, var(--fuerte) 55%, transparent); border-radius: 999px; font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+.insignia .icono { width: 15px; height: 15px; stroke-width: 2.4; }
+
+/* Tu carrera: fracción grande */
+.carrera { display: flex; flex-direction: column; gap: 12px; padding: 20px; background: var(--superficie); border: 1px solid var(--borde); border-radius: 18px; color: var(--texto); text-decoration: none; box-shadow: var(--sombra); }
+.carrera__cifra { display: flex; align-items: baseline; gap: 8px; }
+.carrera__cifra strong { font-size: 3.4rem; font-weight: 800; line-height: 0.9; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+.carrera__cifra span { font-size: 1.1rem; font-weight: 300; color: var(--texto-suave); }
+.barra { height: 8px; border-radius: 999px; background: var(--superficie-2); overflow: hidden; }
+.barra i { display: block; height: 100%; width: 25%; border-radius: 999px; background: var(--aprobada-fuerte); }
+.carrera__pie { display: flex; gap: 18px; font-size: 0.84rem; color: var(--texto-suave); }
+.carrera__pie b { color: var(--texto); font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.nav { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--cromo); border-top: 1px solid var(--cromo-linea); }
+.nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 62px; color: var(--cromo-suave); font-size: 0.75rem; font-weight: 600; text-decoration: none; }
+.nav a .icono { box-sizing: content-box; width: 22px; height: 22px; padding: 3px 14px; border-radius: 999px; }
+.nav a[aria-current] { color: var(--cromo-acento); font-weight: 800; }
+.nav a[aria-current] .icono { background: var(--cromo-acento); color: var(--cromo); }
+
+/* Muestra aparte: lista de Materias */
+.muestra { background: var(--fondo); color: var(--texto); border-radius: 22px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.muestra .seccion__titulo { font-size: 1.2rem; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-regular" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></symbol>
+  <symbol id="i-cursando" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+  <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.2v.1"/></symbol>
+  <symbol id="i-der" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-inicio" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+  <symbol id="i-materias" viewBox="0 0 24 24"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M5 16a4 4 0 0 1 4-4h10"/></symbol>
+  <symbol id="i-plan" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></symbol>
+  <symbol id="i-finales" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></symbol>
+  <symbol id="i-puntos" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/></symbol>
+  <symbol id="logo" viewBox="0.5 12.5 231.5 93"><g fill="none" stroke="currentColor" stroke-width="15" stroke-linejoin="round"><path d="M10 62V22M10 40Q12 22 33 22"/><path transform="translate(38 0)" d="M10 42H50A20 20 0 1 0 44.1 56.1"/><path transform="translate(106 0)" d="M30 22A20 20 0 1 0 30 62A20 20 0 1 0 30 22M50 22V76C50 90 40 96 28 96C20 96 14 93 10 88"/><path transform="translate(172 0)" d="M10 22V42A20 20 0 0 0 50 42M50 22V62"/></g></symbol>
+</svg>
+
+<header class="tablero__cab">
+  <h1>01 · Cuaderno</h1>
+  <p>Jerarquía tipográfica con Montserrat sola: el día como titular, la cifra del próximo paso en grande, titulares de sección con contador liviano y las notas como columnas de números. Menos cajas, más aire. Cumple todas las reglas de DESIGN.md (y quita la franja lateral que hoy tienen las tarjetas de cursada).</p>
+</header>
+
+<main class="duo">
+  <section class="columna" aria-label="Tono claro">
+    <p class="columna__rotulo">Tono claro</p>
+    <div class="telefono tono-claro" data-telefono></div>
+    <div class="muestra tono-claro" data-muestra></div>
+  </section>
+  <section class="columna" aria-label="Tono oscuro">
+    <p class="columna__rotulo">Tono oscuro</p>
+    <div class="telefono tono-oscuro" data-telefono></div>
+    <div class="muestra tono-oscuro" data-muestra></div>
+  </section>
+</main>
+
+<template id="tpl-telefono">
+  <header class="cabecera">
+    <a href="#" aria-label="Regu, ir al inicio"><svg class="logo" viewBox="0.5 12.5 231.5 93" style="color:var(--cromo-acento)"><use href="#logo"/></svg></a>
+    <span class="cabecera__titulo">Inicio</span>
+    <button class="cabecera__ayuda" type="button" aria-label="Ayuda de esta pantalla">?</button>
+  </header>
+  <div class="contenido">
+    <p class="fecha"><span class="fecha__dia">Martes 12</span><span class="fecha__resto">de mayo · <b>1.<sup>er</sup> cuatrimestre 2026</b></span></p>
+
+    <section class="proxima" aria-label="Lo próximo">
+      <p class="rotulo">Lo próximo</p>
+      <span class="proxima__cifra" aria-hidden="true">6</span>
+      <h1 class="proxima__titulo"><span class="oculto-lector">En 6 </span>días<span>abre la inscripción a finales</span></h1>
+      <p class="proxima__texto">El lunes 18 de mayo. Podés rendir 2 materias.</p>
+      <a class="boton boton--primario" href="#">Ver finales</a>
+    </section>
+
+    <section class="seccion">
+      <div class="seccion__cab">
+        <h2 class="seccion__titulo">Tu cursada<small>3</small></h2>
+        <a class="enlace-seccion" href="#">Cargar nota <svg class="icono"><use href="#i-der"/></svg></a>
+      </div>
+      <ul class="cursada">
+        <li class="tarjeta">
+          <div class="tarjeta__cab"><a class="tarjeta__nombre" href="#">Análisis Matemático II</a><a class="boton boton--chico" href="#" aria-label="Cargar nota de Análisis Matemático II"><svg class="icono"><use href="#i-mas"/></svg> Nota</a></div>
+          <ul class="notas" aria-label="Notas">
+            <li class="nota t-aprobada"><span class="nota__valor"><svg class="icono" aria-label="alcanza para promoción"><use href="#i-check"/></svg>7</span><span class="nota__nombre">Parcial 1</span></li>
+            <li class="nota t-aprobada"><span class="nota__valor"><svg class="icono" aria-label="alcanza para promoción"><use href="#i-check"/></svg>9</span><span class="nota__nombre">TP 1</span></li>
+            <li class="nota"><span class="nota__valor nota__valor--vacia" aria-label="sin nota">–</span><span class="nota__nombre">Parcial 2</span></li>
+          </ul>
+          <p class="tarjeta__resumen">Vas para <b>promoción</b>: te falta el parcial 2 con 6 o más.</p>
+        </li>
+        <li class="tarjeta">
+          <div class="tarjeta__cab"><a class="tarjeta__nombre" href="#">Física II</a><a class="boton boton--chico" href="#" aria-label="Cargar nota de Física II"><svg class="icono"><use href="#i-mas"/></svg> Nota</a></div>
+          <ul class="notas" aria-label="Notas">
+            <li class="nota t-regular"><span class="nota__valor"><svg class="icono" aria-label="alcanza para regular"><use href="#i-regular"/></svg>5</span><span class="nota__nombre">Parcial 1</span></li>
+            <li class="nota t-aprobada"><span class="nota__valor"><svg class="icono" aria-label="alcanza para promoción"><use href="#i-check"/></svg>8</span><span class="nota__nombre">Laboratorio</span></li>
+          </ul>
+          <p class="tarjeta__resumen">Por ahora <b>regularizás</b>.</p>
+        </li>
+        <li class="tarjeta">
+          <div class="tarjeta__cab"><a class="tarjeta__nombre" href="#">Paradigmas de Programación</a><a class="boton boton--chico" href="#" aria-label="Cargar nota de Paradigmas de Programación"><svg class="icono"><use href="#i-mas"/></svg> Nota</a></div>
+          <ul class="notas" aria-label="Notas">
+            <li class="nota t-recursar"><span class="nota__valor"><svg class="icono" aria-label="debajo de lo pedido"><use href="#i-alerta"/></svg>3</span><span class="nota__nombre">Parcial 1</span></li>
+          </ul>
+          <p class="tarjeta__resumen">Recuperatorio el <b>martes 2 de junio</b>.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="seccion">
+      <div class="seccion__cab">
+        <h2 class="seccion__titulo">Para rendir<small>2</small></h2>
+        <a class="enlace-seccion" href="#">Finales <svg class="icono"><use href="#i-der"/></svg></a>
+      </div>
+      <div class="turno">
+        <p class="turno__fecha"><strong>25–29</strong><span>mayo</span></p>
+        <p class="turno__texto"><strong>Turno de finales</strong><span class="detalle">Inscripción en 6 días, del 18 al 21 de mayo</span></p>
+      </div>
+      <ul class="lista-simple">
+        <li><a class="fila" href="#"><span class="fila__principal"><span class="fila__nombre">Análisis Matemático I</span><span class="detalle">Regular hasta marzo de 2028</span></span><span class="insignia t-regular"><svg class="icono"><use href="#i-regular"/></svg>Regular</span></a></li>
+        <li><a class="fila" href="#"><span class="fila__principal"><span class="fila__nombre">Física I</span><span class="detalle">Regular hasta marzo de 2028</span></span><span class="insignia t-regular"><svg class="icono"><use href="#i-regular"/></svg>Regular</span></a></li>
+      </ul>
+    </section>
+
+    <a class="carrera" href="#">
+      <span class="seccion__cab"><span class="rotulo">Tu carrera</span><span class="enlace-seccion" style="min-height:0">Progreso <svg class="icono"><use href="#i-der"/></svg></span></span>
+      <span class="carrera__cifra"><strong>9</strong><span>de 36 materias aprobadas</span></span>
+      <span class="barra" role="img" aria-label="9 de 36 materias aprobadas"><i></i></span>
+      <span class="carrera__pie"><span><b>3</b> regulares</span><span><b>3</b> cursando</span><span><b>21</b> por delante</span></span>
+    </a>
+  </div>
+  <nav class="nav" aria-label="Secciones">
+    <a href="#" aria-current="page"><svg class="icono"><use href="#i-inicio"/></svg>Inicio</a>
+    <a href="#"><svg class="icono"><use href="#i-materias"/></svg>Materias</a>
+    <a href="#"><svg class="icono"><use href="#i-plan"/></svg>Plan</a>
+    <a href="#"><svg class="icono"><use href="#i-finales"/></svg>Finales</a>
+    <a href="#"><svg class="icono"><use href="#i-puntos"/></svg>Más</a>
+  </nav>
+</template>
+
+<template id="tpl-muestra">
+  <div class="seccion__cab"><h2 class="seccion__titulo">Muestra: Materias</h2></div>
+  <ul class="lista-simple">
+    <li><a class="fila" href="#"><span class="fila__principal"><span class="fila__nombre">Álgebra y Geometría Analítica</span><span class="detalle">Promocionada con 8 · 2025</span></span><span class="insignia t-aprobada"><svg class="icono"><use href="#i-check"/></svg>Aprobada</span></a></li>
+    <li><a class="fila" href="#"><span class="fila__principal"><span class="fila__nombre">Paradigmas de Programación</span><span class="detalle">1.<sup>er</sup> cuatrimestre 2026</span></span><span class="insignia t-cursando"><svg class="icono"><use href="#i-cursando"/></svg>Cursando</span></a></li>
+    <li><a class="fila" href="#"><span class="fila__principal"><span class="fila__nombre">Diseño de Sistemas de Información</span><span class="detalle">Te falta: Análisis de Sistemas</span></span><span class="insignia t-bloqueada"><svg class="icono"><use href="#i-lock"/></svg>Bloqueada</span></a></li>
+  </ul>
+</template>
+
+<style>.oculto-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }</style>
+<script>
+  for (const el of document.querySelectorAll('[data-telefono]')) el.append(document.getElementById('tpl-telefono').content.cloneNode(true));
+  for (const el of document.querySelectorAll('[data-muestra]')) el.append(document.getElementById('tpl-muestra').content.cloneNode(true));
+</script>
+</body>
+</html>
