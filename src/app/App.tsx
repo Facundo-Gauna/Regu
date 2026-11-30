@@ -114,8 +114,12 @@ export function App() {
       <header class="cabecera">
         <a href={enlaces.inicio()} class="cabecera__logo" aria-label="Regu, ir al inicio"><Logo alto={24} /></a>
         <span class="cabecera__titulo">{TITULOS[ruta.nombre]}</span>
-        {m.simulada && <span class="cabecera__modo cabecera__modo--fecha">Fecha simulada</span>}
-        {s.modo === 'ejemplo' && <span class="cabecera__modo">Ejemplo</span>}
+        {(m.simulada || s.modo === 'ejemplo') && (
+          <span class="cabecera__modos">
+            {m.simulada && <span class="cabecera__modo cabecera__modo--fecha">Fecha simulada</span>}
+            {s.modo === 'ejemplo' && <span class="cabecera__modo">Ejemplo</span>}
+          </span>
+        )}
         <BotonAyuda key={ruta.nombre} ruta={ruta.nombre} />
       </header>
 

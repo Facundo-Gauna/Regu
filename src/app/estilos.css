@@ -210,7 +210,13 @@ small { font-size: 0.8em; }
   color: var(--cromo-acento);
 }
 .cabecera__logo { color: var(--cromo-acento); text-decoration: none; display: flex; }
-.cabecera__titulo { flex: 1; color: var(--cromo-texto); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.02em; }
+/* El título va entero o no va: si no entra, pasa a una segunda fila que queda oculta (el ::before ocupa la primera;
+   lleva un espacio de ancho cero porque vacío Chrome y Firefox no lo cuentan para partir la fila). Nunca queda una letra suelta con «…» */
+.cabecera__titulo { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-content: flex-start; height: 1.5em; line-height: 1.5; overflow: hidden; white-space: nowrap; color: var(--cromo-texto); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.02em; }
+.cabecera__titulo::before { content: '\200B'; }
+.cabecera__logo { flex: none; }
+/* Las marcas de modo se apilan si no entran una al lado de la otra, en vez de empujar el logo o el «?» fuera de la pantalla */
+.cabecera__modos { flex: 0 1 auto; min-width: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 6px; }
 .cabecera__modo { background: var(--cromo-acento); color: var(--cromo); font-weight: 800; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; }
 
 .contenido {
@@ -250,7 +256,11 @@ small { font-size: 0.8em; }
 .nav__item--activo { color: var(--cromo-acento); font-weight: 800; }
 /* Con el texto agrandado (150 %) las cinco etiquetas no entran: se topean al ancho de la columna y, si igual no entran, se cortan con «…» en vez de pisarse */
 @media (max-width: 899px) {
-  .nav__item { min-width: 0; padding-inline: 2px; font-size: min(0.75rem, 3.75vw); }
+  /* Tope medido: «Materias» en 800 mide 4,6 em y cada columna es un quinto de la barra menos 4px de margen; la letra crece
+     con el texto hasta ese ancho (12,8 px a 320 px, 15,7 px a 390 px). Más grande no entra en cinco columnas (una palabra
+     sola no se puede partir en dos líneas) y sin etiqueta se perdería el nombre de la sección. */
+  .nav { container-type: inline-size; }
+  .nav__item { min-width: 0; padding-inline: 2px; font-size: min(0.75rem, (20cqi - 4px) / 4.7); }
   .nav__item > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 .nav__item .icono { box-sizing: content-box; max-width: none; padding: 3px 14px; border-radius: 999px; }
@@ -462,7 +472,7 @@ a.etiqueta { min-height: 32px; }
   .formulario--linea { grid-template-columns: 88px auto; justify-content: start; }
   .formulario--linea > :first-child { grid-column: 1 / -1; }
 }
-.campos-fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.campos-fila { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
 .campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .campo__etiqueta { font-size: 0.8rem; font-weight: 700; color: var(--texto); }
 .campo__ayuda, .nota-ayuda { font-size: 0.78rem; color: var(--texto-suave); }
@@ -543,7 +553,9 @@ dialog.hoja {
 dialog.hoja::backdrop { background: rgb(0 0 0 / 0.6); }
 .hoja__cuerpo { display: flex; flex-direction: column; max-height: 92dvh; padding-bottom: env(safe-area-inset-bottom); }
 .hoja__cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 8px 12px 20px; border-bottom: 1px solid var(--borde); }
-.hoja__cab h2 { font-family: var(--fuente-serif); font-size: 1.3rem; font-weight: 500; line-height: 1.2; overflow-wrap: anywhere; }
+/* El título puede ser el nombre de una materia: el tamaño se topea al ancho para que «Comunicaciones» (8 em) entre entera junto a la cruz */
+.hoja__cab { container-type: inline-size; }
+.hoja__cab h2 { min-width: 0; font-family: var(--fuente-serif); font-size: min(1.3rem, 10cqi); font-weight: 500; line-height: 1.2; overflow-wrap: break-word; }
 .hoja__contenido { display: flex; flex-direction: column; gap: 16px; padding: 16px 20px 24px; overflow-y: auto; }
 .hoja__estado { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 @media (min-width: 700px) { dialog.hoja { margin: auto; border-radius: 16px; } }
@@ -582,13 +594,18 @@ dialog.hoja::backdrop { background: rgb(0 0 0 / 0.6); }
 /* ---------- Detalle de materia ---------- */
 
 .volver { display: inline-flex; align-items: center; gap: 4px; min-height: var(--toque); font-weight: 700; text-decoration: none; font-size: 0.9rem; }
-.encabezado-materia { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 20px 20px 18px; background: var(--bg, var(--superficie)); border-radius: 24px; }
+.encabezado-materia { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 20px 20px 18px; background: var(--bg, var(--superficie)); border-radius: 24px; container-type: inline-size; }
 .encabezado-materia .insignia { background: var(--superficie); }
 .encabezado-materia .fila__detalle, .encabezado-materia__meta { color: var(--texto); }
 /* El detalle simpático: una materia aprobada lleva su sello */
 .encabezado-materia__sello { position: absolute; top: 16px; right: 16px; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--aprobada-fuerte); color: var(--aprobada-sobre); transform: rotate(-8deg); }
-.encabezado-materia.t-aprobada h1 { padding-right: 60px; }
-.encabezado-materia h1 { font-family: var(--fuente-serif); font-size: 1.6rem; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; hyphens: auto; }
+/* Lugar para el sello solo a la altura del sello: si una palabra larga no entra al lado, baja y usa todo el ancho */
+.encabezado-materia.t-aprobada h1::before { content: ''; float: right; width: 60px; height: 50px; }
+/* Con «break-word» la palabra se partiría al lado del sello en vez de bajar */
+.encabezado-materia.t-aprobada h1 { overflow-wrap: normal; }
+/* Palabras enteras: el tamaño se topea al ancho para que la palabra más larga del plan («Comunicaciones», 8 em) entre en una línea.
+   Sin guiones automáticos (en Linux no hay diccionario de español y el corte queda «Administraci/ón»); partir es el último recurso */
+.encabezado-materia h1 { font-family: var(--fuente-serif); font-size: clamp(1.1rem, 12cqi, 1.6rem); font-weight: 600; line-height: 1.15; overflow-wrap: break-word; }
 .encabezado-materia__meta { font-size: 0.85rem; font-weight: 600; }
 .encabezado-materia__estado { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .faltan { display: flex; flex-direction: column; gap: 6px; }
@@ -942,17 +959,16 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
 .pasos-ayuda p { color: var(--texto-suave); font-size: 0.92rem; }
 .cabecera { gap: 8px; }
 
-/* Encabezado angosto: el título se recorta antes de empujar el «?» fuera de la pantalla */
-.cabecera__titulo { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cabecera__modo { flex: none; white-space: nowrap; }
+/* Encabezado angosto: una marca solo parte su texto en dos líneas si ni apilada entra */
+.cabecera__modo { flex: 0 1 auto; text-align: center; line-height: 1.2; }
+/* Las dos marcas a la vez, más juntas: a 390 px siguen en una fila */
+.cabecera__modos:has(> :nth-child(2)) .cabecera__modo { letter-spacing: 0.02em; padding-inline: 6px; }
 @media (max-width: 380px) {
   .cabecera { gap: 6px; padding-inline: 12px; }
   .cabecera__modo { font-size: 0.68rem; letter-spacing: 0.02em; padding-inline: 6px; }
   .cifra { padding: 12px 8px; }
   .cifra strong { font-size: 1.6rem; }
 }
-/* Con las dos etiquetas a la vez no queda lugar para el título: mejor nada que una letra suelta */
-@media (max-width: 420px) { .cabecera:has(.cabecera__modo + .cabecera__modo) .cabecera__titulo { visibility: hidden; } }
 
 /* ---------- Selector de tema ---------- */
 
@@ -965,7 +981,7 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
 
 /* ---------- Resultados y período ---------- */
 
-.periodo-fijo { display: block; line-height: var(--toque); font-weight: 800; }
+.periodo-fijo { display: flex; align-items: center; min-height: var(--toque); line-height: 1.2; font-weight: 800; overflow-wrap: break-word; }
 .periodo-fijo::first-letter { text-transform: uppercase; }
 .segmentado--lista .segmentado__opciones { flex-direction: column; }
 .segmentado--lista .segmentado__opcion { padding: 10px 14px; border-radius: var(--radio-chico); }
@@ -1102,6 +1118,8 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
 
 /* Que nada se pise en pantallas angostas: los encabezados y títulos se parten antes de chocar con un botón */
 .seccion__titulo, .fila__nombre, .tarjeta strong { min-width: 0; overflow-wrap: anywhere; }
+/* Los títulos de sección (serif) no se parten a mitad de palabra: si no entran junto al botón, el botón baja (la cabecera envuelve) */
+.seccion__titulo { overflow-wrap: break-word; }
 .pestanias { flex-wrap: wrap; overflow-x: visible; }
 @media (max-width: 360px) { .pestanias__item { font-size: 0.8rem; padding: 0 8px; } }
 /* Si no entran las cuatro en una fila, dos y dos: así ninguna queda sola y estirada a lo ancho */
