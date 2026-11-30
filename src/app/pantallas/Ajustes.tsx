@@ -89,15 +89,20 @@ function Avisos() {
   const cambiar = async (activar: boolean) => {
     setOcupado(true);
     setError('');
-    if (activar) {
-      const motivo = await activarAvisos();
-      if (motivo) setError(motivo);
-      else guardarPrefs({ avisosActivos: true });
-    } else {
-      guardarPrefs({ avisosActivos: false });
-      await desactivarAvisos();
+    try {
+      if (activar) {
+        const motivo = await activarAvisos();
+        if (motivo) setError(motivo);
+        else guardarPrefs({ avisosActivos: true });
+      } else {
+        guardarPrefs({ avisosActivos: false });
+        await desactivarAvisos();
+      }
+    } catch {
+      setError('No se pudieron cambiar los avisos. Probá de nuevo.');
+    } finally {
+      setOcupado(false);
     }
-    setOcupado(false);
   };
 
   const disponible = soporte === 'si';
@@ -107,7 +112,7 @@ function Avisos() {
         <input type="checkbox" checked={disponible && activos} disabled={!disponible || ocupado} onChange={e => void cambiar(e.currentTarget.checked)} />
         <span>Avisarme con la app cerrada</span>
       </label>
-      <p class="nota-ayuda">
+      <p class="nota-ayuda avisos__nota">
         {soporte === 'sin-soporte'
           ? TEXTO_SIN_SOPORTE
           : 'Lo mismo que ves arriba en Inicio (inscripciones, fin de cuatri, balance del año), una vez por aviso. Se calcula en tu dispositivo: no sale nada.'}

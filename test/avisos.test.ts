@@ -52,8 +52,8 @@ test('un mensaje cerrado en Inicio no se notifica', () => {
 });
 
 test('no repite el último aviso mostrado; uno nuevo sí sale', () => {
-  assert.equal(avisoDelDia(entrada('2026-07-14', { ultimoNotificado: 'insc-final-2026-07-a' })), null);
-  assert.equal(avisoDelDia(entrada('2026-07-28', { ultimoNotificado: 'insc-final-2026-07-a' }))?.id, 'insc-final-2026-08-a');
+  assert.equal(avisoDelDia(entrada('2026-07-14', { notificados: ['insc-final-2026-07-a'] })), null);
+  assert.equal(avisoDelDia(entrada('2026-07-28', { notificados: ['insc-final-2026-07-a'] }))?.id, 'insc-final-2026-08-a');
 });
 
 test('usa la fecha real: la fecha simulada de Ajustes no cambia el aviso', () => {
@@ -70,7 +70,7 @@ test('tras 14 días sin abrir la app recuerda volver (no dice «¡Volviste!»)',
   assert.ok(a.titulo.length <= 60 && a.texto.length <= 140, `largo: ${a.titulo} / ${a.texto}`);
   assert.equal(a.ruta, '#/cargar');
   assert.equal(avisoDelDia(entrada('2026-10-15', { prefs: { avisosActivos: true, ultimaVisita: '2026-10-02' } })), null, '13 días no alcanza');
-  assert.equal(avisoDelDia(entrada('2026-10-20', { prefs, ultimoNotificado: 'volviste-2026-09-30' })), null, 'un solo recordatorio por ausencia');
+  assert.equal(avisoDelDia(entrada('2026-10-20', { prefs, notificados: ['volviste-2026-09-30'] })), null, 'un solo recordatorio por ausencia');
 });
 
 test('mismo texto que el mensaje de Inicio, con el tono de la región', () => {
@@ -87,7 +87,7 @@ test('el service worker lee datos, preferencias viejas (sin campos de avisos) y 
   const idb = await import('../src/app/almacen-idb.ts');
   const almacen = await idb.crearAlmacen();
   assert.equal(almacen.persistente, true);
-  assert.deepEqual(await idb.leerParaAvisos(), { datos: null, prefs: {}, ultimoNotificado: null });
+  assert.deepEqual(await idb.leerParaAvisos(), { datos: null, prefs: {}, notificados: [] });
 
   await almacen.guardarUsuario(datos());
   const viejas = { tema: 'oscuro', mensajesDescartados: ['balance-2025'] } as Preferencias;
@@ -95,11 +95,19 @@ test('el service worker lee datos, preferencias viejas (sin campos de avisos) y 
   const leido = (await idb.leerParaAvisos())!;
   assert.deepEqual(leido.prefs, viejas);
   assert.equal(leido.datos?.materias.length, 1);
-  assert.equal(leido.ultimoNotificado, null);
+  assert.deepEqual(leido.notificados, []);
 
   await idb.anotarAvisoNotificado('insc-final-2026-07-a');
-  assert.equal((await idb.leerParaAvisos())!.ultimoNotificado, 'insc-final-2026-07-a');
+  await idb.anotarAvisoNotificado('balance-2026');
+  await idb.anotarAvisoNotificado('balance-2026'); // repetido: no se duplica
+  assert.deepEqual((await idb.leerParaAvisos())!.notificados, ['insc-final-2026-07-a', 'balance-2026']);
   // Anotar el aviso no toca las preferencias de la app
   assert.deepEqual(await almacen.cargarPrefs(), viejas);
 });
 
+
+test('un aviso ya mostrado no vuelve aunque en el medio haya salido otro', () => {
+  // Ausencia → inscripción (que tiene prioridad) → ausencia otra vez: la ausencia ya se mostró
+  const prefs: Preferencias = { avisosActivos: true, ultimaVisita: '2026-06-20' };
+  assert.equal(avisoDelDia(entrada('2026-07-14', { prefs, notificados: ['volviste-2026-06-20', 'insc-final-2026-07-a'] })), null);
+});

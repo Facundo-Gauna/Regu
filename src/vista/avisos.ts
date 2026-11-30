@@ -33,8 +33,8 @@ export interface EntradaAviso {
   prefs: Preferencias;
   /** Fecha real de hoy. */
   hoy: Fecha;
-  /** Id del último aviso mostrado. */
-  ultimoNotificado?: string | null;
+  /** Ids de los avisos ya mostrados (los últimos 30): ninguno se repite. */
+  notificados?: readonly string[];
   /** Modo ejemplo: nunca avisa. */
   ejemplo?: boolean;
 }
@@ -71,7 +71,7 @@ export function avisoDelDia(e: EntradaAviso): Aviso | null {
     descartados: e.prefs.mensajesDescartados,
     region,
   });
-  if (!m || m.id === e.ultimoNotificado) return null;
+  if (!m || e.notificados?.includes(m.id)) return null;
   const textos = m.id.startsWith('volviste-') && visitaAnterior ? textoAusencia(region, visitaAnterior, e.hoy) : m;
   return { id: m.id, titulo: textos.titulo, texto: textos.texto, ruta: m.accion ? RUTAS[m.accion.destino]() : enlaces.inicio() };
 }

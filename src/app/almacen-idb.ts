@@ -12,6 +12,8 @@ const CLAVE_PREFS = 'prefs';
 const CLAVE_AVISOS = 'avisos';
 
 interface EstadoAvisos {
+  notificados?: string[];
+  /** Formato anterior: solo el último. Se sigue leyendo. */
   ultimoNotificado?: string;
 }
 
@@ -30,6 +32,11 @@ function abrir(): Promise<IDBDatabase> {
   });
 }
 
+/**
+ * Una operación en su propia transacción, creada en el mismo instante en que se llama (sin esperar nada antes).
+ * store.ts depende de esto: lanza las escrituras sin esperar a la anterior y confía en que IndexedDB aplica las
+ * transacciones de escritura sobre la misma tabla en el orden en que se crearon. No agregar awaits antes de transaction().
+ */
 function pedir<T>(db: IDBDatabase, modo: IDBTransactionMode, accion: (t: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   return new Promise((resolver, rechazar) => {
     const tx = db.transaction(TABLA, modo);
@@ -71,8 +78,14 @@ class AlmacenIdb implements Almacen {
   }
 }
 
-/** Para el service worker (avisos): lee datos, preferencias y el último aviso mostrado. null si no hay IndexedDB. */
-export async function leerParaAvisos(): Promise<{ datos: DatosUsuario | null; prefs: Preferencias; ultimoNotificado: string | null } | null> {
+const MAX_NOTIFICADOS = 30;
+
+function notificadosDe(a: EstadoAvisos | undefined): string[] {
+  return a?.notificados ?? (a?.ultimoNotificado ? [a.ultimoNotificado] : []);
+}
+
+/** Para el service worker (avisos): lee datos, preferencias y los avisos ya mostrados. null si no hay IndexedDB. */
+export async function leerParaAvisos(): Promise<{ datos: DatosUsuario | null; prefs: Preferencias; notificados: string[] } | null> {
   if (typeof indexedDB === 'undefined') return null;
   const db = await abrir();
   try {
@@ -82,17 +95,19 @@ export async function leerParaAvisos(): Promise<{ datos: DatosUsuario | null; pr
       almacen.cargarPrefs(),
       pedir<EstadoAvisos | undefined>(db, 'readonly', t => t.get(CLAVE_AVISOS)),
     ]);
-    return { datos, prefs, ultimoNotificado: avisos?.ultimoNotificado ?? null };
+    return { datos, prefs, notificados: notificadosDe(avisos) };
   } finally {
     db.close();
   }
 }
 
-/** Anota el último aviso mostrado, para no repetirlo. */
+/** Anota un aviso mostrado, para no repetirlo (se guardan los últimos 30). Solo lo escribe el service worker. */
 export async function anotarAvisoNotificado(id: string): Promise<void> {
   const db = await abrir();
   try {
-    await pedir(db, 'readwrite', t => t.put({ ultimoNotificado: id } satisfies EstadoAvisos, CLAVE_AVISOS));
+    const previos = notificadosDe(await pedir<EstadoAvisos | undefined>(db, 'readonly', t => t.get(CLAVE_AVISOS))).filter(x => x !== id);
+    const nuevo: EstadoAvisos = { notificados: [...previos, id].slice(-MAX_NOTIFICADOS) };
+    await pedir(db, 'readwrite', t => t.put(nuevo, CLAVE_AVISOS));
   } finally {
     db.close();
   }
