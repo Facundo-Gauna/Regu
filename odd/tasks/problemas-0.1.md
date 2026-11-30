@@ -28,7 +28,7 @@ Orden acordado: errores (1, 7+2, 3) → calendario (6) y recorrido (5) → dise�
 - [x] T9 e2e: falla intermitente de «Sin conexión» y su arrastre (inline) — ed6dce2, a9aa3ee
 - [x] T10 verificación visual: todas las pantallas en los 7 tonos a 320 px, y arreglos (worker) — acdbceb
 - [x] T11 campos de preferencias de mensajes junto a las demás preferencias en `almacen.ts` (inline) — 3ac4336
-- [ ] T12 notificaciones con la app cerrada: opciones gratis y decisión del usuario (inline)
+- [x] T12 notificaciones con la app cerrada: opciones gratis y decisión del usuario (inline) — 6607646
 
 ## Log
 
@@ -55,3 +55,5 @@ Orden acordado: errores (1, 7+2, 3) → calendario (6) y recorrido (5) → dise�
 - L21: los dos workers (T9, T10) se interrumpieron porque se reinició el proceso padre; dejaron trabajo parcial. T9 encontró un error real: `guardar()` encolaba cada escritura detrás de la anterior, así que un cambio hecho justo antes de cerrar o recargar podía no empezar a escribirse y perderse. Arreglo: la escritura empieza en el momento (`escribirYa` en `src/app/store.ts`); RED observado contra el store anterior («un cambio hecho justo antes de cerrar o recargar la app no se pierde»), GREEN con el arreglo. Riesgo: ítems 1 y 4 (datos guardados, concurrencia) → verificación independiente y revisión. Además: el arnés ignora los pedidos con `Service-Worker: script` y `pestania()` espera a que la pestaña quede elegida.
 - L22: verificación independiente de ed6dce2: PASS en orden de escrituras, errores, otros usos (borrar todo, importar, modo ejemplo) y tests. Se agregó su test sugerido de borrar todo con un cambio en curso (a9aa3ee). La revisión nativa (lineage review-e1b89d8654edade6) quedó bloqueada por configuración: falta el modelo del revisor review-risk en models.json; la resuelve el usuario.
 - L23: T10 verificado con capturas en 7 tonos a 320 px (más 390 px y 150%): `npm run check` (232) y e2e 47/47 dos veces. Pendiente menor: a 150% el título de una materia larga se corta sin guion en Linux (sin diccionario de español) y queda una letra suelta del título con «Fecha simulada»; las etiquetas de la barra no crecen con el texto. T9 cerrado en código; su revisión nativa sigue bloqueada por configuración del usuario.
+- L24: el primer worker de T12 falló por límite de uso (rate_limit) sin tocar archivos; el usuario pidió continuar y se relanza una vez con el mismo encargo.
+- L25: T12 verificado: `npm run check` (243), e2e Firefox 48/48 x3 y verificación independiente en Brave por CDP (SW instala y controla, abre sin conexión sin pedidos, actualización solo al aceptar, notificación «volviste» con tag y sin duplicar; notificationclick revisado por lectura). Revisión nativa pendiente por la misma configuración que T9.
