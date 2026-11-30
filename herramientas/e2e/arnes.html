@@ -654,6 +654,19 @@
     await esperar(() => hallar('.franja-fecha', 'Fecha simulada: 23/11/2026'), 'volver al 23/11/2026');
   });
 
+  await prueba('Avisos en Firefox (sin Periodic Background Sync): «Avisarme» queda deshabilitado con una línea honesta, Inicio sigue igual y el modo ejemplo no lo ofrece', async () => {
+    irA('#/ajustes');
+    const casilla = await esperar(() => hallar('label.casilla', 'Avisarme')?.querySelector('input[type=checkbox]'), 'el interruptor Avisarme');
+    afirmar(casilla.disabled && !casilla.checked, `Avisarme debería estar apagado y deshabilitado (disabled=${casilla.disabled}, checked=${casilla.checked})`);
+    const nota = texto(doc().querySelector('.avisos__nota'));
+    afirmar(nota === 'Funciona solo con Regu instalada en Chrome, Brave o Edge. Los mensajes te siguen apareciendo en Inicio.', `la explicación dice: «${nota}»`);
+    irA('#/');
+    await esperar(() => doc().querySelector('.carrera-mini'), 'Inicio');
+    await cargar(`${BASE}?ejemplo=1#/ajustes`);
+    await esperar(() => texto(doc().querySelector('h1')) === 'Ajustes', 'Ajustes en el modo ejemplo');
+    afirmar(!hallar('label.casilla', 'Avisarme'), 'el modo ejemplo no debería ofrecer avisos');
+  });
+
   await prueba('Cierre de cursada (ejemplo, 1/12/2026): "¿Cómo te fue?" → Regular saca la materia de la lista', async () => {
     await cargar(`${BASE}?ejemplo=1#/ajustes`);
     await escribir(await esperar(() => doc().querySelector('input[type=date]'), 'el campo de fecha simulada'), '2026-12-01');

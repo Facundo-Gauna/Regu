@@ -25,6 +25,11 @@ export interface Preferencias {
   mensajesDescartados?: string[];
   /** Último día (real) en que se abrió la app. */
   ultimaVisita?: Fecha;
+  /**
+   * La persona activó «Avisarme» (notificaciones con la app cerrada). El último aviso mostrado no va acá: lo anota el
+   * service worker en su propia clave (src/app/almacen-idb.ts) para no pisar las preferencias que la app tiene abiertas.
+   */
+  avisosActivos?: boolean;
 }
 
 export interface Almacen {

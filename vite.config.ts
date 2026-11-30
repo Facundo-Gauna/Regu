@@ -12,6 +12,10 @@ export default defineConfig({
     VitePWA({
       // 'prompt': el usuario decide cuándo actualizar. Un service worker viejo fijaría datos de plan desactualizados.
       registerType: 'prompt',
+      // Service worker propio (src/sw.ts): la misma precarga y navegación sin conexión que antes, más los avisos opcionales.
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Regu',
@@ -32,11 +36,9 @@ export default defineConfig({
           { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: {
+      // La navegación sin conexión (index.html salvo /api/) y la limpieza de cachés viejas están en src/sw.ts.
+      injectManifest: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
-        navigateFallback: 'index.html',
-        navigateFallbackDenylist: [/^\/api\//], // la función de feedback no es una pantalla de la app
-        cleanupOutdatedCaches: true,
       },
     }),
   ],

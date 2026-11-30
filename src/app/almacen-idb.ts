@@ -8,6 +8,12 @@ const BASE = 'regu';
 const TABLA = 'kv';
 const CLAVE_USUARIO = 'usuario';
 const CLAVE_PREFS = 'prefs';
+/** Lo que anota el service worker de los avisos. Clave aparte: así nunca escribe sobre las preferencias de la app. */
+const CLAVE_AVISOS = 'avisos';
+
+interface EstadoAvisos {
+  ultimoNotificado?: string;
+}
 
 function abrir(): Promise<IDBDatabase> {
   return new Promise((resolver, rechazar) => {
@@ -62,6 +68,33 @@ class AlmacenIdb implements Almacen {
 
   async guardarPrefs(prefs: Preferencias): Promise<void> {
     await pedir(this.db, 'readwrite', t => t.put(prefs, CLAVE_PREFS));
+  }
+}
+
+/** Para el service worker (avisos): lee datos, preferencias y el último aviso mostrado. null si no hay IndexedDB. */
+export async function leerParaAvisos(): Promise<{ datos: DatosUsuario | null; prefs: Preferencias; ultimoNotificado: string | null } | null> {
+  if (typeof indexedDB === 'undefined') return null;
+  const db = await abrir();
+  try {
+    const almacen = new AlmacenIdb(db);
+    const [datos, prefs, avisos] = await Promise.all([
+      almacen.cargarUsuario(),
+      almacen.cargarPrefs(),
+      pedir<EstadoAvisos | undefined>(db, 'readonly', t => t.get(CLAVE_AVISOS)),
+    ]);
+    return { datos, prefs, ultimoNotificado: avisos?.ultimoNotificado ?? null };
+  } finally {
+    db.close();
+  }
+}
+
+/** Anota el último aviso mostrado, para no repetirlo. */
+export async function anotarAvisoNotificado(id: string): Promise<void> {
+  const db = await abrir();
+  try {
+    await pedir(db, 'readwrite', t => t.put({ ultimoNotificado: id } satisfies EstadoAvisos, CLAVE_AVISOS));
+  } finally {
+    db.close();
   }
 }
 

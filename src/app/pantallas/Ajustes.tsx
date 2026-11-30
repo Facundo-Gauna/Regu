@@ -1,10 +1,11 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { DatosUsuario } from '../../motor/index.ts';
 import * as A from '../../datos/acciones.ts';
 import { crearBackup, leerBackupTexto, nombreRespaldo, serializarBackup } from '../../datos/backup.ts';
 import { fechaLocal } from '../../datos/hoy.ts';
 import { fechaCorta } from '../../vista/formato.ts';
 import { TEMAS } from '../../vista/temas.ts';
+import { ETIQUETA_AVISOS, INTERVALO_AVISOS_MS } from '../../vista/avisos.ts';
 import { Aviso, Boton, Campo, Icono, Seccion } from '../componentes.tsx';
 import { useInstalacion } from '../instalacion.ts';
 import { referencia, type Modelo } from '../modelo.ts';
@@ -19,6 +20,101 @@ function descargar(nombre: string, texto: string): void {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+// ---------- Avisos con la app cerrada (Periodic Background Sync, solo Chromium con la app instalada) ----------
+
+/** Periodic Background Sync todavía no está en los tipos de TypeScript. */
+type RegistroConSync = ServiceWorkerRegistration & {
+  periodicSync?: { register(tag: string, opciones: { minInterval: number }): Promise<void>; unregister(tag: string): Promise<void> };
+};
+
+/** 'sin-soporte': el navegador no tiene la función (Firefox, Safari) o la app no está instalada. */
+type SoporteAvisos = 'comprobando' | 'si' | 'sin-soporte';
+
+const TEXTO_SIN_SOPORTE = 'Funciona solo con Regu instalada en Chrome, Brave o Edge. Los mensajes te siguen apareciendo en Inicio.';
+
+function tieneSyncPeriodico(): boolean {
+  return typeof ServiceWorkerRegistration !== 'undefined' && 'periodicSync' in ServiceWorkerRegistration.prototype && typeof Notification !== 'undefined';
+}
+
+async function comprobarSoporte(): Promise<SoporteAvisos> {
+  if (!tieneSyncPeriodico()) return 'sin-soporte';
+  try {
+    // Chromium solo da este permiso con la app instalada
+    const p = await navigator.permissions.query({ name: 'periodic-background-sync' as PermissionName });
+    return p.state === 'granted' ? 'si' : 'sin-soporte';
+  } catch {
+    return 'sin-soporte';
+  }
+}
+
+async function registroSw(): Promise<RegistroConSync | null> {
+  return ((await navigator.serviceWorker?.getRegistration()) as RegistroConSync | undefined) ?? null;
+}
+
+/** Pide permiso y registra el despertar periódico. Devuelve el motivo si no se pudo. */
+async function activarAvisos(): Promise<string | null> {
+  const permiso = await Notification.requestPermission();
+  if (permiso !== 'granted') return 'Sin permiso para mostrar notificaciones. Lo podés dar desde los ajustes del navegador.';
+  const registro = await registroSw();
+  if (!registro?.periodicSync) return TEXTO_SIN_SOPORTE;
+  try {
+    await registro.periodicSync.register(ETIQUETA_AVISOS, { minInterval: INTERVALO_AVISOS_MS });
+    return null;
+  } catch {
+    return TEXTO_SIN_SOPORTE;
+  }
+}
+
+async function desactivarAvisos(): Promise<void> {
+  try {
+    await (await registroSw())?.periodicSync?.unregister(ETIQUETA_AVISOS);
+  } catch {
+    /* si no estaba registrado, no hay nada que sacar; el service worker igual mira la preferencia */
+  }
+}
+
+function Avisos() {
+  const s = useStore();
+  const [soporte, setSoporte] = useState<SoporteAvisos>(() => (tieneSyncPeriodico() ? 'comprobando' : 'sin-soporte'));
+  const [error, setError] = useState('');
+  const [ocupado, setOcupado] = useState(false);
+  const activos = s.prefs.avisosActivos === true;
+
+  useEffect(() => {
+    if (soporte === 'comprobando') void comprobarSoporte().then(setSoporte);
+  }, []);
+
+  const cambiar = async (activar: boolean) => {
+    setOcupado(true);
+    setError('');
+    if (activar) {
+      const motivo = await activarAvisos();
+      if (motivo) setError(motivo);
+      else guardarPrefs({ avisosActivos: true });
+    } else {
+      guardarPrefs({ avisosActivos: false });
+      await desactivarAvisos();
+    }
+    setOcupado(false);
+  };
+
+  const disponible = soporte === 'si';
+  return (
+    <Seccion titulo="Avisos">
+      <label class="casilla">
+        <input type="checkbox" checked={disponible && activos} disabled={!disponible || ocupado} onChange={e => void cambiar(e.currentTarget.checked)} />
+        <span>Avisarme con la app cerrada</span>
+      </label>
+      <p class="nota-ayuda">
+        {soporte === 'sin-soporte'
+          ? TEXTO_SIN_SOPORTE
+          : 'Lo mismo que ves arriba en Inicio (inscripciones, fin de cuatri, balance del año), una vez por aviso. Se calcula en tu dispositivo: no sale nada.'}
+      </p>
+      {error && <Aviso tipo="alerta">{error}</Aviso>}
+    </Seccion>
+  );
 }
 
 /** Importación de un backup: valida, muestra el resultado y pide confirmación antes de reemplazar los datos. */
@@ -138,6 +234,9 @@ export function Ajustes({ m }: { m: Modelo }) {
         </Campo>
         {s.prefs.fechaSimulada && <Boton chico onClick={() => guardarPrefs({ fechaSimulada: null })}>Volver a la fecha real</Boton>}
       </Seccion>
+
+      {/* El modo ejemplo nunca avisa: los avisos son de tus datos guardados */}
+      {!ejemplo && <Avisos />}
 
       {!ejemplo && (
         <Seccion titulo="Tus datos">
