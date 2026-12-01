@@ -491,7 +491,7 @@
       Object.defineProperty(W.navigator, 'share', { configurable: true, value: async () => {} });
       Object.defineProperty(W.navigator, 'clipboard', { configurable: true, value: { writeText: () => new W.Promise(() => {}) } }); // como Brave: ni resuelve ni falla
       await clic(botonEnviar(), 'Enviar');
-      await esperar(() => hallar('.contanos', 'No se pudo enviar. Queda guardado'), 'el error');
+      await esperar(() => hallar('.contanos', 'No es tu conexión'), 'el error del servidor (502 simulado): no dice que sea la conexión');
       afirmar(hallar('.contanos button', 'Compartir'), 'falta Compartir');
       await fetch('/__feedbackmodo?falla=1&estado=429');
       await clic(botonEnviar(), 'Enviar otra vez');

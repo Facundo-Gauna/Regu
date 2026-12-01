@@ -138,7 +138,16 @@ export async function manejar(req: Request, entorno: Entorno, deps: { fetch: typ
       signal: AbortSignal.timeout(8000),
     });
     if (!r.ok) {
-      console.error(`feedback: GitHub respondió ${r.status}`);
+      // El motivo de GitHub (p. ej. «Bad credentials», «Not Found», «Validation Failed») va al log para diagnosticar; nunca el token.
+      let motivo = '';
+      try {
+        const cuerpo = (await r.text()).slice(0, 300);
+        const json = JSON.parse(cuerpo) as { message?: unknown };
+        motivo = typeof json.message === 'string' ? json.message : cuerpo;
+      } catch {
+        motivo = '(sin detalle)';
+      }
+      console.error(`feedback: GitHub respondió ${r.status}: ${motivo}`);
       return responder(502, { error: 'No se pudo guardar' });
     }
   } catch {

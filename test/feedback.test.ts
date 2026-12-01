@@ -41,3 +41,11 @@ test('contexto de «Sin confirmar»: materia desconocida se omite y el título s
   assert.equal(contextoDesde({ titulo: 'X' }, () => undefined), undefined);
   assert.equal(contextoDesde({ desde: 'regla', titulo: 'a'.repeat(500) }, () => undefined)?.titulo.length, 200);
 });
+
+test('resultadoDeEnvio distingue enviado, tope, falla del servidor y falta de red', async () => {
+  const { resultadoDeEnvio } = await import('../src/vista/feedback.ts');
+  assert.equal(resultadoDeEnvio(201), 'enviado');
+  assert.equal(resultadoDeEnvio(429), 'tope');
+  for (const s of [200, 400, 403, 500, 502, 504]) assert.equal(resultadoDeEnvio(s), 'servidor', String(s));
+  assert.equal(resultadoDeEnvio(null), 'red');
+});
