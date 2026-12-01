@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { AYUDAS } from '../src/vista/ayuda.ts';
 
 test('cada pantalla con ayuda tiene título y entre 3 y 5 pasos', () => {
-  for (const nombre of ['inicio', 'materias', 'materia', 'plan', 'finales', 'cargar', 'progreso'] as const) {
+  for (const nombre of ['inicio', 'materias', 'materia', 'plan', 'finales', 'cargar', 'progreso', 'planificar'] as const) {
     const a = AYUDAS[nombre];
     assert.ok(a && a.titulo, nombre);
     assert.ok(a.pasos.length >= 3 && a.pasos.length <= 5, `${nombre}: ${a.pasos.length} pasos`);

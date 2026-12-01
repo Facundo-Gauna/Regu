@@ -8,6 +8,7 @@ import { Recorrido } from './tutorial.tsx';
 import { Ajustes } from './pantallas/Ajustes.tsx';
 import { Bienvenida } from './pantallas/Bienvenida.tsx';
 import { Calendario } from './pantallas/Calendario.tsx';
+import { Planificar } from './pantallas/Planificar.tsx';
 import { Cargar } from './pantallas/Cargar.tsx';
 import { Contanos } from './pantallas/Contanos.tsx';
 import { Finales } from './pantallas/Finales.tsx';
@@ -38,7 +39,7 @@ const PESTAÑAS: { clave: ReturnType<typeof pestaña>; href: string; icono: Nomb
 ];
 
 const TITULOS: Record<Ruta['nombre'], string> = {
-  inicio: 'Inicio', materias: 'Materias', materia: 'Materia', plan: 'Plan', finales: 'Finales', calendario: 'Calendario', progreso: 'Progreso', ajustes: 'Ajustes', mas: 'Más', cargar: 'Cargar nota', contanos: 'Contanos',
+  inicio: 'Inicio', materias: 'Materias', materia: 'Materia', plan: 'Plan', finales: 'Finales', calendario: 'Calendario', progreso: 'Progreso', planificar: 'Planificar', ajustes: 'Ajustes', mas: 'Más', cargar: 'Cargar nota', contanos: 'Contanos',
 };
 
 export function App() {
@@ -160,6 +161,7 @@ export function App() {
         {ruta.nombre === 'finales' && <Finales m={m} />}
         {ruta.nombre === 'calendario' && <Calendario m={m} />}
         {ruta.nombre === 'progreso' && <Progreso m={m} />}
+        {ruta.nombre === 'planificar' && <Planificar m={m} />}
         {ruta.nombre === 'ajustes' && <Ajustes m={m} />}
         {ruta.nombre === 'mas' && <Mas />}
         {ruta.nombre === 'contanos' && <Contanos key={`${ruta.titulo}-${ruta.materiaId}`} m={m} ruta={ruta} />}

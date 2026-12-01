@@ -10,6 +10,7 @@ export type Ruta =
   | { nombre: 'finales' }
   | { nombre: 'calendario' }
   | { nombre: 'progreso' }
+  | { nombre: 'planificar' }
   | { nombre: 'ajustes' }
   | { nombre: 'cargar'; materiaId?: string; parte?: string }
   | { nombre: 'contanos'; desde?: 'regla'; titulo?: string; materiaId?: string }
@@ -42,6 +43,7 @@ export function parseRuta(hash: string): Ruta {
     }
     case 'calendario': return { nombre: 'calendario' };
     case 'progreso': return { nombre: 'progreso' };
+    case 'planificar': return { nombre: 'planificar' };
     case 'ajustes': return { nombre: 'ajustes' };
     case 'contanos': {
       const t = params.get('t');
@@ -62,6 +64,7 @@ export const enlaces = {
   finales: () => '#/finales',
   calendario: () => '#/calendario',
   progreso: () => '#/progreso',
+  planificar: () => '#/planificar',
   ajustes: () => '#/ajustes',
   mas: () => '#/mas',
   contanos: (ctx?: { desde: 'regla'; titulo: string; materiaId?: string | undefined }) =>
