@@ -270,3 +270,32 @@ test('dos pestañas: borrar todo en una vacía la otra', async () => {
   await a.borrarTodo();
   await hasta(() => b.obtenerEstado().datos === null, 'B ve que se borró todo');
 });
+
+test('dos pestañas: la que salió del modo ejemplo ve lo que guarda la otra', async () => {
+  await borrarBase();
+  const a = await recargar({ ejemplo: true });
+  await a.salirModoEjemplo();
+  const b = await recargar();
+  b.crearPerfil(plan.id, calendario.id, 2026);
+  await b.esperarGuardado();
+  b.actualizar(d => A.fijarAnioIngreso(d, 2031));
+  await b.esperarGuardado();
+  await hasta(() => a.obtenerEstado().datos?.perfil.anioIngreso === 2031, 'A ve el cambio de B');
+});
+
+test('dos pestañas: el modo ejemplo no recibe ni manda cambios', async () => {
+  const a = await recargar();
+  const b = await recargar();
+  b.crearPerfil(plan.id, calendario.id, 2026);
+  await b.esperarGuardado();
+  a.entrarModoEjemplo();
+  const ejemplo = a.obtenerEstado().datos;
+  b.actualizar(d => A.fijarAnioIngreso(d, 2033));
+  await b.esperarGuardado();
+  await new Promise(r => setTimeout(r, 150));
+  assert.equal(a.obtenerEstado().datos, ejemplo);
+  a.actualizar(d => A.fijarAnioIngreso(d, 1999));
+  await a.esperarGuardado();
+  await new Promise(r => setTimeout(r, 100));
+  assert.equal(b.obtenerEstado().datos?.perfil.anioIngreso, 2033);
+});

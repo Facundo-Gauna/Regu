@@ -274,6 +274,7 @@ export async function salirModoEjemplo(): Promise<void> {
   // Si la app se abrió directamente con ?ejemplo=1 nunca se abrió el almacén real: se abre ahora.
   almacenReal ??= await crearAlmacen();
   almacen = almacenReal;
+  abrirCanal(); // si se abrió con ?ejemplo=1, recién ahora se suma al aviso entre pestañas
   // Sin ?ejemplo=1 en la URL, recargar no vuelve a entrar al modo ejemplo.
   if (typeof history !== 'undefined' && typeof location !== 'undefined' && location.search.includes('ejemplo')) {
     history.replaceState(null, '', location.pathname + location.hash);
