@@ -1,6 +1,7 @@
 // Agenda del calendario: eventos del calendario académico (con lo que cargó el usuario) ordenados por mes.
 
 import type { ConsultaCalendario, Fecha } from '../motor/index.ts';
+import { MESES } from '../motor/fechas.ts';
 
 export type TipoAgenda = 'cursado' | 'receso' | 'turno' | 'mesas-moviles' | 'inscripcion-final' | 'inscripcion-cursado' | 'evento';
 
@@ -22,8 +23,6 @@ export interface MesAgenda {
   titulo: string;
   items: ItemAgenda[];
 }
-
-const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 export function nombreMes(clave: string): string {
   const [a, m] = clave.split('-');

@@ -34,12 +34,12 @@ test('lo próximo: la inscripción a finales abre en N días, mañana, con 1 o v
   const p = proximaAccion(base({ proximoPeriodo: periodo, rendir: items(2) }))!;
   assert.equal(p.tipo, 'finales-pronto');
   assert.deepEqual(p.frase, { antes: 'En ', cifra: '6 días', despues: ' abre la inscripción a finales.' });
-  assert.equal(p.texto, 'El 18/05/2026. Podés rendir 2 materias.');
+  assert.equal(p.texto, 'El 18 may. Podés rendir 2 materias.');
   assert.equal(frase(base({ proximoPeriodo: periodo, rendir: items(1), hoy: '2026-05-17' })), 'Mañana abre la inscripción a finales.');
-  assert.equal(proximaAccion(base({ proximoPeriodo: periodo, rendir: items(1) }))!.texto, 'El 18/05/2026. Podés rendir 1 materia.');
+  assert.equal(proximaAccion(base({ proximoPeriodo: periodo, rendir: items(1) }))!.texto, 'El 18 may. Podés rendir 1 materia.');
   // Sin materias para rendir pero con promociones para el acta, no dice «0 materias»
-  assert.equal(proximaAccion(base({ proximoPeriodo: periodo, pendientesMesa: items(2) }))!.texto, 'El 18/05/2026. Tenés 2 promociones para registrar en mesa.');
-  assert.equal(proximaAccion(base({ proximoPeriodo: periodo, pendientesMesa: items(1) }))!.texto, 'El 18/05/2026. Tenés una promoción para registrar en mesa.');
+  assert.equal(proximaAccion(base({ proximoPeriodo: periodo, pendientesMesa: items(2) }))!.texto, 'El 18 may. Tenés 2 promociones para registrar en mesa.');
+  assert.equal(proximaAccion(base({ proximoPeriodo: periodo, pendientesMesa: items(1) }))!.texto, 'El 18 may. Tenés una promoción para registrar en mesa.');
   // Sin nada para rendir no hay frase de finales
   assert.equal(proximaAccion(base({ proximoPeriodo: periodo })), null);
 });
@@ -50,7 +50,7 @@ test('lo próximo: inscripción a finales abierta, con materias o solo con promo
   assert.equal(frase(base({ inscripcionesFinal: abierta, rendir: items(3), hoy: '2026-05-19' })), 'La inscripción a finales está abierta: tenés 3 materias para rendir.');
   assert.equal(frase(base({ inscripcionesFinal: abierta, pendientesMesa: items(1), hoy: '2026-05-19' })), 'La inscripción a finales está abierta: tenés 1 promoción para registrar en una mesa.');
   assert.equal(proximaAccion(base({ inscripcionesFinal: abierta, rendir: items(3), hoy: '2026-05-21' }))!.texto, 'Podés rendir 3 materias. La última inscripción cierra hoy.');
-  assert.equal(proximaAccion(base({ inscripcionesFinal: abierta, rendir: items(3), hoy: '2026-05-19' }))!.texto, 'Podés rendir 3 materias. La última inscripción cierra el 21/05/2026.');
+  assert.equal(proximaAccion(base({ inscripcionesFinal: abierta, rendir: items(3), hoy: '2026-05-19' }))!.texto, 'Podés rendir 3 materias. La última inscripción cierra el 21 may.');
   assert.equal(proximaAccion(base({ inscripcionesFinal: abierta, hoy: '2026-05-19' })), null);
 });
 
@@ -58,7 +58,7 @@ test('lo próximo: inscripción a cursar, real o estimada, en singular y plural'
   const proximo = (estimada: boolean) => ({ ciclo: 2026, cuatrimestre: '2C' as const, inicio: '2026-08-10', estimado: estimada, ventana: { desde: '2026-07-27', hasta: '2026-08-21', estimada } });
   assert.equal(frase(base({ proximo: proximo(false), paraCursar: items(1), hoy: '2026-08-01' })), 'La inscripción a cursar está abierta: tenés 1 materia para anotarte.');
   assert.equal(frase(base({ proximo: proximo(true), paraCursar: items(4), hoy: '2026-08-01' })), 'La inscripción a cursar debería estar abierta: tenés 4 materias para anotarte.');
-  assert.equal(proximaAccion(base({ proximo: proximo(true), paraCursar: items(4), hoy: '2026-08-01' }))!.texto, 'Hasta el 21/08/2026 (fecha estimada). Tenés 4 materias para anotarte.');
+  assert.equal(proximaAccion(base({ proximo: proximo(true), paraCursar: items(4), hoy: '2026-08-01' }))!.texto, 'Hasta el 21 ago (fecha estimada). Tenés 4 materias para anotarte.');
   assert.equal(proximaAccion(base({ proximo: proximo(false), hoy: '2026-08-01' })), null);
 });
 

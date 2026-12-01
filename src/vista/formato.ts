@@ -1,7 +1,13 @@
 // Formato de fechas y textos para mostrar. Las fechas son días calendario (AAAA-MM-DD): se formatean en UTC para que
 // la zona horaria del dispositivo nunca corra el día.
+// Un formato por contexto: «12 dic» en listas y tarjetas (fechaLista, rangoLista; el año solo si no es el actual),
+// «lunes 12 de diciembre» en el título de Inicio (fechaLarga) y «12/12/2026» solo en formularios y backup (fechaCorta).
 
 import type { Fecha } from '../motor/index.ts';
+import { fechaLista, MESES_CORTOS } from '../motor/fechas.ts';
+
+// Vive en el motor porque sus razones también la usan; acá se reexporta para la vista.
+export { fechaLista };
 
 const largo = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 const mesAnio = new Intl.DateTimeFormat('es-AR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -34,6 +40,16 @@ export function rango(desde: Fecha, hasta: Fecha): string {
   if (desde === hasta) return fechaCorta(desde);
   const mismoAnio = desde.slice(0, 4) === hasta.slice(0, 4);
   return `${mismoAnio ? diaMes(desde) : fechaCorta(desde)} – ${fechaCorta(hasta)}`;
+}
+
+/** Rango para listas y tarjetas: «10 – 18 dic», «28 nov – 4 dic», «20 dic – 8 ene 2027»; un solo día, «10 dic». */
+export function rangoLista(desde: Fecha, hasta: Fecha, hoy: Fecha): string {
+  if (desde === hasta) return fechaLista(desde, hoy);
+  const fin = fechaLista(hasta, hoy);
+  if (desde.slice(0, 4) !== hasta.slice(0, 4)) return `${fechaLista(desde, hoy)} – ${fin}`;
+  const dia = Number(desde.slice(8, 10));
+  const inicio = desde.slice(5, 7) === hasta.slice(5, 7) ? `${dia}` : `${dia} ${MESES_CORTOS[Number(desde.slice(5, 7)) - 1]}`;
+  return `${inicio} – ${fin}`;
 }
 
 export function diasEntre(a: Fecha, b: Fecha): number {

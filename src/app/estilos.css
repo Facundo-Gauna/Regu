@@ -430,7 +430,7 @@ a.etiqueta { min-height: 32px; }
 .vacio strong { color: var(--texto); }
 
 .razones { display: flex; flex-direction: column; gap: 4px; padding-left: 18px; list-style: disc; font-size: 0.9rem; }
-.razones--chico { font-size: 0.78rem; }
+.razones--chico { font-size: 0.78rem; overflow-wrap: anywhere; }
 
 /* ---------- Botones ---------- */
 
@@ -626,13 +626,15 @@ details[open] > summary { margin-bottom: 4px; }
 /* Una sola tira horizontal en todos los tamaños: así los conectores funcionan igual en el celular y en la PC */
 .mapa-marco { overflow-x: auto; margin: 0 -16px; padding: 4px 16px 14px; scrollbar-width: thin; }
 .mapa { position: relative; display: flex; gap: 32px; width: max-content; min-width: 100%; align-items: flex-start; }
-.mapa__nivel { position: relative; z-index: 1; flex: 0 0 158px; width: 158px; }
+/* Con el texto agrandado la columna crece con la letra (9em), así una palabra larga como «Administración» entra entera;
+   a 100 % 9em es menos que 158px y no cambia nada */
+.mapa__nivel { position: relative; z-index: 1; flex: 0 0 max(158px, 9em); width: max(158px, 9em); }
 .mapa__titulo { font-size: 0.95rem; font-weight: 800; padding: 0 0 8px; margin-bottom: 10px; border-bottom: 1px solid var(--borde-campo); }
 .mapa__lista { display: flex; flex-direction: column; gap: 10px; }
 @media (min-width: 900px) {
   .mapa-marco { margin: 0; padding-inline: 0; }
   .mapa { width: auto; gap: 24px; }
-  .mapa__nivel { flex: 1 1 0; width: auto; min-width: 136px; }
+  .mapa__nivel { flex: 1 1 0; width: auto; min-width: max(136px, 8.5em); }
 }
 
 /* Los caminos van detrás de las tarjetas: solo se ven en los espacios entre ellas */
@@ -662,9 +664,9 @@ details[open] > summary { margin-bottom: 4px; }
   text-align: left;
 }
 .chip-materia__nombre { font-size: 0.82rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
-.chip-materia__estado { display: inline-flex; align-items: center; gap: 4px; font-size: 0.75rem; font-weight: 700; color: var(--fg); line-height: 1.15; }
+.chip-materia__estado { display: inline-flex; flex-wrap: wrap; max-width: 100%; align-items: center; gap: 4px; font-size: 0.75rem; font-weight: 700; color: var(--fg); line-height: 1.15; }
 .chip-materia__falta { font-size: 0.75rem; font-weight: 600; line-height: 1.2; color: var(--texto-suave); overflow-wrap: anywhere; }
-.chip-materia__relacion { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--texto); }
+.chip-materia__relacion { max-width: 100%; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--texto); overflow-wrap: anywhere; }
 .chip-materia--elegida { box-shadow: 0 0 0 3px var(--foco); }
 .chip-materia--requisito { border: 2px solid var(--foco); }
 .chip-materia--desbloquea { border: 2px dashed var(--foco); }
