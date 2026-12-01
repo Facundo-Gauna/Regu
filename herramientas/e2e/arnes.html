@@ -325,7 +325,8 @@
     await pestania('Notas');
     await esperar(() => seccion('Cómo viene la cursada'), 'la sección de notas');
     const referencias = () => texto(seccion('Cómo viene la cursada').querySelector('.referencias'));
-    afirmar(referencias().includes('Regla general, sin confirmar'), `las referencias deberían figurar como sin confirmar: ${referencias()}`);
+    // Álgebra tiene regla de cátedra transcripta (planificación 2026): las notas vienen de ella y no son «la regla general»
+    afirmar(referencias().includes('De la planificación de tu cátedra'), `las referencias deberían venir de la planificación: ${referencias()}`);
     await cargarNota('Parcial 1', 8);
     await cargarNota('Parcial 2', 6);
     await esperar(() => resumen().includes('Promedio 7 ') && resumen().includes('mínima 6 (Parcial 2)'), `promedio y mínima (${resumen().slice(0, 200)})`);
@@ -346,7 +347,7 @@
     await esperar(() => hallar('dialog[open] .aviso--error', 'Elegí qué se pide'), 'sin elegir no se guarda nada');
     await clic(hoja().querySelector('button[aria-label=Cerrar]'));
     await esperarHojaCerrada();
-    afirmar(texto(doc().querySelector('.referencias')).includes('sin confirmar'), `referencias: ${texto(doc().querySelector('.referencias'))}`);
+    afirmar(texto(doc().querySelector('.referencias')).includes('De la planificación de tu cátedra'), `referencias: ${texto(doc().querySelector('.referencias'))}`);
     // referencias propias: ya no dicen «sin confirmar»
     await clic(hallar('.referencias button', 'Ajustar', seccion('Cómo viene la cursada')), 'Ajustar');
     await esperar(hoja, 'la hoja de referencias');
@@ -537,7 +538,7 @@
     afirmar(texto(item).includes('cargado por vos'), 'no dice que lo cargó el usuario');
     irA('#/');
     const s = await esperar(() => seccion('Para cursar en el 1C 2027'), 'la sección del próximo cuatrimestre');
-    afirmar(texto(s).includes('01/03 – 26/03/2027') && !texto(s).includes('estimada'), `Inicio dice: ${texto(s).slice(0, 160)}`);
+    afirmar(texto(s).includes('1 – 26 mar 2027') && !texto(s).includes('estimada'), `Inicio dice: ${texto(s).slice(0, 160)}`);
   });
 
   await prueba('Tema oscuro: se aplica y se recuerda al recargar', async () => {
@@ -857,7 +858,7 @@
   });
 
   await prueba('Ajustar: la nota para aprobar cada parte se cambia desde «Notas que se piden»', async () => {
-    await cargar(`${BASE}?ejemplo=1#/materia/fisica-2`);
+    await cargar(`${BASE}?ejemplo=1#/materia/comunicacion-datos`); // sin regla de cátedra transcripta: parte de la regla general
     await clic(await esperar(() => hallar('button', 'Organizar mis notas'), 'Organizar'));
     await clic(await esperar(() => hallar('dialog[open] .plantilla', 'Tres partes'), 'Tres partes'));
     await clic(await esperar(() => hallar('dialog[open] button[type=submit]', 'Guardar estructura'), 'guardar'));
@@ -1057,6 +1058,29 @@
     irA('#/ajustes');
     await esperar(() => texto(doc().querySelector('h1')) === 'Ajustes', 'Ajustes');
     afirmar(!doc().querySelector('.cabecera .ayuda-boton'), 'Ajustes no debería tener ayuda');
+  });
+
+  await prueba('Calendario: «Agregar a mi calendario» baja el archivo .ics y dice cómo se llama', async () => {
+    await cargar(`${BASE}?ejemplo=1#/calendario`);
+    await clic(await esperar(() => hallar('button', 'Agregar a mi calendario'), 'el botón de exportar'), 'Agregar a mi calendario');
+    await esperar(() => /Se bajó regu-calendario_\d{4}-\d{2}-\d{2}\.ics/.test(texto(doc().body)), 'el aviso con el nombre del archivo');
+  });
+
+  await prueba('Planificar: marcar un resultado muestra qué cambia y no toca tus datos', async () => {
+    await cargar(`${BASE}?ejemplo=1#/planificar`);
+    await esperar(() => hallarExacto('h1', 'Planificar'), 'la pantalla Planificar');
+    const chips = () => todos('.chip').filter(c => c.closest('[role=group]'));
+    const primero = await esperar(() => chips()[0], 'un resultado para probar');
+    await clic(primero, 'el primer resultado');
+    await esperar(() => primero.getAttribute('aria-pressed') === 'true' || chips().some(c => c.getAttribute('aria-pressed') === 'true'), 'el resultado marcado');
+    await esperar(() => hallarExacto('button', 'Empezar de nuevo'), 'el botón para empezar de nuevo');
+    // Salir y volver: la simulación no se guardó
+    irA('#/progreso');
+    await esperar(() => !hallarExacto('h1', 'Planificar'), 'salir de Planificar');
+    irA('#/planificar');
+    await esperar(() => hallarExacto('h1', 'Planificar'), 'volver a Planificar');
+    afirmar(!chips().some(c => c.getAttribute('aria-pressed') === 'true'), 'la simulación quedó guardada');
+    afirmar(!hallarExacto('button', 'Empezar de nuevo'), 'sigue habiendo una simulación');
   });
 
   await prueba('Sin errores de JavaScript durante todos los flujos', async () => {
