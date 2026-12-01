@@ -138,4 +138,4 @@ La marca "regu" está dibujada con trazos propios y toma los colores y el estilo
 
 ## Licencia
 
-Sin definir todavía.
+[MIT](LICENSE). La marca «regu» y los documentos de la UTN FRVM que se citan no están cubiertos por esta licencia: las ordenanzas, planes y planificaciones son de la facultad.
