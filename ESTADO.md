@@ -4,7 +4,7 @@
 
 ## En una línea
 
-Regu es una PWA personal, local y sin cuentas que le dice a un estudiante de Ingeniería en Sistemas de Información de la UTN FRVM qué puede cursar, qué puede rendir y cómo viene en cada materia. El MVP está completo y probado, y está desplegada en Vercel. El **"qué te falta"** existe solo para las 8 materias de 1.er año y con las reglas sin confirmar.
+Regu es una PWA personal, local y sin cuentas que le dice a un estudiante de Ingeniería en Sistemas de Información de la UTN FRVM qué puede cursar, qué puede rendir y cómo viene en cada materia. El MVP está completo y probado, y está desplegada en Vercel. El **"qué te falta"** existe para las 16 materias de 1.er y 2.º año (14 se calculan, 2 quedan como texto) y con todas las reglas sin confirmar.
 
 ## Qué está hecho
 
@@ -17,8 +17,10 @@ Regu es una PWA personal, local y sin cuentas que le dice a un estudiante de Ing
 | Mapa del plan | Tira horizontal por año con caminos entre materias (sólido = necesita, punteado = desbloquea) | Tests y e2e |
 | PWA | Instalable, abre sin conexión, funciona servida desde una subcarpeta | Prueba e2e en **Firefox** |
 | Avisos con la app cerrada | «Avisarme» en Ajustes: el service worker propio (`src/sw.ts`, injectManifest) muestra el mensaje del día como notificación local con Periodic Background Sync. Solo Chromium con la app instalada; en el resto, el interruptor queda deshabilitado y lo explica | Tests de la decisión (`test/avisos.test.ts`) y e2e en **Firefox** (sin soporte). **Sin probar en Chrome/Android** |
-| Reglas de cátedra de 1.er año | Las 8 materias transcriptas de sus planificaciones 2026, con fuente, cita y dudas. Cinco se calculan («qué te falta», con asistencia y laboratorios aparte) y tres se muestran como texto | Tests y e2e |
+| Reglas de cátedra de 1.er y 2.º año | Las 16 materias transcriptas de sus planificaciones 2026, con fuente, cita y dudas. Se calculan por notas, por puntos (Algoritmos, Paradigmas) o por partes ponderadas (Álgebra); solo Análisis Matemático I y II quedan como texto (asistencia y laboratorios aparte) | Tests y e2e |
 | Backup | Exportar e importar validado, que conserva las notas | Tests y e2e |
+
+**Versión 0.2** (rama `feat/version-0.2`, plan en `odd/tasks/version-0.2.md`): reglas de 2.º año; reglas por puntos y por partes (Algoritmos, Álgebra, Paradigmas); «Planificar» (qué pasa si aprobás o regularizás); «Agregar a mi calendario» (`.ics`); varias pestañas abiertas ya no se pisan los datos; fechas cortas en listas y tarjetas; la lógica de los avisos del service worker sacada a funciones con tests; `Materia.tsx` y `formularios.tsx` partidos; licencia MIT. Lista de pruebas en celular real: [`docs/pruebas-dispositivo.md`](docs/pruebas-dispositivo.md) (la hacés vos). Falta verificar «Contanos» en Vercel. `npm audit`: 0 en producción; los 5 avisos son de las herramientas de compilación y no se fuerzan.
 
 Verificación al 24/11/2026: 169 tests, 41 pruebas e2e, contrastes de la paleta recalculados en tema claro y oscuro. Se corre todo con `npm run check` y `npm run e2e`.
 
@@ -26,7 +28,7 @@ Verificación al 24/11/2026: 169 tests, 41 pruebas e2e, contrastes de la paleta 
 
 ## Qué falta, en orden de prioridad
 
-1. **Confirmar las reglas de 1.er año con quien cursa** (están transcriptas pero ninguna está confirmada: cada una trae su lista de dudas) y completar lo que falta. Física I, Arquitectura y Sistemas y Procesos tienen interpretaciones a verificar; Análisis Matemático I tiene una contradicción en el texto («promedio 6(siete)»). Quedan **como texto, sin calcular**: Algoritmos (se mide en puntos), Análisis Matemático I y Álgebra (ponderaciones por resultado de aprendizaje). Después, las reglas de 2.º año en adelante.
+1. **Confirmar las reglas de 1.er año con quien cursa** (están transcriptas pero ninguna está confirmada: cada una trae su lista de dudas) y completar lo que falta. Física I, Arquitectura y Sistemas y Procesos tienen interpretaciones a verificar; Análisis Matemático I tiene una contradicción en el texto («promedio 6(siete)»). Quedan **como texto, sin calcular**: Análisis Matemático I y II (promedio ambiguo, ponderaciones sin regla clara). Después, las reglas de 3.er año en adelante.
 2. **Probarla en un celular real.** Ya está desplegada en Vercel (HTTPS), pero no se verificó la instalación como app ni el uso sin conexión en Android ni iOS.
 3. **Importar pegando** las notas de autogestión o del campus. Para armarlo hace falta una captura de cada pantalla con los datos personales tapados. No hay conexión directa y no se resolvió: ver [`docs/idea.md`](docs/idea.md) §18.
 4. **Sin verificar** (se probó solo en Firefox con Node 26): Chrome y Safari, dispositivos Android e iOS reales, el aviso de "hay una versión nueva" del service worker, y la instalación como app, y los avisos con la app cerrada (Periodic Background Sync solo existe en Chromium con la app instalada: el navegador decide cada cuánto despierta al service worker).
