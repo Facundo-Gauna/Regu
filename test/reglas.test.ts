@@ -19,10 +19,10 @@ let n = 0;
 const ev = (nombre: string, nota: number | null, tipo: Evaluacion['tipo'] = 'parcial'): Evaluacion => ({ id: `e${++n}`, nombre, tipo, nota });
 const falta = (id: string, evaluaciones: Evaluacion[]) => queFalta(seguimientoCursada({ evaluaciones }, regla(id)), regla(id));
 
-test('el archivo de reglas es válido contra el plan y cubre las 8 materias de 1.er año', () => {
+test('el archivo de reglas es válido contra el plan y cubre las 16 materias de 1.er y 2.º año', () => {
   const v = validarReglas(archivo, plan);
   assert.deepEqual(v.errores, []);
-  const primero = plan.materias.filter(m => m.nivel === 1).map(m => m.id).sort();
+  const primero = plan.materias.filter(m => m.nivel <= 2).map(m => m.id).sort();
   assert.deepEqual(reglas.map(r => r.materiaId).sort(), primero);
 });
 

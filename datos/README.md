@@ -2,7 +2,7 @@
 
 Hay dos tipos de datos:
 
-1. **Datos de referencia** (esta carpeta): planes, calendarios y, más adelante, reglas de aprobación. Vienen con la app, son iguales para todos los usuarios y se actualizan con nuevas versiones.
+1. **Datos de referencia** (esta carpeta): planes, calendarios y reglas de aprobación de las cátedras. Vienen con la app, son iguales para todos los usuarios y se actualizan con nuevas versiones.
 2. **Datos del usuario**: su estado, notas y elecciones. Viven en el dispositivo (IndexedDB) y se exportan como backup. **Nunca se mezclan** con los de referencia: referencian sus `id`.
 
 ```
@@ -15,7 +15,7 @@ datos/
 ├── calendarios/
 │   └── utn-frvm-2026-27.json     Calendario académico 2026/27
 └── reglas/
-    └── utn-frvm-isi-2026.json    Reglas de aprobación de las cátedras de 1.er año (planificaciones 2026)
+    └── utn-frvm-isi-2026.json    Reglas de aprobación de las cátedras de 1.er y 2.º año (planificaciones 2026)
 ```
 
 Validar todo: `node herramientas/validar-datos.mjs` (sin dependencias). Sale con código 1 si hay errores.
