@@ -4,6 +4,12 @@ Lista para probar Regu en dispositivos de verdad (Android e iOS, Chrome y Safari
 
 Abrí https://regu-utn-frvm.vercel.app/ (o la dirección que uses). Para no tocar tus datos, empezá con `?ejemplo=1`.
 
+## Resultado de la tanda en Android (Moto g56 5G, Chrome, por USB, versión 0.2.0)
+
+Verificado: instalable sin errores; service worker activo y con la app precargada; abre sin conexión (modo avión simulado) y conserva el perfil; pellizco del mapa con topes de 40 % y 160 %; «Ver completo» (62 %); Planificar sin guardar nada; `.ics` descargado y válido (CRLF, 11 eventos); sin desborde horizontal con zoom de página al 150 % y 200 % en Plan, Ajustes, Materias y Finales; Contanos envía y crea el issue.
+
+**No probado:** avisos con la app cerrada (Chrome no mostró el pedido de permiso para `localhost` y el permiso quedó en «default»); la escala de fuente del sistema (Chrome Android no agranda texto en px, solo se simuló como zoom de página); dos pestañas en el celular; iOS (sin dispositivo).
+
 ## Instalación y uso sin conexión
 
 - [ ] Se puede instalar como app (Android: «Instalar»; iOS: «Agregar a inicio»).
