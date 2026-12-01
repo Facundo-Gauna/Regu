@@ -3,7 +3,7 @@
   "tipo": "reglas",
   "id": "utn-frvm-isi-reglas-2026",
   "planId": "utn-frvm-isi-2023",
-  "versionDatos": 1,
+  "versionDatos": 2,
   "nota": "Reglas de 1.er año transcriptas de las planificaciones de cátedra 2026. Las planificaciones cambian cada año y varias tienen redacción ambigua: cada regla trae su fuente, su cita y sus dudas.",
   "reglas": [
     {
@@ -120,21 +120,24 @@
     {
       "materiaId": "algoritmos-estructuras-datos",
       "ciclo": 2026,
-      "tipo": "texto",
+      "tipo": "puntos",
       "instancias": null,
+      "puntosTotal": 100,
+      "promocion": { "puntosMin": 80 },
       "recuperatorios": "Un parcial recuperatorio para cualquiera de los cuatro parciales.",
       "tambien": [
         "Asistencia de 75 % o más"
       ],
-      "resumen": "Con el 80 % o más de los puntos obtenés la aprobación directa; si no, rendís examen final. La planificación no fija un mínimo numérico para regularizar.",
+      "resumen": "Las actividades (cuestionarios semanales, parciales, proyectos) suman 100 puntos: con 80 o más obtenés la aprobación directa; si no, rendís examen final. La planificación no fija un mínimo numérico para regularizar.",
       "fuente": {
         "archivo": "algoritmos_y_estructuras_de_datos.pdf",
-        "seccion": "13. Metodología de evaluación",
-        "cita": "Condiciones de aprobación: Si el alumno logra el 80% o más de los puntos, obtiene la aprobación directa (A.D) de la asignatura. En caso contrario, el alumno deberá presentar un Examen Final (Aprobación No Directa)."
+        "seccion": "11. Metodología de enseñanza · 13. Metodología de evaluación",
+        "cita": "Cada evaluación semanal junto a las evaluaciones parciales (formativas y sumativas) y a los proyectos a presentar, tienen un puntaje cuya sumatoria es de 100 puntos. [...] Condiciones de aprobación: Si el alumno logra el 80% o más de los puntos, obtiene la aprobación directa (A.D) de la asignatura. En caso contrario, el alumno deberá presentar un Examen Final (Aprobación No Directa)."
       },
       "verificar": [
-        "Se mide en puntos, no en notas de 1 a 10: no se calcula con las notas cargadas.",
-        "No dice cuántos puntos hacen falta para regularizar."
+        "La planificación no publica cuántos puntos vale cada actividad: para calcular, cargá en cada nota cuántos puntos vale (su porcentaje) y tu nota de 1 a 10 como la proporción obtenida (ej. 16 de 20 puntos = nota 8 con 20 %).",
+        "No dice cuántos puntos hacen falta para regularizar: «en caso contrario» rendís final, pero también puede pesar la asistencia (75 %).",
+        "Una nota va de 1 a 10: una actividad con 0 puntos no se puede cargar tal cual."
       ]
     },
     {
@@ -152,25 +155,61 @@
       },
       "verificar": [
         "Contradicción en el texto: «el promedio debe ser 6(siete)». No se sabe si es 6 o 7: confirmar con la cátedra o en el aula virtual.",
-        "Ofrece también una tabla de ponderaciones (cuestionarios 5/5/5/15 %, escritas 16 y 30 %, colaborativa 24 %) como «otra forma de evaluación»: no queda claro cuándo aplica."
+        "Ofrece también una tabla de ponderaciones (cuestionarios 5/5/5/15 %, escritas 16 y 30 %, colaborativa 24 %) como «otra forma de evaluación»: no queda claro cuándo aplica.",
+        "No se calcula: con la contradicción del promedio y sin saber cuándo vale la tabla de ponderaciones, cualquier cálculo sería interpretar."
       ]
     },
     {
       "materiaId": "algebra-geometria-analitica",
       "ciclo": 2026,
-      "tipo": "texto",
+      "tipo": "partes",
       "instancias": null,
+      "partes": [
+        {
+          "id": "ra1",
+          "nombre": "RA 1",
+          "peso": 1,
+          "min": 6,
+          "componentes": [
+            { "nombre": "Actividad integradora 1", "peso": 80 },
+            { "nombre": "Cuestionario 1", "peso": 20 }
+          ]
+        },
+        {
+          "id": "ra2",
+          "nombre": "RA 2",
+          "peso": 1,
+          "min": 6,
+          "componentes": [
+            { "nombre": "Actividad integradora 2", "peso": 70 },
+            { "nombre": "Cuestionario 2", "peso": 30 }
+          ]
+        },
+        {
+          "id": "ra3",
+          "nombre": "RA 3",
+          "peso": 1,
+          "min": 6,
+          "componentes": [
+            { "nombre": "Actividad integradora 3", "peso": 100 }
+          ]
+        }
+      ],
+      "promocion": { "promedioMin": 7 },
+      "regular": { "promedioMin": 6, "partesAprobadasMin": 2 },
       "recuperatorios": "Se pueden recuperar las actividades integradoras (no los cuestionarios); hay una segunda instancia de recuperación y un examen integrador si hay dos o tres resultados de aprendizaje desaprobados.",
       "tambien": [],
-      "resumen": "Tres resultados de aprendizaje (RA) con nota ponderada: con todos aprobados y promedio de 7 o más, aprobación directa; con todos aprobados y promedio de 6, regular.",
+      "resumen": "Tres resultados de aprendizaje (RA) con nota ponderada (RA 1: 80 % integradora + 20 % cuestionario; RA 2: 70 % + 30 %; RA 3: 100 % exposición). Con los tres aprobados y promedio de 7 o más, aprobación directa; con al menos dos aprobados y promedio de 6 o más, regular.",
       "fuente": {
         "archivo": "algebra_y_geometria_analitica.pdf",
         "seccion": "13. Metodología de evaluación · Condiciones de aprobación",
-        "cita": "Aprobación Directa: Si todos los RA están aprobados y el promedio es de 7 puntos o más. [...] Condición Regular: Si todos los RA están aprobados y el promedio es de 6 puntos, el estudiante adquiere la condición regular y debe rendir examen final."
+        "cita": "Promedio ponderado de notas finales de cada RA [RA 1: Actividad integradora 1 80 %, Evaluación de Recursos 20 %; RA 2: 70 %, 30 %; RA 3: Actividad integradora 3 100 %]. [...] Aprobación Directa: Si todos los RA están aprobados y el promedio es de 7 puntos o más. [...] Condición Regular: Si todos los RA están aprobados y el promedio es de 6 puntos [...] Si hay dos RA aprobados, el estudiante alcanza la condición regular con un promedio de 6 puntos y debe rendir examen final."
       },
       "verificar": [
-        "La nota de cada RA es un promedio ponderado (RA1: 80 % integradora + 20 % cuestionario; RA2: 70 % + 30 %; RA3: 100 % exposición) y los recuperatorios se ponderan de nuevo: no se calcula todavía.",
-        "Dice que con dos RA aprobados se alcanza la regularidad con promedio 6, pero no define cuándo un RA está aprobado."
+        "No define cuándo un RA está aprobado: acá se toma una nota de 6 o más (la de aprobación de la Ord. 1549). Confirmar con la cátedra.",
+        "El promedio se toma entre los tres RA, cada uno con el mismo peso; la planificación no lo dice explícitamente.",
+        "También dice «Todas las actividades integradoras deben estar aprobadas», lo que choca con regularizar con dos RA aprobados: acá se sigue la condición regular con dos RA.",
+        "Los recuperatorios se ponderan de nuevo con las demás actividades (cargalos como recuperatorio de la actividad que reemplazan); el examen integrador de dos o tres RA desaprobados no se calcula."
       ]
     }
   ]

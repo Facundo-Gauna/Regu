@@ -117,8 +117,30 @@ test('sin notas cargadas todo queda pendiente y se explica qué se pide', () => 
   assert.match(r.promocion!.detalles[0]!, /Todavía no cargaste notas/);
 });
 
-test('las reglas de texto (AED, AM I, AGA) no se calculan: solo se muestran', () => {
-  for (const id of ['algoritmos-estructuras-datos', 'analisis-matematico-1', 'algebra-geometria-analitica']) {
+test('las reglas de notas dan el mismo veredicto que antes de sumar puntos y partes', () => {
+  const casos: [string, number[]][] = [
+    ['ingles-1', [8, 7, 9]], ['ingles-1', [8, 8]], ['fisica-1', [6, 7]], ['fisica-1', [8]],
+    ['logica-estructuras-discretas', [8, 6]], ['sistemas-procesos-negocio', [8, 9, 8, 8]], ['arquitectura-computadoras', [6]],
+  ];
+  const veredictos = casos.map(([id, notas]) => {
+    const q = falta(id, notas.map((x, i) => ev(`N${i + 1}`, x)));
+    return [id, q.calculable, q.promocion?.estado, q.regular?.estado, ...(q.promocion?.detalles ?? []), ...(q.regular?.detalles ?? [])];
+  });
+  assert.deepEqual(veredictos, [
+    ['ingles-1', true, 'no-cumple', 'cumple', 'Se pide 8 o más en cada instancia: N2 (7) no llega. Mirá si la cátedra te deja recuperarla.', 'Las 3 instancias cargadas llegan a 6 o más.'],
+    ['ingles-1', true, 'pendiente', 'pendiente', 'Hasta ahora todas llegan a 8 o más; te falta 1 instancia.', 'Hasta ahora todas llegan a 6 o más; te falta 1 instancia.'],
+    ['fisica-1', true, 'no-cumple', 'cumple', 'Las 2 instancias cargadas llegan a 6 o más.', 'Promedio 6,5; se pide 7 o más.', 'Las 2 instancias cargadas llegan a 6 o más.', 'Promedio 6,5; se pide 6 o más.'],
+    ['fisica-1', true, 'pendiente', 'pendiente', 'Hasta ahora todas llegan a 6 o más; te falta 1 instancia.', 'Para un promedio de 7 o más necesitás al menos 6 en la instancia que falta.', 'Hasta ahora todas llegan a 6 o más; te falta 1 instancia.', 'Para un promedio de 6 o más necesitás al menos 4 en la instancia que falta.'],
+    ['logica-estructuras-discretas', true, 'no-cumple', 'cumple', 'Se pide 8 o más en cada instancia: N2 (6) no llega. Mirá si la cátedra te deja recuperarla.', 'Las 2 instancias cargadas llegan a 6 o más.'],
+    ['sistemas-procesos-negocio', true, 'cumple', 'cumple', 'Las 4 instancias cargadas llegan a 8 o más.', 'Las 4 instancias cargadas llegan a 6 o más.'],
+    ['arquitectura-computadoras', true, 'pendiente', 'pendiente', 'Promedio hasta ahora 6; se pide más de 8.', 'Promedio hasta ahora 6; se pide más de 6.'],
+  ]);
+  assert.deepEqual(umbralesDeRegla(regla('ingles-1')), { promocion: 8, regular: 6 });
+  assert.deepEqual(umbralesDeRegla(regla('arquitectura-computadoras')), { promocion: 8, regular: 6 });
+});
+
+test('la regla de texto (AM I) no se calcula: solo se muestra', () => {
+  for (const id of ['analisis-matematico-1']) {
     const r = falta(id, [ev('Parcial 1', 9)]);
     assert.equal(r.calculable, false, id);
     assert.equal(r.promocion, undefined, id);

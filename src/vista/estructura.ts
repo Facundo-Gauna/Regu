@@ -2,7 +2,7 @@
 //
 // Igual que el resto del seguimiento, NO promete resultados: dice qué pasa con lo cargado y qué haría falta.
 
-import type { CriterioAprobacion, CondicionNotas, Cursada, Evaluacion, ParteCursada, Umbrales } from '../motor/tipos.ts';
+import type { CriterioAprobacion, CondicionNotas, Cursada, EstructuraCursada, Evaluacion, ParteCursada, ReglaCursada, SistemaNotas, Umbrales } from '../motor/tipos.ts';
 import { formatearNota, type EstadoCondicion, type ResultadoNivel } from './seguimiento.ts';
 
 export const MINIMO_PARTE_GENERAL = 6;
@@ -54,6 +54,30 @@ export function formatearContra(n: number, minimo: number): string {
 export function formatearTotal(n: number, u: Umbrales): string {
   const engañoso = [u.promocion, u.regular].find(t => n < t - EPS && Math.round(n * 100) / 100 >= t);
   return formatearContra(n, engañoso ?? 0);
+}
+
+/**
+ * La estructura que sale de una regla de cátedra por partes: las mismas partes (con sus ids, así las notas cuentan
+ * para la regla), el mínimo por parte y las evaluaciones de cada una con su porcentaje. Sin notas. null si la regla
+ * no es por partes.
+ */
+export function estructuraDeRegla(regla: ReglaCursada): { estructura: EstructuraCursada; evaluaciones: SistemaNotas['evaluaciones'] } | null {
+  if (regla.tipo !== 'partes' || !regla.partes?.length) return null;
+  const partes = regla.partes;
+  const mismoMin = partes.every(p => p.min === partes[0]!.min);
+  const promocion = regla.promocion?.promedioMin;
+  const regular = regla.regular?.promedioMin;
+  return {
+    estructura: {
+      partes: partes.map(p => ({ id: p.id, nombre: p.nombre, peso: p.peso })),
+      ...(mismoMin ? { minimoParte: partes[0]!.min } : {}),
+      ...(promocion !== undefined && regular !== undefined ? { referencias: { promocion, regular } } : {}),
+    },
+    evaluaciones: partes.flatMap((p, i) =>
+      p.componentes?.length
+        ? p.componentes.map(c => ({ nombre: c.nombre, tipo: 'otra' as const, parte: i, peso: c.peso }))
+        : [{ nombre: p.nombre, tipo: 'otra' as const, parte: i }]),
+  };
 }
 
 function fracciones(items: Evaluacion[], nombre: string): { f: number[]; aviso?: string } {

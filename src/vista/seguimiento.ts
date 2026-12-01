@@ -4,8 +4,8 @@
 // (hay promedios, mínimos por instancia, porcentajes, recuperatorios que mantienen o hacen perder la promoción), así que
 // la regla general 8 / 6 se muestra siempre como "sin confirmar" hasta que el usuario la ajusta.
 
-import { calcular, formatearTotal } from './estructura.ts';
-import type { CriterioAprobacion, CondicionNotas, Cursada, Evaluacion, ReglaCursada, Umbrales } from '../motor/tipos.ts';
+import { calcular, formatearContra, formatearTotal } from './estructura.ts';
+import type { CriterioAprobacion, CondicionNotas, CondicionRegla, Cursada, Evaluacion, ReglaCursada, Umbrales } from '../motor/tipos.ts';
 
 export const UMBRALES_GENERALES: Umbrales = { promocion: 8, regular: 6 };
 
@@ -48,7 +48,7 @@ export function nivelDe(nota: number | null, u: Umbrales): NivelNota {
 
 /** Las notas de referencia que salen de la regla de la cátedra (las que se usan para colorear), o null si no las define. */
 export function umbralesDeRegla(regla: ReglaCursada | undefined): Umbrales | null {
-  if (!regla || regla.tipo !== 'notas') return null;
+  if (!regla || (regla.tipo !== 'notas' && regla.tipo !== 'partes')) return null;
   const promocion = regla.promocion?.promedioMin ?? regla.promocion?.cadaInstanciaMin;
   const regular = regla.regular?.promedioMin ?? regla.regular?.cadaInstanciaMin;
   return promocion !== undefined && regular !== undefined ? { promocion, regular } : null;
@@ -205,7 +205,134 @@ export function veredictoCriterio(s: Seguimiento, criterio: CriterioAprobacion):
   return { promocion: evaluarCondicion(criterio.promocion, s, total), regular: evaluarCondicion(criterio.regular, s, total) };
 }
 
+/** Tolerancia para que «exactamente 7» no quede en 6,999999… */
+const EPS = 1e-9;
+
+/** Las evaluaciones que cuentan: un recuperatorio que apunta a otra ocupa su lugar (con su nota, si ya la tiene). */
+function itemsQueCuentan(s: Seguimiento): { nota: number | null; peso?: number }[] {
+  const ids = new Set(s.filas.map(f => f.evaluacion.id));
+  return s.filas
+    .filter(f => !(f.evaluacion.tipo === 'recuperatorio' && f.evaluacion.reemplazaA && f.evaluacion.reemplazaA !== f.evaluacion.id && ids.has(f.evaluacion.reemplazaA)))
+    .map(f => ({ nota: f.reemplazadaPor ? f.reemplazadaPor.nota : f.evaluacion.nota, ...(f.evaluacion.peso !== undefined ? { peso: f.evaluacion.peso } : {}) }));
+}
+
+/** Regla por puntos: cada evaluación vale `peso` puntos y su nota de 1 a 10 es la proporción que obtuviste. */
+function evaluarPuntos(min: number, total: number, s: Seguimiento, ciclo: number): ResultadoNivel {
+  const fuente = `según la planificación ${ciclo} se piden ${formatearNota(min)} de ${formatearNota(total)} puntos o más`;
+  const items = itemsQueCuentan(s);
+  const conNota = items.filter(i => i.nota !== null);
+  if (!conNota.length) return { estado: 'pendiente', detalles: [`Se cuentan puntos: ${fuente}. Todavía no cargaste notas.`] };
+  if (items.some(i => i.peso === undefined)) {
+    return { estado: 'pendiente', detalles: [`Se cuentan puntos: ${fuente}. Para contarlos, cada nota necesita cuántos puntos vale (su porcentaje) y la nota de 1 a 10 que sacaste en ella.`] };
+  }
+  const asignados = items.reduce((a, i) => a + i.peso!, 0);
+  if (asignados > total + EPS) {
+    return { estado: 'pendiente', detalles: [`Las notas cargadas valen ${formatearNota(asignados)} puntos, más que los ${formatearNota(total)} de la materia: revisá cuánto vale cada una.`] };
+  }
+  const obtenidos = conNota.reduce((a, i) => a + (i.nota! / 10) * i.peso!, 0);
+  const enJuego = Math.max(0, total - conNota.reduce((a, i) => a + i.peso!, 0));
+  const llevas = `Llevás ${formatearContra(obtenidos, min)} de ${formatearNota(total)} puntos`;
+  if (obtenidos >= min - EPS) return { estado: 'cumple', detalles: [`${llevas}; ${fuente}.`] };
+  if (obtenidos + enJuego < min - EPS) {
+    const quedan = enJuego < EPS ? 'no quedan puntos en juego' : `quedan ${formatearNota(enJuego)} en juego`;
+    return { estado: 'no-cumple', detalles: [`${llevas} y ${quedan}: ya no se llega a ${formatearNota(min)}; ${fuente}.`] };
+  }
+  const faltan = Math.ceil((min - obtenidos - EPS) * 100) / 100;
+  return { estado: 'pendiente', detalles: [`${llevas}: te faltan ${formatearNota(faltan)} puntos y quedan ${formatearNota(enJuego)} en juego; ${fuente}.`] };
+}
+
+/** Regla por partes ponderadas: cada parte con su mínimo y un promedio ponderado de las partes. */
+function evaluarPartes(c: CondicionRegla, regla: ReglaCursada, s: Seguimiento): ResultadoNivel {
+  const partes = regla.partes ?? [];
+  const fuente = `según la planificación ${regla.ciclo}`;
+  const nombres = partes.map(p => p.nombre).join(', ');
+  const necesarias = c.partesAprobadasMin ?? partes.length;
+  const mismoMin = partes.every(p => p.min === partes[0]?.min);
+  const minimos = mismoMin ? `con ${formatearNota(partes[0]?.min ?? 0)} o más` : `cada una con su mínimo: ${partes.map(p => `${p.nombre} ${formatearNota(p.min)}`).join(', ')}`;
+  const aprobar = necesarias === partes.length ? `todas las partes (${nombres}) aprobadas` : `al menos ${necesarias} de ${partes.length} partes (${nombres}) aprobadas`;
+  const pide = c.promedioMin !== undefined
+    ? `Se pide ${aprobar}, ${minimos}, y promedio de ${textoMin(c.promedioMin, c.estricto)}, ${fuente}.`
+    : `Se pide ${aprobar}, ${minimos}, ${fuente}.`;
+
+  const evaluaciones = s.filas.map(f => f.evaluacion);
+  if (!evaluaciones.some(e => e.nota !== null)) return { estado: 'pendiente', detalles: [`${pide} Todavía no cargaste notas.`] };
+  const calc = calcular({ evaluaciones, estructura: { partes: partes.map(p => ({ id: p.id, nombre: p.nombre, peso: p.peso })), sinMinimo: true } }, s.umbrales);
+  if (calc.partes.every(p => p.items.length === 0)) {
+    return { estado: 'pendiente', detalles: [pide, `Para calcular, indicá a qué parte (${nombres}) corresponde cada nota.`] };
+  }
+  // Sin porcentajes en una parte que la planificación pondera, valdrían todas igual: no se supone
+  const avisos = calc.partes.flatMap((p, i) => {
+    const comp = partes[i]!.componentes ?? [];
+    if (comp.length > 1 && p.items.some(it => it.evaluacion.peso === undefined)) {
+      return [`En «${p.parte.nombre}» la planificación pondera ${comp.map(x => `${x.nombre} ${formatearNota(x.peso)} %`).join(' y ')}: poné el porcentaje de cada nota.`];
+    }
+    return p.aviso ? [p.aviso] : [];
+  });
+  if (avisos.length) return { estado: 'pendiente', detalles: [pide, ...avisos] };
+
+  const estados = calc.partes.map((p, i) => (!p.completa ? 'pendiente' : p.nota! >= partes[i]!.min - EPS ? 'aprobada' : 'desaprobada'));
+  const desaprobadas = calc.partes.filter((_, i) => estados[i] === 'desaprobada');
+  const aprobadas = estados.filter(e => e === 'aprobada').length;
+  const detalles: string[] = [];
+  const mal = partes.length - desaprobadas.length < necesarias;
+  if (mal) {
+    for (const p of desaprobadas) {
+      const min = partes[calc.partes.indexOf(p)]!.min;
+      detalles.push(`«${p.parte.nombre}» (${formatearContra(p.nota!, min)}) no llega a ${formatearNota(min)}. Mirá si la cátedra te deja recuperarla.`);
+    }
+  } else if (aprobadas >= necesarias) {
+    detalles.push(necesarias === partes.length ? `Las ${partes.length} partes están aprobadas.` : `Tenés ${aprobadas} de ${partes.length} partes aprobadas; se piden ${necesarias}.`);
+  }
+
+  let suma = 0;
+  let pesoCargado = 0;
+  for (const p of calc.partes) {
+    for (const it of p.items) {
+      if (it.nota === null) continue;
+      suma += p.fraccion * it.fraccion * it.nota;
+      pesoCargado += p.fraccion * it.fraccion;
+    }
+  }
+  const pendiente = Math.max(0, 1 - pesoCargado);
+  const completo = pendiente < EPS && calc.partes.every(p => p.completa);
+  let promedioMal = false;
+  if (c.promedioMin !== undefined) {
+    const pm = c.promedioMin;
+    if (completo) {
+      promedioMal = !(c.estricto ? suma > pm + EPS : suma >= pm - EPS);
+      detalles.push(`Promedio ${formatearContra(suma, pm)}; ${fuente} se pide ${textoMin(pm, c.estricto)}.`);
+    } else {
+      const necesario = (pm - suma) / pendiente;
+      if (necesario > 10 + EPS || (c.estricto && necesario >= 10 - EPS)) {
+        promedioMal = true;
+        detalles.push(`Para un promedio de ${textoMin(pm, c.estricto)} ya no alcanza ni con 10 en lo que falta (${fuente}).`);
+      } else if (necesario <= 1) {
+        detalles.push(`Con lo cargado, el promedio de ${textoMin(pm, c.estricto)} ya está encaminado (${fuente}).`);
+      } else {
+        detalles.push(`Para un promedio de ${textoMin(pm, c.estricto)} necesitás ${c.estricto ? 'más de ' : ''}${formatearNota(Math.ceil((necesario - EPS) * 100) / 100)} en lo que falta (${fuente}).`);
+      }
+    }
+  }
+  const estado: EstadoCondicion = mal || promedioMal ? 'no-cumple' : completo && aprobadas >= necesarias ? 'cumple' : 'pendiente';
+  return { estado, detalles };
+}
+
 export function queFalta(s: Seguimiento, regla: ReglaCursada): QueFalta {
+  if (regla.tipo === 'puntos' && regla.puntosTotal) {
+    const total = regla.puntosTotal;
+    const nivel = (c?: CondicionRegla) => (c?.puntosMin !== undefined ? evaluarPuntos(c.puntosMin, total, s, regla.ciclo) : undefined);
+    const promocion = nivel(regla.promocion);
+    const regular = nivel(regla.regular);
+    return { calculable: true, ...(promocion ? { promocion } : {}), ...(regular ? { regular } : {}), dependeDeVos: regla.tambien };
+  }
+  if (regla.tipo === 'partes' && regla.partes?.length) {
+    return {
+      calculable: true,
+      ...(regla.promocion ? { promocion: evaluarPartes(regla.promocion, regla, s) } : {}),
+      ...(regla.regular ? { regular: evaluarPartes(regla.regular, regla, s) } : {}),
+      dependeDeVos: regla.tambien,
+    };
+  }
   if (regla.tipo !== 'notas') return { calculable: false, dependeDeVos: regla.tambien };
   return {
     calculable: true,

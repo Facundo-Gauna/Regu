@@ -189,18 +189,49 @@ export interface CondicionNotas {
 }
 
 /**
+ * Condición de una regla de cátedra. En `tipo: 'notas'` vale lo de `CondicionNotas`; en `'puntos'` solo `puntosMin`;
+ * en `'partes'`, `promedioMin` (promedio ponderado de las partes) y `partesAprobadasMin`.
+ */
+export interface CondicionRegla extends CondicionNotas {
+  /** `tipo: 'puntos'`: puntos mínimos sobre `ReglaCursada.puntosTotal`. */
+  puntosMin?: number;
+  /** `tipo: 'partes'`: cuántas partes tienen que estar aprobadas (con su `min`). Si falta, todas. */
+  partesAprobadasMin?: number;
+}
+
+/** Una parte de una regla ponderada (por ejemplo, un resultado de aprendizaje). */
+export interface ParteRegla {
+  /** Las evaluaciones del alumno la indican en `Evaluacion.parte`. */
+  id: Id;
+  nombre: string;
+  /** Relativo a las demás partes: 1, 1 y 1 son tercios. */
+  peso: number;
+  /** Nota mínima para dar la parte por aprobada. */
+  min: number;
+  /** Qué la compone según la planificación, con su porcentaje dentro de la parte (suman 100). */
+  componentes?: { nombre: string; peso: number }[];
+}
+
+/**
  * Regla de una cátedra para un ciclo, transcripta de su planificación. Es un dato de referencia, no del usuario.
- * `tipo: 'texto'` es para reglas que no se pueden expresar sin interpretar (ponderaciones, puntos, redacción ambigua):
- * se muestran tal cual y no se calculan.
+ * - `'notas'`: mínimos por instancia y en el promedio.
+ * - `'puntos'`: se suman puntos sobre `puntosTotal`; cada evaluación vale `peso` puntos y su nota (1 a 10) es la
+ *   proporción obtenida.
+ * - `'partes'`: partes ponderadas (`partes`), cada una con su mínimo; se pide un promedio de las partes.
+ * - `'texto'`: no se puede expresar sin interpretar (redacción ambigua o contradictoria): se muestra y no se calcula.
  */
 export interface ReglaCursada {
   materiaId: Id;
   ciclo: number;
-  tipo: 'notas' | 'texto';
+  tipo: 'notas' | 'puntos' | 'partes' | 'texto';
   /** Cuántas notas componen la cursada; null = la planificación no lo dice. */
   instancias: number | null;
-  promocion?: CondicionNotas;
-  regular?: CondicionNotas;
+  promocion?: CondicionRegla;
+  regular?: CondicionRegla;
+  /** `tipo: 'puntos'`: cuántos puntos hay en total (ej. 100). */
+  puntosTotal?: number;
+  /** `tipo: 'partes'`: las partes ponderadas. */
+  partes?: ParteRegla[];
   /** Lo que dice la planificación sobre recuperatorios, en una frase. */
   recuperatorios: string;
   /** Condiciones que las notas no pueden decidir (asistencia, laboratorios, actividades): dependen del usuario. */
