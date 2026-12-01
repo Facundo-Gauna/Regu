@@ -3,7 +3,7 @@ import type { Evaluacion, Falta, ResultadoCursada } from '../../motor/index.ts';
 import * as A from '../../datos/acciones.ts';
 import { detalleCorto, etiquetaRegimen, presentarMateria } from '../../vista/estados.ts';
 import { fechaCorta, nombreCuatrimestre } from '../../vista/formato.ts';
-import { seguimientoCursada } from '../../vista/seguimiento.ts';
+import { reglaEnCursada, seguimientoCursada } from '../../vista/seguimiento.ts';
 import { relaciones } from '../../vista/mapa.ts';
 import { enlaces } from '../../vista/rutas.ts';
 import { caminoMateria, GLOSA, type Camino } from '../../vista/camino.ts';
@@ -146,7 +146,10 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
   useEffect(() => {
     if (!recienEmpezada.current || item?.resumen.estado.estado !== 'cursando' || !vigente) return;
     recienEmpezada.current = false;
-    if (!seguimientoCursada(vigente, reglaDe(id, vigente.ciclo)).criterio && !vigente.estructura) setPanel('sistema');
+    const regla = reglaDe(id, vigente.ciclo);
+    // Si la cátedra cuenta por puntos o por partes, se ofrece su estructura en Notas en lugar de los sistemas genéricos
+    if (regla && reglaEnCursada(vigente, regla).modo === 'ofrecer') return;
+    if (!seguimientoCursada(vigente, regla).criterio && !vigente.estructura) setPanel('sistema');
   }, [vigente?.id, item?.resumen.estado.estado]);
   if (!item) {
     return (

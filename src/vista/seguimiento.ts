@@ -341,3 +341,61 @@ export function queFalta(s: Seguimiento, regla: ReglaCursada): QueFalta {
     dependeDeVos: regla.tambien,
   };
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// La regla de la cátedra en la pantalla de notas. Las de puntos y partes necesitan que cada nota diga a qué parte va
+// y cuánto vale, y eso solo se carga con una estructura: con la de la cátedra se calcula la regla; si no, se ofrece.
+
+/** Id de la única parte de la estructura de una regla por puntos: ahí cada nota lleva sus puntos como porcentaje. */
+export const PARTE_PUNTOS = 'puntos';
+
+/**
+ * - `calcula`: se muestra el veredicto de la regla.
+ * - `ofrecer`: regla por puntos o partes sin la estructura de la cátedra: se ofrece usarla.
+ * - `propia`: regla de notas, pero el alumno armó lo suyo (estructura o criterio) y eso manda.
+ * - `texto`: no se calcula.
+ */
+export type ModoRegla = 'calcula' | 'ofrecer' | 'propia' | 'texto';
+
+export interface ReglaEnCursada {
+  modo: ModoRegla;
+  /** Solo con `calcula`. En puntos y partes vienen los dos, para mostrarlos en lugar de los de la estructura. */
+  promocion?: ResultadoNivel;
+  regular?: ResultadoNivel;
+  dependeDeVos: string[];
+  /** Regla por puntos: cómo cuenta una nota, en una línea. */
+  puntos?: string;
+}
+
+/** Los ids de las partes que tiene que tener la estructura de la cursada para calcular la regla. null si no usa partes. */
+function partesDeRegla(regla: ReglaCursada): string[] | null {
+  if (regla.tipo === 'partes' && regla.partes?.length) return regla.partes.map(p => p.id);
+  if (regla.tipo === 'puntos' && regla.puntosTotal) return [PARTE_PUNTOS];
+  return null;
+}
+
+export function reglaEnCursada(c: Pick<Cursada, 'evaluaciones' | 'umbrales' | 'estructura' | 'criterio'>, regla: ReglaCursada): ReglaEnCursada {
+  const q = queFalta(seguimientoCursada(c, regla), regla);
+  const dependeDeVos = q.dependeDeVos;
+  if (!q.calculable) return { modo: 'texto', dependeDeVos };
+  const ids = partesDeRegla(regla);
+  if (!ids) {
+    if (c.estructura || c.criterio) return { modo: 'propia', dependeDeVos };
+    return { modo: 'calcula', ...(q.promocion ? { promocion: q.promocion } : {}), ...(q.regular ? { regular: q.regular } : {}), dependeDeVos };
+  }
+  const total = regla.puntosTotal ?? 0;
+  const puntos = regla.tipo === 'puntos'
+    ? `Un 8 en algo que vale 20 puntos suma 16 de ${formatearNota(total)}: cargá los puntos como porcentaje de cada nota.`
+    : undefined;
+  const propias = c.estructura?.partes.map(p => p.id) ?? [];
+  const coincide = propias.length === ids.length && ids.every(id => propias.includes(id));
+  if (!coincide) return { modo: 'ofrecer', dependeDeVos, ...(puntos ? { puntos } : {}) };
+  const sinNumero = (nivel: string): ResultadoNivel => ({ estado: 'pendiente', detalles: [`La planificación ${regla.ciclo} no fija un mínimo para ${nivel}.`] });
+  return {
+    modo: 'calcula',
+    promocion: q.promocion ?? sinNumero('promocionar'),
+    regular: q.regular ?? sinNumero('regularizar'),
+    dependeDeVos,
+    ...(puntos ? { puntos } : {}),
+  };
+}

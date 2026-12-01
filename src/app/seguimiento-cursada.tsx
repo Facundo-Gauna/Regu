@@ -2,7 +2,7 @@ import type { Cursada, Evaluacion } from '../motor/index.ts';
 import type { ReglaCursada } from '../motor/tipos.ts';
 import * as A from '../datos/acciones.ts';
 import { fechaCorta } from '../vista/formato.ts';
-import { formatearNota, queFalta, seguimientoCursada, veredictoCriterio, type EstadoCondicion, type NivelNota, type ResultadoNivel } from '../vista/seguimiento.ts';
+import { formatearNota, reglaEnCursada, seguimientoCursada, veredictoCriterio, type EstadoCondicion, type NivelNota, type ReglaEnCursada, type ResultadoNivel } from '../vista/seguimiento.ts';
 import { Boton, Icono, Seccion, SinConfirmar } from './componentes.tsx';
 import { BotonBorrar } from './boton-borrar.tsx';
 import { referencia } from './modelo.ts';
@@ -11,6 +11,7 @@ import { Referencias } from './referencias.tsx';
 import { VistaEstructura } from './estructura.tsx';
 import { calcular } from '../vista/estructura.ts';
 import { actualizar } from './store.ts';
+import { idNuevo } from './formulario-evaluacion.tsx';
 
 const TONO_NIVEL: Record<NivelNota, string> = { promocion: 'aprobada', regular: 'regular', debajo: 'recursar', pendiente: 'bloqueada' };
 /** La regla de la cátedra para esa materia y ciclo, si la tenemos transcripta. */
@@ -34,11 +35,9 @@ function Condicion({ titulo, r }: { titulo: string; r: ResultadoNivel }) {
 /**
  * La regla de la cátedra para esta cursada, transcripta de su planificación, y qué te falta según tus notas.
  * Habla solo de notas: la asistencia y lo demás se listan aparte porque la app no lo sabe. No promete resultados.
+ * Por puntos o por partes, el veredicto se ve arriba, en la estructura de la cátedra; sin ella, se ofrece usarla.
  */
-function ReglaCatedra({ regla, cursada }: { regla: ReglaCursada; cursada: Cursada }) {
-  const q = queFalta(seguimientoCursada(cursada, regla), regla);
-  // Con estructura propia manda la del alumno: no se calculan dos cosas distintas
-  const calcula = q.calculable && !cursada.estructura && !cursada.criterio;
+function ReglaCatedra({ regla, cursada, rc, onUsar }: { regla: ReglaCursada; cursada: Cursada; rc: ReglaEnCursada; onUsar: () => void }) {
   const aConfirmar = regla.verificar.length > 0;
   return (
     <div class="tarjeta regla">
@@ -52,18 +51,24 @@ function ReglaCatedra({ regla, cursada }: { regla: ReglaCursada; cursada: Cursad
         )}
       </div>
       <p class="seccion__texto">{regla.resumen}</p>
-      {calcula ? (
+      {rc.modo === 'calcula' && !cursada.estructura && (
         <>
-          {q.promocion && <Condicion titulo="Para promocionar" r={q.promocion} />}
-          {q.regular && <Condicion titulo="Para regularizar" r={q.regular} />}
+          {rc.promocion && <Condicion titulo="Para promocionar" r={rc.promocion} />}
+          {rc.regular && <Condicion titulo="Para regularizar" r={rc.regular} />}
         </>
-      ) : cursada.estructura || cursada.criterio || q.calculable ? null : (
-        <p class="fila__detalle">Esta regla no se puede calcular con tus notas; va como la escribió la cátedra.</p>
       )}
-      {q.dependeDeVos.length > 0 && (
+      {rc.puntos && <p class="fila__detalle">{rc.puntos}</p>}
+      {rc.modo === 'ofrecer' && (
+        <div class="botonera">
+          <Boton variante="primario" onClick={onUsar}>Usar la estructura de la cátedra</Boton>
+          {cursada.estructura && <span class="fila__detalle">Reemplaza tus partes; las notas quedan.</span>}
+        </div>
+      )}
+      {rc.modo === 'texto' && <p class="fila__detalle">Esta regla no se puede calcular con tus notas; va como la escribió la cátedra.</p>}
+      {rc.dependeDeVos.length > 0 && (
         <div>
           <strong class="fila__detalle">Esto depende de vos</strong>
-          <ul class="razones">{q.dependeDeVos.map(t => <li key={t}>{t}</li>)}</ul>
+          <ul class="razones">{rc.dependeDeVos.map(t => <li key={t}>{t}</li>)}</ul>
         </div>
       )}
       <details class="plegable">
@@ -88,19 +93,23 @@ export function SeguimientoCursada({ cursada, regla, materiaId, abrirNota, edita
   const s = seguimientoCursada(cursada, regla);
   const hay = s.filas.length > 0;
   const { promocion, regular } = s.umbrales;
+  const rc = regla ? reglaEnCursada(cursada, regla) : null;
+  const calculo = cursada.estructura ? calcular(cursada, s.umbrales, cursada.criterio) : null;
+  // Con la estructura de la cátedra, el veredicto de arriba es el de la regla: no se muestran dos distintos
+  const conRegla = calculo && rc?.modo === 'calcula' && rc.promocion && rc.regular ? { ...calculo, promocion: rc.promocion, regular: rc.regular } : calculo;
   const nivelTexto: Record<NivelNota, string> = { promocion: `${formatearNota(promocion)} o más`, regular: `${formatearNota(regular)} o más`, debajo: `menos de ${formatearNota(regular)}`, pendiente: 'sin nota' };
 
   return (
     <Seccion titulo="Cómo viene la cursada" acciones={<Boton chico onClick={abrirNota}><Icono nombre="agregar" tam={16} /> Cargar nota</Boton>}>
-      {!cursada.estructura && !s.criterio && (
+      {!cursada.estructura && !s.criterio && rc?.modo !== 'ofrecer' && (
         <div class="tarjeta definir">
           <strong>¿Cómo se califica esta materia?</strong>
           <Boton variante="primario" onClick={abrirSistema}>Elegir un sistema de notas</Boton>
         </div>
       )}
-      {cursada.estructura ? (
+      {conRegla ? (
         <VistaEstructura
-          calculo={calcular(cursada, s.umbrales, cursada.criterio)}
+          calculo={conRegla}
           umbrales={s.umbrales}
           onNota={ponerNota}
           onEditar={editarNota}
@@ -166,7 +175,7 @@ export function SeguimientoCursada({ cursada, regla, materiaId, abrirNota, edita
         </Boton>
         <Boton variante="texto" onClick={abrirSistema}>Sistemas de notas</Boton>
       </div>
-      {regla && <ReglaCatedra regla={regla} cursada={cursada} />}
+      {regla && rc && <ReglaCatedra regla={regla} cursada={cursada} rc={rc} onUsar={() => actualizar(d => A.usarEstructuraDeRegla(d, materiaId, cursada.id, regla, idNuevo))} />}
       <Referencias cursada={cursada} s={s} materiaId={materiaId} onAjustar={abrirUmbrales} />
     </Seccion>
   );
