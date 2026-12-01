@@ -101,6 +101,7 @@ export async function iniciar(opciones: { ejemplo: boolean }): Promise<void> {
   }
   almacenReal = await crearAlmacen();
   almacen = almacenReal;
+  abrirCanal();
   try {
     const [datos, prefs] = await Promise.all([almacen.cargarUsuario(), almacen.cargarPrefs()]);
     emitir({ cargando: false, datos, prefs, persistente: almacen.persistente });
@@ -141,6 +142,43 @@ function iniciarRelojDeFecha(): void {
   });
 }
 
+// ---------- Varias pestañas ----------
+
+// Cada pestaña guarda lo suyo en IndexedDB y avisa por un canal cuando terminó. Las otras vuelven a leer lo guardado
+// (después de sus propias escrituras en curso) en lugar de seguir con datos viejos que pisarían lo de la primera.
+const idPestania = Math.random().toString(36).slice(2);
+let canal: BroadcastChannel | null = null;
+
+function abrirCanal(): void {
+  if (typeof BroadcastChannel === 'undefined' || canal) return;
+  canal = new BroadcastChannel('regu-guardado');
+  (canal as { unref?: () => void }).unref?.(); // en Node (tests) no debe mantener vivo el proceso
+  canal.onmessage = e => {
+    if ((e.data as { de?: string } | null)?.de !== idPestania) void releerDeOtraPestania();
+  };
+}
+
+function avisarAOtrasPestanias(): void {
+  if (estado.modo === 'normal') canal?.postMessage({ de: idPestania });
+}
+
+async function releerDeOtraPestania(): Promise<void> {
+  if (estado.modo !== 'normal' || estado.cargando || estado.errorCarga) return;
+  try {
+    let cola: Promise<void>;
+    let datos: DatosUsuario | null;
+    let prefs: Preferencias;
+    do {
+      cola = colaGuardado;
+      await cola;
+      [datos, prefs] = await Promise.all([almacen.cargarUsuario(), almacen.cargarPrefs()]);
+    } while (colaGuardado !== cola); // hubo un cambio propio mientras se leía: se vuelve a esperar
+    if (estado.modo === 'normal') emitir({ datos, prefs });
+  } catch {
+    // Si no se puede leer, se sigue con lo que hay en pantalla; lo guardado no se toca.
+  }
+}
+
 // ---------- Datos ----------
 
 /**
@@ -165,6 +203,7 @@ function guardar(datos: DatosUsuario): void {
     .then(() => escritura)
     .then(() => {
       if (estado.errorGuardado) emitir({ errorGuardado: undefined });
+      avisarAOtrasPestanias();
     })
     .catch(e => emitir({ errorGuardado: e instanceof Error ? e.message : 'No se pudieron guardar los datos' }));
 }
@@ -192,6 +231,7 @@ export async function borrarTodo(): Promise<void> {
   await almacen.borrarUsuario();
   borrarBorrador(); // puede tener un contacto escrito
   emitir({ datos: null, errorGuardado: undefined });
+  avisarAOtrasPestanias();
 }
 
 // ---------- Preferencias ----------
@@ -219,7 +259,7 @@ export function guardarPrefs(cambio: Partial<Preferencias>): void {
   const prefs = { ...estado.prefs, ...cambio };
   emitir({ prefs });
   // En la misma cola que los datos: se guardan en orden y esperarGuardado() las incluye.
-  const escritura = escribirYa(() => almacen.guardarPrefs(prefs));
+  const escritura = escribirYa(() => almacen.guardarPrefs(prefs)).then(avisarAOtrasPestanias);
   colaGuardado = colaGuardado.then(() => escritura).catch(() => undefined);
 }
 
