@@ -5,7 +5,7 @@ import type { Cursada, SistemaNotas } from '../motor/tipos.ts';
 import * as A from '../datos/acciones.ts';
 import { SISTEMAS_GENERICOS, describirCriterio, sistemaDeCursada } from '../vista/sistemas.ts';
 import { Aviso, Boton, Campo, Icono } from './componentes.tsx';
-import { idNuevo } from './formularios.tsx';
+import { idNuevo } from './formulario-evaluacion.tsx';
 import type { Modelo } from './modelo.ts';
 import { actualizar } from './store.ts';
 

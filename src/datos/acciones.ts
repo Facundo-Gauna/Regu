@@ -3,9 +3,10 @@
 
 import type {
   Aprobacion, CicloLectivo, Cursada, DatosMateriaUsuario, DatosUsuario, EleccionElectiva, EstadoRequisitoUsuario, IntentoFinal,
-  CuatrimestreCalendario, PeriodoExamen, Id, Evaluacion, Umbrales, EstructuraCursada, CriterioAprobacion, CondicionNotas, SistemaNotas,
+  CuatrimestreCalendario, PeriodoExamen, Id, Evaluacion, Umbrales, EstructuraCursada, CriterioAprobacion, CondicionNotas, SistemaNotas, ReglaCursada,
 } from '../motor/tipos.ts';
 import { aplicarSistema } from '../vista/sistemas.ts';
+import { estructuraDeCatedra } from '../vista/estructura.ts';
 
 const ORDEN_CUATRIMESTRE = { '1C': 0, anual: 1, '2C': 2 } as const;
 
@@ -371,6 +372,23 @@ export function usarSistemaNotas(datos: DatosUsuario, materiaId: Id, cursadaId: 
   if (!c) return datos;
   const r = aplicarSistema(c, sistema, nuevoId);
   return fijarCriterio(guardarEstructura(datos, materiaId, cursadaId, r.estructura, r.evaluaciones), materiaId, cursadaId, r.criterio);
+}
+
+/**
+ * «Usar la estructura de la cátedra»: arma en la cursada las partes de una regla por puntos o por partes, con los ids de
+ * la regla para que las notas cuenten para ella. Las notas se conservan como al usar un sistema; el criterio propio se
+ * saca porque ahora decide la regla. Con otra regla, o sin la cursada, no cambia nada.
+ */
+export function usarEstructuraDeRegla(datos: DatosUsuario, materiaId: Id, cursadaId: string, regla: ReglaCursada, nuevoId: () => Id): DatosUsuario {
+  const c = datos.materias.find(m => m.materiaId === materiaId)?.cursadas.find(x => x.id === cursadaId);
+  const de = estructuraDeCatedra(regla);
+  if (!c || !de) return datos;
+  const partes = de.estructura.partes;
+  const r = aplicarSistema(c, { id: '', nombre: '', evaluaciones: de.evaluaciones, partes, criterio: { promocion: {}, regular: {} } }, nuevoId);
+  // aplicarSistema crea partes con ids nuevos, en el mismo orden: se vuelven a los de la regla
+  const id = new Map((r.estructura?.partes ?? []).map((p, i) => [p.id, partes[i]!.id]));
+  const evaluaciones = r.evaluaciones.map(e => (e.parte && id.has(e.parte) ? { ...e, parte: id.get(e.parte)! } : e));
+  return fijarCriterio(guardarEstructura(datos, materiaId, cursadaId, de.estructura, evaluaciones), materiaId, cursadaId, null);
 }
 
 /** Guarda (o reemplaza, con el mismo id) un sistema propio para reutilizarlo. */

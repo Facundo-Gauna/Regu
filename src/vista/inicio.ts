@@ -2,6 +2,7 @@
 
 import type { ConsultaCalendario, Cuatrimestre, Cursada, DatosUsuario, EstudianteRegular, Fecha, PeriodoExamen, Plan, Resumen } from '../motor/index.ts';
 import { sumarAnios, sumarDias } from '../motor/fechas.ts';
+import { diasEntre, fechaLista } from './formato.ts';
 import { cursadasPorCerrar, type CursadaPorCerrar } from './cierres.ts';
 import { aItem, cumpleFiltro, enCurso, listarItems, type ItemLista } from './materias.ts';
 import type { Icono, Tono } from './estados.ts';
@@ -83,7 +84,7 @@ export function proximaAccion(m: DatosProxima): ProximaAccion | null {
   const textoRendir = rendir ? `Podés rendir ${materias(rendir)}.` : mesa === 1 ? 'Tenés una promoción para registrar en mesa.' : `Tenés ${promociones(mesa)} para registrar en mesa.`;
   const abierta = m.inscripcionesFinal[0];
   if (abierta && (rendir || mesa)) {
-    const cierre = abierta.cierre === m.hoy ? 'hoy' : `el ${formatear(abierta.cierre)}`;
+    const cierre = abierta.cierre === m.hoy ? 'hoy' : `el ${fechaLista(abierta.cierre, m.hoy)}`;
     return {
       tipo: 'finales-abierta',
       titulo: 'Inscripción a finales abierta',
@@ -99,7 +100,7 @@ export function proximaAccion(m: DatosProxima): ProximaAccion | null {
       tipo: 'cursado-abierta',
       titulo: `Inscribite a cursar${v.estimada ? ' (fecha estimada)' : ''}`,
       frase: { antes: v.estimada ? 'La inscripción a cursar debería estar abierta: tenés ' : 'La inscripción a cursar está abierta: tenés ', cifra: materias(m.paraCursar.length), despues: ' para anotarte.' },
-      texto: `Hasta el ${formatear(v.hasta)}${v.estimada ? ' (fecha estimada)' : ''}. Tenés ${materias(m.paraCursar.length)} para anotarte.`,
+      texto: `Hasta el ${fechaLista(v.hasta, m.hoy)}${v.estimada ? ' (fecha estimada)' : ''}. Tenés ${materias(m.paraCursar.length)} para anotarte.`,
       destino: 'habilitadas',
       boton: 'Ver cuáles',
     };
@@ -112,7 +113,7 @@ export function proximaAccion(m: DatosProxima): ProximaAccion | null {
         tipo: 'finales-pronto',
         titulo: `Finales: la inscripción abre en ${dias} ${dias === 1 ? 'día' : 'días'}`,
         frase: dias === 1 ? { antes: '', cifra: 'Mañana', despues: ' abre la inscripción a finales.' } : { antes: 'En ', cifra: `${dias} días`, despues: ' abre la inscripción a finales.' },
-        texto: `El ${formatear(abre)}. ${textoRendir}`,
+        texto: `El ${fechaLista(abre, m.hoy)}. ${textoRendir}`,
         destino: 'finales',
         boton: 'Ver finales',
       };
@@ -237,7 +238,7 @@ export function modeloInicio(resumen: Resumen, datos: DatosUsuario, plan: Plan, 
     const r = i.resumen.rendir;
     if (e.estado === 'regular' && r.excepcion && r.sinCorrelativasHasta) {
       const dias = diasEntre(hoy, r.sinCorrelativasHasta);
-      if (dias <= 120) riesgos.push({ id: i.id, nombre: i.nombre, texto: `Sin correlativas para rendir solo hasta el ${formatear(r.sinCorrelativasHasta)} (${dias} días)`, gravedad: dias <= 45 ? 'urgente' : 'atencion' });
+      if (dias <= 120) riesgos.push({ id: i.id, nombre: i.nombre, texto: `Sin correlativas para rendir solo hasta el ${fechaLista(r.sinCorrelativasHasta, hoy)} (${dias} días)`, gravedad: dias <= 45 ? 'urgente' : 'atencion' });
     }
   }
 
@@ -275,15 +276,6 @@ export function modeloInicio(resumen: Resumen, datos: DatosUsuario, plan: Plan, 
     vacio: datos.materias.length === 0,
   };
   return { ...modelo, proxima: proximaAccion(modelo) };
-}
-
-function diasEntre(a: Fecha, b: Fecha): number {
-  return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
-}
-
-function formatear(f: Fecha): string {
-  const [a, m, d] = f.split('-');
-  return `${d}/${m}/${a}`;
 }
 
 export { aItem };

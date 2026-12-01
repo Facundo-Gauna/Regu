@@ -82,3 +82,12 @@ export function contextoDesde(p: { desde?: string | undefined; titulo?: string |
   const materia = p.materiaId ? nombreMateria(p.materiaId) : undefined;
   return { desde: 'regla', titulo: p.titulo.slice(0, CONTEXTO_MAX), ...(materia ? { materia } : {}) };
 }
+
+/** Qué le pasó al envío, según lo que contestó el servidor (null = no hubo respuesta: sin red o tiempo agotado). */
+export function resultadoDeEnvio(status: number | null): 'enviado' | 'tope' | 'servidor' | 'red' {
+  if (status === null) return 'red';
+  // Solo 201 vale: un hosting sin la función puede responder 200 con la propia app
+  if (status === 201) return 'enviado';
+  if (status === 429) return 'tope';
+  return 'servidor';
+}

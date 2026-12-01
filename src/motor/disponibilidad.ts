@@ -2,7 +2,7 @@
 
 import type { Fecha, Id, Regimen } from './tipos.ts';
 import { nombreDe, type Contexto } from './contexto.ts';
-import { formatear } from './fechas.ts';
+import { fechaLista } from './fechas.ts';
 import { progresoPaquetes, requisitoCumplido, type ProgresoPaquete } from './progreso.ts';
 import type { EstadoMateria } from './estado.ts';
 
@@ -204,10 +204,10 @@ export function puedeRendir(ctx: Contexto, id: Id, paquetesCache?: ProgresoPaque
       puede: true,
       razones: [...razones, `Te faltan: ${textoFaltas(faltan)}`],
       faltan,
-      excepcion: `No se exigen correlativas para rendir hasta el ${formatear(excepcion.hasta)}${excepcion.estimado ? ' (fecha estimada)' : ''}: es el ciclo lectivo siguiente al cursado (Ord. 1549 7.2.2)`,
+      excepcion: `No se exigen correlativas para rendir hasta el ${fechaLista(excepcion.hasta, ctx.fecha)}${excepcion.estimado ? ' (fecha estimada)' : ''}: es el ciclo lectivo siguiente al cursado (Ord. 1549 7.2.2)`,
     };
   }
-  const vencida = excepcion ? ` (la excepción del ciclo siguiente al cursado venció el ${formatear(excepcion.hasta)})` : '';
+  const vencida = excepcion ? ` (la excepción del ciclo siguiente al cursado venció el ${fechaLista(excepcion.hasta, ctx.fecha)})` : '';
   return { ...base, puede: false, razones: [...razones, `Te faltan: ${textoFaltas(faltan)}${vencida}`], faltan };
 }
 

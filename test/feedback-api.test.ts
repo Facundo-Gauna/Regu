@@ -113,3 +113,20 @@ test('POST, que es lo que llama Vercel, está cableado: un pedido sin origen se 
   const r = await POST(new Request('https://regu.example/api/feedback', { method: 'POST', body: JSON.stringify(VALIDO) }));
   assert.equal(r.status, 403);
 });
+
+test('si GitHub rechaza, el log de la función dice el código y el motivo de GitHub, sin el token', async () => {
+  const lineas: string[] = [];
+  const original = console.error;
+  console.error = (...a: unknown[]) => void lineas.push(a.join(' '));
+  try {
+    const falso = (async () => new Response(JSON.stringify({ message: 'Bad credentials', documentation_url: 'https://docs.github.com' }), { status: 401 })) as typeof fetch;
+    const r = await manejar(pedido(VALIDO), ENTORNO, { fetch: falso, limitar: () => true });
+    assert.equal(r.status, 502);
+  } finally {
+    console.error = original;
+  }
+  const log = lineas.join('\n');
+  assert.ok(log.includes('401'), log);
+  assert.ok(log.includes('Bad credentials'), log);
+  assert.ok(!log.includes('t0ken'), 'el log no debe incluir el token');
+});

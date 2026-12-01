@@ -70,3 +70,9 @@ test('ruta de Contanos, con el contexto del aviso', () => {
   assert.deepEqual(parseRuta('#/contanos?d=otra&t=x&m=am1'), { nombre: 'contanos' });
   assert.equal(pestaña({ nombre: 'contanos' }), 'mas');
 });
+
+test('ruta de planificar: existe, tiene enlace y cuelga de Más', () => {
+  assert.deepEqual(parseRuta('#/planificar'), { nombre: 'planificar' });
+  assert.deepEqual(parseRuta(enlaces.planificar()), { nombre: 'planificar' });
+  assert.equal(pestaña(parseRuta('#/planificar')), 'mas');
+});

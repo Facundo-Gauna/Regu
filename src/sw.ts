@@ -15,6 +15,7 @@ import { fechaLocal } from './datos/hoy.ts';
 import { avisoDelDia, ETIQUETA_AVISOS } from './vista/avisos.ts';
 import { anotarAvisoNotificado, leerParaAvisos } from './app/almacen-idb.ts';
 import { cargarReferencia } from './app/referencia.ts';
+import { construirNotificacion, urlDeNotificacion, ventanaAEnfocar } from './vista/sw-logica.ts';
 
 declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: Parameters<typeof precacheAndRoute>[0] };
 
@@ -43,9 +44,8 @@ async function avisar(): Promise<void> {
   if (!ref.ok) return;
   const aviso = avisoDelDia({ plan: ref.plan, calendario: ref.calendario, ...guardado, hoy: fechaLocal() });
   if (!aviso) return;
-  const url = new URL(aviso.ruta, self.registration.scope).href;
-  const icono = new URL('icon-192.png', self.registration.scope).href;
-  await self.registration.showNotification(aviso.titulo, { body: aviso.texto, tag: aviso.id, icon: icono, badge: icono, data: { url } });
+  const { titulo, opciones } = construirNotificacion(aviso, self.registration.scope);
+  await self.registration.showNotification(titulo, opciones);
   await anotarAvisoNotificado(aviso.id);
 }
 
@@ -59,7 +59,7 @@ self.addEventListener('periodicsync', (e: Event) => {
 /** Tocar el aviso: enfoca la app si ya está abierta (y la lleva a la pantalla del aviso) o la abre. */
 async function abrirDesdeAviso(url: string): Promise<void> {
   const ventanas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-  const abierta = ventanas.find(v => v.url.startsWith(self.registration.scope));
+  const abierta = ventanaAEnfocar(ventanas, self.registration.scope);
   if (abierta) {
     const enfocada = await abierta.focus();
     await enfocada.navigate(url).catch(() => null);
@@ -70,7 +70,5 @@ async function abrirDesdeAviso(url: string): Promise<void> {
 
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const datos = e.notification.data as { url?: unknown } | null;
-  const url = typeof datos?.url === 'string' ? datos.url : self.registration.scope;
-  e.waitUntil(abrirDesdeAviso(url));
+  e.waitUntil(abrirDesdeAviso(urlDeNotificacion(e.notification.data, self.registration.scope)));
 });

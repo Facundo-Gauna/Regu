@@ -2,7 +2,7 @@ import { useMemo } from 'preact/hooks';
 import { fechaLocal } from '../../datos/hoy.ts';
 import { estadoEnCurso, fraseCarrera, modeloInicio, type MateriaEnCurso } from '../../vista/inicio.ts';
 import { formatearNota, seguimientoCursada, type NivelNota } from '../../vista/seguimiento.ts';
-import { diasEntre, fechaCorta, fechaLarga, rango, relativo } from '../../vista/formato.ts';
+import { diasEntre, fechaLarga, fechaLista, rangoLista, relativo } from '../../vista/formato.ts';
 import { enlaces } from '../../vista/rutas.ts';
 import { Anillo, Aviso, Boton, FilaMateria, Icono, Seccion } from '../componentes.tsx';
 import { AccesosRapidos } from './Cargar.tsx';
@@ -60,9 +60,9 @@ export function Inicio({ m }: { m: Modelo }) {
           <ul class="turnos-mini">
             {v.turnos.map(t => (
               <li key={t.periodo.id} class={t.abierta ? 'turnos-mini__abierto' : undefined}>
-                <strong>{t.periodo.tipo === 'mesas-moviles' ? 'Mesas móviles' : 'Turno'} {rango(t.periodo.desde, t.periodo.hasta)}</strong>
+                <strong>{t.periodo.tipo === 'mesas-moviles' ? 'Mesas móviles' : 'Turno'} {rangoLista(t.periodo.desde, t.periodo.hasta, m.hoy)}</strong>
                 <span class="fila__detalle">
-                  {t.abierta ? `Inscripción abierta hasta el ${fechaCorta(t.cierre!)}` : t.periodo.inscripcionDesde ? `Inscripción ${relativo(t.periodo.inscripcionDesde, m.hoy)}` : 'Inscripción sin fecha'}
+                  {t.abierta ? `Inscripción abierta hasta el ${fechaLista(t.cierre!, m.hoy)}` : t.periodo.inscripcionDesde ? `Inscripción ${relativo(t.periodo.inscripcionDesde, m.hoy)}` : 'Inscripción sin fecha'}
                 </span>
               </li>
             ))}
@@ -89,7 +89,7 @@ export function Inicio({ m }: { m: Modelo }) {
         <Seccion titulo={`Para cursar en el ${v.proximo.cuatrimestre} ${v.proximo.ciclo}`} acciones={<a class="enlace-seccion" href={enlaces.materias('habilitadas')}>{v.paraCursar.length} habilitadas <Icono nombre="der" tam={14} /></a>}>
           <p class="seccion__texto">
             {v.proximo.ventana
-              ? `Inscripción${v.proximo.ventana.estimada ? ' (estimada)' : ''}: ${rango(v.proximo.ventana.desde, v.proximo.ventana.hasta)}.`
+              ? `Inscripción${v.proximo.ventana.estimada ? ' (estimada)' : ''}: ${rangoLista(v.proximo.ventana.desde, v.proximo.ventana.hasta, m.hoy)}.`
               : 'Todavía no hay fechas de inscripción.'}
           </p>
         </Seccion>

@@ -2,7 +2,7 @@ import { useState } from 'preact/hooks';
 import { mesInicial } from '../../vista/mes.ts';
 import { GrillaMes } from '../mes.tsx';
 import type { ItemLista } from '../../vista/materias.ts';
-import { fechaCorta, plural, rango, relativo } from '../../vista/formato.ts';
+import { fechaLista, plural, rangoLista, relativo } from '../../vista/formato.ts';
 import { enlaces } from '../../vista/rutas.ts';
 import { Aviso, Boton, FilaMateria, Icono, Seccion, SinConfirmar, Vacio } from '../componentes.tsx';
 import { HojaMateria } from '../formularios.tsx';
@@ -22,12 +22,12 @@ export function Finales({ m }: { m: Modelo }) {
 
   const turno = (p: (typeof periodos)[number]) => (
     <li key={p.id} class={`tarjeta${abiertas.has(p.id) ? ' tarjeta--destacada' : ''}`}>
-      <strong>{p.tipo === 'mesas-moviles' ? 'Mesas móviles' : 'Turno de finales'} · {rango(p.desde, p.hasta)}</strong>
+      <strong>{p.tipo === 'mesas-moviles' ? 'Mesas móviles' : 'Turno de finales'} · {rangoLista(p.desde, p.hasta, m.hoy)}</strong>
       <span class="fila__detalle">
         {abiertas.has(p.id)
           ? 'Inscripción abierta: hasta 48 h hábiles antes de cada examen'
           : p.inscripcionDesde
-            ? `Inscripción desde el ${fechaCorta(p.inscripcionDesde)} (${relativo(p.inscripcionDesde, m.hoy)})`
+            ? `Inscripción desde el ${fechaLista(p.inscripcionDesde, m.hoy)} (${relativo(p.inscripcionDesde, m.hoy)})`
             : 'Inscripción sin fecha'}
       </span>
       {p.tipo === 'mesas-moviles' && <span class="fila__detalle">Mesas de final que se toman durante el cursado</span>}
@@ -71,7 +71,7 @@ export function Finales({ m }: { m: Modelo }) {
                     <span class="fila__detalle">{plural(e.aplazos, 'aplazo', 'aplazos')} de 4{e.promocionPractica ? ' · final solo teórico' : ''}</span>
                     {r.excepcion && (
                       <span class="fila__detalle destacado">
-                        Sin correlativas hasta el {r.sinCorrelativasHasta ? fechaCorta(r.sinCorrelativasHasta) : '—'}{r.sinCorrelativasHastaEstimado ? ' (estimado)' : ''}
+                        Sin correlativas hasta el {r.sinCorrelativasHasta ? fechaLista(r.sinCorrelativasHasta, m.hoy) : '—'}{r.sinCorrelativasHastaEstimado ? ' (estimado)' : ''}
                       </span>
                     )}
                     {i.sinConfirmar.length > 0 && (
@@ -115,7 +115,7 @@ export function Finales({ m }: { m: Modelo }) {
               <li key={`${f.materiaId}-${f.fecha}-${i}`} class="fila-simple">
                 <div>
                   <a href={enlaces.materia(f.materiaId)}><strong>{nombre(f.materiaId)}</strong></a>
-                  <span class="fila__detalle">{fechaCorta(f.fecha)} · {RESULTADO[f.resultado]}{f.nota != null ? ` · ${f.nota}` : ''}</span>
+                  <span class="fila__detalle">{fechaLista(f.fecha, m.hoy)} · {RESULTADO[f.resultado]}{f.nota != null ? ` · ${f.nota}` : ''}</span>
                 </div>
               </li>
             ))}

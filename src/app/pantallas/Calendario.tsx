@@ -9,12 +9,14 @@ import type { Modelo } from '../modelo.ts';
 import { actualizar } from '../store.ts';
 import { referencia } from '../modelo.ts';
 import { GrillaMes } from '../mes.tsx';
+import { descargarIcs } from '../ics-descarga.ts';
 
 type Edicion = { tipo: 'cuatrimestre'; inicial?: CuatrimestreCalendario } | { tipo: 'periodo'; inicial?: PeriodoExamen } | null;
 
 export function Calendario({ m }: { m: Modelo }) {
   const [edicion, setEdicion] = useState<Edicion>(null);
   const [vista, setVista] = useState<'lista' | 'mes'>('lista');
+  const [exportado, setExportado] = useState('');
   const desde = `${m.hoy.slice(0, 7)}-01`;
   const hasta = sumarDias(m.hoy, 430);
   const meses = useMemo(() => agruparPorMes(construirAgenda(m.cal, desde, hasta), desde), [m]);
@@ -46,7 +48,11 @@ export function Calendario({ m }: { m: Modelo }) {
       <div class="botonera">
         <Boton chico onClick={() => setEdicion({ tipo: 'cuatrimestre' })}><Icono nombre="agregar" tam={16} /> Cursado</Boton>
         <Boton chico onClick={() => setEdicion({ tipo: 'periodo' })}><Icono nombre="agregar" tam={16} /> Turno de finales</Boton>
+        <Boton chico onClick={() => setExportado(descargarIcs(m.cal, desde, hasta))}><Icono nombre="descargar" tam={16} /> Agregar a mi calendario</Boton>
       </div>
+      {exportado && (
+        <Aviso tipo="ok">Se bajó {exportado}. Abrilo o importalo en Google Calendar.</Aviso>
+      )}
       <Segmentado nombre="vista-calendario" etiqueta="Ver como" valor={vista} onCambio={setVista}
         opciones={[{ valor: 'lista', etiqueta: 'Lista' }, { valor: 'mes', etiqueta: 'Calendario' }]} />
 

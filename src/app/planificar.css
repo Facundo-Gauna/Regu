@@ -1,0 +1,69 @@
+/* Planificar («¿qué pasa si…?»). Solo variables existentes: funciona en todos los tonos. */
+
+.planificar__fecha {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--superficie-2);
+  color: var(--texto);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.planificar__lista { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+
+.planificar__materia {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+}
+.planificar__materia--marcada { border-color: var(--foco); box-shadow: 0 0 0 1px var(--foco); }
+
+.planificar__cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
+.planificar__grupo { display: flex; flex-direction: column; gap: 8px; }
+.planificar__grupo + .planificar__grupo { margin-top: 14px; }
+.planificar__subtitulo { margin: 0; font-size: 0.9rem; font-weight: 800; color: var(--texto); }
+
+.planificar__cambios {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.planificar__cambio {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--bg);
+  color: var(--texto);
+  border: 1px solid var(--fuerte);
+  border-radius: var(--radio-chico);
+}
+.planificar__cambio > .icono { flex: none; color: var(--fg); }
+.planificar__cambio > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+
+.planificar__barra {
+  display: flex;
+  height: 12px;
+  background: var(--superficie-2);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.planificar__barra-hoy { height: 100%; background: var(--fuerte); }
+.planificar__barra-suma {
+  height: 100%;
+  background: repeating-linear-gradient(45deg, var(--fuerte) 0 4px, var(--bg) 4px 7px);
+}
+
+.planificar__nota { margin: 4px 0 0; font-size: 0.8rem; color: var(--texto-suave); }

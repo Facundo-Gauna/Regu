@@ -3,8 +3,8 @@
   "tipo": "reglas",
   "id": "utn-frvm-isi-reglas-2026",
   "planId": "utn-frvm-isi-2023",
-  "versionDatos": 1,
-  "nota": "Reglas de 1.er año transcriptas de las planificaciones de cátedra 2026. Las planificaciones cambian cada año y varias tienen redacción ambigua: cada regla trae su fuente, su cita y sus dudas.",
+  "versionDatos": 3,
+  "nota": "Reglas de 1.er y 2.º año transcriptas de las planificaciones de cátedra 2026. Las planificaciones cambian cada año y varias tienen redacción ambigua: cada regla trae su fuente, su cita y sus dudas.",
   "reglas": [
     {
       "materiaId": "ingles-1",
@@ -120,21 +120,24 @@
     {
       "materiaId": "algoritmos-estructuras-datos",
       "ciclo": 2026,
-      "tipo": "texto",
+      "tipo": "puntos",
       "instancias": null,
+      "puntosTotal": 100,
+      "promocion": { "puntosMin": 80 },
       "recuperatorios": "Un parcial recuperatorio para cualquiera de los cuatro parciales.",
       "tambien": [
         "Asistencia de 75 % o más"
       ],
-      "resumen": "Con el 80 % o más de los puntos obtenés la aprobación directa; si no, rendís examen final. La planificación no fija un mínimo numérico para regularizar.",
+      "resumen": "Las actividades (cuestionarios semanales, parciales, proyectos) suman 100 puntos: con 80 o más obtenés la aprobación directa; si no, rendís examen final. La planificación no fija un mínimo numérico para regularizar.",
       "fuente": {
         "archivo": "algoritmos_y_estructuras_de_datos.pdf",
-        "seccion": "13. Metodología de evaluación",
-        "cita": "Condiciones de aprobación: Si el alumno logra el 80% o más de los puntos, obtiene la aprobación directa (A.D) de la asignatura. En caso contrario, el alumno deberá presentar un Examen Final (Aprobación No Directa)."
+        "seccion": "11. Metodología de enseñanza · 13. Metodología de evaluación",
+        "cita": "Cada evaluación semanal junto a las evaluaciones parciales (formativas y sumativas) y a los proyectos a presentar, tienen un puntaje cuya sumatoria es de 100 puntos. [...] Condiciones de aprobación: Si el alumno logra el 80% o más de los puntos, obtiene la aprobación directa (A.D) de la asignatura. En caso contrario, el alumno deberá presentar un Examen Final (Aprobación No Directa)."
       },
       "verificar": [
-        "Se mide en puntos, no en notas de 1 a 10: no se calcula con las notas cargadas.",
-        "No dice cuántos puntos hacen falta para regularizar."
+        "La planificación no publica cuántos puntos vale cada actividad: para calcular, cargá en cada nota cuántos puntos vale (su porcentaje) y tu nota de 1 a 10 como la proporción obtenida (ej. 16 de 20 puntos = nota 8 con 20 %).",
+        "No dice cuántos puntos hacen falta para regularizar: «en caso contrario» rendís final, pero también puede pesar la asistencia (75 %).",
+        "Una nota va de 1 a 10: una actividad con 0 puntos no se puede cargar tal cual."
       ]
     },
     {
@@ -152,25 +155,250 @@
       },
       "verificar": [
         "Contradicción en el texto: «el promedio debe ser 6(siete)». No se sabe si es 6 o 7: confirmar con la cátedra o en el aula virtual.",
-        "Ofrece también una tabla de ponderaciones (cuestionarios 5/5/5/15 %, escritas 16 y 30 %, colaborativa 24 %) como «otra forma de evaluación»: no queda claro cuándo aplica."
+        "Ofrece también una tabla de ponderaciones (cuestionarios 5/5/5/15 %, escritas 16 y 30 %, colaborativa 24 %) como «otra forma de evaluación»: no queda claro cuándo aplica.",
+        "No se calcula: con la contradicción del promedio y sin saber cuándo vale la tabla de ponderaciones, cualquier cálculo sería interpretar."
       ]
     },
     {
       "materiaId": "algebra-geometria-analitica",
       "ciclo": 2026,
-      "tipo": "texto",
+      "tipo": "partes",
       "instancias": null,
+      "partes": [
+        {
+          "id": "ra1",
+          "nombre": "RA 1",
+          "peso": 1,
+          "min": 6,
+          "componentes": [
+            { "nombre": "Actividad integradora 1", "peso": 80 },
+            { "nombre": "Cuestionario 1", "peso": 20 }
+          ]
+        },
+        {
+          "id": "ra2",
+          "nombre": "RA 2",
+          "peso": 1,
+          "min": 6,
+          "componentes": [
+            { "nombre": "Actividad integradora 2", "peso": 70 },
+            { "nombre": "Cuestionario 2", "peso": 30 }
+          ]
+        },
+        {
+          "id": "ra3",
+          "nombre": "RA 3",
+          "peso": 1,
+          "min": 6,
+          "componentes": [
+            { "nombre": "Actividad integradora 3", "peso": 100 }
+          ]
+        }
+      ],
+      "promocion": { "promedioMin": 7 },
+      "regular": { "promedioMin": 6, "partesAprobadasMin": 2 },
       "recuperatorios": "Se pueden recuperar las actividades integradoras (no los cuestionarios); hay una segunda instancia de recuperación y un examen integrador si hay dos o tres resultados de aprendizaje desaprobados.",
       "tambien": [],
-      "resumen": "Tres resultados de aprendizaje (RA) con nota ponderada: con todos aprobados y promedio de 7 o más, aprobación directa; con todos aprobados y promedio de 6, regular.",
+      "resumen": "Tres resultados de aprendizaje (RA) con nota ponderada (RA 1: 80 % integradora + 20 % cuestionario; RA 2: 70 % + 30 %; RA 3: 100 % exposición). Con los tres aprobados y promedio de 7 o más, aprobación directa; con al menos dos aprobados y promedio de 6 o más, regular.",
       "fuente": {
         "archivo": "algebra_y_geometria_analitica.pdf",
         "seccion": "13. Metodología de evaluación · Condiciones de aprobación",
-        "cita": "Aprobación Directa: Si todos los RA están aprobados y el promedio es de 7 puntos o más. [...] Condición Regular: Si todos los RA están aprobados y el promedio es de 6 puntos, el estudiante adquiere la condición regular y debe rendir examen final."
+        "cita": "Promedio ponderado de notas finales de cada RA [RA 1: Actividad integradora 1 80 %, Evaluación de Recursos 20 %; RA 2: 70 %, 30 %; RA 3: Actividad integradora 3 100 %]. [...] Aprobación Directa: Si todos los RA están aprobados y el promedio es de 7 puntos o más. [...] Condición Regular: Si todos los RA están aprobados y el promedio es de 6 puntos [...] Si hay dos RA aprobados, el estudiante alcanza la condición regular con un promedio de 6 puntos y debe rendir examen final."
       },
       "verificar": [
-        "La nota de cada RA es un promedio ponderado (RA1: 80 % integradora + 20 % cuestionario; RA2: 70 % + 30 %; RA3: 100 % exposición) y los recuperatorios se ponderan de nuevo: no se calcula todavía.",
-        "Dice que con dos RA aprobados se alcanza la regularidad con promedio 6, pero no define cuándo un RA está aprobado."
+        "No define cuándo un RA está aprobado: acá se toma una nota de 6 o más (la de aprobación de la Ord. 1549). Confirmar con la cátedra.",
+        "El promedio se toma entre los tres RA, cada uno con el mismo peso; la planificación no lo dice explícitamente.",
+        "También dice «Todas las actividades integradoras deben estar aprobadas», lo que choca con regularizar con dos RA aprobados: acá se sigue la condición regular con dos RA.",
+        "Los recuperatorios se ponderan de nuevo con las demás actividades (cargalos como recuperatorio de la actividad que reemplazan); el examen integrador de dos o tres RA desaprobados no se calcula."
+      ]
+    },
+    {
+      "materiaId": "ingles-2",
+      "ciclo": 2026,
+      "tipo": "notas",
+      "instancias": 3,
+      "promocion": { "cadaInstanciaMin": 8 },
+      "regular": { "cadaInstanciaMin": 6 },
+      "recuperatorios": "1 recuperatorio para la aprobación directa y 2 para la no directa; sirven si una instancia da menos que el mínimo o por inasistencia. Si el recuperatorio de la directa no llega a 8, rendís final con aprobación no directa.",
+      "tambien": [
+        "Tener aprobados los trabajos prácticos de cada módulo antes de cada instancia",
+        "Asistencia de 75 % o más"
+      ],
+      "resumen": "Tres instancias (la 3 es una presentación oral): con 8 o más en todas aprobás directo; con 6 o más en todas regularizás y rendís final.",
+      "fuente": {
+        "archivo": "ingles_II.pdf",
+        "seccion": "13. Metodología de evaluación",
+        "cita": "El alumno que apruebe las tres instancias de evaluación con un 80% (lo que equivale a 8) está en condiciones de aprobar la materia de manera directa. [...] El alumno tiene derecho a un (1) recuperatorio para lograr la aprobación directa [...] Los estudiantes se encontrarán bajo dicha condición si aprueban las tres instancias de evaluación con el 60% (lo que equivale al 6). [...] El alumno tiene derecho a dos (2) recuperatorios para lograr la aprobación no directa. [...] En caso de no alcanzar el 60 %, el alumno queda en condición de libre."
+      },
+      "verificar": [
+        "Mismo texto que Inglés I, pero no está confirmado con la cátedra para 2026.",
+        "No aclara si el recuperatorio de la directa cuenta además como uno de los dos de la no directa."
+      ]
+    },
+    {
+      "materiaId": "sintaxis-semantica-lenguajes",
+      "ciclo": 2026,
+      "tipo": "notas",
+      "instancias": 3,
+      "promocion": { "cadaInstanciaMin": 8 },
+      "regular": { "cadaInstanciaMin": 6 },
+      "recuperatorios": "Un recuperatorio integrador: sirve para regularizar si reprobaste una instancia y para llegar a la directa con 8 o más.",
+      "tambien": [
+        "Cumplir el porcentaje de asistencia reglamentario a clases teóricas y prácticas (la planificación no da el número)"
+      ],
+      "resumen": "Tres instancias grupales integradoras: con 8 o más en las tres aprobás directo; con 6 o más en las tres regularizás y rendís final.",
+      "fuente": {
+        "archivo": "sintaxis_y_semantica_del_lenguaje.pdf",
+        "seccion": "13. Metodología de evaluación · Criterios de regularización y promociones",
+        "cita": "La evaluación de la asignatura se organiza en tres (3) instancias grupales integradoras [...] REGULARIDAD: [...] 2. Obtener una calificación de 6 (seis) o 7 (siete) en las tres instancias de evaluación integradora. 3. En caso de reprobar alguna instancia de evaluación, el alumno podrá rendir un RECUPERATORIO INTEGRADOR para obtener la nota necesaria y regularizar la materia. [...] PROMOCIÓN DIRECTA: [...] 2. Obtengan una calificación de 8 (ocho), 9 (nueve) o 10 (diez) en las TRES instancias de evaluación integradora. 3. Los estudiantes que obtengan 8, 9 o 10 en el RECUPERATORIO INTEGRADOR también podrán acceder a la promoción directa."
+      },
+      "verificar": [
+        "Para regularizar dice «6 (seis) o 7 (siete) en las tres instancias»: se toma como 6 o más en cada una (un 8 también regulariza).",
+        "Habla de un único «RECUPERATORIO INTEGRADOR»: no aclara si recupera una sola instancia o varias. Acá su nota reemplaza a la instancia que indiques.",
+        "La metodología de enseñanza dice que las evaluaciones semanales, los parciales y los proyectos «tienen un puntaje cuya sumatoria es de 100 puntos» (el mismo texto que Algoritmos), lo que no encaja con las tres instancias: se siguen los criterios de regularización y promoción.",
+        "No dice cuál es el porcentaje de asistencia reglamentario."
+      ]
+    },
+    {
+      "materiaId": "sistemas-operativos",
+      "ciclo": 2026,
+      "tipo": "notas",
+      "instancias": 3,
+      "promocion": { "promedioMin": 8 },
+      "regular": { "promedioMin": 6 },
+      "recuperatorios": "Se pueden recuperar dos de las tres Instancias Evaluativas de Aplicación; el promedio incluye los recuperatorios.",
+      "tambien": [
+        "Asistencia de 75 % o más",
+        "Tener aprobados todos los trabajos prácticos (se pueden corregir en entregas sucesivas)"
+      ],
+      "resumen": "Tres Instancias Evaluativas de Aplicación: con promedio de 8 o más aprobás directo; con promedio de 6 o más regularizás y rendís final.",
+      "fuente": {
+        "archivo": "sistemas_operativos.pdf",
+        "seccion": "13. Metodología de evaluación · Criterios",
+        "cita": "Se realizarán 3 instancias de evaluación de aplicación. [...] Aprobación Directa: [...] Tener aprobados Instancias Evaluativas de Aplicación con nota promedio 8 o superior. (Incluidos recuperatorios) - Podrá recuperar dos Instancias Evaluativas de Aplicación. Aprobación no directa – examen final: [...] Tener aprobados Instancias Evaluativas de Aplicación con nota promedio 6 o superior."
+      },
+      "verificar": [
+        "Dice «Tener aprobados Instancias Evaluativas de Aplicación con nota promedio 8»: no aclara si además cada instancia tiene que llegar a un mínimo propio. Acá solo se calcula el promedio.",
+        "«Incluidos recuperatorios»: no dice si el recuperatorio reemplaza la nota o se promedia con ella. Acá la reemplaza."
+      ]
+    },
+    {
+      "materiaId": "analisis-sistemas-informacion",
+      "ciclo": 2026,
+      "tipo": "notas",
+      "instancias": 3,
+      "promocion": { "cadaInstanciaMin": 8 },
+      "regular": { "cadaInstanciaMin": 6 },
+      "recuperatorios": "Cada parcial tiene un solo recuperatorio y su nota pisa la anterior; los recuperatorios para la directa son en el último mes de clase. La instancia del TPI no aprobada se recupera una sola vez.",
+      "tambien": [
+        "Aprobar el Trabajo Práctico Integrador grupal (TPI)",
+        "Asistencia de 75 % o más",
+        "Cumplir el 70 % de las actividades extra-áulicas para la aprobación directa (50 % para regularizar)"
+      ],
+      "resumen": "Tres parciales: con 8 o más en cada uno (sin redondear) aprobás directo; con 6 o más en cada uno regularizás y rendís final. En los dos casos hay que aprobar el TPI.",
+      "fuente": {
+        "archivo": "analisis_de_sistemas_de_informacion.pdf",
+        "seccion": "13. Metodología de evaluación · Condiciones de aprobación",
+        "cita": "A) Aprobación no directa (regularidad): - Aprobar 3 instancias de evaluación sumativa (parciales) con valores de 6 o superior. - Aprobar el Trabajo Práctico Integrador grupal (TPI). [...] Para aprobar cada parcial deberá obtener una nota con valor absoluto (no se redondea) igual o mayor a 6 (seis). [...] B) Aprobación Directa: - Aprobar 3 instancias de evaluación sumativa (parciales) con valor absoluto de 8 o superior. [...] Aclaración: la nota obtenida pisa la nota del parcial anterior."
+      },
+      "verificar": [
+        "El TPI no tiene nota mínima publicada («Aprobar el Trabajo Práctico Integrador»): queda como «depende de vos» y no entra en el cálculo.",
+        "El cronograma dice que los puntos de algunos cuestionarios de Moodle «suman para» la 2.ª y la 3.ª evaluación: cargá la nota de cada parcial con esos puntos ya sumados.",
+        "Dice que no hay dos recuperatorios para el mismo parcial, pero el cronograma tiene un recuperatorio de la 1.ª evaluación «para regularidad» y otro «para AD»: no queda claro si se pueden usar los dos."
+      ]
+    },
+    {
+      "materiaId": "ingenieria-sociedad",
+      "ciclo": 2026,
+      "tipo": "notas",
+      "instancias": 4,
+      "promocion": { "cadaInstanciaMin": 8 },
+      "regular": { "cadaInstanciaMin": 6 },
+      "recuperatorios": "De los dos parciales se puede recuperar uno para la aprobación directa. La parte escrita del trabajo de integración no tiene recuperatorio (se corrige por avances); la defensa oral se recupera una sola vez. Los trabajos prácticos que falten se recuperan con una actividad nueva.",
+      "tambien": [
+        "Guías de estudio, actividades áulicas y trabajos prácticos aprobados al 100 % para la aprobación directa (70 % para la no directa)",
+        "Asistencia de 75 % o más"
+      ],
+      "resumen": "Dos parciales y el trabajo de integración (una nota por el escrito y otra por la defensa oral): con 8 o más en cada nota, sin promediar, aprobás directo; con 6 o más en cada una regularizás y rendís final.",
+      "fuente": {
+        "archivo": "ingenieria_y_sociedad.pdf",
+        "seccion": "13. Metodología de evaluación · Aprobación de la materia",
+        "cita": "Se realizarán 1 o 2 evaluaciones escritas individuales dependiendo de la cantidad de estudiantes, y 1 trabajo integrador [...] el mismo dará lugar a 2 notas [...] -Aprobación Directa 1. Dos evaluaciones parciales con nota 8 (ocho) o superior. No promedio. [...] 3. Presentación y aprobación del trabajo de integración con nota 8 (ocho), tanto en su forma escrita como en su defensa oral. [...] -Aprobación No Directa - Examen Final: 1. Aprobar dos evaluaciones con nota 6 (seis) o superior. [...] 3. Presentación y aprobación del trabajo de integración tanto en su forma escrita como en su defensa oral, con nota 6 (seis) o superior"
+      },
+      "verificar": [
+        "Dice «1 o 2 evaluaciones escritas individuales dependiendo de la cantidad de estudiantes», pero las condiciones piden dos parciales: se cuentan 4 notas (2 parciales, el escrito y la defensa oral del integrador). Si ese año hay un solo parcial, el cálculo espera una nota que no existe.",
+        "Para la directa el trabajo de integración pide «nota 8 (ocho)»: se toma como 8 o más.",
+        "La regularidad dice «Aprobar dos evaluaciones»: se entiende que son los dos parciales."
+      ]
+    },
+    {
+      "materiaId": "fisica-2",
+      "ciclo": 2026,
+      "tipo": "notas",
+      "instancias": 3,
+      "promocion": { "cadaInstanciaMin": 6, "promedioMin": 8 },
+      "regular": { "cadaInstanciaMin": 6 },
+      "recuperatorios": "Se pueden recuperar 2 de las instancias de evaluación; la aprobación directa también cuenta las notas de los recuperatorios.",
+      "tambien": [
+        "Asistencia de 75 % o más",
+        "Entregar las guías de resolución de problemas en tiempo y forma",
+        "Entregar y exponer en grupo los mapas conceptuales e informes",
+        "Preparar y presentar en grupo las experiencias de laboratorio"
+      ],
+      "resumen": "Tres instancias de evaluación: con 6 o más en cada una regularizás y rendís final; si además el promedio es de 8 o más, aprobás directo.",
+      "fuente": {
+        "archivo": "fisica_II.pdf",
+        "seccion": "13. Metodología de evaluación · Criterios de Aprobación",
+        "cita": "B. Calificación no inferior a 6 (seis) en cada instancia de evaluación o en su recuperatorio. Se prevén un mínimo de desarrollarse conjuntamente o por separado [...] El estudiante tendrá la posibilidad de recuperar 2 (dos) de estas instancias. [...] III)- Aprobación directa: Aprobar con calificación promedio igual o superior a 8 (ocho) en las instancias de evaluación, y/o en sus recuperatorios, si fuera necesario. Podrá promediar la nota entre las tres instancias de evaluación, siempre y cuando no exista una calificación inferior a 6 (seis) en ninguna de las tres notas finales consideradas."
+      },
+      "verificar": [
+        "El texto de la aprobación no directa está cortado («Se prevén un mínimo de desarrollarse…») y no dice cuántas instancias hay: se toman 3 porque la aprobación directa habla de «las tres instancias de evaluación».",
+        "La «Promoción de la parte práctica» (7 o más en los aspectos prácticos de los parciales) no se calcula: las notas cargadas no separan la parte práctica.",
+        "La aprobación directa no repite la asistencia ni las entregas: se supone que valen las mismas de la no directa."
+      ]
+    },
+    {
+      "materiaId": "paradigmas-programacion",
+      "ciclo": 2026,
+      "tipo": "puntos",
+      "instancias": null,
+      "puntosTotal": 100,
+      "promocion": { "puntosMin": 80 },
+      "recuperatorios": "Un parcial recuperatorio para alguno de los tres parciales, si hace falta.",
+      "tambien": [
+        "Asistencia de 75 % o más"
+      ],
+      "resumen": "Cuestionarios semanales, desafíos, tres parciales y un TPI (compartido con Análisis de Sistemas) dan puntos: con el 80 % o más obtenés la aprobación directa; si no, rendís examen final. La planificación no fija un mínimo numérico para regularizar.",
+      "fuente": {
+        "archivo": "paradigmas_de_programacion.pdf",
+        "seccion": "13. Metodología de evaluación",
+        "cita": "Durante el cuatrimestre, se realizarán tres evaluaciones parciales [...] se ofrecerá la posibilidad de realizar un parcial recuperatorio para alguno de ellos. [...] l). La asistencia deberá ser del 75% o más. (Ord. 1549). [...] Condiciones de aprobación: Si el alumno logra el 80% o más de los puntos, obtiene la aprobación directa (A.D) de la asignatura. En caso contrario, el alumno deberá presentar un Examen Final (Aprobación No Directa)."
+      },
+      "verificar": [
+        "No dice cuántos puntos hay en total ni cuánto vale cada actividad: se cuenta sobre 100 (el 80 % son 80 puntos). Cargá en cada nota cuántos puntos vale (su porcentaje) y tu nota de 1 a 10 como la proporción obtenida.",
+        "No dice qué hace falta para regularizar: «en caso contrario» rendís final, pero no aclara si hay un mínimo de puntos o si alcanza con la asistencia.",
+        "Una nota va de 1 a 10: una actividad con 0 puntos no se puede cargar tal cual."
+      ]
+    },
+    {
+      "materiaId": "analisis-matematico-2",
+      "ciclo": 2026,
+      "tipo": "texto",
+      "instancias": null,
+      "recuperatorios": "Con un RA desaprobado se recupera su Actividad Integradora (para la directa, con promedio de 7 o más); también se puede recuperar la del RA aprobado con menor nota para subir el promedio. Con dos RA desaprobados, un examen integrador. Los cuestionarios no se recuperan. Hay una segunda instancia de recuperación con fecha a definir, y faltar a una actividad integradora obliga a recuperarla.",
+      "tambien": [],
+      "resumen": "Cinco resultados de aprendizaje (RA) evaluados con tres actividades integradoras: la 1 (RA 1 y 2) y la 2 (RA 3 y 4) son escritas; la 3 (RA 5) es un trabajo de ecuaciones diferenciales y es obligatoria. Con todos los RA aprobados y promedio de 7 o más, aprobación directa; con promedio de 6, regular. También regularizás con la Actividad Integradora 3 y otro RA aprobados.",
+      "fuente": {
+        "archivo": "analisis_matematico_II.pdf",
+        "seccion": "13. Metodología de evaluación · Condiciones de aprobación",
+        "cita": "La Actividad Integradora 3 (Trabajo Práctico sobre Ecuaciones Diferenciales Ordinarias EDO) debe estar aprobada para cumplir con los requisitos del curso. [...] De las dos actividades integradoras restantes, al menos una debe estar aprobada para obtener la condición regular. [...] Aprobación Directa: Si todos los RA están aprobados y el promedio es de 7 puntos o más, el estudiante alcanza la aprobación directa de la materia. [...] Condición Regular: Si todos los RA están aprobados y el promedio es de 6 puntos, el estudiante adquiere la condición regular y debe rendir examen final. Si la Actividad Integradora 3 (EDO) y al menos un RA adicional están aprobados, el estudiante alcanza la condición regular con un promedio de 6 puntos y debe rendir examen final."
+      },
+      "verificar": [
+        "Pide el promedio de los RA, pero hay cinco RA y tres actividades integradoras (la 1 y la 2 evalúan dos RA cada una): no dice si se promedian las tres actividades o los cinco RA, y el resultado cambia.",
+        "No publica ponderaciones ni dice si los cuestionarios de autoevaluación cuentan para la nota (son «formativos», pero «no tienen opción de recuperación»).",
+        "No define cuándo un RA está aprobado (¿6 o más?).",
+        "Para regularizar con un RA desaprobado exige que la Actividad Integradora 3 sea una de las aprobadas, y eso no se puede expresar contando partes aprobadas.",
+        "No se calcula: sin saber cómo se promedian los RA ni con qué nota se aprueban, cualquier cálculo sería interpretar."
       ]
     }
   ]

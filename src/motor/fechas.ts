@@ -72,3 +72,13 @@ export function formatear(f: Fecha): string {
   const [a, m, d] = f.split('-');
   return `${d}/${m}/${a}`;
 }
+
+export const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+export const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+/** Formato de listas y tarjetas: «12 dic», y «8 ene 2027» si no es del año de `hoy`. */
+export function fechaLista(f: Fecha, hoy: Fecha): string {
+  const [a, m, d] = f.split('-');
+  const texto = `${Number(d)} ${MESES_CORTOS[Number(m) - 1]}`;
+  return a === hoy.slice(0, 4) ? texto : `${texto} ${a}`;
+}

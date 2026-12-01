@@ -70,6 +70,14 @@ export const AYUDAS: Record<Ruta['nombre'], Ayuda | null> = {
       { titulo: 'Electivas', texto: 'En «Elegir electivas y cargar horas» sumás las tuyas y sus horas.' },
     ],
   },
+  planificar: {
+    titulo: 'Cómo usar Planificar',
+    pasos: [
+      { titulo: 'Probá un resultado', texto: 'Elegí una materia y tocá Regular, Promoción o Final para ver qué pasaría.' },
+      { titulo: 'Mirá qué cambia', texto: 'Aparecen las materias que se te habilitan y el avance hacia el título.' },
+      { titulo: 'No guarda nada', texto: 'Es una simulación: tus datos no cambian. Con «Empezar de nuevo» limpiás todo.' },
+    ],
+  },
   calendario: null,
   ajustes: null,
   mas: null,

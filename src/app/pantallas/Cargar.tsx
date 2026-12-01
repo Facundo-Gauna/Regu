@@ -9,7 +9,7 @@ import { enlaces } from '../../vista/rutas.ts';
 import { enCurso } from '../../vista/materias.ts';
 import { Boton, Campo, Hoja, Icono, Vacio } from '../componentes.tsx';
 import { TarjetaParte, TecladoNota, FilaItem, notaVigente } from '../estructura.tsx';
-import { idNuevo } from '../formularios.tsx';
+import { idNuevo } from '../formulario-evaluacion.tsx';
 import type { Modelo } from '../modelo.ts';
 import { actualizar, guardarPrefs, useStore } from '../store.ts';
 

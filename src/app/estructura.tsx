@@ -7,7 +7,7 @@ import { formatearContra, formatearTotal, MINIMO_PARTE_GENERAL, type CalculoEstr
 import { aplicarPlantilla, plantillasPara, type ClavePlantilla } from '../vista/plantillas.ts';
 import { formatearNota, type ResultadoNivel } from '../vista/seguimiento.ts';
 import { Aviso, Boton, Campo, Icono } from './componentes.tsx';
-import { idNuevo } from './formularios.tsx';
+import { idNuevo } from './formulario-evaluacion.tsx';
 import { Medidor } from './medidor.tsx';
 import { actualizar } from './store.ts';
 

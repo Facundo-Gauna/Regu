@@ -2,7 +2,7 @@
 
 Hay dos tipos de datos:
 
-1. **Datos de referencia** (esta carpeta): planes, calendarios y, más adelante, reglas de aprobación. Vienen con la app, son iguales para todos los usuarios y se actualizan con nuevas versiones.
+1. **Datos de referencia** (esta carpeta): planes, calendarios y reglas de aprobación de las cátedras. Vienen con la app, son iguales para todos los usuarios y se actualizan con nuevas versiones.
 2. **Datos del usuario**: su estado, notas y elecciones. Viven en el dispositivo (IndexedDB) y se exportan como backup. **Nunca se mezclan** con los de referencia: referencian sus `id`.
 
 ```
@@ -15,7 +15,7 @@ datos/
 ├── calendarios/
 │   └── utn-frvm-2026-27.json     Calendario académico 2026/27
 └── reglas/
-    └── utn-frvm-isi-2026.json    Reglas de aprobación de las cátedras de 1.er año (planificaciones 2026)
+    └── utn-frvm-isi-2026.json    Reglas de aprobación de las cátedras de 1.er y 2.º año (planificaciones 2026)
 ```
 
 Validar todo: `node herramientas/validar-datos.mjs` (sin dependencias). Sale con código 1 si hay errores.
@@ -141,11 +141,14 @@ La fuente de verdad de la forma de los datos es el código: `DatosUsuario` en `s
 `datos/reglas/*.json` (tipo `reglas`) trae una regla por materia y ciclo, transcripta de la planificación de la cátedra. Forma: `ReglaCursada` en `src/motor/tipos.ts`, validada por `validarReglas`.
 
 - `tipo: "notas"`: se calcula con las notas. `promocion` y `regular` combinan `cadaInstanciaMin` (mínimo en cada nota), `promedioMin` y `estricto` (la planificación dice «mayor a»). `instancias` es cuántas notas la componen (`null` si no se sabe).
-- `tipo: "texto"`: no se puede expresar sin interpretar (puntos, ponderaciones por resultado de aprendizaje, redacción contradictoria). Se muestra tal cual y no se calcula.
+- `tipo: "puntos"`: se suman puntos sobre `puntosTotal` (ej. 100). `promocion` y `regular` llevan solo `puntosMin`; el nivel que la planificación no fija numéricamente se omite. Cada evaluación del alumno vale `peso` puntos y su `nota` (1 a 10) es la proporción obtenida: 16 de 20 puntos = `peso: 20`, `nota: 8`. Sin `peso` en todas las notas no se calcula.
+- `tipo: "partes"`: partes ponderadas (por ejemplo, resultados de aprendizaje). `partes` es una lista de `{ id, nombre, peso, min, componentes? }`: `peso` es relativo a las demás partes, `min` la nota para darla por aprobada y `componentes` (`{ nombre, peso }`, suman 100) lo que la compone según la planificación. `promocion` y `regular` llevan `promedioMin` (promedio ponderado de las partes), `estricto` y `partesAprobadasMin` (si falta, todas). Las notas del alumno cuentan para una parte cuando su `parte` es el `id` de la parte, con su `peso` dentro de ella; si la parte tiene varios componentes y falta algún porcentaje, no se calcula.
+- `tipo: "texto"`: no se puede expresar sin interpretar (redacción contradictoria, ponderaciones que no se sabe cuándo aplican). Se muestra tal cual y no se calcula.
+- Lo calculado nunca promete un resultado: dice qué pasa con lo cargado «según la planificación», y una regla de puntos o partes siempre lleva dudas en `verificar` hasta que la cátedra la confirme.
 - `tambien`: lo que las notas no deciden (asistencia, laboratorios). La app lo muestra como «depende de vos».
 - `fuente` (archivo, sección, cita literal) y `verificar` (dudas): una regla con dudas se muestra «A confirmar».
 - Las referencias de color de una cursada salen, en este orden, de lo que fijó el usuario, de la regla de la cátedra o de la regla general 8 / 6 sin confirmar.
-- Las notas no se vinculan a una instancia concreta: cuentan todas las notas vigentes (un recuperatorio con nota reemplaza a la que indica).
+- En las reglas de notas y de puntos, las notas no se vinculan a una instancia concreta: cuentan todas las notas vigentes (un recuperatorio con nota reemplaza a la que indica y ocupa su lugar).
 
 ## 5. Agregar o actualizar un plan
 

@@ -2,7 +2,7 @@
 // Reglas: Ord. 1549 7.1.2 (el cursado no vence), 8.2.6 (4 aplazos → recursar), 8.2.7 (excepción última materia).
 
 import type { Cursada, DatosMateriaUsuario, Fecha, FormaAprobacion, Id } from './tipos.ts';
-import { formatear } from './fechas.ts';
+import { fechaLista } from './fechas.ts';
 
 export type EstadoMateria = 'no-cursada' | 'cursando' | 'regular' | 'aprobada' | 'recursar';
 
@@ -81,7 +81,7 @@ export function calcularEstado(id: Id, datos: DatosMateriaUsuario | undefined, f
       nota: finalAprobado.nota ?? null,
       fechaAprobacion: finalAprobado.fecha,
       cursadaVigente: cursadas.at(-1),
-      razones: [`Final aprobado el ${formatear(finalAprobado.fecha)}${finalAprobado.nota != null ? ` con ${finalAprobado.nota}` : ''}`],
+      razones: [`Final aprobado el ${fechaLista(finalAprobado.fecha, fecha)}${finalAprobado.nota != null ? ` con ${finalAprobado.nota}` : ''}`],
     };
   }
 

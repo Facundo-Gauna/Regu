@@ -230,23 +230,67 @@ export function validarReglas(entrada: unknown, plan?: Plan): Validacion {
     vistas.add(clave);
     if (plan && !ids.has(r.materiaId)) errores.push(`${donde}: la materia no está en el plan`);
     if (!Number.isInteger(r.ciclo)) errores.push(`${donde}: ciclo inválido`);
-    if (r.tipo !== 'notas' && r.tipo !== 'texto') errores.push(`${donde}: tipo '${String(r.tipo)}' desconocido`);
+    if (!['notas', 'puntos', 'partes', 'texto'].includes(r.tipo)) errores.push(`${donde}: tipo '${String(r.tipo)}' desconocido`);
     if (r.instancias !== null && !(Number.isInteger(r.instancias) && r.instancias > 0)) errores.push(`${donde}: instancias debe ser un entero positivo o null`);
     if (!Array.isArray(r.tambien) || !Array.isArray(r.verificar)) errores.push(`${donde}: 'tambien' y 'verificar' deben ser listas`);
     if (esObjeto(r.fuente)) {
       for (const c of ['archivo', 'seccion', 'cita'] as const) if (typeof r.fuente[c] !== 'string' || !r.fuente[c]) errores.push(`${donde}: fuente.${c} vacío`);
     }
+    const total = r.puntosTotal;
+    const partes = Array.isArray(r.partes) ? r.partes : [];
+    if (r.tipo === 'puntos' && !(typeof total === 'number' && total > 0)) errores.push(`${donde}: una regla de puntos necesita puntosTotal positivo`);
+    if (r.tipo !== 'puntos' && total !== undefined) errores.push(`${donde}: puntosTotal es solo para reglas de puntos`);
+    if (r.tipo !== 'partes' && r.partes !== undefined) errores.push(`${donde}: partes es solo para reglas por partes`);
+    if (r.tipo === 'partes') {
+      if (!partes.length) errores.push(`${donde}: una regla por partes necesita al menos una parte`);
+      const idsParte = new Set<string>();
+      for (const p of partes) {
+        const dp = `${donde}: parte ${String(p?.id)}`;
+        if (!esObjeto(p) || typeof p.id !== 'string' || !ID.test(p.id)) { errores.push(`${dp}: id inválido`); continue; }
+        if (idsParte.has(p.id)) errores.push(`${dp}: id duplicado`);
+        idsParte.add(p.id);
+        if (typeof p.nombre !== 'string' || !p.nombre) errores.push(`${dp}: nombre vacío`);
+        if (!(typeof p.peso === 'number' && p.peso > 0)) errores.push(`${dp}: peso debe ser positivo`);
+        if (!(typeof p.min === 'number' && p.min >= 1 && p.min <= 10)) errores.push(`${dp}: min debe estar entre 1 y 10`);
+        if (p.componentes !== undefined) {
+          if (!Array.isArray(p.componentes) || p.componentes.some(c => !esObjeto(c) || typeof c.nombre !== 'string' || !c.nombre || !(typeof c.peso === 'number' && c.peso > 0))) {
+            errores.push(`${dp}: cada componente necesita nombre y peso positivo`);
+          } else {
+            const suma = p.componentes.reduce((s, c) => s + c.peso, 0);
+            if (Math.abs(suma - 100) > 0.01) errores.push(`${dp}: los componentes suman ${suma} %, no 100`);
+          }
+        }
+      }
+    }
     for (const nivel of ['promocion', 'regular'] as const) {
       const c = r[nivel];
       if (c === undefined) continue;
       if (!esObjeto(c)) { errores.push(`${donde}: ${nivel} inválida`); continue; }
+      if (r.tipo === 'puntos') {
+        if (c.cadaInstanciaMin !== undefined || c.promedioMin !== undefined || c.partesAprobadasMin !== undefined) errores.push(`${donde}: en una regla de puntos ${nivel} solo lleva puntosMin`);
+        if (c.puntosMin !== undefined && !(typeof c.puntosMin === 'number' && c.puntosMin >= 1 && c.puntosMin <= (typeof total === 'number' ? total : Infinity))) {
+          errores.push(`${donde}: ${nivel}.puntosMin debe estar entre 1 y ${typeof total === 'number' ? total : 'puntosTotal'}`);
+        }
+        continue;
+      }
+      if (c.puntosMin !== undefined) errores.push(`${donde}: ${nivel}.puntosMin es solo para reglas de puntos`);
       for (const k of ['cadaInstanciaMin', 'promedioMin'] as const) {
         const v = c[k];
         if (v !== undefined && !(typeof v === 'number' && v >= 1 && v <= 10)) errores.push(`${donde}: ${nivel}.${k} debe estar entre 1 y 10`);
       }
+      if (r.tipo === 'partes') {
+        if (c.promedioMin === undefined) errores.push(`${donde}: en una regla por partes ${nivel} necesita promedioMin`);
+        if (c.cadaInstanciaMin !== undefined) errores.push(`${donde}: en una regla por partes ${nivel} no lleva cadaInstanciaMin (cada parte tiene su min)`);
+        const k: unknown = c.partesAprobadasMin;
+        if (k !== undefined && !(typeof k === 'number' && Number.isInteger(k) && k >= 1 && k <= partes.length)) errores.push(`${donde}: ${nivel}.partesAprobadasMin debe estar entre 1 y ${partes.length}`);
+        continue;
+      }
+      if (c.partesAprobadasMin !== undefined) errores.push(`${donde}: ${nivel}.partesAprobadasMin es solo para reglas por partes`);
       if (c.cadaInstanciaMin === undefined && c.promedioMin === undefined) errores.push(`${donde}: ${nivel} no define ningún mínimo`);
     }
     if (r.tipo === 'notas' && !r.promocion && !r.regular) errores.push(`${donde}: una regla de notas necesita promocion o regular`);
+    if (r.tipo === 'puntos' && r.promocion?.puntosMin === undefined && r.regular?.puntosMin === undefined) errores.push(`${donde}: una regla de puntos necesita promocion.puntosMin o regular.puntosMin`);
+    if (r.tipo === 'partes' && !r.promocion && !r.regular) errores.push(`${donde}: una regla por partes necesita promocion o regular`);
     if (r.tipo === 'texto' && (r.promocion || r.regular)) avisos.push(`${donde}: una regla de texto no se calcula; se ignoran sus mínimos`);
     for (const v of Array.isArray(r.verificar) ? r.verificar : []) avisos.push(`${donde}: verificar → ${v}`);
   }

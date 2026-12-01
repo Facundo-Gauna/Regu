@@ -1,6 +1,6 @@
 import { useRef, useState } from 'preact/hooks';
 import {
-  MENSAJE_MAX, TIPOS, armarEnvio, contextoDesde, resumirNavegador, textoParaCompartir, validarMensaje,
+  MENSAJE_MAX, TIPOS, armarEnvio, contextoDesde, resultadoDeEnvio, resumirNavegador, textoParaCompartir, validarMensaje,
 } from '../../vista/feedback.ts';
 import type { Ruta } from '../../vista/rutas.ts';
 import { borrarBorrador, guardarBorrador, leerBorrador, type Borrador } from '../borrador.ts';
@@ -8,7 +8,7 @@ import { Aviso, Boton, Campo, Segmentado } from '../componentes.tsx';
 import type { Modelo } from '../modelo.ts';
 import { useStore } from '../store.ts';
 
-type Estado = 'editando' | 'enviando' | 'enviado' | 'error' | 'tope';
+type Estado = 'editando' | 'enviando' | 'enviado' | 'error' | 'servidor' | 'tope';
 
 const URL_ENVIO: string = import.meta.env['VITE_FEEDBACK_URL'] ?? '/api/feedback';
 
@@ -60,11 +60,10 @@ export function Contanos({ m, ruta }: { m: Modelo; ruta: Extract<Ruta, { nombre:
         body: JSON.stringify(armar()),
         signal: AbortSignal.timeout(15_000),
       });
-      // Solo 201 vale: un hosting sin la función puede responder 200 con la propia app
-      if (r.status === 201) resultado = 'enviado';
-      else if (r.status === 429) resultado = 'tope';
+      const v = resultadoDeEnvio(r.status);
+      resultado = v === 'red' ? 'error' : v;
     } catch {
-      // sin conexión o se agotó el tiempo: queda como error
+      // sin conexión o se agotó el tiempo: queda como error de red
     }
     if (resultado === 'enviado') borrarBorrador();
     enviando.current = false;
@@ -105,7 +104,7 @@ export function Contanos({ m, ruta }: { m: Modelo; ruta: Extract<Ruta, { nombre:
   }
 
   const largo = borrador.mensaje.trim().length;
-  const fallo = estado === 'error' || estado === 'tope';
+  const fallo = estado === 'error' || estado === 'servidor' || estado === 'tope';
   const vistaTecnica: [string, string][] = [['Versión', tecnico.version], ['Pantalla', tecnico.pantalla], ['Navegador', tecnico.navegador], ['Tema', tecnico.tema]];
 
   return (
@@ -140,6 +139,7 @@ export function Contanos({ m, ruta }: { m: Modelo; ruta: Extract<Ruta, { nombre:
         </div>
         <p class="nota-ayuda">Lo que escribas, incluido tu contacto si lo dejás, le llega a quien hace Regu.</p>
         {estado === 'error' && <Aviso tipo="error" titulo="No se pudo enviar. Queda guardado: probá de nuevo cuando tengas internet" />}
+        {estado === 'servidor' && <Aviso tipo="error" titulo="Tu mensaje no llegó: el servidor de Regu no pudo guardarlo. No es tu conexión. Queda guardado: copialo o compartilo abajo" />}
         {estado === 'tope' && <Aviso tipo="alerta" titulo="Mandaste varios seguidos. Probá en un rato." />}
         <div class="botonera">
           <Boton type="submit" variante="primario" disabled={estado === 'enviando'}>{estado === 'enviando' ? 'Enviando…' : 'Enviar'}</Boton>
