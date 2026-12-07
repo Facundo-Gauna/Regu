@@ -8,7 +8,7 @@ import type { ConsultaCalendario, DatosUsuario, Fecha, Resumen } from '../motor/
 import { sumarDias } from '../motor/fechas.ts';
 import { construirAgenda } from './agenda.ts';
 import { cursadasPorCerrar } from './cierres.ts';
-import { diaMes, diasEntre } from './formato.ts';
+import { diasEntre, fechaLista } from './formato.ts';
 
 export type Region = 'cordoba' | 'rioplatense';
 
@@ -85,7 +85,7 @@ export function mensajesDeHoy(e: EntradaMensajes): Mensaje[] {
     const moviles = p.tipo === 'mesas-moviles';
     const cuantas = e.resumen.materias.filter(m => m.rendir.puede).length;
     const tenes = cuantas ? `Tenés ${materias(cuantas)} para rendir. ` : '';
-    const cierre = diaMes(p.cierre);
+    const cierre = fechaLista(p.cierre, hoy);
     out.push({
       id: `insc-final-${p.id}`,
       ...porRegion(region,
@@ -99,7 +99,7 @@ export function mensajesDeHoy(e: EntradaMensajes): Mensaje[] {
   for (const i of agenda) {
     if (i.tipo !== 'inscripcion-cursado' || i.desde > hoy || i.hasta < hoy || !i.origenId) continue;
     const estimada = i.estimado ? ' (fecha estimada)' : '';
-    const hasta = diaMes(i.hasta);
+    const hasta = fechaLista(i.hasta, hoy);
     out.push({
       id: `insc-cursado-${i.origenId}`,
       ...porRegion(region,

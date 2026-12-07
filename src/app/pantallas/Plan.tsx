@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { columnasPlan, escalaAjustada, exigencia, limitarEscala, PASO_ESCALA, relacionadas, relaciones, textoExigencia } from '../../vista/mapa.ts';
 import { repartirAnclas, trazar, type Caja } from '../../vista/conectores.ts';
-import { detalleCorto } from '../../vista/estados.ts';
 import type { ItemLista } from '../../vista/materias.ts';
 import { enlaces } from '../../vista/rutas.ts';
 import { Aviso, Boton, Icono, Insignia } from '../componentes.tsx';
@@ -262,7 +261,7 @@ export function Plan({ m, inicial }: { m: Modelo; inicial?: string }) {
               <strong>{elegida.nombre}</strong>
               <div class="panel-seleccion__estado">
                 <Insignia p={elegida.presentacion} chica />
-                <span class="fila__detalle">{detalleCorto(elegida.resumen)}</span>
+                <span class="fila__detalle">{elegida.detalle}</span>
               </div>
             </div>
             <button type="button" class="boton boton--icono" aria-label="Cerrar selección" onClick={() => setSeleccion(null)}><Icono nombre="cerrar" /></button>

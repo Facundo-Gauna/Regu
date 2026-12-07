@@ -25,7 +25,7 @@ Orden: reproducir en el celular → arreglar → pendientes visibles de la 0.2 �
 
   El arreglo esperado es mostrar un aviso cuando falla y ofrecer «Descargar» como alternativa (inline)
 - [x] T3 S2 botones de la sección Backup (`.botonera`) en el celular, según las capturas de T1 (inline)
-- [ ] T4 S3 fechas restantes al formato de listas (`fechaLista`) (inline)
+- [x] T4 S3 fechas restantes al formato de listas (`fechaLista`) (inline)
 - [ ] T5 S3 el aviso de porcentajes en las reglas por puntos no aparece mientras faltan notas (inline)
 - [ ] T6 S3 «Ver completo» al 150 %: sin palabras cortadas a la mitad (inline)
 - [ ] T7 verificar en el celular por USB: compartir con Drive, botones, capturas a 150 %; `npm run check` y `npm run e2e` (inline)
@@ -50,3 +50,4 @@ Orden: reproducir en el celular → arreglar → pendientes visibles de la 0.2 �
 - L3 (T1, Moto g56, Chrome 158): causa del compartir confirmada con `adb logcat`: `cr_share: Cannot share potentially dangerous "application/json" file ...`. Chrome en Android rechaza `.json` y `application/json` (también `text/plain` con nombre `.json`); `text/plain` con `.txt` abre la hoja con Drive. El `catch` vacío escondía el error. Botones: «Guardar en Drive o compartir» 264 px y «Descargar backup» 207 px, en dos filas de distinto ancho; «Elegir archivo de backup» ocupa todo el ancho.
 - L4 (T2): se comparte una copia `.txt` (`src/vista/compartir.ts`, test `test/compartir-backup.test.ts`), la falla se avisa y la importación acepta `.txt`. Verificado en el celular: la hoja abre con Drive y el nombre termina en `.txt`.
 - L5 (T3): la botonera de Backup va apilada en celular (`botonera--apilada`): los 3 botones miden 411 px. Captura de antes y después tomadas en el Moto g56.
+- L6 (T4): listas, tarjetas, veredictos, mensajes y avisos pasan a «12 dic» (`fechaLista`, `rangoLista`); `veredictoRendir`, `detalleCorto` y `caminoMateria` reciben `hoy`. Se quedan en `12/12/2026` los formularios, el backup y la franja de fecha simulada. Tests actualizados a la nueva forma (320 verdes).

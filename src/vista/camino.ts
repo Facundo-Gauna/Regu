@@ -1,7 +1,7 @@
 // El camino de una materia: Cursada → Final → Aprobada. Muestra en qué paso está y cuál es la única acción que sigue.
 // Cursar es hacer la cursada (clases, parciales, TPs); rendir es dar el examen final en una mesa. Con promoción no hay final.
 
-import type { ResumenMateria } from '../motor/index.ts';
+import type { Fecha, ResumenMateria } from '../motor/index.ts';
 import { veredictoRendir } from './veredicto.ts';
 
 export type EstadoPaso = 'hecho' | 'actual' | 'pendiente' | 'omitido';
@@ -26,7 +26,7 @@ export interface Camino {
 
 export const GLOSA = 'Cursar es hacer la cursada: clases, parciales y trabajos del cuatrimestre. Rendir es dar el examen final en una mesa.';
 
-export function caminoMateria(r: ResumenMateria): Camino {
+export function caminoMateria(r: ResumenMateria, hoy: Fecha): Camino {
   const e = r.estado;
   const paso = (clave: Paso['clave'], etiqueta: string, estado: EstadoPaso, nota?: string): Paso => ({ clave, etiqueta, estado, ...(nota ? { nota } : {}) });
 
@@ -50,7 +50,7 @@ export function caminoMateria(r: ResumenMateria): Camino {
       return {
         pasos: [paso('cursada', 'Cursada', 'hecho', e.promocionPractica ? 'Práctica promocionada' : 'Regular'), paso('final', 'Final', 'actual', 'te falta rendirlo'), paso('aprobada', 'Aprobada', 'pendiente')],
         titulo: 'Te falta el final',
-        texto: r.rendir.puede ? 'Cuando rindas, cargá cómo te fue.' : veredictoRendir(r).detalle ?? 'Todavía no podés rendirla.',
+        texto: r.rendir.puede ? 'Cuando rindas, cargá cómo te fue.' : veredictoRendir(r, hoy).detalle ?? 'Todavía no podés rendirla.',
         accion: 'final',
       };
     case 'cursando':

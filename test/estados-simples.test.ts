@@ -36,7 +36,7 @@ test('error: una promoción con nota muestra la nota aunque falte pasarla al act
   const r = resumen(d, '2026-08-01');
   assert.equal(r.estado.pendienteRegistrarMesa, true);
   assert.equal(presentarMateria(r).etiqueta, 'Aprobada · 8');
-  assert.match(detalleCorto(r), /Promoción con 8/);
+  assert.match(detalleCorto(r, '2026-08-01'), /Promoción con 8/);
   assert.doesNotMatch(r.estado.razones.join(' '), /falta cargar la nota/);
 });
 

@@ -3,7 +3,7 @@
 import { useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { armarMes, moverMes, type Dia, type MarcaDia, type VistaMes } from '../vista/mes.ts';
-import { fechaCorta, rango } from '../vista/formato.ts';
+import { fechaLista, rangoLista } from '../vista/formato.ts';
 import { Icono } from './componentes.tsx';
 import type { Modelo } from './modelo.ts';
 
@@ -52,10 +52,10 @@ export function GrillaMes({ m, vista, inicial, extra }: { m: Modelo; vista: Vist
       </div>
       {elegido && (
         <div class="mes__detalle" aria-live="polite">
-          <strong>{fechaCorta(elegido.fecha)}</strong>
+          <strong>{fechaLista(elegido.fecha, m.hoy)}</strong>
           {elegido.feriado && <span class="fila__detalle">Feriado: {elegido.feriado}</span>}
           {elegido.eventos.map(e => (
-            <span key={e.clave} class="fila__detalle">{e.titulo}: {rango(e.desde, e.hasta)}{e.detalle ? ` · ${e.detalle}` : ''}</span>
+            <span key={e.clave} class="fila__detalle">{e.titulo}: {rangoLista(e.desde, e.hasta, m.hoy)}{e.detalle ? ` · ${e.detalle}` : ''}</span>
           ))}
           {extra?.(elegido)}
           {!elegido.eventos.length && !elegido.feriado && <span class="fila__detalle">{vista === 'finales' ? 'Sin exámenes ni inscripciones.' : 'Nada marcado este día.'}</span>}

@@ -1,8 +1,8 @@
 // El veredicto de una materia en una línea: ¿puedo cursarla? ¿puedo rendirla?
 // El detalle de las reglas (con la Ordenanza) queda en "Cómo se calculó"; acá va lo que hace falta para decidir.
 
-import type { ResumenMateria } from '../motor/index.ts';
-import { fechaCorta } from './formato.ts';
+import type { Fecha, ResumenMateria } from '../motor/index.ts';
+import { fechaLista } from './formato.ts';
 
 export interface Veredicto {
   /** true = se puede; false = todavía no; null = no aplica (ya está hecho). */
@@ -34,7 +34,7 @@ export function veredictoCursar(r: ResumenMateria): Veredicto {
   }
 }
 
-export function veredictoRendir(r: ResumenMateria): Veredicto {
+export function veredictoRendir(r: ResumenMateria, hoy: Fecha): Veredicto {
   const e = r.estado;
   const d = r.rendir;
   switch (e.estado) {
@@ -58,7 +58,7 @@ export function veredictoRendir(r: ResumenMateria): Veredicto {
       };
     case 'regular': {
       if (!d.puede) {
-        const vencida = d.sinCorrelativasHasta ? ` El plazo en que no te las piden venció el ${fechaCorta(d.sinCorrelativasHasta)}.` : '';
+        const vencida = d.sinCorrelativasHasta ? ` El plazo en que no te las piden venció el ${fechaLista(d.sinCorrelativasHasta, hoy)}.` : '';
         return { puede: false, icono: 'candado', titulo: 'Todavía no', detalle: `Te faltan correlativas aprobadas.${vencida}` };
       }
       const aplazos = `${e.aplazos} de 4 aplazos usados.`;
@@ -68,7 +68,7 @@ export function veredictoRendir(r: ResumenMateria): Veredicto {
           puede: true,
           icono: 'check',
           titulo: 'Sí, podés rendirla',
-          detalle: `Todavía no te piden las correlativas pendientes: vale hasta el ${fechaCorta(d.sinCorrelativasHasta)}${d.sinCorrelativasHastaEstimado ? ' (fecha estimada)' : ''}. ${aplazos}${teorico}`,
+          detalle: `Todavía no te piden las correlativas pendientes: vale hasta el ${fechaLista(d.sinCorrelativasHasta, hoy)}${d.sinCorrelativasHastaEstimado ? ' (fecha estimada)' : ''}. ${aplazos}${teorico}`,
         };
       }
       return { puede: true, icono: 'check', titulo: 'Sí, podés rendirla', detalle: `${aplazos}${teorico}` };

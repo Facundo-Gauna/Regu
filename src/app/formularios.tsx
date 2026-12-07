@@ -6,7 +6,7 @@ import * as A from '../datos/acciones.ts';
 import { cicloAMostrar, fechaDeCierre, periodoSugerido, periodoTerminado } from '../vista/cierres.ts';
 import { admitePracticaPromocionada } from '../vista/resultados.ts';
 import { armarEstado, AYUDA_ESTADO, cierreDe, OPCIONES_ESTADO, type FormaElegida, type OpcionEstado } from '../vista/eleccion.ts';
-import { detalleCorto, presentarMateria } from '../vista/estados.ts';
+import { presentarMateria } from '../vista/estados.ts';
 import { fechaCorta } from '../vista/formato.ts';
 import { validarCoherencia, type Incoherencia } from '../vista/coherencia.ts';
 
@@ -330,7 +330,7 @@ export function HojaMateria({ m, materiaId, accion, onCerrar }: { m: Modelo; mat
         <>
           <div class="hoja__estado">
             <Insignia p={presentarMateria(item.resumen)} />
-            <span class="fila__detalle">{detalleCorto(item.resumen)}</span>
+            <span class="fila__detalle">{item.detalle}</span>
           </div>
           {verFinal ? (
             <FormFinal m={m} materiaId={item.id} onListo={cerrar} />

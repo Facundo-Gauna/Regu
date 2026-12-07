@@ -1,6 +1,6 @@
 // Listado de materias: filtros, agrupación por nivel y separación de las electivas.
 
-import type { Plan, Resumen, ResumenMateria } from '../motor/index.ts';
+import type { Fecha, Plan, Resumen, ResumenMateria } from '../motor/index.ts';
 import { detalleCorto, etiquetaRegimenCorta, presentarMateria, type Presentacion } from './estados.ts';
 
 export type Filtro = 'todas' | 'cursando' | 'habilitadas' | 'regulares' | 'rendir' | 'aprobadas' | 'bloqueadas';
@@ -41,7 +41,7 @@ export function datosSinConfirmar(plan: Plan, id: string): string[] {
   return it?.verificar ?? [];
 }
 
-export function aItem(m: ResumenMateria, plan: Plan): ItemLista {
+export function aItem(m: ResumenMateria, plan: Plan, hoy: Fecha): ItemLista {
   return {
     id: m.id,
     nombre: m.nombre,
@@ -49,7 +49,7 @@ export function aItem(m: ResumenMateria, plan: Plan): ItemLista {
     nivel: m.nivel,
     regimen: etiquetaRegimenCorta(m.regimen),
     presentacion: presentarMateria(m),
-    detalle: detalleCorto(m),
+    detalle: detalleCorto(m, hoy),
     sinConfirmar: datosSinConfirmar(plan, m.id),
     resumen: m,
   };
@@ -80,7 +80,7 @@ export function contarPorFiltro(items: ItemLista[]): Record<Filtro, number> {
 }
 
 export function listarItems(resumen: Resumen, plan: Plan): ItemLista[] {
-  return resumen.materias.map(m => aItem(m, plan));
+  return resumen.materias.map(m => aItem(m, plan, resumen.fecha));
 }
 
 /** Obligatorias agrupadas por nivel, y las electivas en un grupo aparte al final. */
