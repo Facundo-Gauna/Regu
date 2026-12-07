@@ -26,7 +26,7 @@ Aplica las reglas reales de la facultad (correlativas, excepciones de la Ord. 15
 
 ## Capabilities and Constraints
 
-- PWA instalable, abre sin conexión. Los datos son locales y sin cuentas. Nada sale del dispositivo salvo lo que vos mandás desde «Contanos». (Una función de Vercel lo recibe y lo guarda en un repo privado.) El backup se exporta e importa a mano.
+- PWA instalable, abre sin conexión. Los datos son locales y sin cuentas de Regu. Nada sale del dispositivo salvo lo que vos mandás desde «Contanos» (una función de Vercel lo recibe y lo guarda en un repo privado) y, solo si activás Drive (opcional), la copia del backup que guardás en tu Google Drive con tu cuenta de Google. El backup se exporta e importa a mano; la copia en Drive también: se guarda o se carga solo al tocar el botón, con el permiso `drive.file` (Regu solo ve los archivos que crea).
 - El estado de cada materia se calcula a partir de los hechos cargados; se puede corregir a mano.
 - «Qué te falta» existe para las 8 materias de 1.er año, con reglas todavía sin confirmar; algunas no se pueden calcular y se muestran como texto.
 - Las electivas con datos sin confirmar no figuran como habilitadas.
@@ -50,7 +50,7 @@ Aplica las reglas reales de la facultad (correlativas, excepciones de la Ord. 15
 - Nunca prometer un resultado: la fuente de verdad es autogestión y la cátedra.
 - Decir qué está sin confirmar sin tapar con advertencias lo que importa.
 - Responder primero «qué puedo hacer ahora»; el detalle, a un toque.
-- Privacidad por diseño: nada sale del dispositivo salvo lo que vos mandás desde «Contanos».
+- Privacidad por diseño: nada sale del dispositivo salvo lo que vos mandás desde «Contanos» o guardás en tu Drive si lo activaste.
 
 ## Accessibility & Inclusion
 

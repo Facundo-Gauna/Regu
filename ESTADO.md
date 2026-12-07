@@ -81,7 +81,7 @@ El repo `Regu-feedback` es privado y necesita las etiquetas `error`, `regla`, `i
 - **Nunca se promete un resultado.** «Qué te falta» dice si por las **notas** se cumple, no se cumple o todavía no se sabe, siempre «según la planificación 2026». La asistencia, los laboratorios y lo demás van como «depende de vos». Una regla con dudas se muestra «A confirmar», y una que no se puede expresar sin interpretar queda como texto.
 - **Las electivas con datos sin confirmar no figuran como habilitadas.**
 - **El estado de una materia se calcula, no se guarda.**
-- **Los datos son locales y sin cuentas.** Nada sale del dispositivo salvo lo que mandás desde «Contanos». «Guardar directo en tu Drive» es opcional y vive en el plan 0.3.
+- **Los datos son locales y sin cuentas de Regu.** Nada sale del dispositivo salvo lo que mandás desde «Contanos» y, solo si activás Drive (opcional), la copia que guardás en tu Google Drive con tu cuenta de Google. Drive es una copia manual: nunca sube solo, permiso `drive.file`, el script de Google se carga solo al tocar «Conectar Google Drive», el token vive solo en memoria y cargar pasa por la misma validación y confirmación que un archivo.
 - **Las cursadas se fechan «hoy» con tope en el fin del cuatrimestre.**
 - **Regu no es una app oficial de la UTN:** no usa su logo y la fuente de verdad es autogestión.
 - **No sondear los servidores de la facultad** sin que el usuario lo pida.

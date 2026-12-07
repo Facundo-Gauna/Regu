@@ -108,7 +108,7 @@ Prioridad: **P0** = MVP, **P1** = v0.2–v0.3, **P2** = posterior.
 
 | ID | Requisito | Prioridad |
 |---|---|---|
-| DAT-1 | Todo se guarda localmente (IndexedDB). Sin cuentas; lo único con servidor es «Contanos», que manda solo lo que la persona escribe | P0 |
+| DAT-1 | Todo se guarda localmente (IndexedDB). Sin cuentas de Regu; lo único con servidor es «Contanos», que manda solo lo que la persona escribe. Opcional: copia manual del backup en el Google Drive de la persona (permiso `drive.file`, con su cuenta de Google, solo al tocar el botón) | P0 |
 | DAT-2 | Exportar e importar un backup JSON con versión de esquema | P0 |
 | DAT-3 | Pedir almacenamiento persistente (`navigator.storage.persist()`) | P0 |
 | DAT-4 | Recordatorio de backup cada N días (por defecto 14) | P1 |
@@ -126,7 +126,7 @@ Prioridad: **P0** = MVP, **P1** = v0.2–v0.3, **P2** = posterior.
 | NF-5 | **Tests:** los escenarios de `idea.md` §14 son tests automáticos del motor |
 | NF-6 | **Mobile first:** diseño para 360 px de ancho; objetivos táctiles ≥ 44 px |
 | NF-7 | **Accesibilidad:** contraste AA; el estado no se comunica solo con color (también con ícono o texto) |
-| NF-8 | **Privacidad:** ningún dato sale del dispositivo salvo lo que la persona escribe y envía desde «Contanos» (nunca notas ni materias cargadas) |
+| NF-8 | **Privacidad:** ningún dato sale del dispositivo salvo lo que la persona escribe y envía desde «Contanos» (nunca notas ni materias cargadas) y, si activó Drive, la copia del backup que ella misma guarda en su Google Drive |
 | NF-9 | **Idioma:** español rioplatense; terminología de la UTN (aprobación directa, regular, aplazo, mesa, correlativa) |
 
 ## 6. Historias de usuario del MVP

@@ -740,6 +740,9 @@ details[open] > summary { margin-bottom: 4px; }
 .bienvenida__otras .boton, .importar .boton { width: 100%; }
 .bienvenida__legal { font-size: 0.78rem; color: var(--texto-suave); text-align: center; }
 .importar { display: flex; flex-direction: column; gap: 10px; }
+/* Copia opcional en Google Drive (Ajustes → Tus datos) */
+.drive { display: flex; flex-direction: column; gap: 10px; padding-top: 8px; border-top: 1px solid var(--borde); }
+.drive__titulo { font-size: 1rem; font-weight: 700; }
 .logo { overflow: visible; flex: none; }
 
 /* Franja de modo ejemplo: una línea, en lugar de un aviso grande en cada pantalla */
