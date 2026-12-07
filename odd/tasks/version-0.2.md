@@ -2,7 +2,7 @@
 
 Mejoras después de problemas 0.1. Rama `feat/version-0.2`, un commit por tarea; las de riesgo alto van en un commit solo.
 Orden: estabilizar (T1-T5) → reglas (T6-T7) → funcionalidad nueva (T8-T9) → lo que hacés vos (T10-T11) → limpieza y cierre (T12-T13).
-**Estado: plan listo, falta el OK del usuario para implementar.**
+**Estado: implementada y pusheada en `feat/version-0.2`; falta el PR y el merge (decide el usuario).**
 
 ## Specs
 
@@ -24,19 +24,19 @@ Base: el análisis de la sesión (L2), aceptado por el usuario con estas respues
 
 ## Tasks
 
-- [ ] T1 S1 e2e: el servidor ignora los pedidos del navegador para actualizar el service worker; el harness espera a que no haya instalación en curso antes de cortar la red (inline)
-- [ ] T2 S2 lógica de `sw.ts` en funciones puras (URL y opciones de la notificación, ventana a enfocar) + tests en Node. Risk: item 5 (sin conexión y avisos): commit solo, verificación independiente (inline)
-- [ ] T3 S3 dos pestañas: aviso entre pestañas con `BroadcastChannel`; la otra recarga los datos o avisa, sin pisar lo guardado. Risk: item 4 (concurrencia): commit solo, verificación independiente (inline)
-- [ ] T4 S4 partir `Materia.tsx` (regla de cátedra, seguimiento, pasos, pestañas Correlativas e Historial) y `formularios.tsx`, sin cambiar comportamiento (inline)
-- [ ] T5 S5 textos a 150 % (fichas del mapa, ids en Ajustes) y un solo formato de fecha por contexto (inline)
-- [ ] T6 S6 reglas por puntos y por partes ponderadas en el motor; Algoritmos, Análisis Matemático I y Álgebra pasan a cálculo, siempre «a confirmar» (worker, en paralelo con T8 y T9)
-- [ ] T7 S7 transcribir las 8 reglas de 2.º año desde `planes/descargas/planificaciones/` con fuente, cita y dudas (inline, después de T6)
-- [ ] T8 S8 botón «Agregar a mi calendario» que baja un `.ics` armado desde `construirAgenda` (worker, en paralelo)
-- [ ] T9 S9 pantalla «Planificar»: elegís resultados hipotéticos y ves qué se habilita y el avance hacia el título (worker, en paralelo)
-- [ ] T10 S10 lista de pruebas en celular (`docs/pruebas-dispositivo.md`); las hacés vos con compañeros y los hallazgos vuelven como tareas (usuario)
-- [ ] T11 S11 Contanos en Vercel: revisar la compilación de la función y mandar un mensaje de prueba (usuario + inline si hay que corregir)
-- [ ] T12 S12 borrar las ramas mergeadas (local y remoto), licencia MIT, `npm audit` (inline)
-- [ ] T13 S13 docs y versión 0.2.0 (inline)
+- [x] T1 S1 e2e: el servidor ignora los pedidos del navegador para actualizar el service worker; el harness espera a que no haya instalación en curso antes de cortar la red (inline) — descartada: no se reproduce (10/10 y 3/3 e2e verdes sin cambios), sin RED no se toca código
+- [x] T2 S2 lógica de `sw.ts` en funciones puras (URL y opciones de la notificación, ventana a enfocar) + tests en Node. Risk: item 5 (sin conexión y avisos): commit solo, verificación independiente (inline) — 314157c
+- [x] T3 S3 dos pestañas: aviso entre pestañas con `BroadcastChannel`; la otra recarga los datos o avisa, sin pisar lo guardado. Risk: item 4 (concurrencia): commit solo, verificación independiente (inline) — 2174f49, 0a0968c (arreglo del verificador: salir del modo ejemplo)
+- [x] T4 S4 partir `Materia.tsx` (regla de cátedra, seguimiento, pasos, pestañas Correlativas e Historial) y `formularios.tsx`, sin cambiar comportamiento (inline) — 50a901c
+- [x] T5 S5 textos a 150 % (fichas del mapa, ids en Ajustes) y un solo formato de fecha por contexto (inline) — 7f05be0
+- [x] T6 S6 reglas por puntos y por partes ponderadas en el motor; Algoritmos, Análisis Matemático I y Álgebra pasan a cálculo, siempre «a confirmar» (worker, en paralelo con T8 y T9) — 456cd10 (motor), 44eb80d (interfaz)
+- [x] T7 S7 transcribir las 8 reglas de 2.º año desde `planes/descargas/planificaciones/` con fuente, cita y dudas (inline, después de T6) — 72bc0f4
+- [x] T8 S8 botón «Agregar a mi calendario» que baja un `.ics` armado desde `construirAgenda` (worker, en paralelo) — fdf1cde
+- [x] T9 S9 pantalla «Planificar»: elegís resultados hipotéticos y ves qué se habilita y el avance hacia el título (worker, en paralelo) — ab10851, 933a1a0 (ruta y ayuda)
+- [x] T10 S10 lista de pruebas en celular (`docs/pruebas-dispositivo.md`); las hacés vos con compañeros y los hallazgos vuelven como tareas (usuario) — hecha en Android (Moto g56, USB); sin probar avisos con la app cerrada, dos pestañas en el celular e iOS: ver docs/pruebas-dispositivo.md
+- [x] T11 S11 Contanos en Vercel: revisar la compilación de la función y mandar un mensaje de prueba (usuario + inline si hay que corregir) — verificado por el usuario en GitHub; 7d92e08 mejora el mensaje de error y el log
+- [x] T12 S12 borrar las ramas mergeadas (local y remoto), licencia MIT, `npm audit` (inline) — c16cf31 (licencia); ramas borradas
+- [x] T13 S13 docs y versión 0.2.0 (inline) — 439a61c, 1101955
 
 ## Cómo se ataca
 
@@ -73,3 +73,9 @@ Base: el análisis de la sesión (L2), aceptado por el usuario con estas respues
 - L4: respuestas: alcance «0.2 + .ics y planificador»; reglas de 2.º año «Sí, transcribirlas ahora»; ramas y licencia «Borrar ramas y licencia MIT».
 - L5: mapa del código (explorador): el e2e no aísla escenarios y comparte perfil e IndexedDB; `sw.ts` no tiene tests; `persist()` ya existe (`store.ts:115-127`); no hay manejo de varias pestañas además de `onversionchange`; `construirAgenda` (`src/vista/agenda.ts:34-85`) sirve para el `.ics`; `evaluar` es puro, así que el planificador es un clon más una evaluación a fecha futura; las planificaciones de 2.º año ya están en `planes/descargas/planificaciones/` (no hace falta consultar los servidores de la facultad).
 - L6: ramas contenidas en `main`: `diseno-calido`, `feat/cambios-0.1`, `feedback`, `fix/problemas-0.1`, `notas-estructura`. Titular para la licencia MIT: «Facundo Gauna» (autor de los commits).
+- L7: T1 sin cambios: la falla de «Sin conexión» no se reprodujo. El servidor del e2e ya ignoraba los pedidos con `Service-Worker: script`.
+- L8: el e2e se ajustó a la 0.2 (`herramientas/e2e/arnes.html`): fechas cortas, materias sin regla de cátedra para las pruebas de «regla general» (comunicacion-datos), versión con regex y escenarios nuevos de `.ics` y Planificar. Falta el escenario de dos pestañas.
+- L9: el verificador independiente (T2, T3) encontró un bloqueante, ya corregido en 0a0968c. Quedan avisos menores en `store.ts`: un mensaje que llega mientras la pestaña carga se descarta; si el guardado falló, el aviso de otra pestaña reemplaza lo no guardado.
+- L10: la revisión nativa de 2174f49 y 314157c quedó pendiente (riesgo alto). El candidato completo es demasiado grande para revisarlo junto; conviene commit por commit.
+- L11: «Contanos» devolvía 502 por configuración (token y `FEEDBACK_REPO`), no por código; el usuario lo arregló.
+- L12: pendientes que pasan a 0.2.1: fechas con formato viejo, aviso de porcentajes en reglas por puntos, «Ver completo» al 150 %, y compartir con Drive y botones de Backup que fallan en el celular. Ver `odd/tasks/version-0.2.1.md` y `odd/tasks/version-0.3.md`.
