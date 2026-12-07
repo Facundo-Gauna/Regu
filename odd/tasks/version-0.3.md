@@ -18,11 +18,11 @@ Orden: reglas de 3.er año y horarios (en paralelo) → elegir la carrera más s
 - [x] T1 S4 reglas de cátedra de 3.er año (7 materias) desde `planes/descargas/planificaciones/`, todas a confirmar, con tests por materia como en la 0.2 (worker)
 - [x] T2 S3 horarios por comisión: día, hora de inicio y de fin cargados a mano en la cursada; una función pura de superposición con tests (contiguos, misma hora, anuales); Planificar e Inicio avisan si dos se pisan (worker)
 - [x] T3 S5 elegir la carrera más sencilla de agregar según lo hecho: comparar los planes 2023 de `planes/` con ISI 2023 (materias comunes, régimen, correlativas) y `planes/descargas/basicas.xlsx` (explore)
-- [ ] T4 S5 base para varias carreras: el plan elegido sale de los datos, se transcribe **Electrónica 2023** (elegida en T3, desde la imagen escaneada del plan), correlativas y disponibilidad. Risk: item 3 (formato del perfil y del backup): commit solo y migración probada (inline o worker según T3)
-- [ ] T5 S6 cursar con otra carrera: qué materias se dictan en varias carreras (las básicas comunes) y en qué cuatrimestre las da cada una, desde el régimen de cada plan y la grilla de básicas 2C 2026 (`planes/descargas/basicas.xlsx`); la materia dice «la podés cursar en el 1C con Sistemas o en el 2C con Electrónica», y Planificar e Inicio lo usan para sugerir cuándo cursarla. Los datos de equivalencias y cuatrimestres que no sean oficiales quedan «a confirmar» (después de T3 y T4)
-- [ ] T6 S5 el resto de las carreras con plan en `planes/`, de a una (worker por carrera, después de T4)
-- [ ] T7 S2 importar pegando: analizador puro del texto del historial académico, del estado de cursadas de autogestión y de las notas de cada aula del campus; propone cursadas, finales y notas y la persona confirma antes de guardar. **Bloqueada:** necesita texto copiado de cada pantalla con los datos personales tapados (worker)
-- [ ] T8 S1 «Conectar Google Drive» como copia opcional: guardar y cargar el backup con Google Identity Services y permiso `drive.file`, mismo nombre largo. Risk: item 2 (credenciales) e item 3 (cambia «sin cuentas» para quien lo activa): commit solo, verificación independiente y revisión nativa. **Bloqueada:** necesita un proyecto de Google Cloud (gratis) con un ID de cliente OAuth para el origen de Vercel (inline)
+- [ ] T4 S5 S6 oferta de básicas de Electrónica: un archivo de datos nuevo (por ejemplo `datos/oferta/utn-frvm-2026.json`) con validador y tests, que dice qué materias de ISI se dictan también en Electrónica (solo las básicas comunes, no el plan completo), en qué cuatrimestre (régimen del plan de Electrónica 2023) y con qué horario. Horario: el de `planes/descargas/basicas.xlsx` para el 2C 2026; si no hay dato, «sin conocer». Datos no oficiales, «a confirmar». No cambia el perfil ni el backup (inline)
+- [ ] T5 S6 cursar con otra carrera, en la app: la materia dice dónde se puede cursar («1C con Sistemas o 2C con Electrónica»), Planificar e Inicio lo usan para sugerir cuándo cursarla. Siempre valen las correlativas de tu carrera (ISI). El horario se muestra como aproximado («puede cambiar») o «sin conocer»; el aviso de superposición usa solo horarios conocidos (inline)
+- [ ] T6 S5 S6 las básicas del resto de las carreras (Mecánica, Química, después las otras), con el mismo formato que T4 (worker por carrera)
+- [ ] T7 S2 importar pegando: analizador puro del texto del historial académico, del estado de cursadas de autogestión y de las notas de cada aula del campus; propone cursadas, finales y notas y la persona confirma antes de guardar. **Bloqueada:** necesita el formato real de cada pantalla (ver decisión abierta 4) (worker)
+- [ ] T8 S1 «Conectar Google Drive» como copia opcional: guardar y cargar el backup con Google Identity Services y permiso `drive.file`, mismo nombre largo. Risk: item 2 (credenciales) e item 3 (cambia «sin cuentas» para quien lo activa): commit solo, verificación independiente y revisión nativa. La app sigue en Vercel: solo hace falta, en el proyecto de Google Cloud del usuario, activar la API de Drive, configurar la pantalla de consentimiento y crear un ID de cliente OAuth «Aplicación web» con los orígenes `https://regu-utn-frvm.vercel.app` y `http://localhost:5173`. **Bloqueada:** hasta tener ese ID de cliente (inline)
 - [ ] T9 docs (README, PRODUCT, ESTADO), versión 0.3.0 y prueba en el celular (inline)
 
 ## Cómo se ataca
@@ -30,11 +30,16 @@ Orden: reglas de 3.er año y horarios (en paralelo) → elegir la carrera más s
 - **Tests.** Cada regla nueva lleva primero su test RED. Superposición de horarios con casos de borde. Analizadores con texto real anonimizado. Drive: la lógica pura con tests y la conexión a mano. Varias carreras: test de migración para que los backups viejos carguen igual. Cursar con otra carrera: tests de la oferta por cuatrimestre y de que nunca se sugiera una comisión que la persona no puede cursar por correlativas.
 - **Workers:** T1 y T2 son independientes y van juntos en segundo plano. T6 va por carrera.
 
+## Decisiones
+
+- **Resueltas (L9):** primero Electrónica y solo sus básicas; valen las correlativas de la carrera en la que estás anotado (ISI); horario «sin conocer» si no hay dato, y si lo hay, aproximado porque puede cambiar.
+
 ## Decisiones abiertas
 
-1. **Cursar con otra carrera (T5):** confirmar con la facultad o con quienes cursan si cualquier materia común se puede cursar con otra carrera o solo las básicas homogéneas, y si hace falta pedir permiso (la Ord. 1549 está escaneada y no se pudo leer).
-2. **Correlativas al cursar con otra carrera:** cada plan pide otras (Economía: en ISI aprobadas 1-2; en Electrónica, Informática II cursada e Ing. y Sociedad aprobada). Propuesta: siempre las de tu plan, «a confirmar».
-3. **Horarios del 1C:** no hay grilla del 1C en el repo (solo la del 2C 2026); hasta conseguirla, el 1C sale del régimen de cada plan.
+1. **Permiso para cursar con otra carrera (T5):** confirmar con la facultad si cualquier básica común se puede cursar con otra carrera y si hace falta pedirlo (la Ord. 1549 está escaneada y no se pudo leer). Mientras tanto la app lo dice «a confirmar».
+2. **Horarios del 1C:** no hay grilla del 1C en el repo (solo la del 2C 2026); hasta conseguirla, el 1C queda «sin conocer».
+3. **Drive (T8):** confirmar en la consola si el permiso `drive.file` pide que Google verifique la app para salir del modo de prueba.
+4. **Importar (T7):** de dónde sale el formato real de autogestión y del campus (ver L9).
 
 ## Log
 
@@ -46,3 +51,4 @@ Orden: reglas de 3.er año y horarios (en paralelo) → elegir la carrera más s
 - L6 (T2): una cursada puede tener horarios (día, desde, hasta); dos cursadas vigentes del mismo ciclo y cuatrimestre (la anual cuenta en los dos) se avisan si se pisan; contiguos no se pisan. Riesgo aceptado: un backup con horarios cargado en la 0.2.1 pierde los horarios sin avisar (la app instalada se actualiza sola, así que no debería pasar).
 - L7 (T1): dos pruebas e2e de notas usaban materias del estudiante de ejemplo que ahora tienen regla; pasan a Legislación y Programación Avanzada (sin regla), como en la 0.2 (`cf081fd`). `npm run check` 348 tests y `npm run e2e` 50 de 50.
 - L8 (T2): mirado en el Moto g56: los campos de hora salían sin el estilo de la app; se suma `input[type='time']` al estilo común. El formato «8:00 AM» lo pone Chrome según el idioma del sistema. `npm run check` 348 tests y `npm run e2e` 50 de 50 antes de ese ajuste de CSS.
+- L9: respuestas del usuario (7/12/2026): «1. continua con electronica 2.1 implementemos solamente las basicas por ahora 2.2 las correlativas que valen son las de la carrera que estas anotado es decir ing en sistemas pero curso con los de electronica por ejemplo una materia. 2.3 Deja el horario como indefinido o sin conocer cuando no se tiene el dato sino se debe indicar medianamente ya que a veces puede cambiar el horario. 3. Puedes analizar el sistema poniendo notas y tomar el texto de alli no hace falta que te envie el texto, de igual manera dime para que servira esto? 4. Ya tengo cuenta en google cloud pero tengo que sacar la app de vercel y desplegarla en google o como??». Consecuencia: T4 ya no transcribe el plan completo de Electrónica ni cambia el perfil o el backup, así que deja de ser riesgo alto.
