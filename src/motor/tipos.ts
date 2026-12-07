@@ -243,6 +243,16 @@ export interface ReglaCursada {
   verificar: string[];
 }
 
+/** Día de cursado: de lunes a sábado. */
+export type DiaSemana = 'lun' | 'mar' | 'mie' | 'jue' | 'vie' | 'sab';
+
+/** Una franja del horario semanal de una cursada, cargada a mano. Horas en formato HH:MM (24 h); el fin es posterior al inicio. */
+export interface FranjaHoraria {
+  dia: DiaSemana;
+  inicio: string;
+  fin: string;
+}
+
 export interface Cursada {
   id: Id;
   /** Ciclo lectivo en que se cursó, ej. 2026. */
@@ -260,6 +270,8 @@ export interface Cursada {
   criterio?: CriterioAprobacion;
   /** Terminó pero el resultado todavía está en duda: fecha en que lo dijo. No cambia el estado (sigue «cursando»). */
   enEspera?: Fecha;
+  /** Horario semanal de la comisión, si la persona lo cargó. Sirve para avisar si dos cursadas se pisan. */
+  horarios?: FranjaHoraria[];
 }
 
 export interface IntentoFinal {

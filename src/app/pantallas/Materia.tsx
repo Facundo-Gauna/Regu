@@ -20,6 +20,7 @@ import { EditorEstructura, TecladoNota } from '../estructura.tsx';
 import { actualizar } from '../store.ts';
 import { BotonBorrar } from '../boton-borrar.tsx';
 import { reglaDe, SeguimientoCursada } from '../seguimiento-cursada.tsx';
+import { FormHorarios, resumenHorario } from '../horarios.tsx';
 
 const RESULTADO_CURSADA: Record<ResultadoCursada, string> = {
   cursando: 'Cursando',
@@ -89,7 +90,7 @@ function FilaVeredicto({ etiqueta, v, faltan, m }: { etiqueta: string; v: Veredi
   );
 }
 
-type Panel = 'sistema' | 'estructura' | 'poner' | 'cursada' | 'empezar' | 'final' | 'aprobada' | 'correccion' | 'promocion' | 'regularidad' | 'libre' | 'nota' | 'umbrales' | null;
+type Panel = 'sistema' | 'estructura' | 'poner' | 'cursada' | 'empezar' | 'final' | 'aprobada' | 'correccion' | 'promocion' | 'regularidad' | 'libre' | 'nota' | 'umbrales' | 'horario' | null;
 
 /** Los tres pasos del camino: cursada, final y aprobada, con el actual marcado. */
 function Pasos({ c }: { c: Camino }) {
@@ -139,6 +140,7 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
   const [pestania, setPestania] = useState<Pestania>(estadoInicial === 'cursando' ? 'notas' : 'resumen');
   useEffect(() => setPestania(m.items.find(i => i.id === id)?.resumen.estado.estado === 'cursando' ? 'notas' : 'resumen'), [id]);
   const [evaluacionEditada, setEvaluacionEditada] = useState<Evaluacion | undefined>(undefined);
+  const [horarioDe, setHorarioDe] = useState<string | null>(null);
   const recienEmpezada = useRef(false);
   const item = m.items.find(i => i.id === id);
   const vigente = item?.resumen.estado.cursadaVigente;
@@ -165,12 +167,18 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
   const cerrar = () => {
     setPanel(null);
     setEvaluacionEditada(undefined);
+    setHorarioDe(null);
+  };
+  const abrirHorario = (cursadaId: string) => {
+    setHorarioDe(cursadaId);
+    setPanel('horario');
   };
   const titulos: Record<Exclude<Panel, null>, string> = {
     cursada: 'Cambiar estado', empezar: 'Empezar a cursarla', final: 'Cargar final', aprobada: 'Marcar como aprobada', correccion: 'Corregir el estado',
     promocion: 'Promocioné', regularidad: 'Regularicé', libre: 'Quedé libre',
     nota: evaluacionEditada ? 'Editar nota' : 'Cargar nota', umbrales: 'Cómo se aprueba',
     estructura: 'Estructura de la cursada', sistema: 'Sistema de notas', poner: evaluacionEditada?.nombre ?? 'Cargar nota',
+    horario: 'Horario de cursada',
   };
   const cursadaVigente = r.estado.cursadaVigente;
   const camino = caminoMateria(r, m.hoy);
@@ -282,6 +290,12 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
         />
       )}
 
+      {pestania === 'notas' && cursadaVigente && (
+        <Seccion titulo="Horario" acciones={<Boton chico onClick={() => abrirHorario(cursadaVigente.id)}><Icono nombre="editar" tam={16} /> {cursadaVigente.horarios?.length ? 'Editar' : 'Cargar'}</Boton>}>
+          <p class="seccion__texto">{resumenHorario(cursadaVigente) ?? 'Cargá los días y horas para saber si se pisa con otra materia.'}</p>
+        </Seccion>
+      )}
+
       {pestania === 'correlativas' && (
         <>
         <div class="tarjeta correlativas">
@@ -335,7 +349,13 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
                     <div>
                       <strong>{nombreCuatrimestre(c.cuatrimestre)} {c.ciclo}</strong>
                       <span class="fila__detalle">{RESULTADO_CURSADA[c.resultado]}{c.fechaResultado ? ` · cierre ${fechaLista(c.fechaResultado, m.hoy)}` : ''}</span>
+                      {resumenHorario(c) && <span class="fila__detalle">{resumenHorario(c)}</span>}
                     </div>
+                    {c.resultado === 'cursando' && (
+                      <Boton chico variante="texto" aria-label={`Horario de ${nombreCuatrimestre(c.cuatrimestre)} ${c.ciclo}`} onClick={() => abrirHorario(c.id)}>
+                        <Icono nombre="calendario" tam={16} /> Horario
+                      </Boton>
+                    )}
                     <BotonBorrar etiqueta="Borrar cursada" onBorrar={() => actualizar(d => A.quitarCursada(d, id, c.id))} />
                   </li>
                 ))}
@@ -431,6 +451,9 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
         {panel === 'final' && <FormFinal m={m} materiaId={id} onListo={cerrar} />}
         {panel === 'aprobada' && <FormEstado m={m} materiaId={id} inicial="aprobada" onListo={cerrar} />}
         {panel === 'correccion' && <FormCorreccion m={m} materiaId={id} onListo={cerrar} />}
+        {panel === 'horario' && horarioDe && datos?.cursadas.find(c => c.id === horarioDe) && (
+          <FormHorarios key={horarioDe} materiaId={id} cursada={datos.cursadas.find(c => c.id === horarioDe)!} onListo={cerrar} />
+        )}
       </Hoja>
     </div>
   );
