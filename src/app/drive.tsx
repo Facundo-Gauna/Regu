@@ -48,7 +48,7 @@ export function olvidarToken(): void {
 
 /**
  * Abre la ventana de Google. Rechaza con ErrorDrive si se bloquea, se cierra, se niega, falta el permiso de Drive o
- * Google no contesta en 2 minutos.
+ * Google no contesta en 5 minutos.
  */
 export async function conectarDrive(): Promise<void> {
   const n = vuelta;

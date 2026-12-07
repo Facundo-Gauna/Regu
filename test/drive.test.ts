@@ -1,7 +1,7 @@
 import { mock, test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  cargadorGoogle, claveDrive, consultaCopias, copiaMuyGrande, cuerpoMultipart, descargarCopia, elegirLimite, ErrorDrive, errorDeGoogle, guardarCopia, ID_CLIENTE_GOOGLE, LIMITE_COPIA_BYTES,
+  cargadorGoogle, claveDrive, consultaCopias, copiaMuyGrande, cuerpoMultipart, descargarCopia, elegirLimite, ErrorDrive, errorDeGoogle, guardarCopia, ID_CLIENTE_GOOGLE, LIMITE_COPIA_BYTES, LIMITE_INICIO_MS,
   listarCopias, pedirToken, permisoConcedido, PERMISO_DRIVE, revocarToken, SCRIPT_GOOGLE, type Gis, type RespuestaToken,
 } from '../src/datos/drive.ts';
 import { botonesDrive, compararCopia, decidirGuardado, elegirCopiaParaCargar, mensajeErrorDrive, textoComparacion, textoPisar, tokenVigente } from '../src/vista/drive.ts';
@@ -449,4 +449,20 @@ test('drive: el script de Google falla una sola vez y no tira abajo una carga m�
   scripts[1]!.cargar?.();
   assert.equal(await segunda, g);
   assert.equal(await cargar(), g);
+});
+
+test('drive: en un navegador sin AbortSignal.timeout (Safari/iOS viejos) los pedidos siguen funcionando', async () => {
+  const original = AbortSignal.timeout;
+  // @ts-expect-error simula un navegador que no lo tiene
+  delete AbortSignal.timeout;
+  try {
+    const f = (async () => new Response(JSON.stringify({ files: [] }), { status: 200 })) as typeof fetch;
+    assert.deepEqual(await listarCopias(f, 'T', 'k'), []);
+  } finally {
+    AbortSignal.timeout = original;
+  }
+});
+
+test('drive: el inicio de sesión espera hasta 5 minutos (verificación en dos pasos)', () => {
+  assert.equal(LIMITE_INICIO_MS, 300_000);
 });

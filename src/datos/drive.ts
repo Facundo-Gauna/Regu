@@ -27,8 +27,8 @@ const CAMPOS = 'id,name,modifiedTime,size,appProperties';
 
 /** Cada pedido a Drive se corta a los 30 s: sin esto, una red colgada deja los botones deshabilitados para siempre. */
 export const LIMITE_PEDIDO_MS = 30_000;
-/** Si Google no contesta el inicio de sesión en 2 minutos, se da por fallado y se puede volver a intentar. */
-export const LIMITE_INICIO_MS = 120_000;
+/** Si Google no contesta el inicio de sesión en 5 minutos (da tiempo a la verificación en dos pasos), se da por fallado y se puede volver a intentar. */
+export const LIMITE_INICIO_MS = 300_000;
 /** Un backup de Regu pesa unos KB: una copia de más de 10 MB no es un backup y no se descarga entera. */
 export const LIMITE_COPIA_BYTES = 10 * 1024 * 1024;
 
@@ -99,13 +99,21 @@ function errorDeRed(e: unknown): ErrorDrive {
   return new ErrorDrive('sin-conexion', undefined, e instanceof Error ? e.message : undefined);
 }
 
+/** `AbortSignal.timeout` no existe en Safari/iOS anteriores a 16: se arma a mano. */
+function señalConLimite(ms: number): AbortSignal {
+  if (typeof AbortSignal.timeout === 'function') return AbortSignal.timeout(ms);
+  const c = new AbortController();
+  setTimeout(() => c.abort(new DOMException('Tiempo agotado', 'TimeoutError')), ms);
+  return c.signal;
+}
+
 async function pedir(f: typeof fetch, token: string, url: string, init: RequestInit = {}): Promise<Response> {
   let r: Response;
   try {
     r = await f(url, {
       ...init,
       // La misma señal corta también la lectura del cuerpo
-      signal: init.signal ?? AbortSignal.timeout(LIMITE_PEDIDO_MS),
+      signal: init.signal ?? señalConLimite(LIMITE_PEDIDO_MS),
       headers: { ...(init.headers as Record<string, string> | undefined), Authorization: `Bearer ${token}` },
     });
   } catch (e) {
