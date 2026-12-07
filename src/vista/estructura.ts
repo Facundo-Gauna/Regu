@@ -91,12 +91,14 @@ export function estructuraDeCatedra(regla: ReglaCursada): { estructura: Estructu
   return estructuraDeRegla(regla);
 }
 
-function fracciones(items: Evaluacion[], nombre: string): { f: number[]; aviso?: string } {
+function fracciones(items: Evaluacion[], nombre: string, esPuntos = false): { f: number[]; aviso?: string } {
   const iguales = items.map(() => 1 / items.length);
   const conPeso = items.filter(e => e.peso !== undefined).length;
   if (conPeso === 0) return { f: iguales };
   if (conPeso < items.length) return { f: iguales, aviso: `En «${nombre}» poné porcentaje en todas o en ninguna.` };
   const suma = items.reduce((s, e) => s + e.peso!, 0);
+  // En una parte de puntos cada peso es un porcentaje del total y las evaluaciones se cargan de a poco: menos de 100 es lo esperable
+  if (esPuntos && suma <= 100 + 0.01) return { f: items.map(e => e.peso! / 100) };
   const f = items.map(e => e.peso! / suma);
   return Math.abs(suma - 100) > 0.01 ? { f, aviso: `Los porcentajes de «${nombre}» suman ${formatearNota(suma)} %, no 100.` } : { f };
 }
@@ -122,7 +124,7 @@ export function calcular(c: Pick<Cursada, 'evaluaciones' | 'estructura'>, umbral
 
   const calculadas: ParteCalculada[] = partes.map(parte => {
     const suyas = propias.filter(e => e.parte === parte.id);
-    const { f, aviso } = fracciones(suyas, parte.nombre);
+    const { f, aviso } = fracciones(suyas, parte.nombre, parte.id === PARTE_PUNTOS);
     const items: ItemParte[] = suyas.map((e, i) => {
       const r = reemplazos.get(e.id);
       const sinNota = r ? undefined : pendientes.get(e.id);
