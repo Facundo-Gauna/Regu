@@ -1026,9 +1026,9 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
 .chip-materia__relacion--aprobada { color: var(--aprobada-fg); }
 /* Compacto: para ver el mapa entero, solo el nombre (más grande) y el ícono del estado */
 .mapa--compacto { gap: 14px; }
-.mapa--compacto .mapa__nivel { flex: 0 0 120px; width: 120px; min-width: 0; }
+.mapa--compacto .mapa__nivel { flex: 0 0 max(120px, 9em); width: max(120px, 9em); min-width: 0; }
 .mapa--compacto .chip-materia { min-height: 64px; }
-.mapa--compacto .chip-materia__nombre { font-size: 0.92rem; overflow-wrap: anywhere; hyphens: auto; }
+.mapa--compacto .chip-materia__nombre { font-size: 0.92rem; overflow-wrap: break-word; hyphens: manual; }
 .mapa--compacto .chip-materia__falta { display: none; }
 .mapa--compacto .chip-materia__estado { font-size: 0; gap: 0; }
 .mapa--compacto .chip-materia__estado .icono { width: 20px; height: 20px; }
