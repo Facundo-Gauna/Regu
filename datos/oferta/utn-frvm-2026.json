@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 1,
+  "tipo": "oferta",
+  "id": "utn-frvm-oferta-2026",
+  "planId": "utn-frvm-isi-2023",
+  "versionDatos": 1,
+  "ciclo": 2026,
+  "fuente": [
+    "Plan de estudios Ingeniería Electrónica 2023, UTN FRVM (imagen escaneada): régimen de cada materia.",
+    "Grilla «HORARIOS 2026 - Segundo Cuatrimestre» de las materias básicas (basicas.xlsx), hoja «1º AÑO 2º CUAT», turno tarde, columnas de ELECTRÓNICA."
+  ],
+  "nota": "Materias básicas del plan ISI 2023 que también se dictan en otras carreras. Datos no oficiales: todo es «a confirmar». El cuatrimestre es el del plan de la otra carrera; el de ISI sale del plan ISI. Los horarios son aproximados (pueden cambiar) y solo están cuando la grilla del 2C 2026 los da con día y hora seguros; si no, quedan sin conocer (null). No hay grilla del 1C.",
+  "carreras": [
+    { "id": "electronica", "nombre": "Ingeniería Electrónica", "planAnio": 2023 }
+  ],
+  "ofertas": [
+    {
+      "materiaId": "algebra-geometria-analitica",
+      "carrera": "electronica",
+      "nombreEnCarrera": "Álgebra y Geometría Analítica",
+      "cuatrimestre": "1C",
+      "origen": "plan",
+      "horarios": null,
+      "verificar": [
+        "Dato no oficial: confirmar con la facultad que se puede cursar con Electrónica.",
+        "Horario sin conocer: no hay grilla del 1C.",
+        "La hoja oculta «Solo profes» de la grilla del 2C 2026 nombra una comisión de AGA para Electrónica en el 2C; no está en la grilla publicada y no se cargó."
+      ]
+    },
+    {
+      "materiaId": "analisis-matematico-1",
+      "carrera": "electronica",
+      "nombreEnCarrera": "Análisis Matemático I",
+      "cuatrimestre": "1C",
+      "origen": "plan",
+      "horarios": null,
+      "verificar": [
+        "Dato no oficial: confirmar con la facultad que se puede cursar con Electrónica.",
+        "Horario sin conocer: no hay grilla del 1C.",
+        "La hoja oculta «Solo profes» de la grilla del 2C 2026 nombra comisiones de AM I para Electrónica en el 2C; no están en la grilla publicada y no se cargaron."
+      ]
+    },
+    {
+      "materiaId": "ingenieria-sociedad",
+      "carrera": "electronica",
+      "nombreEnCarrera": "Ingeniería y Sociedad",
+      "cuatrimestre": "1C",
+      "origen": "plan",
+      "horarios": null,
+      "verificar": [
+        "Dato no oficial: confirmar con la facultad que se puede cursar con Electrónica.",
+        "Horario sin conocer: no hay grilla del 1C."
+      ]
+    },
+    {
+      "materiaId": "analisis-matematico-2",
+      "carrera": "electronica",
+      "nombreEnCarrera": "Análisis Matemático II",
+      "cuatrimestre": "2C",
+      "origen": "plan",
+      "horarios": [
+        { "dia": "mie", "inicio": "14:00", "fin": "17:20" },
+        { "dia": "vie", "inicio": "14:00", "fin": "17:20" }
+      ],
+      "verificar": [
+        "Dato no oficial: confirmar con la facultad que se puede cursar con Electrónica.",
+        "Horario de la grilla del 2C 2026 (hoja «1º AÑO 2º CUAT», turno tarde, ELECTRÓNICA, celdas D24–D30 y F24–F30): aproximado, puede cambiar."
+      ]
+    },
+    {
+      "materiaId": "fisica-1",
+      "carrera": "electronica",
+      "nombreEnCarrera": "Física I",
+      "cuatrimestre": "2C",
+      "origen": "plan",
+      "horarios": [
+        { "dia": "mar", "inicio": "18:15", "fin": "21:35" },
+        { "dia": "jue", "inicio": "18:15", "fin": "21:35" }
+      ],
+      "verificar": [
+        "Dato no oficial: confirmar con la facultad que se puede cursar con Electrónica.",
+        "Horario de la grilla del 2C 2026 (hoja «1º AÑO 2º CUAT», turno tarde, ELECTRÓNICA, celdas C31–C37 y E31–E37): aproximado, puede cambiar."
+      ]
+    },
+    {
+      "materiaId": "fisica-2",
+      "carrera": "electronica",
+      "nombreEnCarrera": "Física II",
+      "cuatrimestre": "1C",
+      "origen": "plan",
+      "horarios": null,
+      "verificar": [
+        "Dato no oficial: confirmar con la facultad que se puede cursar con Electrónica.",
+        "Horario sin conocer: no hay grilla del 1C."
+      ]
+    },
+    {
+      "materiaId": "probabilidad-estadistica",
+      "carrera": "electronica",
+      "nombreEnCarrera": "Probabilidad y Estadística",
+      "cuatrimestre": "1C",
+      "origen": "plan",
+      "horarios": null,
+      "verificar": [
+        "Dato no oficial: confirmar con la facultad que se puede cursar con Electrónica.",
+        "Horario sin conocer: no hay grilla del 1C."
+      ]
+    },
+    {
+      "materiaId": "ingles-1",
+      "carrera": "electronica",
+      "nombreEnCarrera": "Ingles I",
+      "cuatrimestre": "anual",
+      "origen": "plan",
+      "horarios": null,
+      "verificar": [
+        "Dato no oficial: confirmar con la facultad que se puede cursar con Electrónica.",
+        "En el plan de Electrónica figura «Ingles I», sin tilde.",
+        "Horario sin conocer: la grilla del 2C 2026 tiene comisiones de Inglés I para todas las carreras sin decir cuál es la de Electrónica."
+      ]
+    },
+    {
+      "materiaId": "legislacion",
+      "carrera": "electronica",
+      "nombreEnCarrera": "Legislación",
+      "cuatrimestre": "1C",
+      "origen": "plan",
+      "horarios": null,
+      "verificar": [
+        "Dato no oficial: confirmar con la facultad que se puede cursar con Electrónica.",
+        "Horario sin conocer: no hay grilla del 1C."
+      ]
+    },
+    {
+      "materiaId": "ingles-2",
+      "carrera": "electronica",
+      "nombreEnCarrera": "Ingles II",
+      "cuatrimestre": "anual",
+      "origen": "plan",
+      "horarios": null,
+      "verificar": [
+        "Dato no oficial: confirmar con la facultad que se puede cursar con Electrónica.",
+        "En el plan de Electrónica figura «Ingles II», sin tilde.",
+        "Horario sin conocer: la grilla del 2C 2026 tiene comisiones de Inglés II para todas las carreras sin decir cuál es la de Electrónica."
+      ]
+    },
+    {
+      "materiaId": "economia",
+      "carrera": "electronica",
+      "nombreEnCarrera": "Economía",
+      "cuatrimestre": "1C",
+      "origen": "plan",
+      "horarios": null,
+      "verificar": [
+        "Dato no oficial: confirmar con la facultad que se puede cursar con Electrónica.",
+        "Horario sin conocer: no hay grilla del 1C."
+      ]
+    }
+  ]
+}

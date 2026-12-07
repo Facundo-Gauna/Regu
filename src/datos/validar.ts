@@ -1,9 +1,11 @@
-// Validación de los datos de referencia (planes y calendarios).
+// Validación de los datos de referencia (planes, calendarios, reglas y oferta de otras carreras).
 // Lo usan el CLI (herramientas/validar-datos.mjs) y la app al arrancar (PLAN-3: un plan inválido no se carga).
 // Los errores impiden usar el archivo; las advertencias se muestran pero no lo impiden.
 
 import type { Calendario, Plan, ReglaCursada } from '../motor/tipos.ts';
 import { esFechaValida } from '../motor/fechas.ts';
+import { validarFranja } from '../vista/horarios.ts';
+import type { OfertaMateria } from './oferta.ts';
 
 export interface Validacion {
   errores: string[];
@@ -297,10 +299,65 @@ export function validarReglas(entrada: unknown, plan?: Plan): Validacion {
   return { errores, avisos };
 }
 
-export function validar(entrada: unknown): Validacion & { tipo: 'plan' | 'calendario' | 'reglas' | null } {
+/**
+ * Valida el archivo de oferta de otras carreras (datos/oferta). Con el plan, además comprueba que sea el plan del archivo
+ * y que cada materia exista en él. Una oferta es única por materia y carrera.
+ */
+export function validarOferta(entrada: unknown, plan?: Plan): Validacion {
+  const errores: string[] = [];
+  const avisos: string[] = [];
+  if (!esObjeto(entrada)) return { errores: ['oferta: el archivo no es un objeto'], avisos };
+  errores.push(...faltantes(entrada, ['schemaVersion', 'tipo', 'id', 'planId', 'versionDatos', 'ciclo', 'fuente', 'nota', 'carreras', 'ofertas'], 'oferta'));
+  if (errores.length) return { errores, avisos };
+  if (entrada['schemaVersion'] !== 1) errores.push(`oferta: schemaVersion ${String(entrada['schemaVersion'])} no soportada`);
+  if (entrada['tipo'] !== 'oferta') errores.push(`oferta: tipo '${String(entrada['tipo'])}' no es 'oferta'`);
+  if (plan && entrada['planId'] !== plan.id) errores.push(`oferta: planId '${String(entrada['planId'])}' no es el plan '${plan.id}'`);
+  if (!Number.isInteger(entrada['ciclo'])) errores.push('oferta: ciclo inválido');
+  if (!Array.isArray(entrada['carreras']) || !Array.isArray(entrada['ofertas'])) return { errores: [...errores, "oferta: 'carreras' y 'ofertas' deben ser listas"], avisos };
+
+  const carreras = new Set<string>();
+  for (const [i, c] of (entrada['carreras'] as unknown[]).entries()) {
+    if (!esObjeto(c) || typeof c['id'] !== 'string' || !ID.test(c['id'])) { errores.push(`carreras[${i}]: id inválido`); continue; }
+    const donde = `carrera '${c['id']}'`;
+    if (carreras.has(c['id'])) errores.push(`${donde}: id duplicado`);
+    carreras.add(c['id']);
+    if (typeof c['nombre'] !== 'string' || !c['nombre']) errores.push(`${donde}: nombre vacío`);
+    if (!Number.isInteger(c['planAnio'])) errores.push(`${donde}: planAnio inválido`);
+  }
+
+  const materias = new Set(plan?.materias.map(m => m.id));
+  const vistas = new Set<string>();
+  for (const [i, raw] of (entrada['ofertas'] as unknown[]).entries()) {
+    if (!esObjeto(raw)) { errores.push(`ofertas[${i}]: no es un objeto`); continue; }
+    const o = raw as unknown as OfertaMateria;
+    const donde = `oferta ${typeof o.materiaId === 'string' ? o.materiaId : i}/${String(o.carrera)}`;
+    const falta = faltantes(raw, ['materiaId', 'carrera', 'nombreEnCarrera', 'cuatrimestre', 'origen', 'horarios', 'verificar'], donde);
+    if (falta.length) { errores.push(...falta); continue; }
+    if (typeof o.materiaId !== 'string' || !ID.test(o.materiaId)) { errores.push(`${donde}: materiaId inválido`); continue; }
+    const clave = `${o.materiaId}/${String(o.carrera)}`;
+    if (vistas.has(clave)) errores.push(`${donde}: repetida para la misma materia y carrera`);
+    vistas.add(clave);
+    if (plan && !materias.has(o.materiaId)) errores.push(`${donde}: la materia no está en el plan`);
+    if (!carreras.has(o.carrera)) errores.push(`${donde}: la carrera '${String(o.carrera)}' no está declarada en 'carreras'`);
+    if (typeof o.nombreEnCarrera !== 'string' || !o.nombreEnCarrera) errores.push(`${donde}: nombreEnCarrera vacío`);
+    if (!['1C', '2C', 'anual'].includes(o.cuatrimestre)) errores.push(`${donde}: cuatrimestre '${String(o.cuatrimestre)}' inválido (1C, 2C o anual)`);
+    if (!['plan', 'grilla'].includes(o.origen)) errores.push(`${donde}: origen '${String(o.origen)}' inválido (plan o grilla)`);
+    if (o.horarios !== null && !Array.isArray(o.horarios)) errores.push(`${donde}: 'horarios' debe ser una lista o null`);
+    for (const [j, f] of (Array.isArray(o.horarios) ? o.horarios : []).entries()) {
+      const motivo = validarFranja(f);
+      if (motivo) errores.push(`${donde}: horarios[${j}]: ${motivo}`);
+    }
+    if (!Array.isArray(o.verificar)) errores.push(`${donde}: 'verificar' debe ser una lista`);
+    else for (const v of o.verificar) avisos.push(`${donde}: verificar → ${v}`);
+  }
+  return { errores, avisos };
+}
+
+export function validar(entrada: unknown): Validacion & { tipo: 'plan' | 'calendario' | 'reglas' | 'oferta' | null } {
   const tipo = esObjeto(entrada) ? entrada['tipo'] : undefined;
   if (tipo === 'plan') return { ...validarPlan(entrada), tipo };
   if (tipo === 'calendario') return { ...validarCalendario(entrada), tipo };
   if (tipo === 'reglas') return { ...validarReglas(entrada), tipo };
+  if (tipo === 'oferta') return { ...validarOferta(entrada), tipo };
   return { errores: [`tipo desconocido '${String(tipo)}'`], avisos: [], tipo: null };
 }
