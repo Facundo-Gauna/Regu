@@ -284,7 +284,7 @@
     await clic(seccion('Cursadas').querySelector('button'), 'Cargar cursada');
     await elegirEstado('Regular');
     const t = texto(seccion('Cursadas'));
-    afirmar(t.includes('1.er cuatrimestre 2026') && t.includes('Regular') && t.includes('cierre 03/07/2026'), `Cursadas dice: ${t}`);
+    afirmar(t.includes('1.er cuatrimestre 2026') && t.includes('Regular') && t.includes('cierre 3 jul'), `Cursadas dice: ${t}`);
     afirmar(texto(doc().querySelector('.encabezado-materia')).includes('Regular'), 'el estado no cambió a Regular');
   });
 
@@ -642,7 +642,7 @@
     irA('#/');
     await esperar(() => texto(mensaje()).includes('inscripción a finales'), 'el mensaje de inscripción a finales');
     afirmar(mensaje().closest('[aria-live=polite]'), 'el mensaje no está en una región aria-live');
-    afirmar(texto(mensaje()).includes('22/07'), `el mensaje no dice el cierre: ${texto(mensaje())}`);
+    afirmar(texto(mensaje()).includes('22 jul'), `el mensaje no dice el cierre: ${texto(mensaje())}`);
     await clic(mensaje().querySelector('button[aria-label="Cerrar mensaje"]'), 'el botón Cerrar mensaje');
     await esperar(() => !mensaje(), 'que se cierre el mensaje');
     await recargar();
@@ -697,7 +697,7 @@
     await esperar(() => texto(doc().querySelector('.encabezado-materia')).includes('Aprobada · 8'), 'Probabilidad aprobada con 8');
     await pestania('Historial');
     afirmar(texto(seccion('Aprobación')).includes('Promoción · 8'), `Aprobación dice: ${texto(seccion('Aprobación'))}`);
-    afirmar(texto(seccion('Cursadas')).includes('cierre 27/11/2026'), `Cursadas dice: ${texto(seccion('Cursadas'))}`);
+    afirmar(texto(seccion('Cursadas')).includes('cierre 27 nov'), `Cursadas dice: ${texto(seccion('Cursadas'))}`);
   });
 
   await prueba('Finales: "Cargar resultado" abre directo el formulario y un aplazo suma al contador', async () => {

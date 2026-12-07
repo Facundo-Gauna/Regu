@@ -2,7 +2,7 @@
 
 Arreglos sobre la 0.2, en una rama `fix/version-0.2.1` que sale de `main` después del merge de la 0.2. Un commit por tarea.
 Orden: reproducir en el celular → arreglar → pendientes visibles de la 0.2 → probar en el celular de nuevo.
-**Estado: en curso (rama `fix/version-0.2.1`, salida de `feat/version-0.2` porque el PR de la 0.2 sigue sin mergear).**
+**Estado: hecha, falta PR (no hay `gh`) (rama `fix/version-0.2.1`, salida de `feat/version-0.2` porque el PR de la 0.2 sigue sin mergear).**
 
 ## Specs
 
@@ -28,7 +28,7 @@ Orden: reproducir en el celular → arreglar → pendientes visibles de la 0.2 �
 - [x] T4 S3 fechas restantes al formato de listas (`fechaLista`) (inline)
 - [x] T5 S3 el aviso de porcentajes en las reglas por puntos no aparece mientras faltan notas (inline)
 - [x] T6 S3 «Ver completo» al 150 %: sin palabras cortadas a la mitad (inline)
-- [ ] T7 verificar en el celular por USB: compartir con Drive, botones, capturas a 150 %; `npm run check` y `npm run e2e` (inline)
+- [x] T7 verificar en el celular por USB: compartir con Drive, botones, capturas a 150 %; `npm run check` y `npm run e2e` (inline)
 
 ## Cómo se ataca
 
@@ -53,3 +53,4 @@ Orden: reproducir en el celular → arreglar → pendientes visibles de la 0.2 �
 - L6 (T4): listas, tarjetas, veredictos, mensajes y avisos pasan a «12 dic» (`fechaLista`, `rangoLista`); `veredictoRendir`, `detalleCorto` y `caminoMateria` reciben `hoy`. Se quedan en `12/12/2026` los formularios, el backup y la franja de fecha simulada. Tests actualizados a la nueva forma (320 verdes).
 - L7 (T5): en una parte de «Puntos» cada peso es un porcentaje del total, así que mientras faltan evaluaciones por cargar ya no avisa «suman X %, no 100»; pasarse de 100 sí avisa y las partes comunes siguen pidiendo 100 justos. Test nuevo en `test/estructura.test.ts` (RED y GREEN; 321 verdes).
 - L8 (T6, Moto g56): en «Ver completo» con texto al 150 % había unas 50 palabras partidas (columnas de 120 px fijos con `hyphens: auto`). Ahora la columna mide `max(120px, 9em)` y solo parte una palabra si no entra sola: 0 palabras partidas al 100, 150 y 200 %. Medido con un script por USB y capturas.
+- L9 (T7): `npm run check` con 321 tests y `npm run e2e` 50 de 50 (tres pruebas de e2e esperaban fechas en formato viejo y se actualizaron). Celular por USB: compartir abre la hoja con Drive, botones de 411 px, «Ver completo» con 0 palabras partidas al 100, 150 y 200 %. Versión 0.2.1.
