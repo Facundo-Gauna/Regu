@@ -644,11 +644,12 @@
     afirmar(mensaje().closest('[aria-live=polite]'), 'el mensaje no está en una región aria-live');
     afirmar(texto(mensaje()).includes('22 jul'), `el mensaje no dice el cierre: ${texto(mensaje())}`);
     await clic(mensaje().querySelector('button[aria-label="Cerrar mensaje"]'), 'el botón Cerrar mensaje');
-    await esperar(() => !mensaje(), 'que se cierre el mensaje');
+    // Puede quedar otro mensaje del día (por ejemplo, cursar Ing. y Sociedad con Química en el 2C): el cerrado no vuelve
+    await esperar(() => !texto(mensaje()).includes('inscripción a finales'), 'que se cierre el mensaje');
     await recargar();
     await esperar(() => doc().querySelector('.carrera-mini'), 'Inicio tras recargar');
     await pausa(300);
-    afirmar(!mensaje(), `el mensaje cerrado volvió tras recargar: ${texto(mensaje())}`);
+    afirmar(!texto(mensaje()).includes('inscripción a finales'), `el mensaje cerrado volvió tras recargar: ${texto(mensaje())}`);
     // Se vuelve a la fecha de las pruebas siguientes
     irA('#/ajustes');
     await escribir(await esperar(() => doc().querySelector('input[type=date]'), 'el campo de fecha simulada'), '2026-11-23');

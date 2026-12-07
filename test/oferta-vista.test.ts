@@ -36,9 +36,12 @@ const PROMESA = /seguro|garantiz|sin dudas|confirmado|vas a poder/i;
 
 test('opciones de AM II: Sistemas en el 1C (del plan) y Electrónica en el 2C, a confirmar y con horario aproximado', () => {
   const op = opcionesParaCursar('analisis-matematico-2', plan, oferta);
+  // Mecánica y Química también la dan en el 1C (T6); Civil no tiene el régimen de AM II en su plan
   assert.deepEqual(op.map(o => [o.carrera, o.propia, o.cuatrimestre, o.aConfirmar]), [
     ['Sistemas', true, '1C', false],
     ['Electrónica', false, '2C', true],
+    ['Mecánica', false, '1C', true],
+    ['Química', false, '1C', true],
   ]);
   assert.equal(op[0]!.horarios, null);
   assert.deepEqual(op[1]!.horarios, [{ dia: 'mie', inicio: '14:00', fin: '17:20' }, { dia: 'vie', inicio: '14:00', fin: '17:20' }]);
@@ -77,7 +80,11 @@ test('horario: sin dato dice «sin conocer»; con dato, aproximado y que puede c
 test('en el 1C (15/4/2026) se sugiere AM II en el 2C con Electrónica, porque Sistemas no la da en el 2C', () => {
   const r = ofertaProximoCuatrimestre({ items: items(conBasicas(), '2026-04-15'), cal, hoy: '2026-04-15', oferta });
   assert.deepEqual(r.proximo, { ciclo: 2026, cuatrimestre: '2C' });
-  assert.deepEqual(r.sugerencias.map(s => [s.materiaId, s.carrera, s.cuatrimestre]), [['analisis-matematico-2', 'Electrónica', '2C']]);
+  // Ing. y Sociedad (Sistemas 1C, sin correlativas) también: Química la da en el 2C (T6)
+  assert.deepEqual(r.sugerencias.map(s => [s.materiaId, s.carrera, s.cuatrimestre]), [
+    ['analisis-matematico-2', 'Electrónica', '2C'],
+    ['ingenieria-sociedad', 'Química', '2C'],
+  ]);
   assert.equal(textoSugerencia(r.sugerencias[0]!), 'Podrías cursar Análisis Matemático II en el 2C con Electrónica (a confirmar).');
 });
 
@@ -86,8 +93,8 @@ test('en el 2C (15/9/2026) el próximo es el 1C 2027: Sistemas da AM II, así qu
 });
 
 test('nunca se sugiere una materia que todavía no podés cursar por las correlativas de Sistemas', () => {
-  // Sin AM I ni AGA, AM II no está habilitada aunque Electrónica la dé en el 2C
-  assert.deepEqual(sugeridas(usuario([]), '2026-04-15'), []);
+  // Sin AM I ni AGA, AM II no está habilitada aunque Electrónica la dé en el 2C; solo queda Ing. y Sociedad, que no pide correlativas
+  assert.deepEqual(sugeridas(usuario([]), '2026-04-15'), ['ingenieria-sociedad']);
   // Probabilidad (ISI 2C, Electrónica 1C) pide AM I y AGA regulares: sin ellas no, con ellas sí, para el 1C 2027
   assert.equal(sugeridas(usuario([]), '2026-09-15').includes('probabilidad-estadistica'), false);
   assert.equal(sugeridas(conBasicas(), '2026-09-15').includes('probabilidad-estadistica'), true);
@@ -109,7 +116,8 @@ test('sin oferta no hay sugerencias ni mensaje', () => {
 });
 
 test('mensaje del día: uno solo que resume, con id por cuatrimestre, sin prometer nada', () => {
-  const r = ofertaProximoCuatrimestre({ items: items(conBasicas(), '2026-04-15'), cal, hoy: '2026-04-15', oferta });
+  const todas = ofertaProximoCuatrimestre({ items: items(conBasicas(), '2026-04-15'), cal, hoy: '2026-04-15', oferta });
+  const r = { ...todas, sugerencias: todas.sugerencias.filter(s => s.materiaId === 'analisis-matematico-2') };
   const m = mensajeOferta(r)!;
   assert.equal(m.id, 'otra-carrera-2026-2c');
   assert.equal(m.titulo, 'Podrías cursar Análisis Matemático II en el 2C con Electrónica');
@@ -132,7 +140,7 @@ test('mensajes: aparece solo si se pasa la oferta (los avisos con la app cerrada
   assert.equal(mensajeDelDia(base), null, 'sin oferta, como en los avisos con la app cerrada, no hay mensaje');
   assert.equal(mensajeDelDia({ ...base, oferta, plan })?.id, 'otra-carrera-2026-2c');
   assert.equal(mensajeDelDia({ ...base, oferta, plan, descartados: ['otra-carrera-2026-2c'] }), null, 'descartado no vuelve');
-  // Sin nada habilitado para adelantar, no hay mensaje
-  const vacio = usuario([]);
+  // Sin nada habilitado para adelantar (Ing. y Sociedad ya regular), no hay mensaje
+  const vacio = usuario([regular('ingenieria-sociedad', 2025, '1C')]);
   assert.equal(mensajeDelDia({ cal, resumen: evaluar(plan, calendario, vacio, hoy), datos: vacio, hoy, oferta, plan }), null);
 });

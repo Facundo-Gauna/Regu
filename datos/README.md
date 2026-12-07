@@ -176,6 +176,7 @@ La fuente de verdad de la forma de los datos es el código: `DatosUsuario` en `s
 - `horarios`: franjas semanales como las de una cursada (`dia` de `lun` a `sab`, `inicio` y `fin` en `HH:MM`, el fin después del inicio). Son aproximadas: pueden cambiar. `null` = sin conocer; nunca se inventa un horario. Solo se cargan cuando la grilla da el día y la hora con seguridad; no hay grilla del 1C.
 - Los datos no son oficiales: cada oferta lleva sus dudas en `verificar` y se muestra «a confirmar».
 - Siempre valen las correlativas del plan propio (ISI), aunque se curse con otra carrera.
+- Carreras cargadas: Electrónica, Mecánica, Química y Civil (planes 2023). Solo entran las básicas con el mismo nombre que en ISI y con régimen en el plan de la otra carrera; si falta el régimen (Mecánica 4.º y 5.º nivel, Civil desde el 2.º nivel) o el nombre es otro, queda afuera. Una anual o un 1C nunca llevan horario: la única grilla es la del 2C.
 
 ## 5. Agregar o actualizar un plan
 
