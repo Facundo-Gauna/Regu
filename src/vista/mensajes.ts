@@ -4,11 +4,14 @@
 // Córdoba); si la región no se reconoce, se usa un rioplatense neutro. Cada mensaje tiene un id estable por ocurrencia
 // (incluye el período o el año): descartado no vuelve, pero el del período o el año siguiente sí.
 
-import type { ConsultaCalendario, DatosUsuario, Fecha, Resumen } from '../motor/index.ts';
+import type { ConsultaCalendario, DatosUsuario, Fecha, Plan, Resumen } from '../motor/index.ts';
+import type { ArchivoOferta } from '../datos/oferta.ts';
 import { sumarDias } from '../motor/fechas.ts';
 import { construirAgenda } from './agenda.ts';
 import { cursadasPorCerrar } from './cierres.ts';
 import { diasEntre, fechaLista } from './formato.ts';
+import { listarItems } from './materias.ts';
+import { mensajeOferta, ofertaProximoCuatrimestre } from './oferta.ts';
 
 export type Region = 'cordoba' | 'rioplatense';
 
@@ -36,6 +39,12 @@ export interface EntradaMensajes {
   /** Avisos que otra parte de Inicio ya muestra («Lo próximo»): no se repiten. Prefijos de id: 'insc-final', 'insc-cursado'. */
   yaEnPantalla?: readonly string[];
   region?: Region;
+  /**
+   * Oferta de otras carreras y plan propio: si vienen los dos, se suma un mensaje que resume qué podrías adelantar el
+   * próximo cuatrimestre con otra carrera (S6). Los avisos con la app cerrada no los pasan: ahí no cambia nada.
+   */
+  oferta?: ArchivoOferta | null;
+  plan?: Plan;
 }
 
 /** Días sin abrir la app a partir de los cuales se saluda la vuelta. */
@@ -154,6 +163,12 @@ export function mensajesDeHoy(e: EntradaMensajes): Mensaje[] {
         { titulo: `¡Se termina el ${anio}!`, texto: 'Fue un año de remarla. Descansá un toque, que el que viene lo arrancamos con todo.' },
         { titulo: `¡Se termina el ${anio}!`, texto: 'Fue un año de remarla. Descansá, que el que viene lo arrancamos con todo.' });
     out.push({ id: `balance-${anio}`, ...balance, accion: { texto: 'Ver progreso', destino: 'progreso' } });
+  }
+
+  // Cursar con otra carrera el próximo cuatrimestre: uno solo que resume, el último en prioridad
+  if (e.oferta && e.plan) {
+    const m = mensajeOferta(ofertaProximoCuatrimestre({ items: listarItems(e.resumen, e.plan), cal: e.cal, hoy, oferta: e.oferta }));
+    if (m) out.push(m);
   }
 
   return out;

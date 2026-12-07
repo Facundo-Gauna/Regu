@@ -1104,6 +1104,20 @@
     afirmar(!hallarExacto('button', 'Empezar de nuevo'), 'sigue habiendo una simulación');
   });
 
+  await prueba('Cursar con otra carrera: la materia dice dónde se puede cursar, a confirmar y con las correlativas de Sistemas', async () => {
+    await cargar(`${BASE}?ejemplo=1#/materia/legislacion`);
+    const seccion = await esperar(() => hallar('.seccion', 'Dónde se puede cursar'), 'la sección «Dónde se puede cursar»');
+    const t = texto(seccion);
+    afirmar(t.includes('1C con Sistemas') && t.includes('1C con Electrónica (a confirmar)'), `la sección dice: ${t.slice(0, 200)}`);
+    afirmar(t.includes('Horario: sin conocer'), 'falta «Horario: sin conocer»');
+    afirmar(t.includes('Valen las correlativas de tu carrera (Sistemas), aunque cursés con otra. Confirmalo con la facultad.'), 'falta la línea de las correlativas');
+    // Una materia aprobada del estudiante de ejemplo no la muestra
+    irA('#/materia/analisis-matematico-1');
+    await esperar(() => hallarExacto('h1', 'Análisis Matemático I'), 'la materia aprobada');
+    await pausa(200);
+    afirmar(!hallar('.seccion', 'Dónde se puede cursar'), 'una materia aprobada no debería mostrar dónde cursarla');
+  });
+
   await prueba('Sin errores de JavaScript durante todos los flujos', async () => {
     afirmar(erroresApp.length === 0, erroresApp.join(' | '));
   });

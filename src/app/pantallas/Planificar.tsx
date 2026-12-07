@@ -8,6 +8,7 @@ import { enlaces } from '../../vista/rutas.ts';
 import { Aviso, Boton, Icono, Insignia, Seccion, Vacio } from '../componentes.tsx';
 import type { Modelo } from '../modelo.ts';
 import { AvisoSuperposicion } from '../horarios.tsx';
+import { SugerenciasOferta } from '../oferta.tsx';
 import '../planificar.css';
 
 const ETIQUETA: Record<ResultadoHipotetico, string> = { 'cursada-regular': 'Regular', promocion: 'Promoción', 'final-aprobado': 'Final' };
@@ -79,6 +80,8 @@ export function Planificar({ m }: { m: Modelo }) {
       </div>
 
       <AvisoSuperposicion lista={r.superposiciones} />
+
+      <SugerenciasOferta m={m} />
 
       <Seccion titulo="¿Qué pasa si…?" acciones={marcadas > 0 && <Boton chico variante="texto" onClick={() => setElegidos({})}>Empezar de nuevo</Boton>}>
         {ahora.length > 0 ? (

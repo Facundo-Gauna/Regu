@@ -21,6 +21,7 @@ import { actualizar } from '../store.ts';
 import { BotonBorrar } from '../boton-borrar.tsx';
 import { reglaDe, SeguimientoCursada } from '../seguimiento-cursada.tsx';
 import { FormHorarios, resumenHorario } from '../horarios.tsx';
+import { DondeCursar } from '../oferta.tsx';
 
 const RESULTADO_CURSADA: Record<ResultadoCursada, string> = {
   cursando: 'Cursando',
@@ -272,6 +273,8 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
               </div>
             </Seccion>
           )}
+
+          <DondeCursar m={m} id={id} />
         </>
       )}
 
