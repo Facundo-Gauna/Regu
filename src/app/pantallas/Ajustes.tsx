@@ -4,6 +4,7 @@ import * as A from '../../datos/acciones.ts';
 import { crearBackup, leerBackupTexto, nombreRespaldo, serializarBackup } from '../../datos/backup.ts';
 import { fechaLocal } from '../../datos/hoy.ts';
 import { fechaCorta } from '../../vista/formato.ts';
+import { nombreParaCompartir, resultadoCompartir, TIPO_PARA_COMPARTIR, type ResultadoCompartir } from '../../vista/compartir.ts';
 import { TEMAS } from '../../vista/temas.ts';
 import { ETIQUETA_AVISOS, INTERVALO_AVISOS_MS } from '../../vista/avisos.ts';
 import { Aviso, Boton, Campo, Icono, Seccion } from '../componentes.tsx';
@@ -140,7 +141,7 @@ export function ImportarBackup({ onListo, reemplaza = true }: { onListo?: () => 
     <div class="importar">
       <label class="boton boton--secundario">
         <Icono nombre="subir" /> Elegir archivo de backup
-        <input type="file" accept="application/json,.json" class="oculto" onChange={elegir} />
+        <input type="file" accept="application/json,.json,text/plain,.txt" class="oculto" onChange={elegir} />
       </label>
       {resultado && !resultado.r.ok && (
         <Aviso tipo="error" titulo={`No se pudo importar «${resultado.nombre}»`}>
@@ -177,6 +178,7 @@ export function Ajustes({ m }: { m: Modelo }) {
   const [confirmarBorrado, setConfirmarBorrado] = useState(false);
   const instalacion = useInstalacion();
   const [exportado, setExportado] = useState('');
+  const [compartido, setCompartido] = useState<ResultadoCompartir | null>(null);
   const ejemplo = s.modo === 'ejemplo';
 
 
@@ -190,15 +192,18 @@ export function Ajustes({ m }: { m: Modelo }) {
 
   const compartir = async () => {
     const ahora = new Date();
-    const archivo = new File([serializarBackup(crearBackup(m.datos, ahora))], nombreRespaldo(m.datos, ahora), { type: 'application/json' });
+    const archivo = new File([serializarBackup(crearBackup(m.datos, ahora))], nombreParaCompartir(nombreRespaldo(m.datos, ahora)), { type: TIPO_PARA_COMPARTIR });
+    setCompartido(null);
     try {
       await navigator.share({ files: [archivo], title: 'Respaldo de Regu', text: 'Mis datos de Regu. Para recuperarlos, cargá este archivo desde la bienvenida.' });
       guardarPrefs({ ultimoBackup: ahora.toISOString() });
-    } catch {
-      /* el usuario canceló */
+      setCompartido(resultadoCompartir(null));
+    } catch (e) {
+      // Cancelar no es un error; cualquier otra falla se le dice a la persona en vez de callarla
+      setCompartido(resultadoCompartir(e as { name?: string }));
     }
   };
-  const puedeCompartir = typeof navigator.canShare === 'function' && navigator.canShare({ files: [new File([''], 'x.json', { type: 'application/json' })] });
+  const puedeCompartir = typeof navigator.canShare === 'function' && navigator.canShare({ files: [new File([''], 'x.txt', { type: TIPO_PARA_COMPARTIR })] });
 
   const avisosReferencia = referencia.ok ? referencia.avisos : [];
 
@@ -262,6 +267,7 @@ export function Ajustes({ m }: { m: Modelo }) {
               ? 'Elegí Drive, WhatsApp o mail. Si cambiás de celu, cargás ese archivo desde la bienvenida.'
               : 'Subí el archivo a tu Drive o mandátelo por mail. Si cambiás de compu o de celu, lo cargás desde la bienvenida.'}
           </p>
+          {compartido?.estado === 'error' && <Aviso tipo="alerta">{compartido.mensaje}</Aviso>}
           {exportado && <Aviso tipo="ok">Se descargó {exportado}. Guardalo en un lugar seguro (Drive, mail, otra carpeta).</Aviso>}
           <ImportarBackup />
           <Campo etiqueta="Recordarme el backup cada (días)">

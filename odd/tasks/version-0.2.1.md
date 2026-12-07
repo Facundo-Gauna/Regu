@@ -2,7 +2,7 @@
 
 Arreglos sobre la 0.2, en una rama `fix/version-0.2.1` que sale de `main` después del merge de la 0.2. Un commit por tarea.
 Orden: reproducir en el celular → arreglar → pendientes visibles de la 0.2 → probar en el celular de nuevo.
-**Estado: plan, sin empezar.**
+**Estado: en curso (rama `fix/version-0.2.1`, salida de `feat/version-0.2` porque el PR de la 0.2 sigue sin mergear).**
 
 ## Specs
 
@@ -15,11 +15,11 @@ Orden: reproducir en el celular → arreglar → pendientes visibles de la 0.2 �
 
 ## Tasks
 
-- [ ] T1 S1 S2 reproducir en el Moto g56 por USB:
+- [x] T1 S1 S2 reproducir en el Moto g56 por USB:
   - capturas de Ajustes → Backup en tema claro y oscuro;
   - `adb logcat` mientras se toca «Guardar en Drive o compartir» y se elige Drive;
   - anotar en Log qué pasa en realidad (inline)
-- [ ] T2 S1 arreglar el compartir según lo que muestre T1. Hipótesis a confirmar:
+- [x] T2 S1 arreglar el compartir según lo que muestre T1. Hipótesis a confirmar:
   - el tipo `application/json`, que Drive en Android puede no aceptar desde el menú de compartir;
   - el `catch` vacío de `compartir()` en `src/app/pantallas/Ajustes.tsx`, que trata cualquier error como «cancelado», así que si falla no se ve nada.
 
@@ -47,3 +47,5 @@ Orden: reproducir en el celular → arreglar → pendientes visibles de la 0.2 �
   - pendientes: «Solo los visibles».
 
   Decisión del orquestador: el arreglo del compartir va en la 0.2.1. «Guardar directo en tu Drive» va en la 0.3 porque es una función nueva con login de Google, ver `odd/tasks/version-0.3.md`.
+- L3 (T1, Moto g56, Chrome 158): causa del compartir confirmada con `adb logcat`: `cr_share: Cannot share potentially dangerous "application/json" file ...`. Chrome en Android rechaza `.json` y `application/json` (también `text/plain` con nombre `.json`); `text/plain` con `.txt` abre la hoja con Drive. El `catch` vacío escondía el error. Botones: «Guardar en Drive o compartir» 264 px y «Descargar backup» 207 px, en dos filas de distinto ancho; «Elegir archivo de backup» ocupa todo el ancho.
+- L4 (T2): se comparte una copia `.txt` (`src/vista/compartir.ts`, test `test/compartir-backup.test.ts`), la falla se avisa y la importación acepta `.txt`. Verificado en el celular: la hoja abre con Drive y el nombre termina en `.txt`.
