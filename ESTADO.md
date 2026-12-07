@@ -1,84 +1,118 @@
-# Estado del proyecto y lo que falta
+# Estado del proyecto
 
-> Resumen de la conversación de desarrollo, compactado para poder retomar sin releerla. Es una foto del **23/11/2026**. Si algo de acá contradice al código, manda el código.
+> Foto del **1/12/2026**, para retomar en otra sesión sin releer nada. Si algo de acá contradice al código, manda el código.
 
 ## En una línea
 
-Regu es una PWA personal, local y sin cuentas que le dice a un estudiante de Ingeniería en Sistemas de Información de la UTN FRVM qué puede cursar, qué puede rendir y cómo viene en cada materia. El MVP está completo y probado, y está desplegada en Vercel. El **"qué te falta"** existe para las 16 materias de 1.er y 2.º año (14 se calculan, 2 quedan como texto) y con todas las reglas sin confirmar.
+Regu es una PWA personal, local y sin cuentas que le dice a un estudiante de Ingeniería en Sistemas de Información de la UTN FRVM qué puede cursar, qué puede rendir y cómo viene en cada materia. Producción: https://regu-utn-frvm.vercel.app/ (rama `main`).
 
-## Qué está hecho
+## Dónde estamos
 
-| Área | Qué hay | Dónde se verificó |
-|---|---|---|
-| Motor de reglas | Estado de cada materia calculado a partir de lo cargado (nunca guardado), disponibilidad para cursar y rendir con las excepciones de la Ord. 1549, estudiante regular, electivas, títulos, calendario | Tests con Node 26 |
-| Datos de referencia | Plan ISI 2023 y calendario 2026/27 transcriptos a mano, con validador | `npm run validar-datos` |
-| Notas por cursada (1.ª entrega) | Evaluaciones con nota, promedio, mínima, recuperatorio que reemplaza, referencias ajustables | Tests y e2e |
-| Camino de la materia | Cursada → Final → Aprobada, con promoción / regular / libre que se ven al instante | Tests y e2e |
-| Mapa del plan | Tira horizontal por año con caminos entre materias (sólido = necesita, punteado = desbloquea) | Tests y e2e |
-| PWA | Instalable, abre sin conexión, funciona servida desde una subcarpeta | Prueba e2e en **Firefox** |
-| Avisos con la app cerrada | «Avisarme» en Ajustes: el service worker propio (`src/sw.ts`, injectManifest) muestra el mensaje del día como notificación local con Periodic Background Sync. Solo Chromium con la app instalada; en el resto, el interruptor queda deshabilitado y lo explica | Tests de la decisión (`test/avisos.test.ts`) y e2e en **Firefox** (sin soporte). **Sin probar en Chrome/Android** |
-| Reglas de cátedra de 1.er y 2.º año | Las 16 materias transcriptas de sus planificaciones 2026, con fuente, cita y dudas. Se calculan por notas, por puntos (Algoritmos, Paradigmas) o por partes ponderadas (Álgebra); solo Análisis Matemático I y II quedan como texto (asistencia y laboratorios aparte) | Tests y e2e |
-| Backup | Exportar e importar validado, que conserva las notas | Tests y e2e |
+- **`main`** tiene el MVP, la 0.1 y los arreglos «problemas 0.1» (PR #1, mergeado).
+- **`feat/version-0.2`** está pusheada, **sin pull request ni merge todavía**. Tiene toda la 0.2 más el arreglo de «Contanos». `npm run check` pasa con 318 tests y `npm run e2e` con 50 de 50.
+- **Revisión nativa pendiente (riesgo alto) de la 0.2:** el commit de las dos pestañas (`2174f49`) y el del service worker (`314157c`). Un revisor independiente ya los verificó, con un hallazgo corregido. Los planes `0.2.1` y `0.3` son solo documentos.
+- **Siguiente paso:** abrir el PR de `feat/version-0.2`, mergear, y recién ahí crear `fix/version-0.2.1` desde `main`.
 
-**Versión 0.2** (rama `feat/version-0.2`, plan en `odd/tasks/version-0.2.md`): reglas de 2.º año; reglas por puntos y por partes (Algoritmos, Álgebra, Paradigmas); «Planificar» (qué pasa si aprobás o regularizás); «Agregar a mi calendario» (`.ics`); varias pestañas abiertas ya no se pisan los datos; fechas cortas en listas y tarjetas; la lógica de los avisos del service worker sacada a funciones con tests; `Materia.tsx` y `formularios.tsx` partidos; licencia MIT. Lista de pruebas en celular real: [`docs/pruebas-dispositivo.md`](docs/pruebas-dispositivo.md) (la hacés vos). Falta verificar «Contanos» en Vercel. `npm audit`: 0 en producción; los 5 avisos son de las herramientas de compilación y no se fuerzan.
+## Qué hay hecho
 
-Verificación al 24/11/2026: 169 tests, 41 pruebas e2e, contrastes de la paleta recalculados en tema claro y oscuro. Se corre todo con `npm run check` y `npm run e2e`.
+| Área | Qué hay |
+|---|---|
+| Motor | El estado de cada materia se **calcula** (nunca se guarda) desde plan, calendario, hechos cargados y fecha: disponibilidad para cursar y rendir (Ord. 1549), estudiante regular, electivas, títulos |
+| Datos de referencia | Plan ISI 2023 y calendario 2026/27 transcriptos a mano en `datos/`, con validador |
+| Reglas de cátedra | 16 materias (1.er y 2.º año) de las planificaciones 2026, todas «a confirmar». 14 se calculan (por notas, por puntos o por partes ponderadas); Análisis Matemático I y II quedan como texto |
+| Pantallas | Inicio (cursada y notas primero), Materias, Materia en pestañas, Plan (mapa con zoom 40–160 % y «Ver completo»), Finales en calendario, Calendario (lista o mes), Progreso, **Planificar** (qué pasa si, sin guardar nada), Cargar, Contanos, Ajustes |
+| Notas | Evaluaciones, estructura por partes con ponderaciones, sistemas de notas reutilizables, «Cómo se aprueba» por cursada |
+| Persistencia | IndexedDB local; backup que se exporta e importa y se comparte con nombre largo; **varias pestañas abiertas se avisan** por BroadcastChannel y no se pisan |
+| PWA | Instalable, abre sin conexión, avisos con la app cerrada (Periodic Background Sync, solo Chromium con la app instalada), «Agregar a mi calendario» (`.ics`) |
+| Contanos | Manda un mensaje que crea un issue en el repo privado `Regu-feedback` (función `api/feedback.ts`). **Verificado en producción.** Si el servidor falla, ya no dice «revisá tu conexión» y el log de la función trae el código y el motivo de GitHub |
+| Estilo | Fraunces para titulares, 7 tonos con contraste AA, textos que no se cortan con zoom al 150 % |
+| Licencia | MIT |
 
-**Cambios 0.1** (rama `feat/cambios-0.1`, pedidos en `cambios/cambios_0.1.md`, seguimiento en `odd/tasks/cambios-0.1.md`): cuatro estados para cargar una materia (cursando, regular, libre, aprobada) y «¿Cómo te fue?» con «Todavía no sé»; arreglados los dos errores reportados (marcar aprobada desde el mapa seguía preguntando por la promoción; la nota de una promoción sin pasar al acta no se veía). Mapa con zoom limitado (40 % a 160 %), «Ver completo» y correlativas que dicen si piden regular o aprobada. Inicio con la cursada y sus notas primero, después finales, al final la carrera. Materia en pestañas (Estado, Notas, Correlativas, Historial). Finales en un calendario mensual. Sistemas de notas comunes y propios reutilizables. Recorrido de bienvenida en 5 pasos (se reabre desde Más). Verificado: 190 tests y 45 pruebas e2e en Firefox. **Sin probar en un celular real**: el pellizco con dos dedos del mapa y la lectura del mapa compacto.
+## Verificación
 
-## Qué falta, en orden de prioridad
+- **Automática:** `npm run check` (tipos + validación de datos + tests + compilación) y `npm run e2e` (Firefox real). La falla intermitente de «Sin conexión» no se pudo reproducir: 10 corridas dieron 10 verdes antes de tocar nada y 3 más después.
+- **Celular real (Moto g56 5G, Chrome, por USB, versión 0.2.0):**
+  - instalable y service worker activo;
+  - abre sin conexión;
+  - pellizco del mapa con topes;
+  - Planificar;
+  - `.ics` válido;
+  - sin desborde con zoom al 150 % y 200 %;
+  - Contanos.
+- **Sin probar:**
+  - avisos con la app cerrada (el permiso de notificaciones de `localhost` no se pudo otorgar);
+  - la escala de fuente del sistema en Chrome, que no agranda texto en px;
+  - dos pestañas en el celular;
+  - Safari e iOS (sin dispositivo);
+  - importar el `.ics` en Google Calendar.
+- Detalle y lista para repetir: [`docs/pruebas-dispositivo.md`](docs/pruebas-dispositivo.md).
 
-1. **Confirmar las reglas de 1.er año con quien cursa** (están transcriptas pero ninguna está confirmada: cada una trae su lista de dudas) y completar lo que falta. Física I, Arquitectura y Sistemas y Procesos tienen interpretaciones a verificar; Análisis Matemático I tiene una contradicción en el texto («promedio 6(siete)»). Quedan **como texto, sin calcular**: Análisis Matemático I y II (promedio ambiguo, ponderaciones sin regla clara). Después, las reglas de 3.er año en adelante.
-2. **Probarla en un celular real.** Ya está desplegada en Vercel (HTTPS), pero no se verificó la instalación como app ni el uso sin conexión en Android ni iOS.
-3. **Importar pegando** las notas de autogestión o del campus. Para armarlo hace falta una captura de cada pantalla con los datos personales tapados. No hay conexión directa y no se resolvió: ver [`docs/idea.md`](docs/idea.md) §18.
-4. **Sin verificar** (se probó solo en Firefox con Node 26): Chrome y Safari, dispositivos Android e iOS reales, el aviso de "hay una versión nueva" del service worker, y la instalación como app, y los avisos con la app cerrada (Periodic Background Sync solo existe en Chromium con la app instalada: el navegador decide cada cuánto despierta al service worker).
-5. **Datos que la facultad no publica** y se dejan configurables: horas de electivas por nivel, correlativas de las electivas del plan 2023, requisitos del título intermedio, fechas de inscripción a cursado, mesas por materia.
-6. **Diseño (publicado en `main`):** hechos el recorte de textos y la dirección cálida (ver [`DESIGN.md`](DESIGN.md)). También: Inicio con «próxima acción», turnos siguientes plegados en Finales y años plegables en Materias. Falta: escala de tipografía, animaciones y la pasada final. Siguen los formatos de fecha mezclados. El detector de diseño marca 1 hallazgo (la tipografía), que se deja a propósito. Sin probar en un celular real. También publicado: notas por partes con ponderaciones, carga rápida en `#/cargar`, accesos en Inicio y atajo del ícono ([diseño](docs/superpowers/specs/2026-11-24-notas-estructura-design.md)). Falta probar el atajo en un Android real. Además: temas UTN, Atardecer, Violeta y Océano; período fijo según el plan ; «Cómo se aprueba» por cursada; resultados explicados.
-7. **Dependencias:** `npm audit` marca 1 aviso moderado en las herramientas de compilación (`glob` dentro de `workbox-build`, que trae `vite-plugin-pwa`) y **0 en producción**. El arreglo que propone npm (`--force`) baja `workbox-build` a una versión anterior con cambios incompatibles: no se aplicó. Revisar cuando `workbox-build` publique una versión corregida.
-8. **Más adelante:** simulación "qué pasa si", planificador de carrera, otras carreras, horarios con superposición, exportar a `.ics`.
+## Qué falta
 
-## Puesta en marcha del feedback («Contanos»)
+**Próximas versiones** (planes con tareas, tests y riesgos):
+- **`odd/tasks/version-0.2.1.md`:** compartir el backup con Drive **falla en el celular** y los botones de Backup se ven mal. Se reproduce por USB primero. Sospechas: el tipo de archivo `application/json` y el `catch` vacío de `compartir()` en `Ajustes.tsx`, que oculta cualquier error. Más los pendientes visibles de la 0.2: fechas con formato viejo, el aviso de porcentajes en las reglas por puntos y palabras cortadas en «Ver completo».
+- **`odd/tasks/version-0.3.md`:**
+  - reglas de 3.er año;
+  - horarios con superposición;
+  - importar pegando de autogestión (**necesita capturas** con datos tapados);
+  - «Conectar Google Drive» (necesita un proyecto de Google Cloud; cambia «sin cuentas»);
+  - otras carreras.
 
-El código ([diseño](docs/superpowers/specs/2026-11-24-feedback-design.md)) ya está en `main`, junto con `diseno-calido` y `notas-estructura` (publicadas con él). Producción: https://regu-utn-frvm.vercel.app/. El repo `Regu-feedback`, el token y las variables de Vercel se configuraron a mano. La función está probada en Node, pero **todavía no se confirmó que corra en Vercel ni que cree un issue real**. La firma `export function POST` está tomada de la documentación de Vercel; que su `.ts` compile con el `tsconfig.json` del repo **no está confirmado**: en el primer despliegue, mirar primero el log de compilación de la función.
+**Datos y reglas:**
+- Confirmar las reglas con quienes cursan; cada una trae su lista de dudas.
+- Los datos que la facultad no publica se dejan configurables: horas de electivas por nivel, correlativas de las electivas del plan 2023, requisitos del título intermedio, fechas de inscripción a cursado y mesas por materia.
 
-1. En GitHub, crear el repo **privado** `Regu-feedback` (alcanza con un README) y las etiquetas `error`, `regla`, `idea` y `otro`.
-2. Crear un *fine-grained token* (Settings → Developer settings → Personal access tokens): acceso **solo** a `Regu-feedback`, permiso **Issues: Read and write**, vencimiento de un año. Anotar acá la fecha de vencimiento: ______.
-3. En Vercel → proyecto Regu → Settings → Environment Variables (en **Production** y **Preview**):
-   - `GITHUB_TOKEN`: el token (marcarlo como *Sensitive*; con eso Vercel puede pedir cargarlo por entorno).
-   - `FEEDBACK_REPO`: `Facundo-Gauna/Regu-feedback`
-   - `ORIGENES_PERMITIDOS`: el origen de producción (`https://…`, sin barra final). Para probar una preview, sumar su origen separado por coma.
-   - Después de crear o cambiar variables hay que volver a desplegar.
-4. En `Regu-feedback`, activar las notificaciones (Watch → All activity). **Además:** los issues se crean con tu token, así que cuentan como actividad tuya y GitHub no avisa de eso por defecto. En Settings → Notifications, activar por email «Your own updates» (si no aparece, buscarlo en las opciones de email).
+**Diseño:** escala de tipografía, animaciones y la pasada final.
 
-**Cómo probarlo:** mandar un mensaje desde Más → Contanos en el sitio desplegado y ver que aparece el issue. Si sale «No se pudo enviar», mirar los logs de la función en Vercel: 403 es el origen, 500 son las variables, 502 es el token o el repo.
+**Dependencias:** `npm audit` da 0 en producción. Los 5 avisos son de las herramientas de compilación (`workbox-build` y otros) y no se fuerzan, porque `npm audit fix --force` rompe `workbox-build`.
+
+## Puesta en marcha de «Contanos» (ya hecha, para reponerla)
+
+Variables en Vercel, en **Production** y **Preview** (después de cambiarlas hay que volver a desplegar):
+- `GITHUB_TOKEN`: *fine-grained token* con acceso solo a `Regu-feedback` y permiso Issues: Read and write. Anotar el vencimiento: ______.
+- `FEEDBACK_REPO`: `Facundo-Gauna/Regu-feedback` (owner/repo, sin link ni `.git`).
+- `ORIGENES_PERMITIDOS`: el origen de producción, sin barra final.
+
+El repo `Regu-feedback` es privado y necesita las etiquetas `error`, `regla`, `idea` y `otro`. Para recibir avisos por email de los issues hay que activar «Your own updates» en GitHub, porque se crean con tu token.
+
+**Si falla:** el log de la función en Vercel dice «feedback: GitHub respondió N: motivo». 401 es el token, 403 es el permiso u origen, 404 es el repo o que el token no lo ve, 422 son las etiquetas.
 
 ## Decisiones que no hay que revertir sin avisar
 
-- **El ámbar `#F5A800` es solo para la marca y la acción principal.** Los estados, avisos y selecciones usan otros colores. "Cursando" es violeta.
-- **Nunca se promete un resultado.** «Qué te falta» dice si por las **notas** se cumple, no se cumple o todavía no se sabe, siempre «según la planificación 2026»; la asistencia, los laboratorios y demás se listan como «depende de vos» porque la app no los conoce. Una regla con dudas se muestra «A confirmar», y una que no se puede expresar sin interpretar se muestra como texto y no se calcula.
+- **El ámbar `#F5A800` es solo para la marca y la acción principal.** Los estados usan otros colores; «Cursando» es violeta.
+- **Nunca se promete un resultado.** «Qué te falta» dice si por las **notas** se cumple, no se cumple o todavía no se sabe, siempre «según la planificación 2026». La asistencia, los laboratorios y lo demás van como «depende de vos». Una regla con dudas se muestra «A confirmar», y una que no se puede expresar sin interpretar queda como texto.
 - **Las electivas con datos sin confirmar no figuran como habilitadas.**
-- **El estado de una materia se calcula, no se guarda.** Lo único que se guarda son los hechos (cursadas, finales, notas, correcciones).
-- **Los datos son locales:** sin cuentas. Nada sale del dispositivo salvo lo que vos mandás desde «Contanos».
-- **Las cursadas se fechan "hoy" con tope en el fin del cuatrimestre**, para que el cambio se vea en el momento.
-- **Regu no es una app oficial de la UTN.** No usa su logo ni su asterisco, y la fuente de verdad es siempre autogestión.
-- **No sondear los servidores de la facultad** (autogestión, campus) sin que el usuario lo pida expresamente.
-- **No ejecutar binarios descargados.** Un intento de usar `geckodriver` fue bloqueado; la prueba e2e se hizo con una página propia sobre el Firefox instalado.
-- **UI en español rioplatense**, con el vocabulario de la facultad (aplazo, regular, mesa, promoción).
+- **El estado de una materia se calcula, no se guarda.**
+- **Los datos son locales y sin cuentas.** Nada sale del dispositivo salvo lo que mandás desde «Contanos». «Guardar directo en tu Drive» es opcional y vive en el plan 0.3.
+- **Las cursadas se fechan «hoy» con tope en el fin del cuatrimestre.**
+- **Regu no es una app oficial de la UTN:** no usa su logo y la fuente de verdad es autogestión.
+- **No sondear los servidores de la facultad** sin que el usuario lo pida.
+- **No ejecutar binarios descargados.**
+- **UI en español rioplatense,** con el vocabulario de la facultad (aplazo, regular, mesa, promoción).
+- **Las fechas:** «12 dic» en listas y tarjetas, fecha larga en el título de Inicio, `12/12/2026` solo en formularios y backup, y el año solo si no es el actual.
 
 ## Cómo retomar
 
 ```sh
 npm install
-npm run check      # tipos + validación de datos + tests + compilación
-npm run e2e        # pruebas en Firefox real (necesita Firefox instalado)
-npm run dev        # servidor de desarrollo; probar con /?ejemplo=1
+npm run check      # tipos + datos + tests + compilación
+npm run e2e        # Firefox real; hay que compilar antes (check lo hace)
+npm run dev        # probar con /?ejemplo=1
 ```
 
-Para el siguiente paso (reglas de 1.er año): bajar las planificaciones de las 8 materias (ver [`planes/README.md`](planes/README.md)), definir los bloques de regla que hagan falta (ver [`docs/idea.md`](docs/idea.md) §6) y probarlos con casos reales antes de mostrar un "qué te falta".
+- **Metodología:** el trabajo grande se lleva en `odd/tasks/<versión>.md`, con especificaciones que citan al usuario textual, tareas con su commit y un log. Un commit por tarea, tests primero (RED y GREEN).
+- **Git:** esta máquina no tiene identidad configurada. Los commits se hacen con `git -c user.name="Facundo Gauna" -c user.email="facundogauna06@gmail.com" commit`. Push y PR los decide el usuario.
+- **Probar en el celular por USB:**
+  - activar la depuración USB y elegir «Transferencia de archivos»;
+  - `npx vite preview --port 4173`, `adb reverse tcp:4173 tcp:4173` y `adb forward tcp:9222 localabstract:chrome_devtools_remote`;
+  - controlar solo la pestaña de `localhost:4173` por el protocolo de depuración (nunca las otras pestañas del usuario);
+  - al terminar, borrar los datos del origen `localhost:4173` del celular y quitar los puertos.
+- **El service worker no se registra con `?ejemplo=1`:** para probarlo usar la app en modo real.
 
 ## Dónde está cada cosa
 
-- Visión, modelo y decisiones: [`docs/idea.md`](docs/idea.md).
-- Requisitos y estado por requisito: [`docs/prd.md`](docs/prd.md).
-- Qué dicen las fuentes (Ord. 1549, planes, calendario, planificaciones): [`docs/investigacion.md`](docs/investigacion.md).
-- Formato de los datos: [`datos/README.md`](datos/README.md).
+- Planes de trabajo: `odd/tasks/` (0.1, problemas 0.1, 0.2, 0.2.1, 0.3).
+- Visión, modelo y reglas del reglamento: [`docs/idea.md`](docs/idea.md); requisitos: [`docs/prd.md`](docs/prd.md); fuentes: [`docs/investigacion.md`](docs/investigacion.md).
+- Formato de los datos y las reglas: [`datos/README.md`](datos/README.md).
+- Producto y marca: [`PRODUCT.md`](PRODUCT.md) y [`DESIGN.md`](DESIGN.md).
+- Pedidos de usuarios y sus problemas: `cambios/`.
