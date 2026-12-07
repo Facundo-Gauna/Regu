@@ -11,7 +11,9 @@ Regu es una PWA personal, local y sin cuentas que le dice a un estudiante de Ing
 - **`main`** tiene el MVP, la 0.1 y los arreglos «problemas 0.1» (PR #1, mergeado).
 - **`feat/version-0.2`** está pusheada, **sin pull request ni merge todavía**. Tiene toda la 0.2 más el arreglo de «Contanos». `npm run check` pasa con 318 tests y `npm run e2e` con 50 de 50.
 - **Revisión nativa pendiente (riesgo alto) de la 0.2:** el commit de las dos pestañas (`2174f49`) y el del service worker (`314157c`). Un revisor independiente ya los verificó, con un hallazgo corregido. Los planes `0.2.1` y `0.3` son solo documentos.
-- **Siguiente paso:** abrir el PR de `feat/version-0.2`, mergear, y recién ahí crear `fix/version-0.2.1` desde `main`.
+- **Revisión nativa de la 0.2: aprobada** (commits `2174f49` y `314157c`, lentes de resiliencia y confiabilidad). Quedan 3 hallazgos sin bloquear, para más adelante: un aviso de otra pestaña que llega mientras la app todavía está cargando se pierde (`store.ts:166`), el segundo test de dos pestañas depende del orden (`persistencia.test.ts:264`) y el error al releer desde otra pestaña no se registra (`store.ts:177`).
+- **`fix/version-0.2.1`** está hecha encima de `feat/version-0.2` (4 commits de código y 1 de datos): el compartir con Drive funciona (Chrome en Android bloqueaba `.json`; ahora se comparte un `.txt` y si falla se avisa), los botones de Backup van apilados, las fechas restantes pasan a «12 dic», el aviso de porcentajes de las reglas por puntos ya no sale mientras faltan notas y «Ver completo» no parte palabras. `npm run check` pasa con 321 tests y `npm run e2e` con 50 de 50.
+- **Siguiente paso:** abrir el PR de `feat/version-0.2` y mergear (no hay `gh` en esta máquina: se hace en GitHub), después el PR de `fix/version-0.2.1`. Con eso, decidir lo abierto de la 0.3.
 
 ## Qué hay hecho
 

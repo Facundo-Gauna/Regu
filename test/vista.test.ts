@@ -277,14 +277,14 @@ test('veredicto: cada situación da una respuesta corta y sin contradicciones', 
   const de = (id: string) => r.materias.find(m => m.id === id)!;
 
   // Bases de Datos: regular, puede rendir gracias a la excepción del ciclo siguiente
-  const bd = veredictoRendir(de('bases-datos'));
+  const bd = veredictoRendir(de('bases-datos'), '2026-11-23');
   assert.equal(bd.puede, true);
   assert.equal(bd.titulo, 'Sí, podés rendirla');
-  assert.match(bd.detalle ?? '', /vale hasta el 12\/03\/2028 \(fecha estimada\)/);
+  assert.match(bd.detalle ?? '', /vale hasta el 12 mar 2028 \(fecha estimada\)/);
   assert.equal(veredictoCursar(de('bases-datos')).titulo, 'Ya la cursaste');
 
   // Aprobada con aprobación directa sin registrar
-  const eco = veredictoRendir(de('economia'));
+  const eco = veredictoRendir(de('economia'), '2026-11-23');
   assert.equal(eco.titulo, 'Ya está aprobada');
   assert.match(eco.detalle ?? '', /mesa/);
   assert.equal(veredictoCursar(de('analisis-matematico-1')).titulo, 'Ya la aprobaste');
@@ -292,16 +292,16 @@ test('veredicto: cada situación da una respuesta corta y sin contradicciones', 
   // Bloqueada: no puede cursar ni rendir
   const ics = de('ingenieria-calidad-software');
   assert.deepEqual([veredictoCursar(ics).puede, veredictoCursar(ics).icono], [false, 'candado']);
-  assert.equal(veredictoRendir(ics).detalle, 'Primero tenés que regularizarla.');
+  assert.equal(veredictoRendir(ics, '2026-11-23').detalle, 'Primero tenés que regularizarla.');
 
   // Habilitada
   assert.equal(veredictoCursar(de('analisis-numerico')).titulo, 'Sí, podés cursarla');
   // Cursando
   assert.equal(veredictoCursar(de('fisica-2')).titulo, 'La estás cursando');
-  assert.equal(veredictoRendir(de('fisica-2')).puede, false);
+  assert.equal(veredictoRendir(de('fisica-2'), '2026-11-23').puede, false);
 
   // Nunca un "Sí" para rendir sin que el motor lo diga
-  for (const m of r.materias) assert.equal(veredictoRendir(m).puede === true, m.rendir.puede && m.estado.estado === 'regular', m.id);
+  for (const m of r.materias) assert.equal(veredictoRendir(m, '2026-11-23').puede === true, m.rendir.puede && m.estado.estado === 'regular', m.id);
 });
 
 test('copy: lo que falta se dice como acción, en singular o plural, sin repetir la lista larga', async () => {
@@ -309,9 +309,9 @@ test('copy: lo que falta se dice como acción, en singular o plural, sin repetir
   const r = evaluar(plan, calendario, datosEjemplo(), '2026-11-23');
   const de = (id: string) => r.materias.find(m => m.id === id)!;
   // Ing. y Calidad de Software: le falta regularizar Diseño y aprobar Sintaxis, pero el detalle corto no copia la lista
-  assert.equal(detalleCorto(de('ingenieria-calidad-software')), 'Te faltan 2 correlativas');
+  assert.equal(detalleCorto(de('ingenieria-calidad-software'), '2026-11-23'), 'Te faltan 2 correlativas');
   // Redes de Datos: solo le falta regularizar Comunicaciones de Datos
-  assert.equal(detalleCorto(de('redes-datos')), 'Te falta regularizar Comunicaciones de Datos');
+  assert.equal(detalleCorto(de('redes-datos'), '2026-11-23'), 'Te falta regularizar Comunicaciones de Datos');
   // El motor ya no usa "(aprobada)": se leía como estado
   const txt = de('ingenieria-calidad-software').cursar.razones.join(' ');
   assert.match(txt, /falta regularizar/);
@@ -324,7 +324,7 @@ test('copy: lo que falta se dice como acción, en singular o plural, sin repetir
 test('camino: un paso actual y una sola acción por estado', async () => {
   const { caminoMateria } = await import('../src/vista/camino.ts');
   const r = evaluar(plan, calendario, datosEjemplo(), '2026-11-23');
-  const c = (id: string) => caminoMateria(r.materias.find(m => m.id === id)!);
+  const c = (id: string) => caminoMateria(r.materias.find(m => m.id === id)!, '2026-11-23');
   const estados = (id: string) => c(id).pasos.map(p => p.estado);
 
   assert.deepEqual(estados('fisica-2'), ['actual', 'pendiente', 'pendiente']); // cursando
@@ -337,7 +337,7 @@ test('camino: un paso actual y una sola acción por estado', async () => {
   assert.equal(c('analisis-numerico').accion, 'empezar'); // habilitada
   assert.equal(c('ingenieria-calidad-software').accion, 'ninguna'); // bloqueada
   // Nunca más de un paso "actual"
-  for (const m of r.materias) assert.ok(caminoMateria(m).pasos.filter(p => p.estado === 'actual').length <= 1, m.id);
+  for (const m of r.materias) assert.ok(caminoMateria(m, '2026-11-23').pasos.filter(p => p.estado === 'actual').length <= 1, m.id);
 });
 
 test('resultado de la cursada: hoy con tope en el fin del cuatrimestre, y se nota enseguida', async () => {
@@ -460,8 +460,8 @@ test('lista de materias: una cursada en curso con notas muestra el promedio', as
   const { detalleCorto } = await import('../src/vista/estados.ts');
   const r = evaluar(plan, calendario, datosEjemplo(), '2026-11-23');
   const de = (id: string) => r.materias.find(m => m.id === id)!;
-  assert.equal(detalleCorto(de('fisica-2')), 'Ciclo 2026 · Promedio 7,67 (3 notas)'); // 8, 6 y 9; el TP 2 no tiene nota
-  assert.equal(detalleCorto(de('probabilidad-estadistica')), 'Ciclo 2026'); // sin notas: igual que antes
+  assert.equal(detalleCorto(de('fisica-2'), '2026-11-23'), 'Ciclo 2026 · Promedio 7,67 (3 notas)'); // 8, 6 y 9; el TP 2 no tiene nota
+  assert.equal(detalleCorto(de('probabilidad-estadistica'), '2026-11-23'), 'Ciclo 2026'); // sin notas: igual que antes
 });
 
 // ---------- Próxima acción de Inicio y año actual en Materias ----------

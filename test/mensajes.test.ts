@@ -25,7 +25,7 @@ test('día común (15/10/2026, a mitad del 2.º cuatrimestre): no hay mensaje', 
 test('inscripción a finales abierta: mensaje del turno, con el cierre y para ir a Finales', () => {
   const m = mensajeDelDia(entrada('2026-07-14'))!;
   assert.equal(m.id, 'insc-final-2026-07-a');
-  assert.match(m.texto, /22\/07/);
+  assert.match(m.texto, /22 jul/);
   assert.equal(m.accion?.destino, 'finales');
   // Mesas móviles: mismo disparador, otro período
   assert.equal(id('2026-04-28'), 'insc-final-2026-05-moviles');

@@ -171,3 +171,15 @@ test('la nota para aprobar cada parte se ajusta sin tocar el resto de la estruct
   assert.equal(cursada(A.fijarMinimoParte(con, M, C, null)).estructura?.minimoParte, undefined);
   assert.equal(cursada(A.fijarMinimoParte(datosEjemplo(), M, C, 7)).estructura, undefined);
 });
+
+test('puntos: mientras faltan evaluaciones por cargar, que las cargadas sumen menos de 100 no es un error', () => {
+  const puntos = (evaluaciones: Evaluacion[]) => ({ estructura: { partes: [{ id: 'puntos', nombre: 'Puntos', peso: 1 }], sinMinimo: true }, evaluaciones });
+  const r = calcular(puntos([item('a', 'puntos', 50, 10), item('b', 'puntos', 30, 5)]), U);
+  assert.equal(r.partes[0]!.aviso, undefined);
+  assert.deepEqual(r.partes[0]!.items.map(i => i.fraccion), [0.5, 0.3]);
+  assert.ok(Math.abs(r.total! - (0.5 * 10 + 0.3 * 5) / 0.8) < 1e-9);
+  // Pasarse de 100 sí se avisa, y una parte común (no de puntos) sigue pidiendo 100 justos
+  assert.match(calcular(puntos([item('a', 'puntos', 70, 10), item('b', 'puntos', 50, 5)]), U).partes[0]!.aviso!, /120 %/);
+  const comun = calcular({ estructura: { partes: [{ id: 'p', nombre: 'Parte', peso: 1 }] }, evaluaciones: [item('a', 'p', 50, 10)] }, U);
+  assert.match(comun.partes[0]!.aviso!, /50 %/);
+});

@@ -1,7 +1,7 @@
-import type { Cursada, Evaluacion } from '../motor/index.ts';
+import type { Cursada, Evaluacion, Fecha } from '../motor/index.ts';
 import type { ReglaCursada } from '../motor/tipos.ts';
 import * as A from '../datos/acciones.ts';
-import { fechaCorta } from '../vista/formato.ts';
+import { fechaLista } from '../vista/formato.ts';
 import { formatearNota, reglaEnCursada, seguimientoCursada, veredictoCriterio, type EstadoCondicion, type NivelNota, type ReglaEnCursada, type ResultadoNivel } from '../vista/seguimiento.ts';
 import { Boton, Icono, Seccion, SinConfirmar } from './componentes.tsx';
 import { BotonBorrar } from './boton-borrar.tsx';
@@ -89,7 +89,7 @@ function ReglaCatedra({ regla, cursada, rc, onUsar }: { regla: ReglaCursada; cur
  * Cómo viene la cursada: las notas que fue cargando, con el promedio y la mínima. Es un resumen de lo cargado:
  * no afirma que vaya a promocionar ni a regularizar, porque eso lo define la planificación de cada cátedra.
  */
-export function SeguimientoCursada({ cursada, regla, materiaId, abrirNota, editarNota, ponerNota, abrirUmbrales, abrirEstructura, abrirSistema }: { cursada: Cursada; regla?: ReglaCursada; materiaId: string; abrirNota: () => void; editarNota: (e: Evaluacion) => void; ponerNota: (e: Evaluacion) => void; abrirUmbrales: () => void; abrirEstructura: () => void; abrirSistema: () => void }) {
+export function SeguimientoCursada({ hoy, cursada, regla, materiaId, abrirNota, editarNota, ponerNota, abrirUmbrales, abrirEstructura, abrirSistema }: { hoy: Fecha; cursada: Cursada; regla?: ReglaCursada; materiaId: string; abrirNota: () => void; editarNota: (e: Evaluacion) => void; ponerNota: (e: Evaluacion) => void; abrirUmbrales: () => void; abrirEstructura: () => void; abrirSistema: () => void }) {
   const s = seguimientoCursada(cursada, regla);
   const hay = s.filas.length > 0;
   const { promocion, regular } = s.umbrales;
@@ -127,7 +127,7 @@ export function SeguimientoCursada({ cursada, regla, materiaId, abrirNota, edita
                   <div class="nota__texto">
                     <strong>{e.nombre}</strong>
                     <span class="fila__detalle">
-                      {TEXTO_TIPO[e.tipo]}{e.fecha ? ` · ${fechaCorta(e.fecha)}` : ''}
+                      {TEXTO_TIPO[e.tipo]}{e.fecha ? ` · ${fechaLista(e.fecha, hoy)}` : ''}
                       {f.reemplazadaPor ? ` · reemplazada por «${f.reemplazadaPor.nombre}»` : ''}
                       {!f.reemplazadaPor && e.tipo === 'recuperatorio' && e.reemplazaA ? ' · reemplaza otra nota' : ''}
                     </span>

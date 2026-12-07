@@ -12,7 +12,7 @@ export function columnasPlan(resumen: Resumen, plan: Plan): ColumnaNivel[] {
   const porId = new Map(resumen.materias.map(m => [m.id, m]));
   const cols: ColumnaNivel[] = [];
   for (let n = 1; n <= plan.niveles; n++) {
-    const items = plan.materias.filter(m => m.nivel === n).map(m => aItem(porId.get(m.id)!, plan));
+    const items = plan.materias.filter(m => m.nivel === n).map(m => aItem(porId.get(m.id)!, plan, resumen.fecha));
     if (items.length) cols.push({ nivel: n, items });
   }
   return cols;

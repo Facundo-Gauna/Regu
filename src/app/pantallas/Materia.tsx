@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Evaluacion, Falta, ResultadoCursada } from '../../motor/index.ts';
 import * as A from '../../datos/acciones.ts';
 import { detalleCorto, etiquetaRegimen, presentarMateria } from '../../vista/estados.ts';
-import { fechaCorta, nombreCuatrimestre } from '../../vista/formato.ts';
+import { fechaLista, nombreCuatrimestre } from '../../vista/formato.ts';
 import { reglaEnCursada, seguimientoCursada } from '../../vista/seguimiento.ts';
 import { relaciones } from '../../vista/mapa.ts';
 import { enlaces } from '../../vista/rutas.ts';
@@ -173,7 +173,7 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
     estructura: 'Estructura de la cursada', sistema: 'Sistema de notas', poner: evaluacionEditada?.nombre ?? 'Cargar nota',
   };
   const cursadaVigente = r.estado.cursadaVigente;
-  const camino = caminoMateria(r);
+  const camino = caminoMateria(r, m.hoy);
   // Una cursada de un ciclo que todavía no empezó: el motor la ignora hasta que arranque, así que se muestra como "anotada"
   const anotada = datos?.cursadas.find(c => c.ciclo > m.resumen.ciclo && c.resultado === 'cursando');
   const estadoActual = r.estado.estado;
@@ -205,7 +205,7 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
             </SinConfirmar>
           )}
         </div>
-        <p class="fila__detalle">{r.estado.corregido ? 'Estado corregido a mano.' : detalleCorto(r)}</p>
+        <p class="fila__detalle">{r.estado.corregido ? 'Estado corregido a mano.' : detalleCorto(r, m.hoy)}</p>
         <Boton chico onClick={() => setPanel('cursada')}><Icono nombre="editar" tam={16} /> Cambiar estado</Boton>
       </header>
 
@@ -260,7 +260,7 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
             <Seccion titulo="Qué podés hacer">
               <div class="tarjeta veredictos">
                 {estadoActual !== 'regular' && <FilaVeredicto etiqueta="Cursar" v={veredictoCursar(r)} faltan={r.cursar.faltan} m={m} />}
-                {estadoActual === 'regular' && <FilaVeredicto etiqueta="Rendir" v={veredictoRendir(r)} faltan={r.rendir.faltan} m={m} />}
+                {estadoActual === 'regular' && <FilaVeredicto etiqueta="Rendir" v={veredictoRendir(r, m.hoy)} faltan={r.rendir.faltan} m={m} />}
               </div>
             </Seccion>
           )}
@@ -269,6 +269,7 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
 
       {pestania === 'notas' && cursadaVigente && (
         <SeguimientoCursada
+          hoy={m.hoy}
           cursada={cursadaVigente}
           regla={reglaDe(id, cursadaVigente.ciclo)}
           materiaId={id}
@@ -333,7 +334,7 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
                   <li key={c.id} class="fila-simple">
                     <div>
                       <strong>{nombreCuatrimestre(c.cuatrimestre)} {c.ciclo}</strong>
-                      <span class="fila__detalle">{RESULTADO_CURSADA[c.resultado]}{c.fechaResultado ? ` · cierre ${fechaCorta(c.fechaResultado)}` : ''}</span>
+                      <span class="fila__detalle">{RESULTADO_CURSADA[c.resultado]}{c.fechaResultado ? ` · cierre ${fechaLista(c.fechaResultado, m.hoy)}` : ''}</span>
                     </div>
                     <BotonBorrar etiqueta="Borrar cursada" onBorrar={() => actualizar(d => A.quitarCursada(d, id, c.id))} />
                   </li>
@@ -350,7 +351,7 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
                 {datos.finales.map((f, i) => (
                   <li key={`${f.fecha}-${i}`} class="fila-simple">
                     <div>
-                      <strong>{fechaCorta(f.fecha)} · {RESULTADO_FINAL[f.resultado]}{f.nota != null ? ` · ${f.nota}` : ''}</strong>
+                      <strong>{fechaLista(f.fecha, m.hoy)} · {RESULTADO_FINAL[f.resultado]}{f.nota != null ? ` · ${f.nota}` : ''}</strong>
                       <span class="fila__detalle">{f.resultado === 'ausente' ? 'No cuenta como aplazo' : f.soloTeorico ? 'Solo la parte teórica' : f.resultado === 'insuficiente' ? 'Cuenta como aplazo' : ''}</span>
                     </div>
                     <BotonBorrar etiqueta="Borrar final" onBorrar={() => actualizar(d => A.quitarFinal(d, id, i))} />
@@ -374,7 +375,7 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
                         {datos.aprobacion.nota != null ? ` · ${datos.aprobacion.nota}` : ''}
                       </strong>
                       <span class="fila__detalle">
-                        {fechaCorta(datos.aprobacion.fecha)}
+                        {fechaLista(datos.aprobacion.fecha, m.hoy)}
                         {datos.aprobacion.forma === 'directa' ? (datos.aprobacion.registradaEnMesa ? ' · en el acta' : ' · falta pasarla al acta') : ''}
                       </span>
                     </div>
@@ -393,7 +394,7 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
                   <div class="fila-simple">
                     <div>
                       <strong>Forzado a «{datos.correccion.estado}»</strong>
-                      <span class="fila__detalle">{datos.correccion.motivo} · {fechaCorta(datos.correccion.fecha)}</span>
+                      <span class="fila__detalle">{datos.correccion.motivo} · {fechaLista(datos.correccion.fecha, m.hoy)}</span>
                     </div>
                     <BotonBorrar etiqueta="Quitar corrección" onBorrar={() => actualizar(d => A.fijarCorreccion(d, id, null))} />
                   </div>

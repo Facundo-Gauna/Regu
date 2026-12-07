@@ -3,7 +3,7 @@ import type { CuatrimestreCalendario, Fecha, PeriodoExamen } from '../../motor/i
 import { sumarDias } from '../../motor/fechas.ts';
 import * as A from '../../datos/acciones.ts';
 import { agruparPorMes, construirAgenda, type ItemAgenda } from '../../vista/agenda.ts';
-import { fechaCorta, rango } from '../../vista/formato.ts';
+import { fechaCorta, rangoLista } from '../../vista/formato.ts';
 import { Aviso, Boton, Campo, Hoja, Icono, Segmentado } from '../componentes.tsx';
 import type { Modelo } from '../modelo.ts';
 import { actualizar } from '../store.ts';
@@ -64,7 +64,7 @@ export function Calendario({ m }: { m: Modelo }) {
           <ul class="agenda">
             {mes.items.map(i => (
               <li key={i.clave} ref={i.clave === primeroVigente ? proximo : undefined} class={`agenda__item agenda__item--${i.tipo}${i.hasta < m.hoy ? ' agenda__item--pasado' : ''}`}>
-                <div class="agenda__fecha">{rango(i.desde, i.hasta)}</div>
+                <div class="agenda__fecha">{rangoLista(i.desde, i.hasta, m.hoy)}</div>
                 {i.origenId && (
                   <Boton chico variante="texto" class="agenda__editar" aria-label={`Editar ${i.titulo}`} onClick={() => editar(i)}><Icono nombre="editar" tam={16} /> Editar</Boton>
                 )}

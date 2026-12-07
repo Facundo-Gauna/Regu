@@ -1,7 +1,7 @@
 // Cómo se presenta cada estado: etiqueta, ícono y tono. El estado nunca se comunica solo con color (NF-7).
 
-import type { ResumenMateria } from '../motor/index.ts';
-import { fechaCorta } from './formato.ts';
+import type { Fecha, ResumenMateria } from '../motor/index.ts';
+import { fechaLista } from './formato.ts';
 import { resumenCorto } from './seguimiento.ts';
 
 export type Tono = 'aprobada' | 'regular' | 'cursando' | 'habilitada' | 'bloqueada' | 'recursar' | 'neutro';
@@ -49,12 +49,12 @@ export function presentarMateria(m: Pick<ResumenMateria, 'estado' | 'cursar'>): 
 }
 
 /** Frase corta con lo más importante de una materia, para mostrar debajo del nombre. */
-export function detalleCorto(m: ResumenMateria): string {
+export function detalleCorto(m: ResumenMateria, hoy: Fecha): string {
   const e = m.estado;
   switch (e.estado) {
     case 'aprobada': {
       if (e.pendienteRegistrarMesa) return `Promoción${e.nota != null ? ` con ${e.nota}` : ''}: falta pasarla al acta en una mesa`;
-      const cuando = e.fechaAprobacion ? ` · ${fechaCorta(e.fechaAprobacion)}` : '';
+      const cuando = e.fechaAprobacion ? ` · ${fechaLista(e.fechaAprobacion, hoy)}` : '';
       if (e.corregido) return 'Estado corregido a mano';
       return e.forma === 'directa' ? `Promoción${cuando}` : e.forma === 'equivalencia' ? `Equivalencia${cuando}` : `Final${cuando}`;
     }

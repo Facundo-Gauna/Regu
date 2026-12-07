@@ -21,7 +21,7 @@ test('con avisos activos, notifica el mensaje del día de Inicio, con su ruta', 
   // 14/7/2026: inscripción a finales abierta
   const a = avisoDelDia(entrada('2026-07-14'))!;
   assert.equal(a.id, 'insc-final-2026-07-a');
-  assert.match(a.texto, /22\/07/);
+  assert.match(a.texto, /22 jul/);
   assert.equal(a.ruta, '#/finales');
   assert.ok(a.titulo.length > 0 && a.titulo.length <= 60 && a.texto.length <= 140);
 });

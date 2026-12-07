@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { opcionesPara, planificar, type Cambio, type Hipotesis, type ResultadoHipotetico } from '../../vista/planificador.ts';
 import type { ItemLista } from '../../vista/materias.ts';
-import { fechaCorta } from '../../vista/formato.ts';
+import { fechaLista } from '../../vista/formato.ts';
 import { enlaces } from '../../vista/rutas.ts';
 import { Aviso, Boton, Icono, Insignia, Seccion, Vacio } from '../componentes.tsx';
 import type { Modelo } from '../modelo.ts';
@@ -74,7 +74,7 @@ export function Planificar({ m }: { m: Modelo }) {
 
       <div class="planificar__fecha">
         <Icono nombre="calendario" tam={16} />
-        <span>Al {fechaCorta(r.fecha)}{r.estimada ? ' (estimado)' : ''} · inicio del próximo cuatrimestre</span>
+        <span>Al {fechaLista(r.fecha, m.hoy)}{r.estimada ? ' (estimado)' : ''} · inicio del próximo cuatrimestre</span>
       </div>
 
       <Seccion titulo="¿Qué pasa si…?" acciones={marcadas > 0 && <Boton chico variante="texto" onClick={() => setElegidos({})}>Empezar de nuevo</Boton>}>
