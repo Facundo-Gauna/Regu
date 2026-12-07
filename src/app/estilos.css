@@ -460,6 +460,11 @@ a.etiqueta { min-height: 32px; }
 .boton--chico { padding: 6px 14px; font-size: 0.85rem; }
 .boton--icono { padding: 0; width: var(--toque); border-color: transparent; }
 .botonera { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+/* En el celular los botones de una misma acción van uno debajo del otro, todos del mismo ancho */
+@media (max-width: 599px) {
+  .botonera--apilada { flex-direction: column; align-items: stretch; }
+  .botonera--apilada .boton { justify-content: center; }
+}
 .acciones-rapidas { display: flex; flex-direction: column; gap: 10px; }
 .acciones-rapidas .boton { justify-content: flex-start; }
 
