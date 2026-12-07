@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-> Foto del **1/12/2026**, para retomar en otra sesión sin releer nada. Si algo de acá contradice al código, manda el código.
+> Foto del **7/12/2026**, para retomar en otra sesión sin releer nada. Si algo de acá contradice al código, manda el código.
 
 ## En una línea
 
@@ -8,12 +8,9 @@ Regu es una PWA personal, local y sin cuentas que le dice a un estudiante de Ing
 
 ## Dónde estamos
 
-- **`main`** tiene el MVP, la 0.1 y los arreglos «problemas 0.1» (PR #1, mergeado).
-- **`feat/version-0.2`** está pusheada, **sin pull request ni merge todavía**. Tiene toda la 0.2 más el arreglo de «Contanos». `npm run check` pasa con 318 tests y `npm run e2e` con 50 de 50.
-- **Revisión nativa pendiente (riesgo alto) de la 0.2:** el commit de las dos pestañas (`2174f49`) y el del service worker (`314157c`). Un revisor independiente ya los verificó, con un hallazgo corregido. Los planes `0.2.1` y `0.3` son solo documentos.
-- **Revisión nativa de la 0.2: aprobada** (commits `2174f49` y `314157c`, lentes de resiliencia y confiabilidad). Quedan 3 hallazgos sin bloquear, para más adelante: un aviso de otra pestaña que llega mientras la app todavía está cargando se pierde (`store.ts:166`), el segundo test de dos pestañas depende del orden (`persistencia.test.ts:264`) y el error al releer desde otra pestaña no se registra (`store.ts:177`).
-- **`fix/version-0.2.1`** está hecha encima de `feat/version-0.2` (4 commits de código y 1 de datos): el compartir con Drive funciona (Chrome en Android bloqueaba `.json`; ahora se comparte un `.txt` y si falla se avisa), los botones de Backup van apilados, las fechas restantes pasan a «12 dic», el aviso de porcentajes de las reglas por puntos ya no sale mientras faltan notas y «Ver completo» no parte palabras. `npm run check` pasa con 321 tests y `npm run e2e` con 50 de 50.
-- **Siguiente paso:** abrir el PR de `feat/version-0.2` y mergear (no hay `gh` en esta máquina: se hace en GitHub), después el PR de `fix/version-0.2.1`. Con eso, decidir lo abierto de la 0.3.
+- **`main`** tiene la **0.2.1** (PRs #2, #3 y #4 mergeados; producción la sirve). `npm run check` pasa con 321 tests y `npm run e2e` con 50 de 50.
+- **Revisión nativa de la 0.2: aprobada.** Quedan 3 hallazgos sin bloquear, para más adelante: un aviso de otra pestaña que llega mientras la app todavía carga se pierde (`store.ts:166`), el segundo test de dos pestañas depende del orden (`persistencia.test.ts:264`) y el error al releer desde otra pestaña no se registra (`store.ts:177`).
+- **`feat/version-0.3`** en curso: plan en `odd/tasks/version-0.3.md`. Primero reglas de 3.er año y horarios; después varias carreras y «cursar con otra carrera», que es uno de los casos de uso más importantes.
 
 ## Qué hay hecho
 
@@ -51,14 +48,13 @@ Regu es una PWA personal, local y sin cuentas que le dice a un estudiante de Ing
 
 ## Qué falta
 
-**Próximas versiones** (planes con tareas, tests y riesgos):
-- **`odd/tasks/version-0.2.1.md`:** compartir el backup con Drive **falla en el celular** y los botones de Backup se ven mal. Se reproduce por USB primero. Sospechas: el tipo de archivo `application/json` y el `catch` vacío de `compartir()` en `Ajustes.tsx`, que oculta cualquier error. Más los pendientes visibles de la 0.2: fechas con formato viejo, el aviso de porcentajes en las reglas por puntos y palabras cortadas en «Ver completo».
+**Próxima versión** (plan con tareas, tests y riesgos):
 - **`odd/tasks/version-0.3.md`:**
   - reglas de 3.er año;
   - horarios con superposición;
-  - importar pegando de autogestión (**necesita capturas** con datos tapados);
-  - «Conectar Google Drive» (necesita un proyecto de Google Cloud; cambia «sin cuentas»);
-  - otras carreras.
+  - todas las carreras, empezando por la más sencilla, y **cursar una materia con otra carrera** (en qué cuatrimestre la da cada una);
+  - importar pegando de autogestión y del campus (**necesita texto copiado** de cada pantalla, con datos tapados);
+  - «Conectar Google Drive» como copia opcional (necesita un proyecto de Google Cloud; cambia «sin cuentas» solo para quien lo activa).
 
 **Datos y reglas:**
 - Confirmar las reglas con quienes cursan; cada una trae su lista de dudas.
