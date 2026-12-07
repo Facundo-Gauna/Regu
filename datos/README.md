@@ -15,7 +15,7 @@ datos/
 ├── calendarios/
 │   └── utn-frvm-2026-27.json     Calendario académico 2026/27
 └── reglas/
-    └── utn-frvm-isi-2026.json    Reglas de aprobación de las cátedras de 1.er y 2.º año (planificaciones 2026)
+    └── utn-frvm-isi-2026.json    Reglas de aprobación de las cátedras de 1.er, 2.º y 3.er año (planificaciones 2026)
 ```
 
 Validar todo: `node herramientas/validar-datos.mjs` (sin dependencias). Sale con código 1 si hay errores.

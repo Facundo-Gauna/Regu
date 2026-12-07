@@ -858,7 +858,16 @@
   });
 
   await prueba('Ajustar: la nota para aprobar cada parte se cambia desde «Notas que se piden»', async () => {
-    await cargar(`${BASE}?ejemplo=1#/materia/comunicacion-datos`); // sin regla de cátedra transcripta: parte de la regla general
+    // Las materias que cursa el ejemplo tienen regla de cátedra: se empieza Legislación, que no tiene, y parte de la regla general
+    await cargar(`${BASE}?ejemplo=1#/ajustes`);
+    await escribir(await esperar(() => doc().querySelector('input[type=date]'), 'el campo de fecha simulada'), '2026-03-20');
+    irA('#/materia/legislacion');
+    await clic(await esperar(() => hallar('.siguiente button', 'Empezar a cursarla'), 'Empezar'));
+    await clic(await esperar(() => hallar('dialog[open] button[type=submit]', 'Guardar'), 'confirmar'));
+    await esperar(() => hoja() && texto(hoja()).includes('Sistema de notas'), 'que se ofrezcan los sistemas de notas');
+    await clic(hoja().querySelector('button[aria-label=Cerrar]'), 'cerrar la hoja de sistemas');
+    await esperarHojaCerrada();
+    await pestania('Notas');
     await clic(await esperar(() => hallar('button', 'Organizar mis notas'), 'Organizar'));
     await clic(await esperar(() => hallar('dialog[open] .plantilla', 'Tres partes'), 'Tres partes'));
     await clic(await esperar(() => hallar('dialog[open] button[type=submit]', 'Guardar estructura'), 'guardar'));
@@ -982,8 +991,21 @@
   });
 
   await prueba('Sistemas de notas: uno común arma las notas, se guarda como propio y se usa en otra materia', async () => {
-    await cargar(`${BASE}?ejemplo=1#/materia/probabilidad-estadistica`);
-    await pestania('Notas');
+    // Las materias que cursa el ejemplo tienen regla de cátedra (y con ella no se ofrecen sistemas genéricos):
+    // se empiezan dos sin regla, Legislación (1C) y la electiva Programación Avanzada (2C)
+    const empezarSinRegla = async (fecha, id, nombre) => {
+      irA('#/ajustes');
+      await escribir(await esperar(() => doc().querySelector('input[type=date]'), 'el campo de fecha simulada'), fecha);
+      await abrirMateria(id, nombre);
+      await clic(await esperar(() => hallar('.siguiente button', 'Empezar a cursarla'), 'Empezar'));
+      await clic(await esperar(() => hallar('dialog[open] button[type=submit]', 'Guardar'), 'confirmar'));
+      await esperar(() => hoja() && texto(hoja()).includes('Sistema de notas'), 'que se ofrezcan los sistemas de notas');
+      await clic(hoja().querySelector('button[aria-label=Cerrar]'), 'cerrar la hoja de sistemas');
+      await esperarHojaCerrada();
+      await pestania('Notas');
+    };
+    await cargar(`${BASE}?ejemplo=1#/ajustes`);
+    await empezarSinRegla('2026-03-20', 'legislacion', 'Legislación');
     await clic(await esperar(() => hallar('button', 'Elegir un sistema de notas'), 'Elegir un sistema'));
     await clic(await esperar(() => hallar('dialog[open] .sistema__usar', '2 parciales: promoción con 8, regular con 6'), 'el sistema común'));
     await esperarHojaCerrada();
@@ -994,8 +1016,7 @@
     await esperar(() => hallar('dialog[open] .aviso--ok', 'Mis parciales'), 'el aviso de guardado');
     await clic(hoja().querySelector('button[aria-label=Cerrar]'));
     await esperarHojaCerrada();
-    await abrirMateria('comunicacion-datos', 'Comunicaciones de Datos');
-    await pestania('Notas');
+    await empezarSinRegla('2026-08-10', 'programacion-avanzada', 'Programación Avanzada');
     await clic(await esperar(() => hallar('button', 'Elegir un sistema de notas'), 'Elegir un sistema'));
     await clic(await esperar(() => hallar('dialog[open] .sistema__usar', 'Mis parciales'), 'el sistema propio'));
     await esperarHojaCerrada();
