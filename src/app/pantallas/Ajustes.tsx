@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { DatosUsuario } from '../../motor/index.ts';
 import * as A from '../../datos/acciones.ts';
 import { crearBackup, leerBackupTexto, nombreRespaldo, serializarBackup } from '../../datos/backup.ts';
-import { claveDrive, descargarCopia, ErrorDrive, guardarCopia, listarCopias } from '../../datos/drive.ts';
-import { botonesDrive, compararCopia, decidirGuardado, elegirCopiaParaCargar, mensajeErrorDrive, textoComparacion, type AccionDrive } from '../../vista/drive.ts';
+import { claveDrive, copiaMuyGrande, descargarCopia, ErrorDrive, guardarCopia, listarCopias, type RegistroDrive } from '../../datos/drive.ts';
+import { botonesDrive, compararCopia, decidirGuardado, elegirCopiaParaCargar, mensajeErrorDrive, textoComparacion, textoPisar, type AccionDrive, type MotivoPisar } from '../../vista/drive.ts';
 import { conectarDrive, desconectarDrive, olvidarToken, tokenDrive } from '../drive.tsx';
 import { fechaLocal } from '../../datos/hoy.ts';
 import { fechaCorta } from '../../vista/formato.ts';
@@ -217,84 +217,99 @@ function CopiaDrive({ datos }: { datos: DatosUsuario }) {
   const [conectado, setConectado] = useState(() => tokenDrive() !== null);
   const [ocupado, setOcupado] = useState(false);
   const [mensaje, setMensaje] = useState<{ tipo: 'ok' | 'info' | 'alerta'; texto: string } | null>(null);
-  const [pisar, setPisar] = useState<string | null>(null);
-  const [cargado, setCargado] = useState<(LecturaBackup & { comparacion: string }) | null>(null);
+  const [pisar, setPisar] = useState<{ id: string; motivo: MotivoPisar } | null>(null);
+  const [cargado, setCargado] = useState<(LecturaBackup & { comparacion: string; registro: RegistroDrive }) | null>(null);
+  // Sube con cada acción y con «Desconectar»: lo que contesta tarde una operación vieja no toca la pantalla
+  const vuelta = useRef(0);
   const plan = referencia.ok ? referencia.plan : undefined;
   const { acciones, aviso } = botonesDrive({ conectado, ocupado, enLinea });
 
   const fallar = (e: unknown) => {
     const { mensaje: texto, reconectar } = mensajeErrorDrive(e instanceof ErrorDrive ? e.tipo : 'desconocido');
     if (reconectar) {
-      olvidarToken();
+      olvidarToken(); // y lo revoca si todavía sirve
       setConectado(false);
     }
     setMensaje({ tipo: 'alerta', texto });
   };
 
   /** Corre una operación con el token vigente; si se venció, pide reconectar en vez de fallar callado. */
-  const conToken = async (op: (token: string) => Promise<void>) => {
+  const conToken = async (op: (token: string, vigente: () => boolean) => Promise<void>) => {
+    const n = ++vuelta.current;
+    const vigente = () => vuelta.current === n;
     setOcupado(true);
     setMensaje(null);
     try {
       const token = tokenDrive();
       if (!token) throw new ErrorDrive('token-vencido');
-      await op(token);
+      await op(token, vigente);
     } catch (e) {
-      fallar(e);
+      if (vigente()) fallar(e);
     } finally {
-      setOcupado(false);
+      if (vigente()) setOcupado(false);
     }
   };
 
-  const subir = (token: string, id?: string) => {
+  const subir = async (token: string, vigente: () => boolean, id?: string) => {
     const ahora = new Date();
     const nombre = nombreRespaldo(datos, ahora);
-    return guardarCopia(fetch.bind(window), token, { clave: claveDrive(datos), nombre, contenido: serializarBackup(crearBackup(datos, ahora)), ...(id ? { id } : {}) }).then(() => {
-      guardarPrefs({ ultimoBackup: ahora.toISOString() });
-      setMensaje({ tipo: 'ok', texto: `Se guardó «${nombre}» en tu Drive.` });
-    });
+    const copia = await guardarCopia(fetch.bind(window), token, { clave: claveDrive(datos), nombre, contenido: serializarBackup(crearBackup(datos, ahora)), ...(id ? { id } : {}) });
+    // La fecha que devolvió Drive (no la del dispositivo) es la que se compara la próxima vez
+    guardarPrefs({ ultimoBackup: ahora.toISOString(), copiaDrive: { id: copia.id, modificado: copia.modificado } });
+    if (vigente()) setMensaje({ tipo: 'ok', texto: `Se guardó «${nombre}» en tu Drive.` });
   };
 
   const hacer = (accion: AccionDrive) => {
     setPisar(null);
     setCargado(null);
     if (accion === 'conectar') {
+      const n = ++vuelta.current;
       setOcupado(true);
       setMensaje(null);
       void conectarDrive()
         .then(() => {
+          if (vuelta.current !== n) return;
           setConectado(true);
           setMensaje({ tipo: 'ok', texto: 'Drive conectado hasta que cierres la app. Ahora podés guardar o cargar tu copia.' });
         })
-        .catch(fallar)
-        .finally(() => setOcupado(false));
+        .catch(e => { if (vuelta.current === n) fallar(e); })
+        .finally(() => { if (vuelta.current === n) setOcupado(false); });
     } else if (accion === 'desconectar') {
-      setOcupado(true);
-      void desconectarDrive()
-        .then(ok => setMensaje(ok
+      // Anda aunque haya algo en curso: corta la espera y libera los botones ya
+      const n = ++vuelta.current;
+      setConectado(false);
+      setOcupado(false);
+      setMensaje(null);
+      void desconectarDrive().then(ok => {
+        if (vuelta.current !== n) return;
+        setMensaje(ok
           ? { tipo: 'ok', texto: 'Drive desconectado. Regu ya no tiene acceso a tu Drive.' }
-          : { tipo: 'alerta', texto: 'Se desconectó en este dispositivo, pero Google no confirmó que se quitó el acceso. Podés quitarlo desde tu cuenta de Google (Seguridad → Conexiones con apps de terceros).' }))
-        .finally(() => {
-          setConectado(false);
-          setOcupado(false);
-        });
+          : { tipo: 'alerta', texto: 'Se desconectó en este dispositivo, pero Google no confirmó que se quitó el acceso. Podés quitarlo desde tu cuenta de Google (Seguridad → Conexiones con apps de terceros).' });
+      });
     } else if (accion === 'guardar') {
-      void conToken(async token => {
+      void conToken(async (token, vigente) => {
         const [copia] = await listarCopias(fetch.bind(window), token, claveDrive(datos));
-        const d = decidirGuardado(copia ?? null, s.prefs.ultimoBackup);
-        if (d.accion === 'confirmar') setPisar(d.id);
-        else await subir(token, d.accion === 'actualizar' ? d.id : undefined);
+        const d = decidirGuardado(copia ?? null, s.prefs.copiaDrive);
+        if (d.accion === 'confirmar') {
+          if (vigente()) setPisar({ id: d.id, motivo: d.motivo });
+        } else await subir(token, vigente, d.accion === 'actualizar' ? d.id : undefined);
       });
     } else {
-      void conToken(async token => {
+      void conToken(async (token, vigente) => {
         const copia = elegirCopiaParaCargar(await listarCopias(fetch.bind(window), token), claveDrive(datos));
         if (!copia) {
-          setMensaje({ tipo: 'info', texto: 'Todavía no hay ninguna copia de Regu en tu Drive. Guardá una con «Guardar en Drive».' });
+          if (vigente()) setMensaje({ tipo: 'info', texto: 'Todavía no hay ninguna copia de Regu en tu Drive. Guardá una con «Guardar en Drive».' });
           return;
         }
+        if (copiaMuyGrande(copia)) throw new ErrorDrive('muy-grande');
         const texto = await descargarCopia(fetch.bind(window), token, copia.id);
-        const ultimo = s.prefs.ultimoBackup;
-        setCargado({ nombre: copia.nombre, r: leerBackupTexto(texto, plan), comparacion: textoComparacion(compararCopia(copia.modificado, ultimo), copia.modificado, ultimo) });
+        const registro = s.prefs.copiaDrive;
+        if (vigente()) setCargado({
+          nombre: copia.nombre,
+          r: leerBackupTexto(texto, plan),
+          comparacion: textoComparacion(compararCopia(copia, registro), copia.modificado, registro),
+          registro: { id: copia.id, modificado: copia.modificado },
+        });
       });
     }
   };
@@ -316,9 +331,9 @@ function CopiaDrive({ datos }: { datos: DatosUsuario }) {
       {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
       {pisar && (
         <Aviso tipo="alerta" titulo="¿Reemplazar la copia de Drive?">
-          La copia de Drive es más nueva que tu último backup en este dispositivo (quizás la guardaste desde otro). Si la reemplazás, la anterior queda un tiempo en el historial de versiones de Drive.
+          {textoPisar(pisar.motivo)}
           <div class="botonera">
-            <Boton variante="primario" chico onClick={() => { const id = pisar; setPisar(null); void conToken(token => subir(token, id)); }}>Reemplazar en Drive</Boton>
+            <Boton variante="primario" chico onClick={() => { const id = pisar.id; setPisar(null); void conToken((token, vigente) => subir(token, vigente, id)); }}>Reemplazar en Drive</Boton>
             <Boton chico variante="texto" onClick={() => setPisar(null)}>Cancelar</Boton>
           </div>
         </Aviso>
@@ -326,7 +341,7 @@ function CopiaDrive({ datos }: { datos: DatosUsuario }) {
       {cargado && (
         <div class="importar">
           {cargado.r.ok && <Aviso tipo="info">{cargado.comparacion}</Aviso>}
-          <ResultadoImportacion resultado={cargado} reemplaza onCerrar={() => setCargado(null)} />
+          <ResultadoImportacion resultado={cargado} reemplaza onCerrar={() => setCargado(null)} onListo={() => guardarPrefs({ copiaDrive: cargado.registro })} />
         </div>
       )}
     </div>
@@ -419,12 +434,12 @@ export function Ajustes({ m }: { m: Modelo }) {
             Todo queda en este dispositivo; solo sale lo que vos mandás desde «Contanos» o guardás en tu Drive. {s.prefs.ultimoBackup ? `Último backup: ${fechaCorta(fechaLocal(new Date(s.prefs.ultimoBackup)))}.` : 'Todavía no hiciste un backup.'}
           </p>
           <div class="botonera botonera--apilada">
-            {puedeCompartir && <Boton variante="primario" onClick={() => void compartir()}>Guardar en Drive o compartir</Boton>}
+            {puedeCompartir && <Boton variante="primario" onClick={() => void compartir()}>Compartir el backup</Boton>}
             <Boton variante={puedeCompartir ? 'secundario' : 'primario'} onClick={exportar}><Icono nombre="descargar" /> Descargar backup</Boton>
           </div>
           <p class="nota-ayuda">
             {puedeCompartir
-              ? 'Elegí Drive, WhatsApp o mail. Si cambiás de celu, cargás ese archivo desde la bienvenida.'
+              ? 'Mandalo por WhatsApp o mail, o guardalo en Drive desde ahí. Si cambiás de celu, cargás ese archivo desde la bienvenida.'
               : 'Subí el archivo a tu Drive o mandátelo por mail. Si cambiás de compu o de celu, lo cargás desde la bienvenida.'}
           </p>
           {compartido?.estado === 'error' && <Aviso tipo="alerta">{compartido.mensaje}</Aviso>}

@@ -242,3 +242,14 @@ test('importar: una evaluación con nota fuera de rango o tipo inválido se rech
   assert.match(todo, /evaluaciones\[1\]\.tipo/);
   assert.match(todo, /umbrales\.promocion/);
 });
+
+test('preferencias: las viejas cargan igual y la copia de Drive se guarda aparte del último backup', async () => {
+  const almacen = new AlmacenMemoria();
+  const viejas = { ultimoBackup: '2026-12-07T11:00:00.000Z', recordatorioBackupDias: 14, tutorialVisto: true };
+  await almacen.guardarPrefs(viejas);
+  assert.deepEqual(await almacen.cargarPrefs(), viejas);
+  assert.equal((await almacen.cargarPrefs()).copiaDrive, undefined);
+  const conDrive = { ...viejas, copiaDrive: { id: 'A', modificado: '2026-12-07T10:00:00.000Z' } };
+  await almacen.guardarPrefs(conDrive);
+  assert.deepEqual(await almacen.cargarPrefs(), conDrive);
+});
