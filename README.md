@@ -38,6 +38,7 @@ El MVP está **completo y probado**. Las reglas de aprobación están cargadas p
 - **Finales y calendario:** turnos de final, mesas móviles, inscripciones con el cierre a 48 h hábiles, y el calendario académico, que podés completar cuando la facultad publica fechas nuevas.
 - **Progreso:** promedios con y sin aplazos, electivas, requisitos y avance hacia el título intermedio y el final.
 - **Backup:** exportás e importás tus datos en un archivo. Opcional: «Conectar Google Drive» (Ajustes → Tus datos) guarda y carga ese mismo archivo en tu Drive, solo cuando tocás «Guardar en Drive» o «Cargar desde Drive».
+- **Importar de autogestión o del campus** (Ajustes → Tus datos): subís el `.html` guardado de «Calificaciones → Usuario» del campus o pegás su código, o pegás el texto de «Exámenes» o de «Materias cursando» de autogestión. Se importan las notas del campus (con su ponderación y la fecha si está en el nombre), los finales rendidos y las materias que cursás. Antes de guardar ves cada materia: la del plan que se eligió (la podés cambiar), el cuatrimestre propuesto, qué no se puede importar y por qué, y lo que choca con lo que ya tenías (por defecto queda lo tuyo). Las páginas se leen en tu dispositivo: no salen de ahí.
 - **Funciona sin conexión** y se instala como app (Android e iOS), con tema claro y oscuro.
 - **Mensajes y avisos:** arriba en Inicio aparece un mensaje del momento (inscripciones, fin de cuatrimestre, balance del año). Con «Avisarme» (Ajustes → Avisos) llega también como notificación con la app cerrada: se calcula en el dispositivo, sin servidor, y solo funciona con la app instalada en Chrome, Brave o Edge (en Firefox y en iOS el navegador no lo permite).
 
@@ -126,7 +127,7 @@ ESTADO.md         Estado del proyecto y lo que falta
 
 - **Dos pestañas a la vez** (la app instalada y una pestaña del navegador): gana la última en guardar. Usá una por vez.
 - **Los datos de referencia son una transcripción a mano** de documentos publicados por la facultad, y varios son imágenes escaneadas. Las dudas están marcadas en la app (Ajustes → Datos de referencia).
-- **No hay conexión con autogestión ni con el campus virtual.** Un navegador no puede leer esos sitios sin que lo permitan, y entrar con tu usuario implicaría guardar credenciales en un servidor. La vía prevista es pegar las notas.
+- **No hay conexión con autogestión ni con el campus virtual.** Un navegador no puede leer esos sitios sin que lo permitan, y entrar con tu usuario implicaría guardar credenciales en un servidor. Por eso se importa subiendo la página guardada o pegando su texto.
 
 ## Privacidad
 

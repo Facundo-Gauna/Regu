@@ -1119,6 +1119,46 @@
     afirmar(!hallar('.seccion', 'Dónde se puede cursar'), 'una materia aprobada no debería mostrar dónde cursarla');
   });
 
+  await prueba('Importar de autogestión: en un perfil nuevo se pega «Exámenes», Cancelar no guarda nada y al confirmar aparece el final', async () => {
+    await cargar(`${BASE}#/ajustes`);
+    await clic(await esperar(() => hallar('button', 'Borrar todos mis datos'), 'el botón de borrado'));
+    await clic(await esperar(() => hallar('button', 'Sí, borrar'), 'la confirmación'));
+    await esperar(() => hallar('button', 'Empezar'), 'la bienvenida');
+    await escribir(doc().querySelector('input[type=number]'), '2025', 'el año de ingreso');
+    await clic(hallar('button', 'Empezar'));
+    await esperar(() => ventana().location.hash === '#/plan', 'ir al plan');
+    // Ejemplo sintético: la tabla de «Exámenes» copiada, con una fila que no se puede importar
+    const pegado = 'Fecha\tMateria\tNota\n03-07-2026\tÁlgebra y Geometría Analítica\t8 (Ocho)\n22-07-2026\tFísica I\t0 (Cero)';
+    const leerPegado = async () => {
+      irA('#/ajustes');
+      await clic(await esperar(() => hallar('button', 'Importar de autogestión o del campus'), 'el botón de importar'));
+      await esperar(hoja, 'la hoja de importar');
+      await clic(hallarExacto('dialog[open] button', 'Pegar texto'), 'Pegar texto');
+      await escribir(await esperar(() => doc().querySelector('dialog[open] textarea'), 'el campo de texto'), pegado, 'el texto');
+      await clic(hallarExacto('dialog[open] button', 'Leer'), 'Leer');
+      await esperar(() => hallar('dialog[open] .importar-materia', 'Álgebra y Geometría Analítica'), 'la materia leída');
+    };
+    await leerPegado();
+    afirmar(hallar('dialog[open] .importar-materia', 'a confirmar'), 'el final no dice «a confirmar»');
+    afirmar(hallar('dialog[open] .aviso', 'los ausentes no se importan'), 'falta decir que los ausentes no se importan');
+    afirmar(hallar('dialog[open] .aviso', '1 fila no se puede importar'), 'falta la fila que no se puede importar');
+    await clic(hallarExacto('dialog[open] button', 'Cancelar'), 'Cancelar');
+    await esperarHojaCerrada();
+    irA('#/materia/algebra-geometria-analitica');
+    await esperar(() => texto(doc().querySelector('h1')) === 'Álgebra y Geometría Analítica', 'la materia');
+    await pausa(200);
+    afirmar(!texto(doc().querySelector('.encabezado-materia')).includes('Aprobada'), 'Cancelar guardó datos');
+    await leerPegado();
+    await clic(hallarExacto('dialog[open] button', 'Importar'), 'Importar');
+    await esperar(() => hallar('dialog[open] .aviso--ok', 'Se importaron 1 materia'), 'el aviso de importado');
+    await clic(hallarExacto('dialog[open] button', 'Cerrar'), 'Cerrar');
+    await esperarHojaCerrada();
+    irA('#/materia/algebra-geometria-analitica');
+    await esperar(() => texto(doc().querySelector('.encabezado-materia')).includes('Aprobada · 8'), 'Álgebra aprobada con 8');
+    await recargar();
+    await esperar(() => texto(doc().querySelector('.encabezado-materia')).includes('Aprobada · 8'), 'sigue aprobada al recargar');
+  });
+
   await prueba('Sin errores de JavaScript durante todos los flujos', async () => {
     afirmar(erroresApp.length === 0, erroresApp.join(' | '));
   });

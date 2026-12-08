@@ -1,0 +1,10 @@
+Inscripción a Exámenes 📚
+Autogestión Alumno
+🗒️ Materias Cursando
+📊 Analíticas
+Inscripciones
+Materia	Acción
+Disponibles
+Materia	Acción
+Inglés II	Turnos
+No hay tribunales y/o turnos habilitados

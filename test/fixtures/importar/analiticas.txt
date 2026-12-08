@@ -1,0 +1,8 @@
+Analítica 📊
+Autogestión Alumno
+🏠 Inicio
+🎓 Estado Académico
+📝 Examenes
+🗒️ Materias Cursando
+📚 Inscripción a Exámenes
+📊 Analíticas

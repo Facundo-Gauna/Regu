@@ -12,6 +12,7 @@ import { TEMAS } from '../../vista/temas.ts';
 import { ETIQUETA_AVISOS, INTERVALO_AVISOS_MS } from '../../vista/avisos.ts';
 import { Aviso, Boton, Campo, Icono, Seccion } from '../componentes.tsx';
 import { useInstalacion } from '../instalacion.ts';
+import { ImportarPaginas } from '../importar.tsx';
 import { referencia, type Modelo } from '../modelo.ts';
 import { actualizar, borrarTodo, guardarPrefs, pedirProteccion, reemplazarDatos, salirModoEjemplo, useStore } from '../store.ts';
 
@@ -445,6 +446,7 @@ export function Ajustes({ m }: { m: Modelo }) {
           {compartido?.estado === 'error' && <Aviso tipo="alerta">{compartido.mensaje}</Aviso>}
           {exportado && <Aviso tipo="ok">Se descargó {exportado}. Guardalo en un lugar seguro (Drive, mail, otra carpeta).</Aviso>}
           <ImportarBackup />
+          <ImportarPaginas datos={m.datos} plan={m.plan} hoy={m.hoy} />
           <CopiaDrive datos={m.datos} />
           <Campo etiqueta="Recordarme el backup cada (días)">
             <input type="number" inputMode="numeric" min={1} max={365} value={s.prefs.recordatorioBackupDias ?? 14} onChange={e => { const n = Number(e.currentTarget.value); if (Number.isInteger(n) && n >= 1) guardarPrefs({ recordatorioBackupDias: n }); }} />
