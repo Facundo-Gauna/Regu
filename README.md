@@ -15,7 +15,7 @@ Es **local y sin cuentas de Regu**: tus datos quedan en tu dispositivo. Solo si 
 
 ## Estado
 
-El MVP está **completo y probado**. Las reglas de aprobación están cargadas para las 16 materias de **1.er y 2.º año**, todavía sin confirmar con la cátedra. El detalle de lo hecho, lo que falta y las decisiones tomadas está en [`ESTADO.md`](ESTADO.md).
+El MVP está **completo y probado**. Las reglas de aprobación están cargadas para las 23 materias de **1.er, 2.º y 3.er año**, todavía sin confirmar con la cátedra. El detalle de lo hecho, lo que falta y las decisiones tomadas está en [`ESTADO.md`](ESTADO.md).
 
 ## Capturas
 

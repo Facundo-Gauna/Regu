@@ -2,7 +2,7 @@
 
 Mejoras después de la 0.2.1 (mergeada en `main`, PR #4). Rama `feat/version-0.3`, un commit por tarea; las de riesgo alto van en un commit solo.
 Orden: reglas de 3.er año y horarios (en paralelo) → elegir la carrera más sencilla → base para varias carreras → cursar con otra carrera → resto de carreras → importar → Drive.
-**Estado: en curso. T1 y T2 arrancan en esta sesión; T3 y T4 esperan materiales.**
+**Estado: hecha salvo T7 (importar, falta el formato real de las pantallas) y la prueba de Google Drive en el celular. Sin pushear.**
 
 ## Specs
 
@@ -23,7 +23,7 @@ Orden: reglas de 3.er año y horarios (en paralelo) → elegir la carrera más s
 - [x] T6 S5 S6 las básicas del resto de las carreras (Mecánica, Química, después las otras), con el mismo formato que T4 (worker por carrera)
 - [ ] T7 S2 importar pegando: analizador puro del texto del historial académico, del estado de cursadas de autogestión y de las notas de cada aula del campus; propone cursadas, finales y notas y la persona confirma antes de guardar. **Bloqueada:** necesita el formato real de cada pantalla (ver decisión abierta 4) (worker)
 - [x] T8 S1 «Conectar Google Drive» como copia opcional: guardar y cargar el backup con Google Identity Services y permiso `drive.file`, mismo nombre largo. Risk: item 2 (credenciales) e item 3 (cambia «sin cuentas» para quien lo activa): commit solo, verificación independiente y revisión nativa. La app sigue en Vercel: solo hace falta, en el proyecto de Google Cloud del usuario, activar la API de Drive, configurar la pantalla de consentimiento y crear un ID de cliente OAuth «Aplicación web» con los orígenes `https://regu-utn-frvm.vercel.app` y `http://localhost:5173`. **Bloqueada:** hasta tener ese ID de cliente (inline)
-- [ ] T9 docs (README, PRODUCT, ESTADO), versión 0.3.0 y prueba en el celular (inline)
+- [x] T9 docs (README, PRODUCT, ESTADO), versión 0.3.0 y prueba en el celular (inline)
 
 ## Cómo se ataca
 
@@ -58,3 +58,4 @@ Orden: reglas de 3.er año y horarios (en paralelo) → elegir la carrera más s
 - L13 (T5): `src/vista/oferta.ts` (opciones por materia, horario aproximado o «sin conocer», sugerencias del próximo cuatrimestre), sección «Dónde se puede cursar» en Materia, lista en Planificar y un mensaje del día en Inicio («Podrías cursar … con Electrónica (a confirmar)»; las notificaciones con la app cerrada no cambian). Siempre valen las correlativas de Sistemas. Sin cambios de perfil, backup ni motor. `npm run check` 382 tests y `npm run e2e` 51 de 51.
 - L14 (T8, endurecimiento tras la revisión nativa y la verificación independiente): la comparación con Drive usa su propio registro (`copiaDrive`: id y `modifiedTime` que devolvió Drive), nunca `ultimoBackup`, y se pregunta siempre que la copia cambió o que existe una que este dispositivo no conoce; tiempo máximo para el inicio de sesión (2 min) y para cada pedido a Drive (30 s); «Desconectar» siempre disponible; se rechazan copias de más de 10 MB; el botón de la 0.2.1 pasa a «Compartir el backup»; la bienvenida dice «sin cuentas de Regu». `npm run check` 394 tests y `npm run e2e` 51 de 51. Falta probar la conexión real con Google en el celular.
 - L15 (T6): la oferta suma Mecánica (9), Química (11) y Civil (4), con el cuatrimestre del plan 2023 de cada carrera y todo «a confirmar»; 35 ofertas en total. Quedan afuera las básicas sin régimen en su plan (Civil: AM II, Física II, Prob. y Est., Inglés, Economía; Mecánica: Economía y Legislación, que figuran en la grilla del 2C pero no en el plan). Horarios solo donde las celdas lo dicen sin ambigüedad. Química contrastada por el orquestador con la imagen del plan. `npm run check` 398 tests y `npm run e2e` 51 de 51.
+- L16 (T9): versión 0.3.0, ESTADO y README al día (23 materias con regla). Pendiente: probar Drive con Google en el celular y pushear.

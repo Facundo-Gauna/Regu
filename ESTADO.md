@@ -10,7 +10,8 @@ Regu es una PWA personal, local y sin cuentas que le dice a un estudiante de Ing
 
 - **`main`** tiene la **0.2.1** (PRs #2, #3 y #4 mergeados; producción la sirve). `npm run check` pasa con 321 tests y `npm run e2e` con 50 de 50.
 - **Revisión nativa de la 0.2: aprobada.** Quedan 3 hallazgos sin bloquear, para más adelante: un aviso de otra pestaña que llega mientras la app todavía carga se pierde (`store.ts:166`), el segundo test de dos pestañas depende del orden (`persistencia.test.ts:264`) y el error al releer desde otra pestaña no se registra (`store.ts:177`).
-- **`feat/version-0.3`** en curso: plan en `odd/tasks/version-0.3.md`. Primero reglas de 3.er año y horarios; después varias carreras y «cursar con otra carrera», que es uno de los casos de uso más importantes.
+- **`feat/version-0.3`** (sin pushear, 0.3.0): reglas de 3.er año (7 materias), horarios con aviso de superposición, oferta de básicas de Electrónica, Mecánica, Química y Civil («Dónde se puede cursar» en la materia, sugerencias en Planificar e Inicio; siempre valen las correlativas de Sistemas) y la copia opcional en Google Drive. `npm run check` pasa con 398 tests y `npm run e2e` con 51 de 51. Revisión nativa de Drive aprobada dos veces y verificación independiente hecha.
+- **Falta de la 0.3:** probar Google Drive de verdad en el celular (el ID de cliente solo admite `https://regu-utn-frvm.vercel.app` y `http://localhost:5173`, y mientras la app de Google esté «en prueba» solo entran los usuarios de prueba); **importar pegando** (necesita el formato real de autogestión y del campus); más carreras y su oferta.
 
 ## Qué hay hecho
 
@@ -18,9 +19,11 @@ Regu es una PWA personal, local y sin cuentas que le dice a un estudiante de Ing
 |---|---|
 | Motor | El estado de cada materia se **calcula** (nunca se guarda) desde plan, calendario, hechos cargados y fecha: disponibilidad para cursar y rendir (Ord. 1549), estudiante regular, electivas, títulos |
 | Datos de referencia | Plan ISI 2023 y calendario 2026/27 transcriptos a mano en `datos/`, con validador |
-| Reglas de cátedra | 16 materias (1.er y 2.º año) de las planificaciones 2026, todas «a confirmar». 14 se calculan (por notas, por puntos o por partes ponderadas); Análisis Matemático I y II quedan como texto |
+| Reglas de cátedra | 23 materias (1.er, 2.º y 3.er año) de las planificaciones 2026, todas «a confirmar». 21 se calculan (por notas, por puntos o por partes ponderadas); Análisis Matemático I y II quedan como texto |
 | Pantallas | Inicio (cursada y notas primero), Materias, Materia en pestañas, Plan (mapa con zoom 40–160 % y «Ver completo»), Finales en calendario, Calendario (lista o mes), Progreso, **Planificar** (qué pasa si, sin guardar nada), Cargar, Contanos, Ajustes |
 | Notas | Evaluaciones, estructura por partes con ponderaciones, sistemas de notas reutilizables, «Cómo se aprueba» por cursada |
+| Horarios | Cada cursada puede tener su horario cargado a mano; si dos se pisan lo avisan Inicio y Planificar |
+| Otras carreras | Solo la oferta de básicas (Electrónica, Mecánica, Química y Civil): en qué cuatrimestre se dictan con cada una, siempre «a confirmar» |
 | Persistencia | IndexedDB local; backup que se exporta e importa y se comparte con nombre largo; **varias pestañas abiertas se avisan** por BroadcastChannel y no se pisan |
 | PWA | Instalable, abre sin conexión, avisos con la app cerrada (Periodic Background Sync, solo Chromium con la app instalada), «Agregar a mi calendario» (`.ics`) |
 | Contanos | Manda un mensaje que crea un issue en el repo privado `Regu-feedback` (función `api/feedback.ts`). **Verificado en producción.** Si el servidor falla, ya no dice «revisá tu conexión» y el log de la función trae el código y el motivo de GitHub |
