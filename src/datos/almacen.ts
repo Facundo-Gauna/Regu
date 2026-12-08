@@ -4,6 +4,7 @@
 import type { DatosUsuario, Fecha } from '../motor/tipos.ts';
 import type { Tema } from '../vista/temas.ts';
 import { crearBackup, leerBackup, type BackupUsuario } from './backup.ts';
+import type { RegistroDrive } from './drive.ts';
 
 /** Preferencias de la app. No forman parte del backup. */
 export interface Preferencias {
@@ -30,6 +31,12 @@ export interface Preferencias {
    * service worker en su propia clave (src/app/almacen-idb.ts) para no pisar las preferencias que la app tiene abiertas.
    */
   avisosActivos?: boolean;
+  /**
+   * La copia de Google Drive que este dispositivo guardó o cargó por última vez (id y fecha que devolvió Drive). Aparte
+   * de `ultimoBackup` (que también cambia al descargar o compartir): sirve para no pisar sin preguntar una copia que
+   * guardó otro dispositivo. Ausente en las preferencias viejas.
+   */
+  copiaDrive?: RegistroDrive;
 }
 
 export interface Almacen {

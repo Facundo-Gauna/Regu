@@ -644,11 +644,12 @@
     afirmar(mensaje().closest('[aria-live=polite]'), 'el mensaje no está en una región aria-live');
     afirmar(texto(mensaje()).includes('22 jul'), `el mensaje no dice el cierre: ${texto(mensaje())}`);
     await clic(mensaje().querySelector('button[aria-label="Cerrar mensaje"]'), 'el botón Cerrar mensaje');
-    await esperar(() => !mensaje(), 'que se cierre el mensaje');
+    // Puede quedar otro mensaje del día (por ejemplo, cursar Ing. y Sociedad con Química en el 2C): el cerrado no vuelve
+    await esperar(() => !texto(mensaje()).includes('inscripción a finales'), 'que se cierre el mensaje');
     await recargar();
     await esperar(() => doc().querySelector('.carrera-mini'), 'Inicio tras recargar');
     await pausa(300);
-    afirmar(!mensaje(), `el mensaje cerrado volvió tras recargar: ${texto(mensaje())}`);
+    afirmar(!texto(mensaje()).includes('inscripción a finales'), `el mensaje cerrado volvió tras recargar: ${texto(mensaje())}`);
     // Se vuelve a la fecha de las pruebas siguientes
     irA('#/ajustes');
     await escribir(await esperar(() => doc().querySelector('input[type=date]'), 'el campo de fecha simulada'), '2026-11-23');
@@ -858,7 +859,16 @@
   });
 
   await prueba('Ajustar: la nota para aprobar cada parte se cambia desde «Notas que se piden»', async () => {
-    await cargar(`${BASE}?ejemplo=1#/materia/comunicacion-datos`); // sin regla de cátedra transcripta: parte de la regla general
+    // Las materias que cursa el ejemplo tienen regla de cátedra: se empieza Legislación, que no tiene, y parte de la regla general
+    await cargar(`${BASE}?ejemplo=1#/ajustes`);
+    await escribir(await esperar(() => doc().querySelector('input[type=date]'), 'el campo de fecha simulada'), '2026-03-20');
+    irA('#/materia/legislacion');
+    await clic(await esperar(() => hallar('.siguiente button', 'Empezar a cursarla'), 'Empezar'));
+    await clic(await esperar(() => hallar('dialog[open] button[type=submit]', 'Guardar'), 'confirmar'));
+    await esperar(() => hoja() && texto(hoja()).includes('Sistema de notas'), 'que se ofrezcan los sistemas de notas');
+    await clic(hoja().querySelector('button[aria-label=Cerrar]'), 'cerrar la hoja de sistemas');
+    await esperarHojaCerrada();
+    await pestania('Notas');
     await clic(await esperar(() => hallar('button', 'Organizar mis notas'), 'Organizar'));
     await clic(await esperar(() => hallar('dialog[open] .plantilla', 'Tres partes'), 'Tres partes'));
     await clic(await esperar(() => hallar('dialog[open] button[type=submit]', 'Guardar estructura'), 'guardar'));
@@ -982,8 +992,21 @@
   });
 
   await prueba('Sistemas de notas: uno común arma las notas, se guarda como propio y se usa en otra materia', async () => {
-    await cargar(`${BASE}?ejemplo=1#/materia/probabilidad-estadistica`);
-    await pestania('Notas');
+    // Las materias que cursa el ejemplo tienen regla de cátedra (y con ella no se ofrecen sistemas genéricos):
+    // se empiezan dos sin regla, Legislación (1C) y la electiva Programación Avanzada (2C)
+    const empezarSinRegla = async (fecha, id, nombre) => {
+      irA('#/ajustes');
+      await escribir(await esperar(() => doc().querySelector('input[type=date]'), 'el campo de fecha simulada'), fecha);
+      await abrirMateria(id, nombre);
+      await clic(await esperar(() => hallar('.siguiente button', 'Empezar a cursarla'), 'Empezar'));
+      await clic(await esperar(() => hallar('dialog[open] button[type=submit]', 'Guardar'), 'confirmar'));
+      await esperar(() => hoja() && texto(hoja()).includes('Sistema de notas'), 'que se ofrezcan los sistemas de notas');
+      await clic(hoja().querySelector('button[aria-label=Cerrar]'), 'cerrar la hoja de sistemas');
+      await esperarHojaCerrada();
+      await pestania('Notas');
+    };
+    await cargar(`${BASE}?ejemplo=1#/ajustes`);
+    await empezarSinRegla('2026-03-20', 'legislacion', 'Legislación');
     await clic(await esperar(() => hallar('button', 'Elegir un sistema de notas'), 'Elegir un sistema'));
     await clic(await esperar(() => hallar('dialog[open] .sistema__usar', '2 parciales: promoción con 8, regular con 6'), 'el sistema común'));
     await esperarHojaCerrada();
@@ -994,8 +1017,7 @@
     await esperar(() => hallar('dialog[open] .aviso--ok', 'Mis parciales'), 'el aviso de guardado');
     await clic(hoja().querySelector('button[aria-label=Cerrar]'));
     await esperarHojaCerrada();
-    await abrirMateria('comunicacion-datos', 'Comunicaciones de Datos');
-    await pestania('Notas');
+    await empezarSinRegla('2026-08-10', 'programacion-avanzada', 'Programación Avanzada');
     await clic(await esperar(() => hallar('button', 'Elegir un sistema de notas'), 'Elegir un sistema'));
     await clic(await esperar(() => hallar('dialog[open] .sistema__usar', 'Mis parciales'), 'el sistema propio'));
     await esperarHojaCerrada();
@@ -1081,6 +1103,20 @@
     await esperar(() => hallarExacto('h1', 'Planificar'), 'volver a Planificar');
     afirmar(!chips().some(c => c.getAttribute('aria-pressed') === 'true'), 'la simulación quedó guardada');
     afirmar(!hallarExacto('button', 'Empezar de nuevo'), 'sigue habiendo una simulación');
+  });
+
+  await prueba('Cursar con otra carrera: la materia dice dónde se puede cursar, a confirmar y con las correlativas de Sistemas', async () => {
+    await cargar(`${BASE}?ejemplo=1#/materia/legislacion`);
+    const seccion = await esperar(() => hallar('.seccion', 'Dónde se puede cursar'), 'la sección «Dónde se puede cursar»');
+    const t = texto(seccion);
+    afirmar(t.includes('1C con Sistemas') && t.includes('1C con Electrónica (a confirmar)'), `la sección dice: ${t.slice(0, 200)}`);
+    afirmar(t.includes('Horario: sin conocer'), 'falta «Horario: sin conocer»');
+    afirmar(t.includes('Valen las correlativas de tu carrera (Sistemas), aunque cursés con otra. Confirmalo con la facultad.'), 'falta la línea de las correlativas');
+    // Una materia aprobada del estudiante de ejemplo no la muestra
+    irA('#/materia/analisis-matematico-1');
+    await esperar(() => hallarExacto('h1', 'Análisis Matemático I'), 'la materia aprobada');
+    await pausa(200);
+    afirmar(!hallar('.seccion', 'Dónde se puede cursar'), 'una materia aprobada no debería mostrar dónde cursarla');
   });
 
   await prueba('Sin errores de JavaScript durante todos los flujos', async () => {

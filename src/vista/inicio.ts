@@ -7,6 +7,7 @@ import { cursadasPorCerrar, type CursadaPorCerrar } from './cierres.ts';
 import { aItem, cumpleFiltro, enCurso, listarItems, type ItemLista } from './materias.ts';
 import type { Icono, Tono } from './estados.ts';
 import { resumenCorto, seguimientoCursada } from './seguimiento.ts';
+import { superposicionesVigentes, type Superposicion } from './horarios.ts';
 
 export interface ProximoCuatrimestre {
   ciclo: number;
@@ -221,6 +222,8 @@ export interface ModeloInicio {
   cantidades: { aprobadas: number; total: number; cursando: number; regulares: number };
   /** El usuario todavía no cargó nada. */
   vacio: boolean;
+  /** Cursadas vigentes cuyos horarios cargados se pisan. */
+  superposiciones: Superposicion[];
 }
 
 export function modeloInicio(resumen: Resumen, datos: DatosUsuario, plan: Plan, cal: ConsultaCalendario, hoy: Fecha): ModeloInicio {
@@ -274,6 +277,7 @@ export function modeloInicio(resumen: Resumen, datos: DatosUsuario, plan: Plan, 
       regulares: obligatorias.filter(i => i.resumen.estado.estado === 'regular').length,
     },
     vacio: datos.materias.length === 0,
+    superposiciones: superposicionesVigentes(datos, nombre, resumen.ciclo),
   };
   return { ...modelo, proxima: proximaAccion(modelo) };
 }

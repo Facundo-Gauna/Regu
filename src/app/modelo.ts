@@ -6,8 +6,13 @@ import { aplicarCalendarioUsuario, ConsultaCalendario, evaluar, type Calendario,
 import { listarItems, type ItemLista } from '../vista/materias.ts';
 import { fechaEfectiva, useStore } from './store.ts';
 import { cargarReferencia } from './referencia.ts';
+import { cargarOferta } from '../datos/oferta.ts';
+import ofertaJson from '../../datos/oferta/utn-frvm-2026.json';
 
 export const referencia = cargarReferencia();
+
+/** Oferta de otras carreras (datos/oferta), validada contra el plan. Solo lectura; si está rota no se usa. */
+export const oferta = cargarOferta(ofertaJson, referencia.ok ? referencia.plan : null);
 
 export interface Modelo {
   plan: Plan;

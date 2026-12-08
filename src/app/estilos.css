@@ -479,11 +479,15 @@ a.etiqueta { min-height: 32px; }
 }
 .campos-fila { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
 .campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+/* Horario de una cursada: día, desde, hasta y quitar en una fila */
+.franjas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.franja { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+.franja select, .franja input { min-width: 0; width: 100%; }
 .campo__etiqueta { font-size: 0.8rem; font-weight: 700; color: var(--texto); }
 .campo__ayuda, .nota-ayuda { font-size: 0.78rem; color: var(--texto-suave); }
 .campo__error { font-size: 0.8rem; font-weight: 700; color: var(--recursar-fg); }
 .campo--error input { border-color: var(--recursar-fuerte); }
-input[type='text'], input[type='number'], input[type='date'], input[type='search'], select, textarea {
+input[type='text'], input[type='number'], input[type='date'], input[type='time'], input[type='search'], select, textarea {
   width: 100%;
   min-height: var(--toque);
   padding: 8px 12px;
@@ -736,6 +740,9 @@ details[open] > summary { margin-bottom: 4px; }
 .bienvenida__otras .boton, .importar .boton { width: 100%; }
 .bienvenida__legal { font-size: 0.78rem; color: var(--texto-suave); text-align: center; }
 .importar { display: flex; flex-direction: column; gap: 10px; }
+/* Copia opcional en Google Drive (Ajustes → Tus datos) */
+.drive { display: flex; flex-direction: column; gap: 10px; padding-top: 8px; border-top: 1px solid var(--borde); }
+.drive__titulo { font-size: 1rem; font-weight: 700; }
 .logo { overflow: visible; flex: none; }
 
 /* Franja de modo ejemplo: una línea, en lugar de un aviso grande en cada pantalla */

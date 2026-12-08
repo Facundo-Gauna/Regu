@@ -4,7 +4,7 @@ import { useMemo } from 'preact/hooks';
 import { mensajeDelDia, regionDe, type DestinoMensaje } from '../vista/mensajes.ts';
 import { enlaces } from '../vista/rutas.ts';
 import { Icono } from './componentes.tsx';
-import type { Modelo } from './modelo.ts';
+import { oferta, type Modelo } from './modelo.ts';
 import { descartarMensaje, useStore } from './store.ts';
 
 const DESTINOS: Record<DestinoMensaje, () => string> = {
@@ -29,6 +29,8 @@ export function MensajeDelDia({ m, yaEnPantalla }: { m: Modelo; yaEnPantalla?: s
       descartados: s.prefs.mensajesDescartados,
       yaEnPantalla,
       region: regionDe(m.plan.institucion.facultad),
+      oferta: oferta.ok ? oferta.oferta : null,
+      plan: m.plan,
     })),
     [m, ejemplo, s.hoyReal, s.visitaAnterior, s.prefs.mensajesDescartados, yaEnPantalla?.join()],
   );

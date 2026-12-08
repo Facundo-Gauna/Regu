@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { DatosUsuario } from '../../motor/index.ts';
 import * as A from '../../datos/acciones.ts';
 import { crearBackup, leerBackupTexto, nombreRespaldo, serializarBackup } from '../../datos/backup.ts';
+import { claveDrive, copiaMuyGrande, descargarCopia, ErrorDrive, guardarCopia, listarCopias, type RegistroDrive } from '../../datos/drive.ts';
+import { botonesDrive, compararCopia, decidirGuardado, elegirCopiaParaCargar, mensajeErrorDrive, textoComparacion, textoPisar, type AccionDrive, type MotivoPisar } from '../../vista/drive.ts';
+import { conectarDrive, desconectarDrive, olvidarToken, tokenDrive } from '../drive.tsx';
 import { fechaLocal } from '../../datos/hoy.ts';
 import { fechaCorta } from '../../vista/formato.ts';
 import { nombreParaCompartir, resultadoCompartir, TIPO_PARA_COMPARTIR, type ResultadoCompartir } from '../../vista/compartir.ts';
@@ -123,9 +126,45 @@ function Avisos() {
   );
 }
 
+type LecturaBackup = { nombre: string; r: ReturnType<typeof leerBackupTexto> };
+
+/** Resultado de validar un backup (de un archivo o de Drive) y la confirmación antes de reemplazar los datos. */
+function ResultadoImportacion({ resultado, reemplaza, onCerrar, onListo }: { resultado: LecturaBackup; reemplaza: boolean; onCerrar: () => void; onListo?: () => void }) {
+  return (
+    <>
+      {!resultado.r.ok && (
+        <Aviso tipo="error" titulo={`No se pudo importar «${resultado.nombre}»`}>
+          <ul class="razones">{resultado.r.errores.slice(0, 8).map(t => <li key={t}>{t}</li>)}</ul>
+          {resultado.r.errores.length > 8 && `y ${resultado.r.errores.length - 8} errores más`}
+        </Aviso>
+      )}
+      {resultado.r.ok && (
+        <Aviso tipo={resultado.r.avisos.length ? 'alerta' : 'ok'} titulo={`«${resultado.nombre}» es válido`}>
+          {resultado.r.datos.materias.length} materias con datos, {resultado.r.datos.electivasElegidas.length} electivas elegidas.
+          {resultado.r.avisos.length > 0 && <ul class="razones">{resultado.r.avisos.slice(0, 6).map(t => <li key={t}>{t}</li>)}</ul>}
+          <div class="botonera">
+            <Boton
+              variante="primario"
+              chico
+              onClick={() => {
+                if (resultado.r.ok) reemplazarDatos(resultado.r.datos);
+                onCerrar();
+                onListo?.();
+              }}
+            >
+              {reemplaza ? 'Reemplazar mis datos' : 'Importar'}
+            </Boton>
+            <Boton chico variante="texto" onClick={onCerrar}>Cancelar</Boton>
+          </div>
+        </Aviso>
+      )}
+    </>
+  );
+}
+
 /** Importación de un backup: valida, muestra el resultado y pide confirmación antes de reemplazar los datos. */
 export function ImportarBackup({ onListo, reemplaza = true }: { onListo?: () => void; reemplaza?: boolean }) {
-  const [resultado, setResultado] = useState<{ nombre: string; r: ReturnType<typeof leerBackupTexto> } | null>(null);
+  const [resultado, setResultado] = useState<LecturaBackup | null>(null);
   const plan = referencia.ok ? referencia.plan : undefined;
 
   const elegir = async (e: Event) => {
@@ -143,31 +182,167 @@ export function ImportarBackup({ onListo, reemplaza = true }: { onListo?: () => 
         <Icono nombre="subir" /> Elegir archivo de backup
         <input type="file" accept="application/json,.json,text/plain,.txt" class="oculto" onChange={elegir} />
       </label>
-      {resultado && !resultado.r.ok && (
-        <Aviso tipo="error" titulo={`No se pudo importar «${resultado.nombre}»`}>
-          <ul class="razones">{resultado.r.errores.slice(0, 8).map(t => <li key={t}>{t}</li>)}</ul>
-          {resultado.r.errores.length > 8 && `y ${resultado.r.errores.length - 8} errores más`}
-        </Aviso>
-      )}
-      {resultado?.r.ok && (
-        <Aviso tipo={resultado.r.avisos.length ? 'alerta' : 'ok'} titulo={`«${resultado.nombre}» es válido`}>
-          {resultado.r.datos.materias.length} materias con datos, {resultado.r.datos.electivasElegidas.length} electivas elegidas.
-          {resultado.r.avisos.length > 0 && <ul class="razones">{resultado.r.avisos.slice(0, 6).map(t => <li key={t}>{t}</li>)}</ul>}
+      {resultado && <ResultadoImportacion resultado={resultado} reemplaza={reemplaza} onCerrar={() => setResultado(null)} onListo={onListo} />}
+    </div>
+  );
+}
+
+// ---------- Copia opcional en Google Drive ----------
+
+const ETIQUETA_DRIVE: Record<AccionDrive, string> = {
+  conectar: 'Conectar Google Drive',
+  guardar: 'Guardar en Drive',
+  cargar: 'Cargar desde Drive',
+  desconectar: 'Desconectar',
+};
+
+function useEnLinea(): boolean {
+  const [enLinea, setEnLinea] = useState(() => navigator.onLine !== false);
+  useEffect(() => {
+    const cambiar = () => setEnLinea(navigator.onLine !== false);
+    window.addEventListener('online', cambiar);
+    window.addEventListener('offline', cambiar);
+    return () => {
+      window.removeEventListener('online', cambiar);
+      window.removeEventListener('offline', cambiar);
+    };
+  }, []);
+  return enLinea;
+}
+
+/** Guardar y cargar el backup en Drive solo cuando la persona toca un botón. Cargar pasa por la misma validación y confirmación que un archivo. */
+function CopiaDrive({ datos }: { datos: DatosUsuario }) {
+  const s = useStore();
+  const enLinea = useEnLinea();
+  const [conectado, setConectado] = useState(() => tokenDrive() !== null);
+  const [ocupado, setOcupado] = useState(false);
+  const [mensaje, setMensaje] = useState<{ tipo: 'ok' | 'info' | 'alerta'; texto: string } | null>(null);
+  const [pisar, setPisar] = useState<{ id: string; motivo: MotivoPisar } | null>(null);
+  const [cargado, setCargado] = useState<(LecturaBackup & { comparacion: string; registro: RegistroDrive }) | null>(null);
+  // Sube con cada acción y con «Desconectar»: lo que contesta tarde una operación vieja no toca la pantalla
+  const vuelta = useRef(0);
+  const plan = referencia.ok ? referencia.plan : undefined;
+  const { acciones, aviso } = botonesDrive({ conectado, ocupado, enLinea });
+
+  const fallar = (e: unknown) => {
+    const { mensaje: texto, reconectar } = mensajeErrorDrive(e instanceof ErrorDrive ? e.tipo : 'desconocido');
+    if (reconectar) {
+      olvidarToken(); // y lo revoca si todavía sirve
+      setConectado(false);
+    }
+    setMensaje({ tipo: 'alerta', texto });
+  };
+
+  /** Corre una operación con el token vigente; si se venció, pide reconectar en vez de fallar callado. */
+  const conToken = async (op: (token: string, vigente: () => boolean) => Promise<void>) => {
+    const n = ++vuelta.current;
+    const vigente = () => vuelta.current === n;
+    setOcupado(true);
+    setMensaje(null);
+    try {
+      const token = tokenDrive();
+      if (!token) throw new ErrorDrive('token-vencido');
+      await op(token, vigente);
+    } catch (e) {
+      if (vigente()) fallar(e);
+    } finally {
+      if (vigente()) setOcupado(false);
+    }
+  };
+
+  const subir = async (token: string, vigente: () => boolean, id?: string) => {
+    const ahora = new Date();
+    const nombre = nombreRespaldo(datos, ahora);
+    const copia = await guardarCopia(fetch.bind(window), token, { clave: claveDrive(datos), nombre, contenido: serializarBackup(crearBackup(datos, ahora)), ...(id ? { id } : {}) });
+    // La fecha que devolvió Drive (no la del dispositivo) es la que se compara la próxima vez
+    guardarPrefs({ ultimoBackup: ahora.toISOString(), copiaDrive: { id: copia.id, modificado: copia.modificado } });
+    if (vigente()) setMensaje({ tipo: 'ok', texto: `Se guardó «${nombre}» en tu Drive.` });
+  };
+
+  const hacer = (accion: AccionDrive) => {
+    setPisar(null);
+    setCargado(null);
+    if (accion === 'conectar') {
+      const n = ++vuelta.current;
+      setOcupado(true);
+      setMensaje(null);
+      void conectarDrive()
+        .then(() => {
+          if (vuelta.current !== n) return;
+          setConectado(true);
+          setMensaje({ tipo: 'ok', texto: 'Drive conectado hasta que cierres la app. Ahora podés guardar o cargar tu copia.' });
+        })
+        .catch(e => { if (vuelta.current === n) fallar(e); })
+        .finally(() => { if (vuelta.current === n) setOcupado(false); });
+    } else if (accion === 'desconectar') {
+      // Anda aunque haya algo en curso: corta la espera y libera los botones ya
+      const n = ++vuelta.current;
+      setConectado(false);
+      setOcupado(false);
+      setMensaje(null);
+      void desconectarDrive().then(ok => {
+        if (vuelta.current !== n) return;
+        setMensaje(ok
+          ? { tipo: 'ok', texto: 'Drive desconectado. Regu ya no tiene acceso a tu Drive.' }
+          : { tipo: 'alerta', texto: 'Se desconectó en este dispositivo, pero Google no confirmó que se quitó el acceso. Podés quitarlo desde tu cuenta de Google (Seguridad → Conexiones con apps de terceros).' });
+      });
+    } else if (accion === 'guardar') {
+      void conToken(async (token, vigente) => {
+        const [copia] = await listarCopias(fetch.bind(window), token, claveDrive(datos));
+        const d = decidirGuardado(copia ?? null, s.prefs.copiaDrive);
+        if (d.accion === 'confirmar') {
+          if (vigente()) setPisar({ id: d.id, motivo: d.motivo });
+        } else await subir(token, vigente, d.accion === 'actualizar' ? d.id : undefined);
+      });
+    } else {
+      void conToken(async (token, vigente) => {
+        const copia = elegirCopiaParaCargar(await listarCopias(fetch.bind(window), token), claveDrive(datos));
+        if (!copia) {
+          if (vigente()) setMensaje({ tipo: 'info', texto: 'Todavía no hay ninguna copia de Regu en tu Drive. Guardá una con «Guardar en Drive».' });
+          return;
+        }
+        if (copiaMuyGrande(copia)) throw new ErrorDrive('muy-grande');
+        const texto = await descargarCopia(fetch.bind(window), token, copia.id);
+        const registro = s.prefs.copiaDrive;
+        if (vigente()) setCargado({
+          nombre: copia.nombre,
+          r: leerBackupTexto(texto, plan),
+          comparacion: textoComparacion(compararCopia(copia, registro), copia.modificado, registro),
+          registro: { id: copia.id, modificado: copia.modificado },
+        });
+      });
+    }
+  };
+
+  return (
+    <div class="drive">
+      <h3 class="drive__titulo">Copia en Google Drive</h3>
+      <p class="nota-ayuda">
+        Opcional. Es solo una copia que vos guardás o cargás con estos botones: la app no sube nada sola y tus datos siguen en este dispositivo.
+        Usar Drive significa iniciar sesión con tu cuenta de Google (Regu no tiene cuentas propias), y Regu solo ve los archivos que crea ella, no el resto de tu Drive.
+      </p>
+      <div class="botonera botonera--apilada">
+        {acciones.map(a => (
+          <Boton key={a.accion} variante={a.accion === 'desconectar' ? 'texto' : 'secundario'} disabled={!a.habilitada} onClick={() => hacer(a.accion)}>{ETIQUETA_DRIVE[a.accion]}</Boton>
+        ))}
+      </div>
+      {aviso && <Aviso tipo="alerta">{aviso}</Aviso>}
+      {ocupado && <p class="nota-ayuda" role="status">Hablando con Google Drive…</p>}
+      {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
+      {pisar && (
+        <Aviso tipo="alerta" titulo="¿Reemplazar la copia de Drive?">
+          {textoPisar(pisar.motivo)}
           <div class="botonera">
-            <Boton
-              variante="primario"
-              chico
-              onClick={() => {
-                if (resultado.r.ok) reemplazarDatos(resultado.r.datos);
-                setResultado(null);
-                onListo?.();
-              }}
-            >
-              {reemplaza ? 'Reemplazar mis datos' : 'Importar'}
-            </Boton>
-            <Boton chico variante="texto" onClick={() => setResultado(null)}>Cancelar</Boton>
+            <Boton variante="primario" chico onClick={() => { const id = pisar.id; setPisar(null); void conToken((token, vigente) => subir(token, vigente, id)); }}>Reemplazar en Drive</Boton>
+            <Boton chico variante="texto" onClick={() => setPisar(null)}>Cancelar</Boton>
           </div>
         </Aviso>
+      )}
+      {cargado && (
+        <div class="importar">
+          {cargado.r.ok && <Aviso tipo="info">{cargado.comparacion}</Aviso>}
+          <ResultadoImportacion resultado={cargado} reemplaza onCerrar={() => setCargado(null)} onListo={() => guardarPrefs({ copiaDrive: cargado.registro })} />
+        </div>
       )}
     </div>
   );
@@ -256,20 +431,21 @@ export function Ajustes({ m }: { m: Modelo }) {
             </Aviso>
           )}
           <p class="seccion__texto">
-            Todo queda en este dispositivo; solo sale lo que vos mandás desde «Contanos». {s.prefs.ultimoBackup ? `Último backup: ${fechaCorta(fechaLocal(new Date(s.prefs.ultimoBackup)))}.` : 'Todavía no hiciste un backup.'}
+            Todo queda en este dispositivo; solo sale lo que vos mandás desde «Contanos» o guardás en tu Drive. {s.prefs.ultimoBackup ? `Último backup: ${fechaCorta(fechaLocal(new Date(s.prefs.ultimoBackup)))}.` : 'Todavía no hiciste un backup.'}
           </p>
           <div class="botonera botonera--apilada">
-            {puedeCompartir && <Boton variante="primario" onClick={() => void compartir()}>Guardar en Drive o compartir</Boton>}
+            {puedeCompartir && <Boton variante="primario" onClick={() => void compartir()}>Compartir el backup</Boton>}
             <Boton variante={puedeCompartir ? 'secundario' : 'primario'} onClick={exportar}><Icono nombre="descargar" /> Descargar backup</Boton>
           </div>
           <p class="nota-ayuda">
             {puedeCompartir
-              ? 'Elegí Drive, WhatsApp o mail. Si cambiás de celu, cargás ese archivo desde la bienvenida.'
+              ? 'Mandalo por WhatsApp o mail, o guardalo en Drive desde ahí. Si cambiás de celu, cargás ese archivo desde la bienvenida.'
               : 'Subí el archivo a tu Drive o mandátelo por mail. Si cambiás de compu o de celu, lo cargás desde la bienvenida.'}
           </p>
           {compartido?.estado === 'error' && <Aviso tipo="alerta">{compartido.mensaje}</Aviso>}
           {exportado && <Aviso tipo="ok">Se descargó {exportado}. Guardalo en un lugar seguro (Drive, mail, otra carpeta).</Aviso>}
           <ImportarBackup />
+          <CopiaDrive datos={m.datos} />
           <Campo etiqueta="Recordarme el backup cada (días)">
             <input type="number" inputMode="numeric" min={1} max={365} value={s.prefs.recordatorioBackupDias ?? 14} onChange={e => { const n = Number(e.currentTarget.value); if (Number.isInteger(n) && n >= 1) guardarPrefs({ recordatorioBackupDias: n }); }} />
           </Campo>

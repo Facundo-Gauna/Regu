@@ -9,13 +9,13 @@ Regu es una aplicación web personal para estudiantes de la **UTN Facultad Regio
 - ¿Cómo vengo en cada materia?
 - ¿Qué fechas tengo encima: turnos de final, inscripciones, cierres?
 
-Es **local y sin cuentas**: tus datos quedan en tu dispositivo.
+Es **local y sin cuentas de Regu**: tus datos quedan en tu dispositivo. Solo si activás la copia en Google Drive (opcional) se usa tu cuenta de Google para guardar una copia del backup.
 
 > **Proyecto independiente. No es una aplicación oficial de la UTN** ni de la Facultad Regional Villa María. Los cálculos siguen la Ordenanza 1549 y las planificaciones de cátedra, pero la fuente de verdad siempre es autogestión.
 
 ## Estado
 
-El MVP está **completo y probado**. Las reglas de aprobación están cargadas para las 16 materias de **1.er y 2.º año**, todavía sin confirmar con la cátedra. El detalle de lo hecho, lo que falta y las decisiones tomadas está en [`ESTADO.md`](ESTADO.md).
+El MVP está **completo y probado**. Las reglas de aprobación están cargadas para las 23 materias de **1.er, 2.º y 3.er año**, todavía sin confirmar con la cátedra. El detalle de lo hecho, lo que falta y las decisiones tomadas está en [`ESTADO.md`](ESTADO.md).
 
 ## Capturas
 
@@ -37,13 +37,13 @@ El MVP está **completo y probado**. Las reglas de aprobación están cargadas p
 - **Mapa del plan:** el plan por año, con los caminos entre materias al elegir una (qué necesita, qué desbloquea).
 - **Finales y calendario:** turnos de final, mesas móviles, inscripciones con el cierre a 48 h hábiles, y el calendario académico, que podés completar cuando la facultad publica fechas nuevas.
 - **Progreso:** promedios con y sin aplazos, electivas, requisitos y avance hacia el título intermedio y el final.
-- **Backup:** exportás e importás tus datos en un archivo.
+- **Backup:** exportás e importás tus datos en un archivo. Opcional: «Conectar Google Drive» (Ajustes → Tus datos) guarda y carga ese mismo archivo en tu Drive, solo cuando tocás «Guardar en Drive» o «Cargar desde Drive».
 - **Funciona sin conexión** y se instala como app (Android e iOS), con tema claro y oscuro.
 - **Mensajes y avisos:** arriba en Inicio aparece un mensaje del momento (inscripciones, fin de cuatrimestre, balance del año). Con «Avisarme» (Ajustes → Avisos) llega también como notificación con la app cerrada: se calcula en el dispositivo, sin servidor, y solo funciona con la app instalada en Chrome, Brave o Edge (en Firefox y en iOS el navegador no lo permite).
 
 ## Cómo está pensado
 
-- **Local primero.** Sin cuentas: los datos viven en IndexedDB y se respaldan en un archivo. Lo único con servidor es «Contanos» (`api/feedback.ts`), para mandar comentarios. Los avisos tampoco usan servidor: el service worker (`src/sw.ts`) los calcula cuando el navegador lo despierta (Periodic Background Sync).
+- **Local primero.** Sin cuentas de Regu: los datos viven en IndexedDB y se respaldan en un archivo. La copia en Google Drive es opcional y va directo del navegador a Drive (Google Identity Services y la API REST de Drive, permiso `drive.file`), sin servidor de Regu en el medio: el script de Google se carga recién al tocar «Conectar Google Drive» y el acceso vive solo en memoria (`src/datos/drive.ts`, `src/app/drive.tsx`). Lo único con servidor es «Contanos» (`api/feedback.ts`), para mandar comentarios. Los avisos tampoco usan servidor: el service worker (`src/sw.ts`) los calcula cuando el navegador lo despierta (Periodic Background Sync).
 - **Un motor puro.** El estado de una materia **se calcula** a partir de los hechos cargados (cursadas, finales, notas, correcciones) y de la fecha; nunca se guarda. Es una función de `(plan, calendario, datos, fecha)`, así que se prueba con cualquier fecha.
 - **Datos de referencia separados de los tuyos.** El plan y el calendario son archivos versionados que se validan al arrancar; tus datos los referencian por id.
 - **Honestidad con lo que no se sabe.** Lo que la facultad no publica (horas de electivas, correlativas de las electivas del plan 2023) queda marcado "por confirmar" y no se presenta como un hecho.
@@ -130,7 +130,9 @@ ESTADO.md         Estado del proyecto y lo que falta
 
 ## Privacidad
 
-Nada sale de tu dispositivo salvo lo que vos mandás desde «Contanos». No hay cuentas ni analíticas. Tus datos están en el almacenamiento del navegador; el backup en un archivo es lo que los recupera si el navegador los borra.
+Nada sale de tu dispositivo salvo lo que vos mandás desde «Contanos» y, si la activás, la copia que vos guardás en tu Google Drive. No hay cuentas de Regu ni analíticas. Tus datos están en el almacenamiento del navegador; el backup en un archivo es lo que los recupera si el navegador los borra.
+
+**Copia en Google Drive (opcional).** Usarla significa iniciar sesión con tu cuenta de Google. Regu pide solo el permiso `drive.file`: ve y modifica únicamente los archivos que crea ella, no el resto de tu Drive. La app no sube nada sola: guarda o carga la copia solo cuando tocás el botón, y cargarla pasa por la misma validación y confirmación que elegir un archivo. El acceso que da Google se guarda solo en la memoria de la app (se pierde al cerrarla, dura cerca de una hora) y «Desconectar» lo revoca. Mientras no toques «Conectar Google Drive», la app no hace ningún pedido a Google. Se guarda un solo archivo por plan y año de ingreso, con el nombre largo del backup; las versiones anteriores quedan un tiempo en el historial de versiones de Drive. Si la copia de Drive cambió desde la última vez que este dispositivo la guardó o cargó (por ejemplo, la guardaste desde otro), Regu pregunta antes de reemplazarla; para eso compara con la fecha que dio Drive, no con el reloj del dispositivo. Si Google o Drive no contestan, la operación se corta sola (5 minutos al conectar, 30 segundos por pedido) y «Desconectar» anda siempre. No se carga una copia de más de 10 MB.
 
 ## Marca y créditos
 

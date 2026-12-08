@@ -8,17 +8,18 @@
 //  - una versión de esquema desconocida se rechaza.
 
 import type {
-  CalendarioUsuario, Cursada, DatosMateriaUsuario, DatosUsuario, EleccionElectiva, Evaluacion, EstadoRequisitoUsuario, IntentoFinal, Plan, Umbrales, EstructuraCursada, CriterioAprobacion, CondicionNotas, SistemaNotas,
+  CalendarioUsuario, Cursada, DatosMateriaUsuario, DatosUsuario, EleccionElectiva, Evaluacion, EstadoRequisitoUsuario, IntentoFinal, Plan, Umbrales, EstructuraCursada, CriterioAprobacion, CondicionNotas, SistemaNotas, FranjaHoraria,
 } from '../motor/tipos.ts';
 import { esFechaValida } from '../motor/fechas.ts';
+import { validarFranja } from '../vista/horarios.ts';
 
 export const APP = 'regu';
 /** La versión más nueva que sabe leer esta app. Se escribe solo si los datos usan algo de ella. */
 export const VERSION_ESQUEMA = 2;
 
-/** 2 si hay estructura de cursada: una app anterior la descartaría sin avisar, así que mejor que rechace. */
+/** 2 si hay estructura de cursada u horarios: una app de la versión 1 los descartaría sin avisar, así que mejor que rechace. */
 function versionDe(datos: DatosUsuario): number {
-  const usaEstructura = !!datos.sistemasNotas?.length || datos.materias.some(m => m.cursadas.some(c => c.estructura || c.criterio || c.evaluaciones?.some(e => e.parte !== undefined || e.peso !== undefined)));
+  const usaEstructura = !!datos.sistemasNotas?.length || datos.materias.some(m => m.cursadas.some(c => c.estructura || c.criterio || c.horarios?.length || c.evaluaciones?.some(e => e.parte !== undefined || e.peso !== undefined)));
   return usaEstructura ? 2 : 1;
 }
 
@@ -172,6 +173,15 @@ function leerCursada(l: Lector, x: unknown, ruta: string): Cursada | undefined {
       if (promocion !== undefined && regular !== undefined) umbrales = { promocion, regular };
     }
   }
+  const horarios = l.lista(o, 'horarios', ruta).flatMap((f, i): FranjaHoraria[] => {
+    const error = validarFranja(f);
+    if (error) {
+      l.errores.push(`${ruta}.horarios[${i}]: ${error.charAt(0).toLowerCase()}${error.slice(1)}`);
+      return [];
+    }
+    const x = f as FranjaHoraria;
+    return [{ dia: x.dia, inicio: x.inicio, fin: x.fin }];
+  });
   if (ciclo === undefined || !cuatrimestre || !resultado) return undefined;
   const estructura = leerEstructura(o['estructura']);
   const criterio = leerCriterio(o['criterio']);
@@ -186,6 +196,7 @@ function leerCursada(l: Lector, x: unknown, ruta: string): Cursada | undefined {
     ...(estructura ? { estructura } : {}),
     ...(criterio ? { criterio } : {}),
     ...(enEspera && resultado === 'cursando' ? { enEspera } : {}),
+    ...(horarios.length ? { horarios } : {}),
   };
 }
 

@@ -1,0 +1,17 @@
+/* Cursar con otra carrera (S6). Solo variables existentes: funciona en todos los tonos. */
+
+.oferta__lista { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+
+.oferta__opcion {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  overflow-wrap: anywhere;
+}
+.oferta__opcion--propia { border-color: var(--foco); }
+
+.oferta__nota { margin: 8px 0 0; font-size: 0.85rem; color: var(--texto-suave); }

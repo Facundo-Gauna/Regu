@@ -5,6 +5,7 @@ import { aplicarCalendarioUsuario, ConsultaCalendario, evaluar, type Calendario,
 import { sumarAnios, sumarDias } from '../motor/fechas.ts';
 import { fijarEstado } from '../datos/acciones.ts';
 import { periodoFijo, type Periodo } from './periodo.ts';
+import { superposicionesVigentes, type Superposicion } from './horarios.ts';
 
 export type ResultadoHipotetico = 'cursada-regular' | 'promocion' | 'final-aprobado';
 
@@ -40,6 +41,8 @@ export interface Planificacion {
   pierdeRendir: Cambio[];
   titulos: AvanceTitulo[];
   hayCambios: boolean;
+  /** Cursadas vigentes (las de verdad, no las planteadas) cuyos horarios se pisan. */
+  superposiciones: Superposicion[];
 }
 
 /** Inicio del próximo cuatrimestre después de `hoy`. Sin dato en el calendario, se estima con el del año anterior. */
@@ -136,5 +139,6 @@ export function planificar(plan: Plan, calendario: Calendario, datos: DatosUsuar
     pierdeRendir: rendir.pierde,
     titulos,
     hayCambios,
+    superposiciones: superposicionesVigentes(datos, id => [...plan.materias, ...plan.electivas].find(x => x.id === id)?.nombre ?? id, new ConsultaCalendario(aplicarCalendarioUsuario(calendario, datos.calendario)).cicloDe(hoy)),
   };
 }

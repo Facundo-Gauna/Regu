@@ -3,8 +3,8 @@
   "tipo": "reglas",
   "id": "utn-frvm-isi-reglas-2026",
   "planId": "utn-frvm-isi-2023",
-  "versionDatos": 3,
-  "nota": "Reglas de 1.er y 2.º año transcriptas de las planificaciones de cátedra 2026. Las planificaciones cambian cada año y varias tienen redacción ambigua: cada regla trae su fuente, su cita y sus dudas.",
+  "versionDatos": 4,
+  "nota": "Reglas de 1.er, 2.º y 3.er año transcriptas de las planificaciones de cátedra 2026. Las planificaciones cambian cada año y varias tienen redacción ambigua: cada regla trae su fuente, su cita y sus dudas.",
   "reglas": [
     {
       "materiaId": "ingles-1",
@@ -399,6 +399,165 @@
         "No define cuándo un RA está aprobado (¿6 o más?).",
         "Para regularizar con un RA desaprobado exige que la Actividad Integradora 3 sea una de las aprobadas, y eso no se puede expresar contando partes aprobadas.",
         "No se calcula: sin saber cómo se promedian los RA ni con qué nota se aprueban, cualquier cálculo sería interpretar."
+      ]
+    },
+    {
+      "materiaId": "probabilidad-estadistica",
+      "ciclo": 2026,
+      "tipo": "notas",
+      "instancias": 5,
+      "promocion": { "cadaInstanciaMin": 8 },
+      "recuperatorios": "Los 2 parciales prácticos y las 3 evaluaciones teóricas tienen sus respectivos recuperatorios.",
+      "tambien": [
+        "Asistencia de 75 % o más",
+        "Desarrollar las actividades de las guías de trabajos prácticos"
+      ],
+      "resumen": "Dos parciales prácticos y tres evaluaciones teóricas: con 8 o más en la parte práctica y en la teórica aprobás directo; si no, rendís final (escrito práctico y oral teórico). La planificación no fija un número para regularizar.",
+      "fuente": {
+        "archivo": "probabilidad_y_estadistica.pdf",
+        "seccion": "13. Metodología de evaluación · Condiciones de aprobación",
+        "cita": "La evaluación de la cátedra usará como instrumentos para la regularización: la asistencia a teóricos y prácticos requeridos, el desarrollo de las actividades propuestas en las guías de trabajos prácticos, los 2 (dos) parciales prácticos, y las 3 (tres) evaluaciones teóricas, tanto prácticos como teóricos con sus respectivos recuperatorios [...] B) Aprobación no directa: Si el alumno en alguna de las instancias no logra su aprobación con la calificación igual a 8 (ocho) o superior en las instancias evaluadas deberá realizar el examen final [...] C) Aprobación directa: El alumno promocionará en forma directa la instancia que logre una calificación igual o superior a 8 (ocho) tanto en la parte práctica como teórica."
+      },
+      "verificar": [
+        "Dice «promocionará en forma directa la instancia»: no queda claro si se puede promocionar solo la parte práctica o solo la teórica. Acá se pide 8 o más en las cinco instancias para la directa.",
+        "No fija una nota para regularizar: la escala dice que 6 es «Aprobado», pero la condición de regularidad no lo vincula con los parciales. Por eso la regularidad no se calcula."
+      ]
+    },
+    {
+      "materiaId": "economia",
+      "ciclo": 2026,
+      "tipo": "notas",
+      "instancias": 3,
+      "promocion": { "promedioMin": 8 },
+      "recuperatorios": "No se describen en la metodología de evaluación; el cronograma reserva la semana 16 para recuperatorios.",
+      "tambien": [
+        "Asistencia de 75 % para regularizar"
+      ],
+      "resumen": "Tres instancias evaluativas integradoras: con promedio de 8 o más aprobás directo; si no, con al menos dos notas de 6 o más rendís un examen final integrador.",
+      "fuente": {
+        "archivo": "economia.pdf",
+        "seccion": "13. Metodología de evaluación · Criterios",
+        "cita": "Los estudiantes deberán aprobar las tres instancias de evaluación. [...] A) Aprobación Directa: La aprobación directa de la materia se obtiene con una nota mínima promedio de 8 (ocho) entre las tres instancias evaluativas integradoras. B) Aprobación no directa: En el caso que no se cumpla con la condición indicada en el inciso A) pero el alumno cuente al menos con dos notas iguales superiores a seis en las instancias evaluativas integradoras podrá acceder a la instancia de Examen Final."
+      },
+      "verificar": [
+        "Para regularizar pide «al menos dos notas iguales superiores a seis» (¿6 o más, o más de 6?), pero antes dice que hay que aprobar las tres instancias. No se puede calcular «dos de tres» sin interpretar: la regularidad no se calcula.",
+        "Para la directa solo pide el promedio de 8: no dice si además cada instancia tiene que estar aprobada.",
+        "No describe recuperatorios."
+      ]
+    },
+    {
+      "materiaId": "bases-datos",
+      "ciclo": 2026,
+      "tipo": "notas",
+      "instancias": 3,
+      "promocion": { "cadaInstanciaMin": 7, "promedioMin": 8 },
+      "regular": { "cadaInstanciaMin": 6 },
+      "recuperatorios": "No se describen en la metodología de evaluación; el cronograma prevé recuperatorio y regularización en la semana 16.",
+      "tambien": [
+        "Asistencia exigida por la Ordenanza 1549",
+        "Aprobar los trabajos prácticos indicados en las actividades propuestas",
+        "Defender el trabajo final integrador (TFI)"
+      ],
+      "resumen": "Dos instancias evaluativas y el trabajo final integrador: con 7 o más en cada uno y promedio de 8 o más aprobás directo; con 6 o más en cada uno regularizás y rendís final.",
+      "fuente": {
+        "archivo": "bases_de_datos.pdf",
+        "seccion": "13. Metodología de evaluación · Condiciones de aprobación",
+        "cita": "Directa: [...] Aprobar las dos instancias evaluativas. Defender y obtener la aprobación en el trabajo práctico final integrador. Cada uno de estos requisitos debe ser alcanzado con una calificación igual o superior a siete (7) y un promedio general igual o superior a ocho (8). [...] No Directa (Regular) - Exámen Final: [...] Aprobar las dos instancias evaluativas. Defender y obtener la aprobación en el trabajo práctico final integrador. Cada uno de estos requisitos debe ser alcanzado con una calificación igual o superior a seis (6)."
+      },
+      "verificar": [
+        "Acá el TFI se cuenta como una tercera nota y el «promedio general» es el de las dos instancias y el TFI; la planificación no dice si los trabajos prácticos también entran en el promedio.",
+        "No describe recuperatorios."
+      ]
+    },
+    {
+      "materiaId": "desarrollo-software",
+      "ciclo": 2026,
+      "tipo": "notas",
+      "instancias": 3,
+      "promocion": { "cadaInstanciaMin": 8 },
+      "regular": { "cadaInstanciaMin": 6 },
+      "recuperatorios": "Un parcial recuperatorio que integra todos los contenidos de los parciales anteriores; para la directa hay que sacar 8 o más en él.",
+      "tambien": [
+        "Asistencia de 75 %",
+        "Aprobar todos los prácticos realizados"
+      ],
+      "resumen": "Tres parciales: con 8 o más en los tres aprobás directo; aprobándolos (6 o más) regularizás y rendís final.",
+      "fuente": {
+        "archivo": "desarrollo_de_software.pdf",
+        "seccion": "13. Metodología de evaluación",
+        "cita": "6 60-69% Aprobado [...] Para APROBAR LA CURSADA el alumno deberá: tener el 75% de asistencia y aprobar todos los prácticos realizados además deberá aprobar los 3 exámenes parciales [...] Se contempla además la existencia de un parcial recuperatorio que integrará todos los contenidos evaluados en los parciales anteriores. Para la PROMOCIÓN DIRECTA [...] con nota mayor o igual a 8 (>= 8) en los 3 parciales. [...] el alumno que deba asistir a la instancia de recuperación deberá obtener una nota (>= 8) mayor o igual a 8."
+      },
+      "verificar": [
+        "Para regularizar dice «aprobar los 3 exámenes parciales» sin número: acá se toma 6, que es «Aprobado» en la escala de la misma planificación.",
+        "El recuperatorio integra todos los parciales: no dice si reemplaza la nota de uno solo o de todos. Cargalo como recuperatorio del parcial que recuperás."
+      ]
+    },
+    {
+      "materiaId": "comunicacion-datos",
+      "ciclo": 2026,
+      "tipo": "notas",
+      "instancias": 6,
+      "promocion": { "promedioMin": 8 },
+      "regular": { "promedioMin": 4 },
+      "recuperatorios": "No se describen: los seis exámenes de avance integradores son obligatorios y presenciales.",
+      "tambien": [
+        "Asistencia de 75 % o más",
+        "Cumplir con las actividades de formación práctica/experimental"
+      ],
+      "resumen": "Seis exámenes de avance integradores: con promedio de 8 o más aprobás directo; con promedio de 4 o más regularizás y rendís final; con menos quedás libre.",
+      "fuente": {
+        "archivo": "comunicacion_de_datos.pdf",
+        "seccion": "13. Metodología de evaluación",
+        "cita": "Con las 6 notas obtenidas se calculará el promedio dando esta la nota final del cursado de la asignatura. APROBACIÓN NO DIRECTA (REGULAR) Los estudiantes que obtengan una nota final del cursado de la asignatura igual o mayor a 4 (40%) y menor a 8 (80%) [...] APROBACIÓN DIRECTA (PROMOCIÓN) Los estudiantes que obtengan una nota final del cursado de la asignatura igual o mayor a 8 (80%) [...]"
+      },
+      "verificar": [
+        "Regulariza con promedio de 4 (40 %), por debajo del 6 con que se aprueba en la Ord. 1549: es lo que dice la planificación, pero conviene confirmarlo con la cátedra.",
+        "No describe recuperatorios ni qué pasa si faltás a uno de los seis exámenes obligatorios."
+      ]
+    },
+    {
+      "materiaId": "analisis-numerico",
+      "ciclo": 2026,
+      "tipo": "notas",
+      "instancias": 4,
+      "promocion": { "cadaInstanciaMin": 8 },
+      "recuperatorios": "Se pueden recuperar hasta dos instancias de evaluación integral para regularizar; para la directa, una sola instancia de recuperatorio.",
+      "tambien": [
+        "El porcentaje de asistencia reglamentario a clases teóricas y prácticas"
+      ],
+      "resumen": "Dos instancias integradoras individuales y dos grupales: con 8 o más en cada una (no promedio) aprobás directo; con las cuatro aprobadas regularizás y rendís un final integrador.",
+      "fuente": {
+        "archivo": "analisis_numerico.pdf",
+        "seccion": "13. Metodología de evaluación · Criterios de regularización y promociones",
+        "cita": "Regularidad: [...] Tener aprobadas 2 (dos) instancias de evaluación integrales individuales. Tener aprobadas 2 (dos) instancias de evaluación grupales. Recuperatorio (se podrá recuperar hasta dos instancias de evaluación integral). [...] Promoción directa de la asignatura: [...] tiene aprobadas las 2 (dos) instancias de evaluación integradora individual con un puntaje de 8 o mayor (no promedio). Tener aprobadas 2 (dos) instancias de evaluación grupales con 8 o mayor (no promedio). En caso de que no se cumpla el puntaje para alguna de las instancias de parcial, el alumno podrá utilizar UNA instancia de recuperatorio para alcanzar el puntaje de promoción."
+      },
+      "verificar": [
+        "Para regularizar pide las instancias «aprobadas» sin decir con qué nota (no trae escala): la regularidad no se calcula.",
+        "Dice que las grupales son «de menor peso», pero no da ponderaciones; para la directa no importa porque no se promedia.",
+        "Para la directa se puede usar UN solo recuperatorio; la app no cuenta cuántos usaste."
+      ]
+    },
+    {
+      "materiaId": "diseno-sistemas-informacion",
+      "ciclo": 2026,
+      "tipo": "notas",
+      "instancias": 7,
+      "promocion": { "cadaInstanciaMin": 8 },
+      "recuperatorios": "Se puede recuperar una de las tres instancias evaluativas y queda la mejor nota; el PPAI admite reentregas (hasta 2 para la directa, 1 por entrega para regularizar).",
+      "tambien": [
+        "Entregar y aprobar el 100 % de los proyectos prácticos",
+        "Entregar en fecha y aprobar las 3 presentaciones del PPAI (si no, el grupo queda libre)"
+      ],
+      "resumen": "Tres instancias evaluativas, las tres presentaciones del PPAI y el trabajo de exposición grupal: con 8 o más en cada uno aprobás directo; aprobándolos regularizás y rendís final (escrito y coloquio).",
+      "fuente": {
+        "archivo": "diseno_de_sistemas_de_informacion.pdf",
+        "seccion": "13. Metodología de evaluación · Condiciones para aprobación directa · Resumen de las Condiciones de Aprobación",
+        "cita": "3 instancias evaluativas aprobadas con nota 8 o superior con opción a recuperar una de ellas. En caso de recuperar queda la mejor nota. [...] Proyecto Práctico de Aplicación Integrador (PPAI) con nota 8 o superior en cada una de las 3 presentaciones. Trabajo de Exposición Grupal con nota 8 o superior. Aprobación no directa (regularización) Alguna de las instancias evaluativas con nota 6. Proyecto Práctico de Aplicación Integrador (PPAI) con nota 6 en alguna de las 3 presentaciones. Trabajo de Exposición Grupal con nota 6."
+      },
+      "verificar": [
+        "Para regularizar dice «alguna de las instancias evaluativas con nota 6» y «con nota 6 en alguna de las 3 presentaciones», pero el resumen pide todo «Aprobado» y el PPAI aprobado al 100 %: no se sabe si alcanza con una o hacen falta todas, así que la regularidad no se calcula.",
+        "En el recuperatorio «queda la mejor nota»: la app reemplaza la nota recuperada, así que cargalo solo si mejora.",
+        "Acá cada presentación del PPAI y la exposición cuentan como una nota más (7 en total)."
       ]
     }
   ]

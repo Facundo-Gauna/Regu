@@ -2,7 +2,7 @@
 
 Hay dos tipos de datos:
 
-1. **Datos de referencia** (esta carpeta): planes, calendarios y reglas de aprobación de las cátedras. Vienen con la app, son iguales para todos los usuarios y se actualizan con nuevas versiones.
+1. **Datos de referencia** (esta carpeta): planes, calendarios, reglas de aprobación de las cátedras y oferta de otras carreras. Vienen con la app, son iguales para todos los usuarios y se actualizan con nuevas versiones.
 2. **Datos del usuario**: su estado, notas y elecciones. Viven en el dispositivo (IndexedDB) y se exportan como backup. **Nunca se mezclan** con los de referencia: referencian sus `id`.
 
 ```
@@ -14,11 +14,13 @@ datos/
 │   └── utn-frvm-isi-2023.json    Plan ISI 2023 (transcripto 23/11/2026)
 ├── calendarios/
 │   └── utn-frvm-2026-27.json     Calendario académico 2026/27
-└── reglas/
-    └── utn-frvm-isi-2026.json    Reglas de aprobación de las cátedras de 1.er y 2.º año (planificaciones 2026)
+├── reglas/
+│   └── utn-frvm-isi-2026.json    Reglas de aprobación de las cátedras de 1.er, 2.º y 3.er año (planificaciones 2026)
+└── oferta/
+    └── utn-frvm-2026.json        Básicas de ISI que también dicta Electrónica: cuatrimestre y horario (2026)
 ```
 
-Validar todo: `node herramientas/validar-datos.mjs` (sin dependencias). Sale con código 1 si hay errores.
+Validar todo: `node herramientas/validar-datos.mjs` (sin dependencias). Sale con código 1 si hay errores. Cada oferta se valida contra el plan de `datos/planes` cuyo `id` es su `planId`.
 
 ## 1. Convenciones
 
@@ -149,6 +151,32 @@ La fuente de verdad de la forma de los datos es el código: `DatosUsuario` en `s
 - `fuente` (archivo, sección, cita literal) y `verificar` (dudas): una regla con dudas se muestra «A confirmar».
 - Las referencias de color de una cursada salen, en este orden, de lo que fijó el usuario, de la regla de la cátedra o de la regla general 8 / 6 sin confirmar.
 - En las reglas de notas y de puntos, las notas no se vinculan a una instancia concreta: cuentan todas las notas vigentes (un recuperatorio con nota reemplaza a la que indica y ocupa su lugar).
+
+## 4 ter. Oferta de otras carreras
+
+`datos/oferta/*.json` (tipo `oferta`) dice qué materias del plan propio (ISI) se dictan también en otra carrera, en qué cuatrimestre y con qué horario, para poder cursarlas con esa carrera. Solo las básicas comunes, no el plan completo de la otra carrera. Forma: `ArchivoOferta` en `src/datos/oferta.ts`, validada por `validarOferta`. Es de solo lectura: no cambia el perfil ni el backup.
+
+```json
+{
+  "schemaVersion": 1, "tipo": "oferta", "id": "utn-frvm-oferta-2026", "planId": "utn-frvm-isi-2023", "versionDatos": 1,
+  "ciclo": 2026, "fuente": ["…"], "nota": "…",
+  "carreras": [{ "id": "electronica", "nombre": "Ingeniería Electrónica", "planAnio": 2023 }],
+  "ofertas": [{
+    "materiaId": "fisica-1", "carrera": "electronica", "nombreEnCarrera": "Física I",
+    "cuatrimestre": "2C", "origen": "plan",
+    "horarios": [{ "dia": "mar", "inicio": "18:15", "fin": "21:35" }],
+    "verificar": ["…"]
+  }]
+}
+```
+
+- `materiaId`: id de la materia en el plan propio; tiene que existir. `carrera`: una de las `carreras` del archivo. Una sola oferta por materia y carrera.
+- `nombreEnCarrera`: el nombre tal como figura en el plan de la otra carrera.
+- `cuatrimestre` (`1C`, `2C` o `anual`): cuándo la dicta la otra carrera. El cuatrimestre de ISI no se guarda acá: sale del régimen del plan ISI. `origen`: de dónde sale (`plan` de la otra carrera o `grilla` de horarios).
+- `horarios`: franjas semanales como las de una cursada (`dia` de `lun` a `sab`, `inicio` y `fin` en `HH:MM`, el fin después del inicio). Son aproximadas: pueden cambiar. `null` = sin conocer; nunca se inventa un horario. Solo se cargan cuando la grilla da el día y la hora con seguridad; no hay grilla del 1C.
+- Los datos no son oficiales: cada oferta lleva sus dudas en `verificar` y se muestra «a confirmar».
+- Siempre valen las correlativas del plan propio (ISI), aunque se curse con otra carrera.
+- Carreras cargadas: Electrónica, Mecánica, Química y Civil (planes 2023). Solo entran las básicas con el mismo nombre que en ISI y con régimen en el plan de la otra carrera; si falta el régimen (Mecánica 4.º y 5.º nivel, Civil desde el 2.º nivel) o el nombre es otro, queda afuera. Una anual o un 1C nunca llevan horario: la única grilla es la del 2C.
 
 ## 5. Agregar o actualizar un plan
 

@@ -11,6 +11,7 @@ import type { Modelo } from '../modelo.ts';
 import { guardarPrefs, useStore } from '../store.ts';
 import { useInstalacion } from '../instalacion.ts';
 import { MensajeDelDia } from '../mensajes.tsx';
+import { AvisoSuperposicion } from '../horarios.tsx';
 
 const DIAS_RECORDATORIO_BACKUP = 14;
 
@@ -52,6 +53,8 @@ export function Inicio({ m }: { m: Modelo }) {
           !v.vacio && <p class="seccion__texto">No estás cursando nada. Marcá una materia como «Cursando» desde el <a href={enlaces.plan()}>plan</a>.</p>
         )}
       </Seccion>
+
+      <AvisoSuperposicion lista={v.superposiciones} />
 
       <AccesosRapidos m={m} ocultarVacio />
 

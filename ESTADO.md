@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-> Foto del **1/12/2026**, para retomar en otra sesión sin releer nada. Si algo de acá contradice al código, manda el código.
+> Foto del **7/12/2026**, para retomar en otra sesión sin releer nada. Si algo de acá contradice al código, manda el código.
 
 ## En una línea
 
@@ -8,12 +8,10 @@ Regu es una PWA personal, local y sin cuentas que le dice a un estudiante de Ing
 
 ## Dónde estamos
 
-- **`main`** tiene el MVP, la 0.1 y los arreglos «problemas 0.1» (PR #1, mergeado).
-- **`feat/version-0.2`** está pusheada, **sin pull request ni merge todavía**. Tiene toda la 0.2 más el arreglo de «Contanos». `npm run check` pasa con 318 tests y `npm run e2e` con 50 de 50.
-- **Revisión nativa pendiente (riesgo alto) de la 0.2:** el commit de las dos pestañas (`2174f49`) y el del service worker (`314157c`). Un revisor independiente ya los verificó, con un hallazgo corregido. Los planes `0.2.1` y `0.3` son solo documentos.
-- **Revisión nativa de la 0.2: aprobada** (commits `2174f49` y `314157c`, lentes de resiliencia y confiabilidad). Quedan 3 hallazgos sin bloquear, para más adelante: un aviso de otra pestaña que llega mientras la app todavía está cargando se pierde (`store.ts:166`), el segundo test de dos pestañas depende del orden (`persistencia.test.ts:264`) y el error al releer desde otra pestaña no se registra (`store.ts:177`).
-- **`fix/version-0.2.1`** está hecha encima de `feat/version-0.2` (4 commits de código y 1 de datos): el compartir con Drive funciona (Chrome en Android bloqueaba `.json`; ahora se comparte un `.txt` y si falla se avisa), los botones de Backup van apilados, las fechas restantes pasan a «12 dic», el aviso de porcentajes de las reglas por puntos ya no sale mientras faltan notas y «Ver completo» no parte palabras. `npm run check` pasa con 321 tests y `npm run e2e` con 50 de 50.
-- **Siguiente paso:** abrir el PR de `feat/version-0.2` y mergear (no hay `gh` en esta máquina: se hace en GitHub), después el PR de `fix/version-0.2.1`. Con eso, decidir lo abierto de la 0.3.
+- **`main`** tiene la **0.2.1** (PRs #2, #3 y #4 mergeados; producción la sirve). `npm run check` pasa con 321 tests y `npm run e2e` con 50 de 50.
+- **Revisión nativa de la 0.2: aprobada.** Quedan 3 hallazgos sin bloquear, para más adelante: un aviso de otra pestaña que llega mientras la app todavía carga se pierde (`store.ts:166`), el segundo test de dos pestañas depende del orden (`persistencia.test.ts:264`) y el error al releer desde otra pestaña no se registra (`store.ts:177`).
+- **`feat/version-0.3`** (sin pushear, 0.3.0): reglas de 3.er año (7 materias), horarios con aviso de superposición, oferta de básicas de Electrónica, Mecánica, Química y Civil («Dónde se puede cursar» en la materia, sugerencias en Planificar e Inicio; siempre valen las correlativas de Sistemas) y la copia opcional en Google Drive. `npm run check` pasa con 398 tests y `npm run e2e` con 51 de 51. Revisión nativa de Drive aprobada dos veces y verificación independiente hecha.
+- **Falta de la 0.3:** probar Google Drive de verdad en el celular (el ID de cliente solo admite `https://regu-utn-frvm.vercel.app` y `http://localhost:5173`, y mientras la app de Google esté «en prueba» solo entran los usuarios de prueba); **importar pegando** (necesita el formato real de autogestión y del campus); más carreras y su oferta.
 
 ## Qué hay hecho
 
@@ -21,9 +19,11 @@ Regu es una PWA personal, local y sin cuentas que le dice a un estudiante de Ing
 |---|---|
 | Motor | El estado de cada materia se **calcula** (nunca se guarda) desde plan, calendario, hechos cargados y fecha: disponibilidad para cursar y rendir (Ord. 1549), estudiante regular, electivas, títulos |
 | Datos de referencia | Plan ISI 2023 y calendario 2026/27 transcriptos a mano en `datos/`, con validador |
-| Reglas de cátedra | 16 materias (1.er y 2.º año) de las planificaciones 2026, todas «a confirmar». 14 se calculan (por notas, por puntos o por partes ponderadas); Análisis Matemático I y II quedan como texto |
+| Reglas de cátedra | 23 materias (1.er, 2.º y 3.er año) de las planificaciones 2026, todas «a confirmar». 21 se calculan (por notas, por puntos o por partes ponderadas); Análisis Matemático I y II quedan como texto |
 | Pantallas | Inicio (cursada y notas primero), Materias, Materia en pestañas, Plan (mapa con zoom 40–160 % y «Ver completo»), Finales en calendario, Calendario (lista o mes), Progreso, **Planificar** (qué pasa si, sin guardar nada), Cargar, Contanos, Ajustes |
 | Notas | Evaluaciones, estructura por partes con ponderaciones, sistemas de notas reutilizables, «Cómo se aprueba» por cursada |
+| Horarios | Cada cursada puede tener su horario cargado a mano; si dos se pisan lo avisan Inicio y Planificar |
+| Otras carreras | Solo la oferta de básicas (Electrónica, Mecánica, Química y Civil): en qué cuatrimestre se dictan con cada una, siempre «a confirmar» |
 | Persistencia | IndexedDB local; backup que se exporta e importa y se comparte con nombre largo; **varias pestañas abiertas se avisan** por BroadcastChannel y no se pisan |
 | PWA | Instalable, abre sin conexión, avisos con la app cerrada (Periodic Background Sync, solo Chromium con la app instalada), «Agregar a mi calendario» (`.ics`) |
 | Contanos | Manda un mensaje que crea un issue en el repo privado `Regu-feedback` (función `api/feedback.ts`). **Verificado en producción.** Si el servidor falla, ya no dice «revisá tu conexión» y el log de la función trae el código y el motivo de GitHub |
@@ -51,14 +51,13 @@ Regu es una PWA personal, local y sin cuentas que le dice a un estudiante de Ing
 
 ## Qué falta
 
-**Próximas versiones** (planes con tareas, tests y riesgos):
-- **`odd/tasks/version-0.2.1.md`:** compartir el backup con Drive **falla en el celular** y los botones de Backup se ven mal. Se reproduce por USB primero. Sospechas: el tipo de archivo `application/json` y el `catch` vacío de `compartir()` en `Ajustes.tsx`, que oculta cualquier error. Más los pendientes visibles de la 0.2: fechas con formato viejo, el aviso de porcentajes en las reglas por puntos y palabras cortadas en «Ver completo».
+**Próxima versión** (plan con tareas, tests y riesgos):
 - **`odd/tasks/version-0.3.md`:**
   - reglas de 3.er año;
   - horarios con superposición;
-  - importar pegando de autogestión (**necesita capturas** con datos tapados);
-  - «Conectar Google Drive» (necesita un proyecto de Google Cloud; cambia «sin cuentas»);
-  - otras carreras.
+  - todas las carreras, empezando por la más sencilla, y **cursar una materia con otra carrera** (en qué cuatrimestre la da cada una);
+  - importar pegando de autogestión y del campus (**necesita texto copiado** de cada pantalla, con datos tapados);
+  - «Conectar Google Drive» como copia opcional (necesita un proyecto de Google Cloud; cambia «sin cuentas» solo para quien lo activa).
 
 **Datos y reglas:**
 - Confirmar las reglas con quienes cursan; cada una trae su lista de dudas.
@@ -85,7 +84,7 @@ El repo `Regu-feedback` es privado y necesita las etiquetas `error`, `regla`, `i
 - **Nunca se promete un resultado.** «Qué te falta» dice si por las **notas** se cumple, no se cumple o todavía no se sabe, siempre «según la planificación 2026». La asistencia, los laboratorios y lo demás van como «depende de vos». Una regla con dudas se muestra «A confirmar», y una que no se puede expresar sin interpretar queda como texto.
 - **Las electivas con datos sin confirmar no figuran como habilitadas.**
 - **El estado de una materia se calcula, no se guarda.**
-- **Los datos son locales y sin cuentas.** Nada sale del dispositivo salvo lo que mandás desde «Contanos». «Guardar directo en tu Drive» es opcional y vive en el plan 0.3.
+- **Los datos son locales y sin cuentas de Regu.** Nada sale del dispositivo salvo lo que mandás desde «Contanos» y, solo si activás Drive (opcional), la copia que guardás en tu Google Drive con tu cuenta de Google. Drive es una copia manual: nunca sube solo, permiso `drive.file`, el script de Google se carga solo al tocar «Conectar Google Drive», el token vive solo en memoria y cargar pasa por la misma validación y confirmación que un archivo.
 - **Las cursadas se fechan «hoy» con tope en el fin del cuatrimestre.**
 - **Regu no es una app oficial de la UTN:** no usa su logo y la fuente de verdad es autogestión.
 - **No sondear los servidores de la facultad** sin que el usuario lo pida.

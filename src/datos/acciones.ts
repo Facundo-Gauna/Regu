@@ -3,8 +3,9 @@
 
 import type {
   Aprobacion, CicloLectivo, Cursada, DatosMateriaUsuario, DatosUsuario, EleccionElectiva, EstadoRequisitoUsuario, IntentoFinal,
-  CuatrimestreCalendario, PeriodoExamen, Id, Evaluacion, Umbrales, EstructuraCursada, CriterioAprobacion, CondicionNotas, SistemaNotas, ReglaCursada,
+  CuatrimestreCalendario, PeriodoExamen, Id, Evaluacion, Umbrales, EstructuraCursada, CriterioAprobacion, CondicionNotas, SistemaNotas, ReglaCursada, FranjaHoraria,
 } from '../motor/tipos.ts';
+import { ordenarFranjas } from '../vista/horarios.ts';
 import { aplicarSistema } from '../vista/sistemas.ts';
 import { estructuraDeCatedra } from '../vista/estructura.ts';
 
@@ -43,12 +44,13 @@ export function agregarCursada(datos: DatosUsuario, materiaId: Id, cursada: Omit
       ...(cursada.umbrales === undefined && previa?.umbrales ? { umbrales: previa.umbrales } : {}),
       ...(cursada.estructura === undefined && previa?.estructura ? { estructura: previa.estructura } : {}),
       ...(cursada.criterio === undefined && previa?.criterio ? { criterio: previa.criterio } : {}),
+      ...(cursada.horarios === undefined && previa?.horarios ? { horarios: previa.horarios } : {}),
     });
     m.cursadas.sort((a, b) => a.ciclo - b.ciclo || ORDEN_CUATRIMESTRE[a.cuatrimestre] - ORDEN_CUATRIMESTRE[b.cuatrimestre]);
   });
 }
 
-const sinDatos = (c: Cursada) => c.resultado === 'cursando' && !c.evaluaciones?.length && !c.estructura && !c.criterio && !c.umbrales;
+const sinDatos = (c: Cursada) => c.resultado === 'cursando' && !c.evaluaciones?.length && !c.estructura && !c.criterio && !c.umbrales && !c.horarios?.length;
 const enDestino = (cursadas: Cursada[], c: Cursada, cuatrimestre: Cursada['cuatrimestre']) => cursadas.find(x => x !== c && x.id === idCursada(c.ciclo, cuatrimestre));
 
 /** true si hay otra cursada en el período correcto y las dos tienen datos: ahí tiene que elegir la persona. */
@@ -286,6 +288,14 @@ function editarCursada(datos: DatosUsuario, materiaId: Id, cursadaId: string, ca
   if (!c) return datos;
   cambio(c);
   return copia;
+}
+
+/** Reemplaza el horario semanal de la cursada (ordenado por día y hora). Con una lista vacía lo saca. Validar antes con `validarFranja`. */
+export function fijarHorarios(datos: DatosUsuario, materiaId: Id, cursadaId: string, horarios: FranjaHoraria[]): DatosUsuario {
+  return editarCursada(datos, materiaId, cursadaId, c => {
+    if (horarios.length) c.horarios = ordenarFranjas(horarios).map(f => ({ dia: f.dia, inicio: f.inicio, fin: f.fin }));
+    else delete c.horarios;
+  });
 }
 
 /** Agrega una evaluación a la cursada; si ya hay una con el mismo id, la reemplaza (editar). */
