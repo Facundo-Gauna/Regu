@@ -1,0 +1,6 @@
+Exámenes
+Fecha	Materia	Nota
+15-12-2025	Inglés I	7 (Siete)
+20-02-2026	Análisis Matemático I	4 (Cuatro)
+10-03-2026	Analisis Matematico I	6 (Seis)
+22-07-2026	Física I	0 (Cero)

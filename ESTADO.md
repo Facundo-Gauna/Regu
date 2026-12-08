@@ -10,8 +10,8 @@ Regu es una PWA personal, local y sin cuentas que le dice a un estudiante de Ing
 
 - **`main`** tiene la **0.2.1** (PRs #2, #3 y #4 mergeados; producción la sirve). `npm run check` pasa con 321 tests y `npm run e2e` con 50 de 50.
 - **Revisión nativa de la 0.2: aprobada.** Quedan 3 hallazgos sin bloquear, para más adelante: un aviso de otra pestaña que llega mientras la app todavía carga se pierde (`store.ts:166`), el segundo test de dos pestañas depende del orden (`persistencia.test.ts:264`) y el error al releer desde otra pestaña no se registra (`store.ts:177`).
-- **`feat/version-0.3`** (sin pushear, 0.3.0): reglas de 3.er año (7 materias), horarios con aviso de superposición, oferta de básicas de Electrónica, Mecánica, Química y Civil («Dónde se puede cursar» en la materia, sugerencias en Planificar e Inicio; siempre valen las correlativas de Sistemas) y la copia opcional en Google Drive. `npm run check` pasa con 398 tests y `npm run e2e` con 51 de 51. Revisión nativa de Drive aprobada dos veces y verificación independiente hecha.
-- **Falta de la 0.3:** probar Google Drive de verdad en el celular (el ID de cliente solo admite `https://regu-utn-frvm.vercel.app` y `http://localhost:5173`, y mientras la app de Google esté «en prueba» solo entran los usuarios de prueba); **importar pegando** (necesita el formato real de autogestión y del campus); más carreras y su oferta.
+- **`feat/version-0.3`** (sin pushear, 0.3.0): reglas de 3.er año (7 materias), horarios con aviso de superposición, oferta de básicas de Electrónica, Mecánica, Química y Civil («Dónde se puede cursar» en la materia, sugerencias en Planificar e Inicio; siempre valen las correlativas de Sistemas) y la copia opcional en Google Drive. `npm run check` pasa con 418 tests y `npm run e2e` con 52 de 52. Revisión nativa de Drive aprobada dos veces y verificación independiente hecha.
+- **Falta de la 0.3:** probar Google Drive de verdad en el celular (el ID de cliente solo admite `https://regu-utn-frvm.vercel.app` y `http://localhost:5173`, y mientras la app de Google esté «en prueba» solo entran los usuarios de prueba); probar «Importar» con páginas reales en el celular; más carreras y su oferta.
 
 ## Qué hay hecho
 
@@ -24,6 +24,7 @@ Regu es una PWA personal, local y sin cuentas que le dice a un estudiante de Ing
 | Notas | Evaluaciones, estructura por partes con ponderaciones, sistemas de notas reutilizables, «Cómo se aprueba» por cursada |
 | Horarios | Cada cursada puede tener su horario cargado a mano; si dos se pisan lo avisan Inicio y Planificar |
 | Otras carreras | Solo la oferta de básicas (Electrónica, Mecánica, Química y Civil): en qué cuatrimestre se dictan con cada una, siempre «a confirmar» |
+| Importar | Ajustes → Tus datos → «Importar de autogestión o del campus». **Se importa:** las notas del campus («Calificaciones → Usuario», `.html` guardado o su código: nota, ponderación, categoría, fecha si está en el nombre; con rango distinto de 0–10 se usa el porcentaje), los finales de «Exámenes» de autogestión (aprobado desde 6, siempre «a confirmar») y las materias de «Materias cursando» (cursada en curso; el cuatrimestre sale del régimen del plan, «sin confirmar»). El «Estado académico» y los totales del campus y las notas de «Materias cursando» se muestran solo como información. **No se importa:** analíticas (solo totales de Metabase) ni inscripción (solo materias habilitadas), ausentes (autogestión no los distingue), equivalencias, asistencia, faltas, notas 0 o fuera de 1 a 10 (se dicen en pantalla). Pantalla de confirmación por materia, choques con «conservar lo mío» por defecto, y la misma validación que un backup antes de guardar. Lector de HTML propio y puro (`src/vista/importar/`), sin dependencias; ejemplos de prueba sintéticos |
 | Persistencia | IndexedDB local; backup que se exporta e importa y se comparte con nombre largo; **varias pestañas abiertas se avisan** por BroadcastChannel y no se pisan |
 | PWA | Instalable, abre sin conexión, avisos con la app cerrada (Periodic Background Sync, solo Chromium con la app instalada), «Agregar a mi calendario» (`.ics`) |
 | Contanos | Manda un mensaje que crea un issue en el repo privado `Regu-feedback` (función `api/feedback.ts`). **Verificado en producción.** Si el servidor falla, ya no dice «revisá tu conexión» y el log de la función trae el código y el motivo de GitHub |
@@ -56,7 +57,7 @@ Regu es una PWA personal, local y sin cuentas que le dice a un estudiante de Ing
   - reglas de 3.er año;
   - horarios con superposición;
   - todas las carreras, empezando por la más sencilla, y **cursar una materia con otra carrera** (en qué cuatrimestre la da cada una);
-  - importar pegando de autogestión y del campus (**necesita texto copiado** de cada pantalla, con datos tapados);
+  - importar de autogestión y del campus (hecho; falta probarlo con páginas reales en el celular y ver cómo se ven un ausente, un desaprobado y una nota en «Materias cursando»);
   - «Conectar Google Drive» como copia opcional (necesita un proyecto de Google Cloud; cambia «sin cuentas» solo para quien lo activa).
 
 **Datos y reglas:**

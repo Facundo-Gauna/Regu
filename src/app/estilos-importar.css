@@ -1,0 +1,19 @@
+/* Importar de autogestión o del campus (Ajustes → Tus datos) */
+.importar-paginas__texto { width: 100%; min-height: 9rem; font-size: 0.9rem; }
+.importar-paginas__tipo { font-size: 1rem; font-weight: 700; }
+.importar-paginas__choque { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 0; padding: 8px 10px; border: 1px solid var(--borde); border-radius: 8px; font-size: 0.88rem; }
+.importar-paginas__choque legend { padding: 0 4px; font-weight: 700; font-size: 0.82rem; }
+.importar-paginas__choque label { display: flex; gap: 8px; align-items: center; }
+
+.importar-materia { display: flex; flex-direction: column; gap: 10px; padding: 12px; background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); }
+.importar-materia__origen { font-size: 0.92rem; }
+.importar-materia__revisar { color: var(--texto); font-weight: 600; }
+.importar-materia__bloque { display: flex; flex-direction: column; gap: 6px; }
+.importar-materia__bloque h4 { font-size: 0.92rem; font-weight: 700; }
+.importar-materia__grupo h5 { font-size: 0.85rem; font-weight: 600; color: var(--texto-suave); margin: 4px 0; }
+.importar-materia__lista { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.importar-materia__lista li { display: flex; flex-direction: column; gap: 2px; padding-bottom: 6px; border-bottom: 1px solid var(--borde); }
+.importar-materia__lista li:last-child { border-bottom: 0; }
+.importar-materia__marca { margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: var(--superficie-2); font-size: 0.75rem; white-space: nowrap; }
+.importar-materia__info { padding: 8px 10px; background: var(--superficie-2); border-radius: 8px; font-size: 0.88rem; }
+.importar-materia__ignorados summary { cursor: pointer; font-size: 0.88rem; color: var(--texto-suave); }
