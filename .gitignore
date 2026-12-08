@@ -12,3 +12,6 @@ dist/
 # Documentos de la facultad: son de la UTN FRVM y no se redistribuyen desde acá (ver planes/README.md)
 planes/*
 !planes/README.md
+
+# Capturas y HTML reales de autogestión y del campus: tienen datos personales y no se suben
+cambios/fotos_campus_autogestion/
