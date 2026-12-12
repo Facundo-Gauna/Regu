@@ -24,7 +24,10 @@ export interface PlanRegistrado {
   reglas: ReglaCursada[];
   /** null si el plan no tiene oferta de otras carreras (o estaba rota). */
   oferta: ArchivoOferta | null;
+  /** Notas del plan (`Plan: …`) y de lo descartado de sus reglas. */
   avisos: string[];
+  /** Notas de la oferta de otras carreras (aparte: no se mezclan con las notas de la transcripción del plan). */
+  avisosOferta: string[];
 }
 
 export interface Registro {
@@ -56,7 +59,8 @@ export function crearRegistro(entradas: EntradaPlan[], calendarioJson: unknown):
       continue;
     }
     const plan = e.plan as Plan;
-    const propios = vp.avisos.map(a => `Plan ${e.id}: ${a}`);
+    const propios = vp.avisos.map(a => `Plan: ${a}`);
+    const propiosOferta: string[] = [];
     let reglas: ReglaCursada[] = [];
     if (e.reglas !== undefined) {
       const vr = validarReglas(e.reglas, plan);
@@ -66,19 +70,19 @@ export function crearRegistro(entradas: EntradaPlan[], calendarioJson: unknown):
     let oferta: ArchivoOferta | null = null;
     if (e.oferta !== undefined) {
       const vo = validarOferta(e.oferta, plan);
-      if (vo.errores.length) propios.push(`Plan ${e.id}: se descartó la oferta de otras carreras por errores (${vo.errores.slice(0, 3).join('; ')})`);
+      if (vo.errores.length) propiosOferta.push(`Plan ${e.id}: se descartó la oferta de otras carreras por errores (${vo.errores.slice(0, 3).join('; ')})`);
       else {
         oferta = e.oferta as ArchivoOferta;
-        propios.push(...vo.avisos.map(a => `Oferta ${e.id}: ${a}`));
+        propiosOferta.push(...vo.avisos.map(a => `Oferta ${e.id}: ${a}`));
       }
     }
-    planes.push({ id: e.id, plan, reglas, oferta, avisos: propios });
+    planes.push({ id: e.id, plan, reglas, oferta, avisos: propios, avisosOferta: propiosOferta });
   }
   return { calendario: errores.length ? null : (calendarioJson as Calendario), planes, excluidos, errores, avisos };
 }
 
 export type ReferenciaPlan =
-  | { ok: true; planId: string; plan: Plan; calendario: Calendario; reglas: ReglaCursada[]; oferta: ArchivoOferta | null; avisos: string[] }
+  | { ok: true; planId: string; plan: Plan; calendario: Calendario; reglas: ReglaCursada[]; oferta: ArchivoOferta | null; avisos: string[]; avisosOferta: string[] }
   | { ok: false; errores: string[] };
 
 /**
@@ -89,7 +93,10 @@ export function referenciaDe(registro: Registro, planId: string | undefined, def
   if (!registro.calendario) return { ok: false, errores: registro.errores };
   const errExcluidos = registro.excluidos.flatMap(x => x.errores);
   let elegido = planId ? registro.planes.find(p => p.id === planId) : undefined;
-  const avisos = [...registro.avisos];
+  // Un plan incluido pero excluido por datos inválidos no cae en silencio al de por defecto: se muestran sus errores.
+  const roto = planId ? registro.excluidos.find(x => x.id === planId) : undefined;
+  if (!elegido && roto) return { ok: false, errores: roto.errores };
+  const avisos: string[] = [];
   if (!elegido) {
     elegido = registro.planes.find(p => p.id === defecto);
     if (!elegido) return { ok: false, errores: errExcluidos.length ? errExcluidos : [`Plan ${defecto}: no está en el registro`] };
@@ -97,8 +104,15 @@ export function referenciaDe(registro: Registro, planId: string | undefined, def
       avisos.push(planId ? `Tu perfil es del plan '${planId}', que Regu todavía no tiene: se usa '${elegido.id}'` : `Tu perfil no indica el plan: se usa '${elegido.id}'`);
     }
   }
-  avisos.push(...elegido.avisos);
-  return { ok: true, planId: elegido.id, plan: elegido.plan, calendario: registro.calendario, reglas: elegido.reglas, oferta: elegido.oferta, avisos };
+  // Mismo orden que antes del multi-plan: notas del plan y después las del calendario.
+  avisos.push(...elegido.avisos, ...registro.avisos);
+  return { ok: true, planId: elegido.id, plan: elegido.plan, calendario: registro.calendario, reglas: elegido.reglas, oferta: elegido.oferta, avisos, avisosOferta: [...elegido.avisosOferta] };
+}
+
+/** La regla de cátedra de esa materia y ciclo en las reglas del plan dado (no en las de otro). */
+export function reglaDePlan(registro: Registro, planId: string | undefined, materiaId: string, ciclo: number): ReglaCursada | undefined {
+  const ref = referenciaDe(registro, planId);
+  return ref.ok ? ref.reglas.find(r => r.materiaId === materiaId && r.ciclo === ciclo) : undefined;
 }
 
 /** Lo que necesita el backup para elegir el plan por su id sin conocer el registro. */

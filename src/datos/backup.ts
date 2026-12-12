@@ -407,10 +407,9 @@ export function leerBackup(entrada: unknown, destino?: Plan | CatalogoPlanes): R
   if (destino && 'buscar' in destino) {
     if (!perfil.planId) {
       plan = destino.porDefecto;
-      if (plan) {
-        l.avisos.push(`El backup no dice de qué plan es: se usa '${plan.id}'`);
-        perfil.planId = plan.id;
-      }
+      if (!plan) return { ok: false, errores: ['El backup no dice de qué plan es y Regu no tiene un plan por defecto con el que validarlo'] };
+      l.avisos.push(`El backup no dice de qué plan es: se usa '${plan.id}'`);
+      perfil.planId = plan.id;
     } else {
       plan = destino.buscar(perfil.planId);
       if (!plan) return { ok: false, errores: [`Este backup es del plan ${perfil.planId}, que Regu todavía no tiene`] };

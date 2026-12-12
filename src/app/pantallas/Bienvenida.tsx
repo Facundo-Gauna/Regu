@@ -7,6 +7,7 @@ import { guardarPrefs } from '../store.ts';
 import '../estilos-drive.css';
 import { Aviso, Boton, Campo, Icono, Logo } from '../componentes.tsx';
 import { PLAN_POR_DEFECTO, catalogoPlanes, registro } from '../registro-planes.ts';
+import { argumentosPerfil, nombreDePlan, planDeBienvenida } from '../../vista/planes.ts';
 import { crearPerfil, entrarModoEjemplo } from '../store.ts';
 import { ImportarBackup, ResultadoImportacion, useEnLinea, type LecturaBackup } from './Ajustes.tsx';
 
@@ -14,10 +15,7 @@ import { ImportarBackup, ResultadoImportacion, useEnLinea, type LecturaBackup } 
  * «Cargar desde Drive» para quien todavía no tiene perfil. Google se carga y se pide el acceso recién al tocar el botón.
  * La copia elegida pasa por la misma validación y confirmación que un archivo (ResultadoImportacion).
  */
-function nombrePlan(id: string): string | undefined {
-  const p = registro.planes.find(e => e.id === id);
-  return p ? `${p.plan.carrera.nombre} · Plan ${p.plan.anioPlan}` : undefined;
-}
+const nombrePlan = (id: string): string | undefined => nombreDePlan(registro.planes, id);
 
 function CargarDesdeDrive() {
   const enLinea = useEnLinea();
@@ -135,7 +133,7 @@ export function Bienvenida() {
   const [error, setError] = useState('');
   const [planId, setPlanId] = useState(PLAN_POR_DEFECTO);
   const calendario = registro.calendario;
-  const elegido = registro.planes.find(p => p.id === planId) ?? registro.planes.find(p => p.id === PLAN_POR_DEFECTO) ?? registro.planes[0];
+  const elegido = planDeBienvenida(registro.planes, planId, PLAN_POR_DEFECTO);
   if (!calendario || !elegido) return null;
   const plan = elegido.plan;
 
@@ -143,7 +141,9 @@ export function Bienvenida() {
     e.preventDefault();
     const n = Number(anio);
     if (!Number.isInteger(n) || n < 1990 || n > 2200) return setError('Indicá un año válido (por ejemplo, 2026)');
-    crearPerfil(plan.id, calendario.id, n);
+    const args = argumentosPerfil(registro.planes, planId, PLAN_POR_DEFECTO, calendario.id, n);
+    if (!args) return;
+    crearPerfil(...args);
     location.hash = '#/plan';
   };
 

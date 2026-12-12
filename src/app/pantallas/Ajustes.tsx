@@ -16,7 +16,8 @@ import { ImportarPaginas } from '../importar.tsx';
 import type { Modelo } from '../modelo.ts';
 import { catalogoPlanes, registro } from '../registro-planes.ts';
 import { cargarReferencia } from '../referencia.ts';
-import { actualizar, borrarTodo, guardarPrefs, pedirProteccion, reemplazarDatos, salirModoEjemplo, useStore } from '../store.ts';
+import { avisoCambioDeCarrera } from '../../vista/planes.ts';
+import { actualizar, borrarTodo, guardarPrefs, obtenerEstado, pedirProteccion, reemplazarDatos, salirModoEjemplo, useStore } from '../store.ts';
 
 function descargar(nombre: string, texto: string): void {
   const url = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
@@ -133,6 +134,9 @@ export type LecturaBackup = { nombre: string; r: ReturnType<typeof leerBackupTex
 
 /** Resultado de validar un backup (de un archivo o de Drive) y la confirmación antes de reemplazar los datos. */
 export function ResultadoImportacion({ resultado, reemplaza, onCerrar, onListo }: { resultado: LecturaBackup; reemplaza: boolean; onCerrar: () => void; onListo?: () => void }) {
+  // Si el backup es de otro plan registrado, importarlo cambia la carrera: se avisa con nombres legibles.
+  const cambio = resultado.r.ok ? avisoCambioDeCarrera(registro.planes, resultado.r.datos.perfil.planId, obtenerEstado().datos?.perfil.planId) : null;
+  const avisosImport = resultado.r.ok ? [...(cambio ? [cambio] : []), ...resultado.r.avisos] : [];
   return (
     <>
       {!resultado.r.ok && (
@@ -142,9 +146,9 @@ export function ResultadoImportacion({ resultado, reemplaza, onCerrar, onListo }
         </Aviso>
       )}
       {resultado.r.ok && (
-        <Aviso tipo={resultado.r.avisos.length ? 'alerta' : 'ok'} titulo={`«${resultado.nombre}» es válido`}>
+        <Aviso tipo={avisosImport.length ? 'alerta' : 'ok'} titulo={`«${resultado.nombre}» es válido`}>
           {resultado.r.datos.materias.length} materias con datos, {resultado.r.datos.electivasElegidas.length} electivas elegidas.
-          {resultado.r.avisos.length > 0 && <ul class="razones">{resultado.r.avisos.slice(0, 6).map(t => <li key={t}>{t}</li>)}</ul>}
+          {avisosImport.length > 0 && <ul class="razones">{avisosImport.slice(0, 6).map(t => <li key={t}>{t}</li>)}</ul>}
           <div class="botonera">
             <Boton
               variante="primario"
@@ -385,6 +389,7 @@ export function Ajustes({ m }: { m: Modelo }) {
   const puedeCompartir = typeof navigator.canShare === 'function' && navigator.canShare({ files: [new File([''], 'x.txt', { type: TIPO_PARA_COMPARTIR })] });
 
   const ref = cargarReferencia(m.datos.perfil.planId);
+  const avisosOferta = ref.ok ? ref.avisosOferta : [];
   const avisosReferencia = [...(ref.ok ? ref.avisos : []), ...registro.excluidos.flatMap(x => x.errores.map(e => `Plan desactivado: ${e}`))];
 
   return (
@@ -489,6 +494,12 @@ export function Ajustes({ m }: { m: Modelo }) {
             <details>
               <summary>Ver las {avisosReferencia.length} notas de la transcripción</summary>
               <ul class="razones razones--chico">{avisosReferencia.map(a => <li key={a}>{a}</li>)}</ul>
+            </details>
+          )}
+          {avisosOferta.length > 0 && (
+            <details>
+              <summary>Ver las {avisosOferta.length} notas de la oferta de otras carreras</summary>
+              <ul class="razones razones--chico">{avisosOferta.map(a => <li key={a}>{a}</li>)}</ul>
             </details>
           )}
         </div>
