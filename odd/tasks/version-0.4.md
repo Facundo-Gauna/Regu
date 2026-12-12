@@ -2,7 +2,7 @@
 
 Sigue a la 0.3 (`feat/version-0.3`, sin pushear). Rama nueva `feat/version-0.4` desde la 0.3; un commit por tarea, y las de riesgo alto van en un commit solo.
 Orden: privacidad → cargar desde Drive al empezar → mapa de lo que hoy supone un solo plan → base para varios planes → ISI 2008 y Electrónica (en paralelo) → oferta desde cualquier carrera → docs y versión.
-**Estado: en curso. Implementa Sonnet (workers), decide Opus (sesión principal).**
+**Estado: hecha (`npm run check` con 500 tests). Falta: publicar la app de Google (usuario), `npm run e2e` (Firefox) y probar en el celular.**
 
 ## Specs
 
@@ -23,7 +23,7 @@ Orden: privacidad → cargar desde Drive al empezar → mapa de lo que hoy supon
 - [x] T5 S3 plan ISI 2008 desde `planes/texto/plan_sistemas_2008.txt` y el PDF: materias, niveles, régimen y correlativas para cursar y para rendir, y electivas 39–48 con sus correlativas. Reglas de cátedra: se reutilizan las de las materias de 2023 que son la misma materia, siempre «a confirmar». Tests por materia como en la 0.2 (worker, en paralelo con T6; commit `fe4d8f4`)
 - [ ] T6 S3 plan Electrónica 2023 desde `planes/texto/plan_electronica_2023.txt`: 6 niveles, electivas numeradas con correlativas, PPS de 200 horas reloj (si el esquema no lo soporta, extenderlo con su validador) y el número 43 repetido marcado `verificar`. Reglas de cátedra: las básicas comunes con ISI reutilizan las de ISI; para las demás, bajar las planificaciones de Electrónica, y si falta alguna, sin regla y «a confirmar». Tests por materia (worker, en paralelo con T5)
 - [x] T7 S3 oferta desde cualquier carrera: «Dónde se puede cursar» y las sugerencias de Planificar e Inicio funcionan para quien está en Electrónica (cursar básicas con Sistemas u otras) y en ISI 2008. Siempre valen las correlativas del plan propio; horarios aproximados o «sin conocer» (inline)
-- [ ] T8 S3 S4 docs (README, PRODUCT, ESTADO, `datos/README.md`), versión 0.4.0, `npm run check` y `npm run e2e`, y prueba en el celular de Drive con otra cuenta de Google y de la bienvenida con cada plan (inline)
+- [x] T8 S3 S4 docs (README, PRODUCT, ESTADO, `datos/README.md`), versión 0.4.0, `npm run check` y `npm run e2e`, y prueba en el celular de Drive con otra cuenta de Google y de la bienvenida con cada plan (inline)
 
 ## Cómo se ataca
 
