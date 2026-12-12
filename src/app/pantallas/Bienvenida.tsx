@@ -6,7 +6,7 @@ import { conectarDrive, desconectarDrive, olvidarToken, tokenDrive } from '../dr
 import { guardarPrefs } from '../store.ts';
 import '../estilos-drive.css';
 import { Aviso, Boton, Campo, Icono, Logo } from '../componentes.tsx';
-import { referencia } from '../modelo.ts';
+import { PLAN_POR_DEFECTO, catalogoPlanes, registro } from '../registro-planes.ts';
 import { crearPerfil, entrarModoEjemplo } from '../store.ts';
 import { ImportarBackup, ResultadoImportacion, useEnLinea, type LecturaBackup } from './Ajustes.tsx';
 
@@ -22,7 +22,7 @@ function CargarDesdeDrive() {
   const [lista, setLista] = useState<{ copias: CopiaDrive[]; opciones: OpcionCarga[] } | null>(null);
   const [cargado, setCargado] = useState<(LecturaBackup & { registro: { id: string; modificado: string } }) | null>(null);
   const vuelta = useRef(0);
-  const plan = referencia.ok ? referencia.plan : undefined;
+  const plan = catalogoPlanes;
   const { aviso } = botonesDrive({ conectado: false, ocupado, enLinea });
 
   const fallar = (e: unknown) => {
@@ -122,8 +122,11 @@ function CargarDesdeDrive() {
 export function Bienvenida() {
   const [anio, setAnio] = useState(String(new Date().getFullYear()));
   const [error, setError] = useState('');
-  if (!referencia.ok) return null;
-  const { plan, calendario } = referencia;
+  const [planId, setPlanId] = useState(PLAN_POR_DEFECTO);
+  const calendario = registro.calendario;
+  const elegido = registro.planes.find(p => p.id === planId) ?? registro.planes.find(p => p.id === PLAN_POR_DEFECTO) ?? registro.planes[0];
+  if (!calendario || !elegido) return null;
+  const plan = elegido.plan;
 
   const empezar = (e: Event) => {
     e.preventDefault();
@@ -147,10 +150,18 @@ export function Bienvenida() {
       </ul>
 
       <form class="tarjeta formulario" onSubmit={empezar}>
-        <div>
-          <strong>{plan.carrera.nombre}</strong>
-          <span class="fila__detalle"> · Plan {plan.anioPlan}</span>
-        </div>
+        {registro.planes.length > 1 ? (
+          <Campo etiqueta="Carrera y plan">
+            <select value={elegido.id} onChange={e => setPlanId(e.currentTarget.value)}>
+              {registro.planes.map(p => <option key={p.id} value={p.id}>{p.plan.carrera.nombre} · Plan {p.plan.anioPlan}</option>)}
+            </select>
+          </Campo>
+        ) : (
+          <div>
+            <strong>{plan.carrera.nombre}</strong>
+            <span class="fila__detalle"> · Plan {plan.anioPlan}</span>
+          </div>
+        )}
         <Campo etiqueta="¿En qué año ingresaste?" ayuda="El año de ingreso no cuenta para mantener la condición de estudiante regular">
           <input type="number" inputMode="numeric" value={anio} min={1990} max={2200} onInput={e => setAnio(e.currentTarget.value)} required />
         </Campo>

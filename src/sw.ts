@@ -42,7 +42,7 @@ async function avisar(): Promise<void> {
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
   const guardado = await leerParaAvisos();
   if (!guardado) return;
-  const ref = cargarReferencia();
+  const ref = cargarReferencia(guardado.datos?.perfil.planId);
   if (!ref.ok) return;
   const aviso = avisoDelDia({ plan: ref.plan, calendario: ref.calendario, ...guardado, hoy: fechaLocal() });
   if (!aviso) return;

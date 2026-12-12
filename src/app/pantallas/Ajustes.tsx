@@ -13,7 +13,9 @@ import { ETIQUETA_AVISOS, INTERVALO_AVISOS_MS } from '../../vista/avisos.ts';
 import { Aviso, Boton, Campo, Icono, Seccion } from '../componentes.tsx';
 import { useInstalacion } from '../instalacion.ts';
 import { ImportarPaginas } from '../importar.tsx';
-import { referencia, type Modelo } from '../modelo.ts';
+import type { Modelo } from '../modelo.ts';
+import { catalogoPlanes, registro } from '../registro-planes.ts';
+import { cargarReferencia } from '../referencia.ts';
 import { actualizar, borrarTodo, guardarPrefs, pedirProteccion, reemplazarDatos, salirModoEjemplo, useStore } from '../store.ts';
 
 function descargar(nombre: string, texto: string): void {
@@ -166,7 +168,7 @@ export function ResultadoImportacion({ resultado, reemplaza, onCerrar, onListo }
 /** Importación de un backup: valida, muestra el resultado y pide confirmación antes de reemplazar los datos. */
 export function ImportarBackup({ onListo, reemplaza = true }: { onListo?: () => void; reemplaza?: boolean }) {
   const [resultado, setResultado] = useState<LecturaBackup | null>(null);
-  const plan = referencia.ok ? referencia.plan : undefined;
+  const plan = catalogoPlanes;
 
   const elegir = async (e: Event) => {
     // currentTarget vale null después de un await: se guarda antes.
@@ -222,7 +224,7 @@ function CopiaDrive({ datos }: { datos: DatosUsuario }) {
   const [cargado, setCargado] = useState<(LecturaBackup & { comparacion: string; registro: RegistroDrive }) | null>(null);
   // Sube con cada acción y con «Desconectar»: lo que contesta tarde una operación vieja no toca la pantalla
   const vuelta = useRef(0);
-  const plan = referencia.ok ? referencia.plan : undefined;
+  const plan = catalogoPlanes;
   const { acciones, aviso } = botonesDrive({ conectado, ocupado, enLinea });
 
   const fallar = (e: unknown) => {
@@ -382,7 +384,8 @@ export function Ajustes({ m }: { m: Modelo }) {
   };
   const puedeCompartir = typeof navigator.canShare === 'function' && navigator.canShare({ files: [new File([''], 'x.txt', { type: TIPO_PARA_COMPARTIR })] });
 
-  const avisosReferencia = referencia.ok ? referencia.avisos : [];
+  const ref = cargarReferencia(m.datos.perfil.planId);
+  const avisosReferencia = [...(ref.ok ? ref.avisos : []), ...registro.excluidos.flatMap(x => x.errores.map(e => `Plan desactivado: ${e}`))];
 
   return (
     <div class="pagina">

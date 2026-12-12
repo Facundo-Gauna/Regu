@@ -5,14 +5,13 @@ import { useMemo } from 'preact/hooks';
 import { aplicarCalendarioUsuario, ConsultaCalendario, evaluar, type Calendario, type DatosUsuario, type Fecha, type Plan, type Resumen } from '../motor/index.ts';
 import { listarItems, type ItemLista } from '../vista/materias.ts';
 import { fechaEfectiva, useStore } from './store.ts';
-import { cargarReferencia } from './referencia.ts';
-import { cargarOferta } from '../datos/oferta.ts';
-import ofertaJson from '../../datos/oferta/utn-frvm-2026.json';
+import { cargarReferencia, type Referencia } from './referencia.ts';
 
-export const referencia = cargarReferencia();
-
-/** Oferta de otras carreras (datos/oferta), validada contra el plan. Solo lectura; si está rota no se usa. */
-export const oferta = cargarOferta(ofertaJson, referencia.ok ? referencia.plan : null);
+/** La referencia del plan guardado en el perfil (sin perfil, el plan por defecto). Barata: no valida de nuevo. */
+export function useReferencia(): Referencia {
+  const planId = useStore().datos?.perfil.planId;
+  return useMemo(() => cargarReferencia(planId), [planId]);
+}
 
 export interface Modelo {
   plan: Plan;
@@ -30,11 +29,13 @@ export function useModelo(): Modelo | null {
   const s = useStore();
   const hoy = fechaEfectiva(s);
   const datos = s.datos;
+  const planId = datos?.perfil.planId;
   return useMemo(() => {
+    const referencia = cargarReferencia(planId);
     if (!datos || !referencia.ok) return null;
     const { plan, calendario } = referencia;
     const resumen = evaluar(plan, calendario, datos, hoy);
     const cal = new ConsultaCalendario(aplicarCalendarioUsuario(calendario, datos.calendario));
     return { plan, calendario, datos, hoy, simulada: s.prefs.fechaSimulada != null, resumen, cal, items: listarItems(resumen, plan) };
-  }, [datos, hoy, s.prefs.fechaSimulada]);
+  }, [datos, planId, hoy, s.prefs.fechaSimulada]);
 }

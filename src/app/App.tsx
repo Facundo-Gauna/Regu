@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import { fechaCorta } from '../vista/formato.ts';
 import { enlaces, parseRuta, pestaña, type Ruta } from '../vista/rutas.ts';
 import { Aviso, Boton, Icono, Logo, type NombreIconoUi } from './componentes.tsx';
-import { referencia, useModelo } from './modelo.ts';
+import { useModelo, useReferencia } from './modelo.ts';
 import { BotonAyuda } from './ayuda.tsx';
 import { Recorrido } from './tutorial.tsx';
 import { Ajustes } from './pantallas/Ajustes.tsx';
@@ -46,6 +46,7 @@ export function App() {
   const s = useStore();
   const ruta = useRuta();
   const m = useModelo();
+  const referencia = useReferencia();
 
   // Tema. Antes de pintar, para que un tema guardado no parpadee en claro
   useLayoutEffect(() => {
