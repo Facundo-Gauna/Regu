@@ -1,0 +1,1258 @@
+{
+  "$schema": "../esquemas/plan.schema.json",
+  "schemaVersion": 1,
+  "tipo": "plan",
+  "id": "utn-frvm-isi-2008",
+  "institucion": {
+    "universidad": "Universidad Tecnológica Nacional",
+    "facultad": "Facultad Regional Villa María"
+  },
+  "carrera": {
+    "id": "isi",
+    "nombre": "Ingeniería en Sistemas de Información",
+    "titulo": "Ingeniero/a en Sistemas de Información",
+    "tipo": "grado"
+  },
+  "anioPlan": 2008,
+  "versionDatos": "2026.1",
+  "fuentes": [
+    {
+      "descripcion": "Plan de estudios ISI 2008 (resumen FRVM, imagen)",
+      "url": "https://frvm.utn.edu.ar/static/assets/resources/plan_sistemas_2008.pdf",
+      "consultado": "2026-11-23"
+    }
+  ],
+  "niveles": 5,
+  "cargaHorariaUltimoNivel": null,
+  "materias": [
+    {
+      "id": "analisis-matematico-1",
+      "numero": 1,
+      "nombre": "Análisis Matemático I",
+      "nivel": 1,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el PDF; no se especifica (podría ser anual). Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "algebra-geometria-analitica",
+      "numero": 2,
+      "nombre": "Álgebra y Geometría Analítica",
+      "nivel": 1,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el PDF; no se especifica (podría ser anual). Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "matematica-discreta",
+      "numero": 3,
+      "nombre": "Matemática Discreta",
+      "nivel": 1,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el PDF; no se especifica (podría ser anual). Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "sistemas-organizaciones",
+      "numero": 4,
+      "nombre": "Sistemas y Organizaciones",
+      "nivel": 1,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el PDF; no se especifica (podría ser anual). Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "algoritmos-estructuras-datos",
+      "numero": 5,
+      "nombre": "Algoritmos y Estructuras de Datos",
+      "nivel": 1,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el PDF; no se especifica (podría ser anual). Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "arquitectura-computadoras",
+      "numero": 6,
+      "nombre": "Arquitectura de Computadoras",
+      "nivel": 1,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el PDF; no se especifica (podría ser anual). Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "fisica-1",
+      "numero": 7,
+      "nombre": "Física I",
+      "nivel": 1,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el PDF; no se especifica (podría ser anual). Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "ingles-1",
+      "numero": 8,
+      "nombre": "Inglés I",
+      "nivel": 1,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el PDF; no se especifica (podría ser anual). Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "quimica",
+      "numero": 9,
+      "nombre": "Química",
+      "nivel": 2,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el PDF; no se especifica (podría ser anual). Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "analisis-matematico-2",
+      "numero": 10,
+      "nombre": "Análisis Matemático II",
+      "nivel": 2,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-1",
+            "algebra-geometria-analitica"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-1",
+            "algebra-geometria-analitica"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el PDF; no se especifica (podría ser anual). Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "fisica-2",
+      "numero": 11,
+      "nombre": "Física II",
+      "nivel": 2,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-1",
+            "fisica-1"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-1",
+            "fisica-1"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el PDF; no se especifica (podría ser anual). Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "analisis-sistemas",
+      "numero": 12,
+      "nombre": "Análisis de Sistemas",
+      "nivel": 2,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "sistemas-organizaciones",
+            "algoritmos-estructuras-datos"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "sistemas-organizaciones",
+            "algoritmos-estructuras-datos"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el PDF; no se especifica (podría ser anual). Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "sintaxis-semantica-lenguajes",
+      "numero": 13,
+      "nombre": "Sintaxis y Semántica de los Lenguajes",
+      "nivel": 2,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "matematica-discreta",
+            "algoritmos-estructuras-datos"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "matematica-discreta",
+            "algoritmos-estructuras-datos"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el PDF; no se especifica (podría ser anual). Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "paradigmas-programacion",
+      "numero": 14,
+      "nombre": "Paradigmas de Programación",
+      "nivel": 2,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "matematica-discreta",
+            "algoritmos-estructuras-datos"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "matematica-discreta",
+            "algoritmos-estructuras-datos"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el PDF; no se especifica (podría ser anual). Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "sistemas-operativos",
+      "numero": 15,
+      "nombre": "Sistemas Operativos",
+      "nivel": 2,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "matematica-discreta",
+            "algoritmos-estructuras-datos",
+            "arquitectura-computadoras"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "matematica-discreta",
+            "algoritmos-estructuras-datos",
+            "arquitectura-computadoras"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el PDF; no se especifica (podría ser anual). Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "sistemas-representacion",
+      "numero": 16,
+      "nombre": "Sistemas de Representación",
+      "nivel": 2,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el PDF; no se especifica (podría ser anual). Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "probabilidad-estadistica",
+      "numero": 17,
+      "nombre": "Probabilidades y Estadísticas",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-1",
+            "algebra-geometria-analitica"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-1",
+            "algebra-geometria-analitica"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el PDF; no se especifica (podría ser anual). Se deja sin especificar.",
+        "El PDF dice «Probabilidades y Estadísticas»; se usa el id de «Probabilidad y Estadística» (2023) por ser la misma materia."
+      ]
+    },
+    {
+      "id": "diseno-sistemas",
+      "numero": 18,
+      "nombre": "Diseño de Sistemas",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-sistemas",
+            "paradigmas-programacion"
+          ],
+          "aprobadas": [
+            "matematica-discreta",
+            "sistemas-organizaciones",
+            "algoritmos-estructuras-datos"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-sistemas",
+            "paradigmas-programacion"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el PDF; no se especifica (podría ser anual). Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "comunicaciones",
+      "numero": 19,
+      "nombre": "Comunicaciones",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "arquitectura-computadoras",
+            "analisis-matematico-2",
+            "fisica-2"
+          ],
+          "aprobadas": [
+            "analisis-matematico-1",
+            "algebra-geometria-analitica",
+            "fisica-1"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "arquitectura-computadoras",
+            "analisis-matematico-2",
+            "fisica-2"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el PDF; no se especifica (podría ser anual). Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "matematica-superior",
+      "numero": 20,
+      "nombre": "Matemática Superior",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-2"
+          ],
+          "aprobadas": [
+            "analisis-matematico-1",
+            "algebra-geometria-analitica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-2"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el PDF; no se especifica (podría ser anual). Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "gestion-datos",
+      "numero": 21,
+      "nombre": "Gestión de Datos",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-sistemas",
+            "sintaxis-semantica-lenguajes",
+            "paradigmas-programacion"
+          ],
+          "aprobadas": [
+            "matematica-discreta",
+            "sistemas-organizaciones",
+            "algoritmos-estructuras-datos"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-sistemas",
+            "sintaxis-semantica-lenguajes",
+            "paradigmas-programacion"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el PDF; no se especifica (podría ser anual). Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "ingenieria-sociedad",
+      "numero": 22,
+      "nombre": "Ingeniería y Sociedad",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el PDF; no se especifica (podría ser anual). Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "economia",
+      "numero": 23,
+      "nombre": "Economía",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-sistemas"
+          ],
+          "aprobadas": [
+            "sistemas-organizaciones",
+            "algoritmos-estructuras-datos"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-sistemas"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el PDF; no se especifica (podría ser anual). Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "ingles-2",
+      "numero": 24,
+      "nombre": "Inglés II",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": [
+            "ingles-1"
+          ]
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el PDF; no se especifica (podría ser anual). Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "redes-informacion",
+      "numero": 25,
+      "nombre": "Redes de Información",
+      "nivel": 4,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "sistemas-operativos",
+            "comunicaciones"
+          ],
+          "aprobadas": [
+            "matematica-discreta",
+            "algoritmos-estructuras-datos",
+            "arquitectura-computadoras",
+            "analisis-matematico-2",
+            "fisica-2"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "sistemas-operativos",
+            "comunicaciones"
+          ]
+        }
+      }
+    },
+    {
+      "id": "administracion-recursos",
+      "numero": 26,
+      "nombre": "Administración de Recursos",
+      "nivel": 4,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "sistemas-operativos",
+            "diseno-sistemas",
+            "economia"
+          ],
+          "aprobadas": [
+            "arquitectura-computadoras",
+            "ingles-1",
+            "analisis-sistemas",
+            "paradigmas-programacion"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "sistemas-operativos",
+            "diseno-sistemas",
+            "economia"
+          ]
+        }
+      }
+    },
+    {
+      "id": "investigacion-operativa",
+      "numero": 27,
+      "nombre": "Investigación Operativa",
+      "nivel": 4,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "probabilidad-estadistica",
+            "matematica-superior"
+          ],
+          "aprobadas": [
+            "analisis-matematico-2"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "probabilidad-estadistica",
+            "matematica-superior"
+          ]
+        }
+      }
+    },
+    {
+      "id": "simulacion",
+      "numero": 28,
+      "nombre": "Simulación",
+      "nivel": 4,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "probabilidad-estadistica",
+            "matematica-superior"
+          ],
+          "aprobadas": [
+            "analisis-matematico-2"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "probabilidad-estadistica",
+            "matematica-superior"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ingenieria-software",
+      "numero": 29,
+      "nombre": "Ingeniería de Software",
+      "nivel": 4,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "probabilidad-estadistica",
+            "diseno-sistemas",
+            "gestion-datos"
+          ],
+          "aprobadas": [
+            "analisis-sistemas",
+            "sintaxis-semantica-lenguajes",
+            "paradigmas-programacion"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "probabilidad-estadistica",
+            "diseno-sistemas",
+            "gestion-datos"
+          ]
+        }
+      }
+    },
+    {
+      "id": "teoria-control",
+      "numero": 30,
+      "nombre": "Teoría de Control",
+      "nivel": 4,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "quimica",
+            "matematica-superior"
+          ],
+          "aprobadas": [
+            "analisis-matematico-2",
+            "fisica-2"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "quimica",
+            "matematica-superior"
+          ]
+        }
+      }
+    },
+    {
+      "id": "legislacion",
+      "numero": 31,
+      "nombre": "Legislación",
+      "nivel": 4,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-sistemas",
+            "ingenieria-sociedad"
+          ],
+          "aprobadas": [
+            "sistemas-organizaciones",
+            "algoritmos-estructuras-datos"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-sistemas",
+            "ingenieria-sociedad"
+          ]
+        }
+      }
+    },
+    {
+      "id": "proyecto-final",
+      "numero": 32,
+      "nombre": "Proyecto Final",
+      "nivel": 5,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "redes-informacion",
+            "administracion-recursos",
+            "ingenieria-software",
+            "legislacion"
+          ],
+          "aprobadas": [
+            "sistemas-operativos",
+            "sistemas-representacion",
+            "probabilidad-estadistica",
+            "diseno-sistemas",
+            "comunicaciones",
+            "gestion-datos",
+            "ingenieria-sociedad",
+            "economia",
+            "ingles-2"
+          ]
+        },
+        "rendir": {
+          "aprobadas": "todas"
+        }
+      }
+    },
+    {
+      "id": "inteligencia-artificial",
+      "numero": 33,
+      "nombre": "Inteligencia Artificial",
+      "nivel": 5,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "investigacion-operativa",
+            "simulacion"
+          ],
+          "aprobadas": [
+            "probabilidad-estadistica",
+            "diseno-sistemas",
+            "matematica-superior"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "investigacion-operativa",
+            "simulacion"
+          ]
+        }
+      }
+    },
+    {
+      "id": "administracion-gerencial",
+      "numero": 34,
+      "nombre": "Administración Gerencial",
+      "nivel": 5,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "administracion-recursos",
+            "investigacion-operativa"
+          ],
+          "aprobadas": [
+            "sistemas-operativos",
+            "probabilidad-estadistica",
+            "diseno-sistemas",
+            "matematica-superior",
+            "economia"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "administracion-recursos",
+            "investigacion-operativa"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sistemas-gestion",
+      "numero": 35,
+      "nombre": "Sistemas de Gestión",
+      "nivel": 5,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "administracion-recursos",
+            "investigacion-operativa",
+            "simulacion"
+          ],
+          "aprobadas": [
+            "sistemas-operativos",
+            "probabilidad-estadistica",
+            "diseno-sistemas",
+            "matematica-superior",
+            "economia"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "administracion-recursos",
+            "investigacion-operativa",
+            "simulacion"
+          ]
+        }
+      }
+    }
+  ],
+  "paquetesElectivas": [
+    {
+      "id": "electivas-nivel-3",
+      "nombre": "Paquete de Electivas 3.er nivel",
+      "nivel": 3,
+      "cuatrimestre": null,
+      "horasExigidas": null,
+      "verificar": [
+        "El PDF lista la fila «Paquete de Electivas 3er Nivel» sin horas ni materias; horas exigidas desconocidas."
+      ]
+    },
+    {
+      "id": "electivas-nivel-4",
+      "nombre": "Electivas 4.º nivel",
+      "nivel": 4,
+      "cuatrimestre": null,
+      "horasExigidas": null,
+      "verificar": [
+        "El PDF no tiene fila de paquete en 4.º; las electivas 39–41 figuran con «(Elec)» en ese nivel. Horas exigidas desconocidas."
+      ]
+    },
+    {
+      "id": "electivas-nivel-5",
+      "nombre": "Electivas 5.º nivel",
+      "nivel": 5,
+      "cuatrimestre": null,
+      "horasExigidas": null,
+      "verificar": [
+        "El PDF no tiene fila de paquete en 5.º; las electivas 42–48 figuran con «(Elec)» en ese nivel. Horas exigidas desconocidas."
+      ]
+    }
+  ],
+  "electivas": [
+    {
+      "id": "programacion-avanzada",
+      "numero": 39,
+      "nombre": "Programación Avanzada",
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "paquetesSugeridos": [
+        "electivas-nivel-4"
+      ],
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "Las correlativas del PDF son «36 - 37», números que no existen en este plan; se dejan vacías (desconocidas)."
+      ]
+    },
+    {
+      "id": "sistemas-soporte-decisiones",
+      "numero": 40,
+      "nombre": "Sistemas de Soporte a las Decisiones",
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "paquetesSugeridos": [
+        "electivas-nivel-4"
+      ],
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "diseno-sistemas",
+            "gestion-datos"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "diseno-sistemas",
+            "gestion-datos"
+          ]
+        }
+      }
+    },
+    {
+      "id": "enfoque-lean-agil",
+      "numero": 41,
+      "nombre": "Enfoque Lean-Ágil en la Ingeniería de Software",
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "paquetesSugeridos": [
+        "electivas-nivel-4"
+      ],
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "diseno-sistemas"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "diseno-sistemas"
+          ]
+        }
+      }
+    },
+    {
+      "id": "seguridad-informatica",
+      "numero": 42,
+      "nombre": "Seguridad Informática",
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "paquetesSugeridos": [
+        "electivas-nivel-5"
+      ],
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "redes-informacion"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "redes-informacion"
+          ]
+        }
+      }
+    },
+    {
+      "id": "calidad-desarrollo-software",
+      "numero": 44,
+      "nombre": "Calidad en el Desarrollo de Software",
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "paquetesSugeridos": [
+        "electivas-nivel-5"
+      ],
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "ingenieria-software",
+            "programacion-avanzada"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "ingenieria-software",
+            "programacion-avanzada"
+          ]
+        }
+      },
+      "verificar": [
+        "Depende de la electiva 39 (Programación Avanzada), cuyas correlativas son desconocidas."
+      ]
+    },
+    {
+      "id": "tecnologias-dlt-blockchain",
+      "numero": 45,
+      "nombre": "Tecnologías DLT/Blockchain y Contratos Inteligentes",
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "paquetesSugeridos": [
+        "electivas-nivel-5"
+      ],
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "redes-informacion"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "redes-informacion"
+          ]
+        }
+      }
+    },
+    {
+      "id": "bases-datos-avanzadas",
+      "numero": 46,
+      "nombre": "Sistemas de Bases de Datos Avanzadas",
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "paquetesSugeridos": [
+        "electivas-nivel-5"
+      ],
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "gestion-datos",
+            "sistemas-soporte-decisiones"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "gestion-datos",
+            "sistemas-soporte-decisiones"
+          ]
+        }
+      }
+    },
+    {
+      "id": "testing-software",
+      "numero": 47,
+      "nombre": "Testing de Software",
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "paquetesSugeridos": [
+        "electivas-nivel-5"
+      ],
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "ingenieria-software",
+            "programacion-avanzada"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "ingenieria-software",
+            "programacion-avanzada"
+          ]
+        }
+      },
+      "verificar": [
+        "Depende de la electiva 39 (Programación Avanzada), cuyas correlativas son desconocidas."
+      ]
+    },
+    {
+      "id": "desarrollo-aplicaciones-web",
+      "numero": 48,
+      "nombre": "Desarrollo de Aplicaciones Web",
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "paquetesSugeridos": [
+        "electivas-nivel-5"
+      ],
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "programacion-avanzada"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "programacion-avanzada"
+          ]
+        }
+      },
+      "verificar": [
+        "Depende de la electiva 39 (Programación Avanzada), cuyas correlativas son desconocidas."
+      ]
+    }
+  ],
+  "requisitos": [
+    {
+      "id": "habilitacion-profesional",
+      "numero": 49,
+      "nombre": "Habilitación Profesional",
+      "tipo": "habilitacion",
+      "nivel": 4,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "El PDF no indica correlativas ni contenido (todo «-»)."
+      ]
+    },
+    {
+      "id": "practica-profesional-supervisada",
+      "numero": 50,
+      "nombre": "Práctica Supervisada",
+      "tipo": "pps",
+      "nivel": 5,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "redes-informacion",
+            "administracion-recursos",
+            "ingenieria-software",
+            "legislacion"
+          ],
+          "aprobadas": [
+            "sistemas-operativos",
+            "sistemas-representacion",
+            "probabilidad-estadistica",
+            "diseno-sistemas",
+            "comunicaciones",
+            "gestion-datos",
+            "ingenieria-sociedad",
+            "economia",
+            "ingles-2"
+          ]
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "Horas no especificadas en el PDF. Régimen vacío. Para rendir figura «-» (no «Todas»)."
+      ]
+    }
+  ],
+  "titulos": [
+    {
+      "id": "ingeniero-sistemas-informacion",
+      "nombre": "Ingeniero/a en Sistemas de Información",
+      "tipo": "final",
+      "hastaNivel": null,
+      "verificar": [
+        "El PDF no muestra título intermedio."
+      ]
+    }
+  ]
+}
