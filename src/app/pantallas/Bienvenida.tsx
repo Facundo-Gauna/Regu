@@ -14,6 +14,11 @@ import { ImportarBackup, ResultadoImportacion, useEnLinea, type LecturaBackup } 
  * «Cargar desde Drive» para quien todavía no tiene perfil. Google se carga y se pide el acceso recién al tocar el botón.
  * La copia elegida pasa por la misma validación y confirmación que un archivo (ResultadoImportacion).
  */
+function nombrePlan(id: string): string | undefined {
+  const p = registro.planes.find(e => e.id === id);
+  return p ? `${p.plan.carrera.nombre} · Plan ${p.plan.anioPlan}` : undefined;
+}
+
 function CargarDesdeDrive() {
   const enLinea = useEnLinea();
   const [abierto, setAbierto] = useState(false);
@@ -21,24 +26,28 @@ function CargarDesdeDrive() {
   const [mensaje, setMensaje] = useState<{ tipo: 'info' | 'alerta'; texto: string } | null>(null);
   const [lista, setLista] = useState<{ copias: CopiaDrive[]; opciones: OpcionCarga[] } | null>(null);
   const [cargado, setCargado] = useState<(LecturaBackup & { registro: { id: string; modificado: string } }) | null>(null);
+  const [reintento, setReintento] = useState<(() => void) | null>(null);
   const vuelta = useRef(0);
   const plan = catalogoPlanes;
   const { aviso } = botonesDrive({ conectado: false, ocupado, enLinea });
 
-  const fallar = (e: unknown) => {
-    const { mensaje: texto, reconectar } = mensajeErrorDrive(e instanceof ErrorDrive ? e.tipo : 'desconocido');
+  const fallar = (e: unknown, repetir: () => void) => {
+    const { mensaje: texto, reconectar } = mensajeErrorDrive(e instanceof ErrorDrive ? e.tipo : 'desconocido', 'Cargar desde Drive', false);
     if (reconectar) olvidarToken();
     setMensaje({ tipo: 'alerta', texto });
+    // Con el acceso todavía en memoria se repite el paso que falló, sin pedir otro permiso a Google; si no, se reconecta
+    setReintento(() => (tokenDrive() ? repetir : buscar));
   };
 
   /** Corre un paso con una «vuelta» propia: si se cancela o se desconecta, lo que contesta tarde no toca la pantalla. */
-  const correr = (paso: (vigente: () => boolean) => Promise<void>) => {
+  const correr = (paso: (vigente: () => boolean) => Promise<void>, repetir: () => void) => {
     const n = ++vuelta.current;
     const vigente = () => vuelta.current === n;
     setOcupado(true);
     setMensaje(null);
+    setReintento(null);
     void paso(vigente)
-      .catch(e => { if (vigente()) fallar(e); })
+      .catch(e => { if (vigente()) fallar(e, repetir); })
       .finally(() => { if (vigente()) setOcupado(false); });
   };
 
@@ -54,8 +63,8 @@ function CargarDesdeDrive() {
       const copias = await listarCopias(fetch.bind(window), token);
       if (!vigente()) return;
       if (copias.length === 0) setMensaje({ tipo: 'info', texto: MENSAJE_SIN_COPIAS });
-      else setLista({ copias, opciones: opcionesParaCargar(copias) });
-    });
+      else setLista({ copias, opciones: opcionesParaCargar(copias, nombrePlan) });
+    }, buscar);
   };
 
   const elegir = (id: string) => {
@@ -67,7 +76,7 @@ function CargarDesdeDrive() {
       if (copiaMuyGrande(copia)) throw new ErrorDrive('muy-grande');
       const texto = await descargarCopia(fetch.bind(window), token, copia.id);
       if (vigente()) setCargado({ nombre: copia.nombre, r: leerBackupTexto(texto, plan), registro: { id: copia.id, modificado: copia.modificado } });
-    });
+    }, () => elegir(id));
   };
 
   const cerrar = () => {
@@ -78,6 +87,7 @@ function CargarDesdeDrive() {
     setLista(null);
     setCargado(null);
     setMensaje(null);
+    setReintento(null);
     void desconectarDrive();
   };
 
@@ -89,6 +99,7 @@ function CargarDesdeDrive() {
         <>
           {ocupado && <p class="nota-ayuda" role="status">Hablando con Google Drive…</p>}
           {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
+          {reintento && !ocupado && <Boton variante="secundario" chico disabled={!enLinea} onClick={reintento}>Reintentar</Boton>}
           {lista && !cargado && (
             <>
               <p class="nota-ayuda">Elegí la copia que querés cargar (la más nueva primero):</p>
