@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Privacidad · Regu</title>
+<meta name="description" content="Qué datos usa Regu, qué sale de tu dispositivo y cómo funciona la copia opcional en Google Drive.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root { --fondo: #f7f4ef; --superficie: #fffdfa; --texto: #221e19; --suave: #5f574d; --borde: #e5ded2; --enlace: #124b77; --ambar: #f5a800; --negro: #1a1a1a; }
+  @media (prefers-color-scheme: dark) { :root { --fondo: #161513; --superficie: #1f1d1a; --texto: #f1ece4; --suave: #b9b0a3; --borde: #38332d; --enlace: #8fc6ee; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--texto); font: 1rem/1.6 Montserrat, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { background: var(--negro); color: #fff; border-bottom: 4px solid var(--ambar); }
+  header div, main { max-width: 42rem; margin: 0 auto; padding: 1rem 1.25rem; }
+  header strong { font-size: 1.5rem; letter-spacing: .02em; }
+  h1 { font-size: 1.6rem; line-height: 1.2; margin: 1rem 0 .25rem; }
+  h2 { font-size: 1.1rem; margin: 2rem 0 .5rem; }
+  p, li { margin: .5rem 0; }
+  .suave { color: var(--suave); font-size: .9rem; }
+  .caja { background: var(--superficie); border: 1px solid var(--borde); border-radius: .75rem; padding: .25rem 1.25rem 1rem; margin-top: 1.5rem; }
+  a { color: var(--enlace); }
+  a:focus-visible { outline: 3px solid var(--enlace); outline-offset: 2px; }
+  code { background: var(--borde); padding: .05em .35em; border-radius: .3em; }
+</style>
+</head>
+<body>
+<header><div><strong>regu</strong></div></header>
+<main>
+  <h1>Política de privacidad</h1>
+  <p class="suave">Última actualización: 15 de julio de 2025</p>
+  <p>Regu es un proyecto independiente para organizar tu cursada en la UTN FRVM. <strong>No es una aplicación oficial de la UTN</strong> ni de la Facultad Regional Villa María. Acá te contamos, sin vueltas, qué pasa con tus datos.</p>
+
+  <h2>Tus datos quedan en tu dispositivo</h2>
+  <ul>
+    <li>Regu <strong>no tiene cuentas propias</strong>: no te registrás ni iniciás sesión para usarla.</li>
+    <li>Regu <strong>no usa analíticas</strong> ni rastreadores, y no vende ni comparte datos.</li>
+    <li>Tus notas, materias y ajustes se guardan en el almacenamiento de tu navegador. Si lo borrás, se pierden: por eso existe el backup en un archivo.</li>
+  </ul>
+
+  <h2>Qué sale de tu dispositivo</h2>
+  <p>Nada, salvo dos cosas que vos decidís hacer:</p>
+  <ul>
+    <li><strong>«Contanos».</strong> Si mandás un mensaje desde ahí, se envía el tipo de mensaje (error, idea, etc.), el texto que escribiste y datos técnicos mínimos: versión de Regu, pantalla en la que estabas, navegador y tema. Si lo abriste desde una regla, también el título de la regla y la materia. No se envían tus notas ni el resto de tus datos. El mensaje se guarda como un issue en un repositorio privado del proyecto, para poder leerlo y responder.</li>
+    <li><strong>La copia en Google Drive</strong>, si la activás (ver abajo).</li>
+  </ul>
+
+  <h2>Copia en Google Drive (opcional)</h2>
+  <ul>
+    <li>Es opcional. Mientras no toques «Conectar Google Drive», Regu no hace ningún pedido a Google.</li>
+    <li>Usarla significa iniciar sesión con tu cuenta de Google. Regu pide <strong>solo</strong> el permiso <code>drive.file</code>: ve y modifica únicamente los archivos que crea ella, no el resto de tu Drive.</li>
+    <li>Regu <strong>no sube nada automáticamente</strong>: guarda o carga la copia solo cuando tocás el botón. Cargarla pasa por la misma validación y confirmación que elegir un archivo.</li>
+    <li>El acceso que te da Google se guarda <strong>solo en la memoria de la app</strong>: se pierde al cerrarla y dura cerca de una hora. No se guarda en el dispositivo.</li>
+    <li>«Desconectar» revoca ese acceso en Google. También podés quitarlo desde la configuración de tu cuenta de Google, en «Seguridad» → «Apps y servicios con acceso a tu cuenta».</li>
+    <li>Regu usa los datos de Drive únicamente para guardar y cargar tu propia copia de seguridad. <strong>No los comparte</strong> con nadie, no los usa para publicidad y no los transfiere a terceros.</li>
+  </ul>
+  <div class="caja">
+    <h2>Google API Services User Data Policy</h2>
+    <p>El uso que hace Regu de la información recibida de las APIs de Google cumple con la <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services User Data Policy</a>, incluidos los requisitos de Limited Use (uso limitado).</p>
+  </div>
+
+  <h2>Contacto</h2>
+  <p>Cualquier duda o pedido sobre esta política: abrí un issue en <a href="https://github.com/Facundo-Gauna/Regu" rel="noopener">github.com/Facundo-Gauna/Regu</a>.</p>
+
+  <p class="suave"><a href="/">Volver a Regu</a></p>
+</main>
+</body>
+</html>

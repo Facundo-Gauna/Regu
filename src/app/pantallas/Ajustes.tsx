@@ -321,6 +321,7 @@ function CopiaDrive({ datos }: { datos: DatosUsuario }) {
       <p class="nota-ayuda">
         Opcional. Es solo una copia que vos guardás o cargás con estos botones: la app no sube nada sola y tus datos siguen en este dispositivo.
         Usar Drive significa iniciar sesión con tu cuenta de Google (Regu no tiene cuentas propias), y Regu solo ve los archivos que crea ella, no el resto de tu Drive.
+        {' '}<a href="/privacidad" target="_blank" rel="noopener">Política de privacidad</a>.
       </p>
       <div class="botonera botonera--apilada">
         {acciones.map(a => (

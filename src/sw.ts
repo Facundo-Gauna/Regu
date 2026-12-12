@@ -27,7 +27,9 @@ self.addEventListener('message', e => {
 
 precacheAndRoute(self.__WB_MANIFEST, {});
 cleanupOutdatedCaches();
-registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html'), { denylist: [/^\/api\//] }));
+// /privacidad es una página estática aparte (public/privacidad.html, precargada): no tiene que caer en index.html.
+registerRoute(new NavigationRoute(createHandlerBoundToURL('privacidad.html'), { allowlist: [/^\/privacidad\/?$/] }));
+registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html'), { denylist: [/^\/api\//, /^\/privacidad/] }));
 
 // ---------- Avisos ----------
 

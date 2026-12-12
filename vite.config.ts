@@ -1,7 +1,21 @@
 import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import type { Plugin } from 'vite';
 import paquete from './package.json' with { type: 'json' };
+
+/** /privacidad sirve public/privacidad.html (en Vercel lo hace vercel.json) también con `vite dev` y `vite preview`. */
+const paginaPrivacidad = (): Plugin => {
+  const middleware = (req: { url?: string }, _res: unknown, next: () => void) => {
+    if (req.url && /^\/privacidad\/?(\?.*)?$/.test(req.url)) req.url = '/privacidad.html';
+    next();
+  };
+  return {
+    name: 'regu-privacidad',
+    configureServer: server => void server.middlewares.use(middleware),
+    configurePreviewServer: server => void server.middlewares.use(middleware),
+  };
+};
 
 // base './' y rutas con hash: la app se puede servir desde cualquier subcarpeta (hosting estático).
 export default defineConfig({
@@ -9,6 +23,7 @@ export default defineConfig({
   define: { __VERSION__: JSON.stringify(paquete.version) },
   plugins: [
     preact(),
+    paginaPrivacidad(),
     VitePWA({
       // 'prompt': el usuario decide cuándo actualizar. Un service worker viejo fijaría datos de plan desactualizados.
       registerType: 'prompt',
