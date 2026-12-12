@@ -1,8 +1,123 @@
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
+import { leerBackupTexto } from '../../datos/backup.ts';
+import { copiaMuyGrande, descargarCopia, ErrorDrive, listarCopias, type CopiaDrive } from '../../datos/drive.ts';
+import { botonesDrive, mensajeErrorDrive, MENSAJE_SIN_COPIAS, opcionesParaCargar, type OpcionCarga } from '../../vista/drive.ts';
+import { conectarDrive, desconectarDrive, olvidarToken, tokenDrive } from '../drive.tsx';
+import { guardarPrefs } from '../store.ts';
+import '../estilos-drive.css';
 import { Aviso, Boton, Campo, Icono, Logo } from '../componentes.tsx';
 import { referencia } from '../modelo.ts';
 import { crearPerfil, entrarModoEjemplo } from '../store.ts';
-import { ImportarBackup } from './Ajustes.tsx';
+import { ImportarBackup, ResultadoImportacion, useEnLinea, type LecturaBackup } from './Ajustes.tsx';
+
+/**
+ * «Cargar desde Drive» para quien todavía no tiene perfil. Google se carga y se pide el acceso recién al tocar el botón.
+ * La copia elegida pasa por la misma validación y confirmación que un archivo (ResultadoImportacion).
+ */
+function CargarDesdeDrive() {
+  const enLinea = useEnLinea();
+  const [abierto, setAbierto] = useState(false);
+  const [ocupado, setOcupado] = useState(false);
+  const [mensaje, setMensaje] = useState<{ tipo: 'info' | 'alerta'; texto: string } | null>(null);
+  const [lista, setLista] = useState<{ copias: CopiaDrive[]; opciones: OpcionCarga[] } | null>(null);
+  const [cargado, setCargado] = useState<(LecturaBackup & { registro: { id: string; modificado: string } }) | null>(null);
+  const vuelta = useRef(0);
+  const plan = referencia.ok ? referencia.plan : undefined;
+  const { aviso } = botonesDrive({ conectado: false, ocupado, enLinea });
+
+  const fallar = (e: unknown) => {
+    const { mensaje: texto, reconectar } = mensajeErrorDrive(e instanceof ErrorDrive ? e.tipo : 'desconocido');
+    if (reconectar) olvidarToken();
+    setMensaje({ tipo: 'alerta', texto });
+  };
+
+  /** Corre un paso con una «vuelta» propia: si se cancela o se desconecta, lo que contesta tarde no toca la pantalla. */
+  const correr = (paso: (vigente: () => boolean) => Promise<void>) => {
+    const n = ++vuelta.current;
+    const vigente = () => vuelta.current === n;
+    setOcupado(true);
+    setMensaje(null);
+    void paso(vigente)
+      .catch(e => { if (vigente()) fallar(e); })
+      .finally(() => { if (vigente()) setOcupado(false); });
+  };
+
+  const buscar = () => {
+    setAbierto(true);
+    setLista(null);
+    setCargado(null);
+    correr(async vigente => {
+      if (!tokenDrive()) await conectarDrive();
+      if (!vigente()) return;
+      const token = tokenDrive();
+      if (!token) throw new ErrorDrive('token-vencido');
+      const copias = await listarCopias(fetch.bind(window), token);
+      if (!vigente()) return;
+      if (copias.length === 0) setMensaje({ tipo: 'info', texto: MENSAJE_SIN_COPIAS });
+      else setLista({ copias, opciones: opcionesParaCargar(copias) });
+    });
+  };
+
+  const elegir = (id: string) => {
+    const copia = lista?.copias.find(c => c.id === id);
+    if (!copia) return;
+    correr(async vigente => {
+      const token = tokenDrive();
+      if (!token) throw new ErrorDrive('token-vencido');
+      if (copiaMuyGrande(copia)) throw new ErrorDrive('muy-grande');
+      const texto = await descargarCopia(fetch.bind(window), token, copia.id);
+      if (vigente()) setCargado({ nombre: copia.nombre, r: leerBackupTexto(texto, plan), registro: { id: copia.id, modificado: copia.modificado } });
+    });
+  };
+
+  const cerrar = () => {
+    // Anda siempre, incluso con algo en curso: corta la espera, revoca el acceso y borra el token de la memoria
+    vuelta.current++;
+    setAbierto(false);
+    setOcupado(false);
+    setLista(null);
+    setCargado(null);
+    setMensaje(null);
+    void desconectarDrive();
+  };
+
+  return (
+    <div class="drive-inicio">
+      {!abierto && <Boton variante="secundario" disabled={!enLinea} onClick={buscar}>Cargar desde Drive</Boton>}
+      {!abierto && aviso && <Aviso tipo="alerta">{aviso}</Aviso>}
+      {abierto && (
+        <>
+          {ocupado && <p class="nota-ayuda" role="status">Hablando con Google Drive…</p>}
+          {mensaje && <Aviso tipo={mensaje.tipo}>{mensaje.texto}</Aviso>}
+          {lista && !cargado && (
+            <>
+              <p class="nota-ayuda">Elegí la copia que querés cargar (la más nueva primero):</p>
+              <ul class="drive-inicio__lista">
+                {lista.opciones.map(o => (
+                  <li key={o.id}>
+                    <Boton variante="secundario" disabled={!o.cargable || ocupado} onClick={() => elegir(o.id)}>
+                      {o.titulo} · {o.fecha}
+                    </Boton>
+                    {o.aviso && <p class="nota-ayuda">{o.aviso}</p>}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {cargado && (
+            <ResultadoImportacion
+              resultado={cargado}
+              reemplaza={false}
+              onCerrar={() => setCargado(null)}
+              onListo={() => { guardarPrefs({ copiaDrive: cargado.registro }); }}
+            />
+          )}
+          <Boton variante="texto" chico onClick={cerrar}>{ocupado ? 'Cancelar' : 'Cerrar y desconectar'}</Boton>
+        </>
+      )}
+    </div>
+  );
+}
 
 export function Bienvenida() {
   const [anio, setAnio] = useState(String(new Date().getFullYear()));
@@ -46,6 +161,7 @@ export function Bienvenida() {
       <div class="bienvenida__otras">
         <Boton variante="secundario" onClick={entrarModoEjemplo}>Probar con datos de ejemplo</Boton>
         <ImportarBackup reemplaza={false} />
+        <CargarDesdeDrive />
       </div>
 
       <p class="bienvenida__legal">

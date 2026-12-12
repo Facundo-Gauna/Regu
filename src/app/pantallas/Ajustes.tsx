@@ -127,10 +127,10 @@ function Avisos() {
   );
 }
 
-type LecturaBackup = { nombre: string; r: ReturnType<typeof leerBackupTexto> };
+export type LecturaBackup = { nombre: string; r: ReturnType<typeof leerBackupTexto> };
 
 /** Resultado de validar un backup (de un archivo o de Drive) y la confirmación antes de reemplazar los datos. */
-function ResultadoImportacion({ resultado, reemplaza, onCerrar, onListo }: { resultado: LecturaBackup; reemplaza: boolean; onCerrar: () => void; onListo?: () => void }) {
+export function ResultadoImportacion({ resultado, reemplaza, onCerrar, onListo }: { resultado: LecturaBackup; reemplaza: boolean; onCerrar: () => void; onListo?: () => void }) {
   return (
     <>
       {!resultado.r.ok && (
@@ -197,7 +197,7 @@ const ETIQUETA_DRIVE: Record<AccionDrive, string> = {
   desconectar: 'Desconectar',
 };
 
-function useEnLinea(): boolean {
+export function useEnLinea(): boolean {
   const [enLinea, setEnLinea] = useState(() => navigator.onLine !== false);
   useEffect(() => {
     const cambiar = () => setEnLinea(navigator.onLine !== false);

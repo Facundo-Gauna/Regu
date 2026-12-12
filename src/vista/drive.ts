@@ -2,7 +2,7 @@
 // Cargar desde Drive nunca reemplaza nada sin preguntar: el texto pasa por la misma validación (leerBackupTexto) y la
 // misma confirmación que «Elegir archivo de backup».
 
-import type { CopiaDrive, RegistroDrive, TipoErrorDrive } from '../datos/drive.ts';
+import { copiaMuyGrande, type CopiaDrive, type RegistroDrive, type TipoErrorDrive } from '../datos/drive.ts';
 import { fechaLocal } from '../datos/hoy.ts';
 import { fechaCorta } from './formato.ts';
 
@@ -68,7 +68,7 @@ export function elegirCopiaParaCargar(copias: CopiaDrive[], clave: string): Copi
   return ordenadas.find(c => c.clave === clave) ?? ordenadas[0] ?? null;
 }
 
-function fechaHora(iso: string): string {
+export function fechaHora(iso: string): string {
   const d = new Date(iso);
   return `${fechaCorta(fechaLocal(d))} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
@@ -110,4 +110,38 @@ export function mensajeErrorDrive(tipo: TipoErrorDrive): { mensaje: string; reco
     case 'muy-grande': return m('La copia de Drive pesa más de 10 MB: no parece un backup de Regu, así que no se cargó.');
     default: return m('Algo falló con Google Drive. Probá de nuevo o usá «Descargar backup».');
   }
+}
+
+export const MENSAJE_SIN_COPIAS = 'No encontramos copias de Regu en este Drive.';
+
+export interface OpcionCarga {
+  id: string;
+  /** Plan e ingreso, si se pudieron deducir de la clave o del nombre. */
+  plan?: string;
+  ingreso?: string;
+  titulo: string;
+  /** Fecha y hora de la última modificación en Drive. */
+  fecha: string;
+  cargable: boolean;
+  aviso?: string;
+}
+
+const CLAVE = /^(.+)_ingreso-(\d{4})$/;
+
+/** Las copias para elegir en la bienvenida (todas las de Regu), la más nueva primero. Una de más de 10 MB no se carga. */
+export function opcionesParaCargar(copias: CopiaDrive[]): OpcionCarga[] {
+  return [...copias]
+    .sort((a, b) => Date.parse(b.modificado) - Date.parse(a.modificado))
+    .map(c => {
+      const m = CLAVE.exec(c.clave) ?? /^regu-respaldo_(.+?)_ingreso-(\d{4})_/.exec(c.nombre);
+      const grande = copiaMuyGrande(c);
+      return {
+        id: c.id,
+        ...(m ? { plan: m[1]!, ingreso: m[2]! } : {}),
+        titulo: m ? `Plan ${m[1]} · Ingreso ${m[2]}` : c.nombre,
+        fecha: fechaHora(c.modificado),
+        cargable: !grande,
+        ...(grande ? { aviso: 'Pesa más de 10 MB: no parece un backup de Regu, así que no se puede cargar.' } : {}),
+      };
+    });
 }
