@@ -61,12 +61,22 @@ function validarPlanTipado(p: Plan, errores: string[], avisos: string[]): void {
   registrar('requisito', p.requisitos);
   registrar('titulo', p.titulos);
 
-  // Números del PDF únicos
-  const numeros = new Map<number, string>();
-  for (const it of [...p.materias, ...p.requisitos]) {
+  // Números del PDF únicos (materias, requisitos y electivas con número).
+  // Repetido = error, salvo que todos los ítems con ese número tengan 'verificar' (entonces, aviso).
+  const numeros = new Map<number, Item[]>();
+  for (const it of [...p.materias, ...p.requisitos, ...p.electivas] as (Item & { numero?: number | null })[]) {
     if (it.numero == null) continue;
-    if (numeros.has(it.numero)) errores.push(`número ${it.numero} repetido: '${numeros.get(it.numero)}' y '${it.id}'`);
-    numeros.set(it.numero, it.id);
+    numeros.set(it.numero, [...(numeros.get(it.numero) ?? []), it]);
+  }
+  for (const [n, lista] of numeros) {
+    if (lista.length < 2) continue;
+    const nombres = lista.map(x => `'${x.id}'`);
+    if (lista.every(x => (x.verificar?.length ?? 0) > 0)) avisos.push(`número ${n} repetido (marcado 'verificar'): ${nombres.join(', ')}`);
+    else errores.push(`número ${n} repetido: ${nombres.join(' y ')}`);
+  }
+  for (const r of p.requisitos) {
+    const u = (r as { horasUnidad?: unknown }).horasUnidad;
+    if (u !== undefined && u !== 'reloj' && u !== 'catedra') errores.push(`requisito '${r.id}': horasUnidad '${String(u)}' inválida (reloj o catedra)`);
   }
 
   // Correlativas
@@ -217,9 +227,10 @@ export function validarReglas(entrada: unknown, plan?: Plan): Validacion {
   if (!esObjeto(entrada)) return { errores: ['reglas: el archivo no es un objeto'], avisos };
   errores.push(...faltantes(entrada, ['schemaVersion', 'tipo', 'id', 'planId', 'versionDatos', 'reglas'], 'reglas'));
   if (entrada['schemaVersion'] !== 1) errores.push(`schemaVersion ${String(entrada['schemaVersion'])} no soportada`);
+  if (plan && entrada['planId'] !== undefined && entrada['planId'] !== plan.id) errores.push(`reglas: planId '${String(entrada['planId'])}' no es el plan '${plan.id}'`);
   if (!Array.isArray(entrada['reglas'])) return { errores: [...errores, "reglas: 'reglas' debe ser una lista"], avisos };
 
-  const ids = new Set(plan?.materias.map(m => m.id));
+  const ids = new Set([...(plan?.materias ?? []), ...(plan?.electivas ?? [])].map(m => m.id));
   const vistas = new Set<string>();
   for (const [i, raw] of (entrada['reglas'] as unknown[]).entries()) {
     if (!esObjeto(raw)) { errores.push(`reglas[${i}]: no es un objeto`); continue; }

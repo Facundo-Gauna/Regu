@@ -132,6 +132,7 @@
       "additionalProperties": false,
       "properties": {
         "id": { "$ref": "#/$defs/id" },
+        "numero": { "type": "integer", "description": "Número en el PDF del plan (solo referencia). Opcional" },
         "nombre": { "type": "string" },
         "regimen": { "$ref": "#/$defs/regimen" },
         "regimenOrigen": { "$ref": "#/$defs/origen" },
@@ -158,6 +159,7 @@
         "tipo": { "enum": ["pps", "habilitacion", "pasantia", "seminario", "otro"] },
         "nivel": { "type": "integer", "minimum": 1 },
         "horas": { "type": ["number", "null"] },
+        "horasUnidad": { "enum": ["reloj", "catedra"], "description": "Unidad de 'horas'. Solo informativo" },
         "correlativas": { "$ref": "#/$defs/correlativas", "description": "'cursar' = para iniciarlo; 'rendir' = para acreditarlo" },
         "notas": { "type": "string" },
         "verificar": { "$ref": "#/$defs/verificar" }

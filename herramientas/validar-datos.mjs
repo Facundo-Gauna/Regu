@@ -2,14 +2,14 @@
 // Valida los archivos de datos de referencia (planes, calendarios, reglas y oferta de otras carreras).
 // Uso: node herramientas/validar-datos.mjs [archivo.json ...]
 // Sin argumentos valida todo lo que hay en datos/planes, datos/calendarios, datos/reglas y datos/oferta.
-// Una oferta se valida contra el plan de datos/planes cuyo id es su planId.
+// Una oferta y un archivo de reglas se validan contra el plan de datos/planes cuyo id es su planId.
 // Sale con código 1 si hay errores. Las advertencias no hacen fallar.
 // La lógica vive en src/datos/validar.ts (la comparte con la app).
 
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validar, validarOferta } from '../src/datos/validar.ts';
+import { validar, validarOferta, validarReglas } from '../src/datos/validar.ts';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -53,6 +53,10 @@ for (const archivo of archivos) {
     planes ??= planesPorId();
     const plan = planes.get(datos.planId);
     resultado = plan ? validarOferta(datos, plan) : { errores: [`oferta: el plan '${String(datos.planId)}' no está en datos/planes`], avisos: [] };
+  } else if (datos && datos.tipo === 'reglas') {
+    planes ??= planesPorId();
+    const plan = planes.get(datos.planId);
+    resultado = plan ? validarReglas(datos, plan) : { errores: [`reglas: el plan '${String(datos.planId)}' no está en datos/planes`], avisos: [] };
   } else {
     resultado = validar(datos);
   }
