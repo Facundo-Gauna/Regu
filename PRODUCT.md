@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Estudiantes de Ingeniería en Sistemas de Información de la UTN FRVM (plan 2023): primero quien la desarrolla (cursando 1.er año, usa Android) y también compañeros que la usen. Quien llega de cero tiene que entenderla con un mínimo de explicación. La usan desde el celular, en momentos cortos (entre clases, después de que cargan una nota, antes de una inscripción), y a veces en escritorio.
+Estudiantes de la UTN FRVM de Ingeniería en Sistemas de Información (planes 2023 y 2008) y de Ingeniería Electrónica (plan 2023), que eligen su carrera y plan al empezar: primero quien la desarrolla (cursando 1.er año, usa Android) y también compañeros que la usen. Quien llega de cero tiene que entenderla con un mínimo de explicación. La usan desde el celular, en momentos cortos (entre clases, después de que cargan una nota, antes de una inscripción), y a veces en escritorio.
 
 ## Product Purpose
 
@@ -26,12 +26,14 @@ Aplica las reglas reales de la facultad (correlativas, excepciones de la Ord. 15
 
 ## Capabilities and Constraints
 
-- PWA instalable, abre sin conexión. Los datos son locales y sin cuentas de Regu. Nada sale del dispositivo salvo lo que vos mandás desde «Contanos» (una función de Vercel lo recibe y lo guarda en un repo privado) y, solo si activás Drive (opcional), la copia del backup que guardás en tu Google Drive con tu cuenta de Google. El backup se exporta e importa a mano; la copia en Drive también: se guarda o se carga solo al tocar el botón, con el permiso `drive.file` (Regu solo ve los archivos que crea).
+- PWA instalable, abre sin conexión. Los datos son locales y sin cuentas de Regu. Nada sale del dispositivo salvo lo que vos mandás desde «Contanos» (una función de Vercel lo recibe y lo guarda en un repo privado) y, solo si activás Drive (opcional), la copia del backup que guardás en tu Google Drive con tu cuenta de Google (cualquiera, una vez publicada la app de Google). El backup se exporta e importa a mano; la copia en Drive también: se guarda o se carga solo al tocar el botón, con el permiso `drive.file` (Regu solo ve los archivos que crea). «Cargar desde Drive» está también en la bienvenida, para empezar desde una copia. La política de privacidad es pública en `/privacidad`.
+- Varios planes (ISI 2023, ISI 2008, Electrónica 2023), cada uno con sus datos, reglas y oferta; los de ISI 2008 y Electrónica están a confirmar. Las reglas de cátedra de Electrónica cubren solo las básicas compartidas con ISI, y sus horarios propios no se conocen.
+- «Dónde se puede cursar» y las sugerencias funcionan desde cualquier carrera; siempre valen las correlativas del plan propio.
 - El estado de cada materia se calcula a partir de los hechos cargados; se puede corregir a mano.
-- «Qué te falta» existe para las 8 materias de 1.er año, con reglas todavía sin confirmar; algunas no se pueden calcular y se muestran como texto.
+- «Qué te falta» existe para las materias con reglas cargadas (ISI 2023 de 1.º a 3.er año, y las de ISI 2008 y las básicas de Electrónica que se reutilizan), con reglas todavía sin confirmar; algunas no se pueden calcular y se muestran como texto.
 - Las electivas con datos sin confirmar no figuran como habilitadas.
 - No se sondean los servidores de la facultad sin pedido expreso.
-- Sin decidir: importar pegando desde autogestión, otras carreras.
+- Sin decidir: otras carreras (Civil, Industrial, Mecánica, Química: sus correlativas en una sola columna son ambiguas al rendir) y equivalencias entre planes (cambio de ISI 2008 a 2023).
 
 ## Brand Commitments
 
@@ -41,7 +43,7 @@ Aplica las reglas reales de la facultad (correlativas, excepciones de la Ord. 15
 
 ## Evidence on Hand
 
-- Plan ISI 2023 y calendario 2026/27 transcriptos en `datos/`; reglas de 1.er año en `datos/reglas/`.
+- Planes ISI 2023, ISI 2008 y Electrónica 2023 y calendario 2026/27 transcriptos en `datos/`; reglas de cátedra y oferta por plan en `datos/reglas/` y `datos/oferta/`.
 - Estudiante de ejemplo en la app (`?ejemplo=1`).
 - No hay testimonios ni métricas de uso.
 
@@ -50,7 +52,7 @@ Aplica las reglas reales de la facultad (correlativas, excepciones de la Ord. 15
 - Nunca prometer un resultado: la fuente de verdad es autogestión y la cátedra.
 - Decir qué está sin confirmar sin tapar con advertencias lo que importa.
 - Responder primero «qué puedo hacer ahora»; el detalle, a un toque.
-- Privacidad por diseño: nada sale del dispositivo salvo lo que vos mandás desde «Contanos» o guardás en tu Drive si lo activaste.
+- Privacidad por diseño: nada sale del dispositivo salvo lo que vos mandás desde «Contanos» o guardás en tu Drive si lo activaste (política pública en `/privacidad`).
 
 ## Accessibility & Inclusion
 
