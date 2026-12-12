@@ -2,6 +2,7 @@
 
 import { useMemo } from 'preact/hooks';
 import { mensajeDelDia, regionDe, type DestinoMensaje } from '../vista/mensajes.ts';
+import { carreraPropia } from '../vista/oferta.ts';
 import { enlaces } from '../vista/rutas.ts';
 import { Icono } from './componentes.tsx';
 import type { Modelo } from './modelo.ts';
@@ -20,7 +21,7 @@ export function MensajeDelDia({ m, yaEnPantalla }: { m: Modelo; yaEnPantalla?: s
   const s = useStore();
   const ejemplo = s.modo !== 'normal';
   const refPlan = referenciaDePlan(m.plan.id);
-  const ofertaPlan = refPlan.ok ? refPlan.oferta : null;
+  const ofertaPlan = useMemo(() => (refPlan.ok && refPlan.oferta ? { ...refPlan.oferta, carreraPropia: carreraPropia(m.plan) } : null), [refPlan, m.plan]);
   const mensaje = useMemo(
     () => (ejemplo ? null : mensajeDelDia({
       cal: m.cal,
@@ -35,7 +36,7 @@ export function MensajeDelDia({ m, yaEnPantalla }: { m: Modelo; yaEnPantalla?: s
       oferta: ofertaPlan,
       plan: m.plan,
     })),
-    [m, ejemplo, s.hoyReal, s.visitaAnterior, s.prefs.mensajesDescartados, yaEnPantalla?.join()],
+    [m, ofertaPlan, ejemplo, s.hoyReal, s.visitaAnterior, s.prefs.mensajesDescartados, yaEnPantalla?.join()],
   );
 
   // La región con aria-live está siempre: así los lectores de pantalla anuncian el mensaje cuando aparece

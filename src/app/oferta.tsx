@@ -1,8 +1,8 @@
 // Cursar con otra carrera (S6): «Dónde se puede cursar» en la materia y las sugerencias del próximo cuatrimestre en
-// Planificar. Solo muestra: no guarda con qué carrera la cursás. Las correlativas son siempre las de Sistemas (L9).
+// Planificar. Solo muestra: no guarda con qué carrera la cursás. Las correlativas son siempre las de la carrera propia (L9).
 
 import { useMemo } from 'preact/hooks';
-import { CORRELATIVAS_PROPIAS, mostrarDondeCursar, ofertaProximoCuatrimestre, opcionesParaCursar, textoHorario, textoOpcion, textoSugerencia } from '../vista/oferta.ts';
+import { carreraPropia, correlativasPropias, mostrarDondeCursar, ofertaProximoCuatrimestre, opcionesParaCursar, textoHorario, textoOpcion, textoSugerencia } from '../vista/oferta.ts';
 import { enlaces } from '../vista/rutas.ts';
 import { Seccion } from './componentes.tsx';
 import type { Modelo } from './modelo.ts';
@@ -30,7 +30,7 @@ export function DondeCursar({ m, id }: { m: Modelo; id: string }) {
           </li>
         ))}
       </ul>
-      <p class="oferta__nota">{CORRELATIVAS_PROPIAS}</p>
+      <p class="oferta__nota">{correlativasPropias(carreraPropia(m.plan))}</p>
     </Seccion>
   );
 }
@@ -49,7 +49,7 @@ export function SugerenciasOferta({ m }: { m: Modelo }) {
           </li>
         ))}
       </ul>
-      <p class="oferta__nota">{CORRELATIVAS_PROPIAS}</p>
+      <p class="oferta__nota">{correlativasPropias(carreraPropia(m.plan))}</p>
     </Seccion>
   );
 }

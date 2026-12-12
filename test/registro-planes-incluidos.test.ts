@@ -8,8 +8,8 @@ const leer = (ruta: string): unknown => JSON.parse(readFileSync(new URL(`../${ru
 // Mismas entradas que src/app/registro-planes.ts (que importa los JSON con el bundler).
 const registro = crearRegistro([
   { id: 'utn-frvm-isi-2023', plan: leer('datos/planes/utn-frvm-isi-2023.json'), reglas: leer('datos/reglas/utn-frvm-isi-2026.json'), oferta: leer('datos/oferta/utn-frvm-2026.json') },
-  { id: 'utn-frvm-isi-2008', plan: leer('datos/planes/utn-frvm-isi-2008.json'), reglas: leer('datos/reglas/utn-frvm-isi-2008-2026.json') },
-  { id: 'utn-frvm-electronica-2023', plan: leer('datos/planes/utn-frvm-electronica-2023.json'), reglas: leer('datos/reglas/utn-frvm-electronica-2026.json') },
+  { id: 'utn-frvm-isi-2008', plan: leer('datos/planes/utn-frvm-isi-2008.json'), reglas: leer('datos/reglas/utn-frvm-isi-2008-2026.json'), oferta: leer('datos/oferta/utn-frvm-isi-2008-2026.json') },
+  { id: 'utn-frvm-electronica-2023', plan: leer('datos/planes/utn-frvm-electronica-2023.json'), reglas: leer('datos/reglas/utn-frvm-electronica-2026.json'), oferta: leer('datos/oferta/utn-frvm-electronica-2026.json') },
 ], leer('datos/calendarios/utn-frvm-2026-27.json'));
 
 test('S3 la app incluye ISI 2023, ISI 2008 y Electrónica 2023, todos válidos y con sus reglas', () => {
@@ -17,6 +17,7 @@ test('S3 la app incluye ISI 2023, ISI 2008 y Electrónica 2023, todos válidos y
   assert.deepEqual(registro.planes.map(p => p.id), ['utn-frvm-isi-2023', 'utn-frvm-isi-2008', 'utn-frvm-electronica-2023']);
   for (const p of registro.planes) {
     assert.ok(p.reglas.length > 0, `${p.id} sin reglas`);
+    assert.ok(p.oferta, `${p.id} sin oferta`);
     assert.ok(!p.avisos.some(a => a.includes('se descartaron')), `${p.id}: ${p.avisos.join(' | ')}`);
   }
 });

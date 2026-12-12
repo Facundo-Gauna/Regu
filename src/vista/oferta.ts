@@ -12,11 +12,17 @@ import { proximoCuatrimestre } from './inicio.ts';
 import { DIAS, ordenarFranjas } from './horarios.ts';
 import type { Mensaje } from './mensajes.ts';
 
-/** Cómo se nombra la carrera propia en pantalla. */
-export const CARRERA_PROPIA = 'Sistemas';
+/** «Ingeniería Electrónica» → «Electrónica»; «Ingeniería en Sistemas de Información» → «Sistemas». */
+const nombreCorto = (nombre: string) => nombre.replace(/^Ingenier[ií]a\s+(en\s+)?/i, '').replace(/^Sistemas de Informaci[oó]n$/i, 'Sistemas');
+
+/** Cómo se nombra en pantalla la carrera propia: la del plan activo. */
+export const carreraPropia = (plan: Plan): string => nombreCorto(plan.carrera.nombre);
+
+const CARRERA_POR_DEFECTO = 'Sistemas';
 
 /** La línea fija de «Dónde se puede cursar». */
-export const CORRELATIVAS_PROPIAS = `Valen las correlativas de tu carrera (${CARRERA_PROPIA}), aunque cursés con otra. Confirmalo con la facultad.`;
+export const correlativasPropias = (carrera: string) => `Valen las correlativas de tu carrera (${carrera}), aunque cursés con otra. Confirmalo con la facultad.`;
+export const CORRELATIVAS_PROPIAS = correlativasPropias(CARRERA_POR_DEFECTO);
 
 export interface OpcionCursar {
   /** Nombre corto: «Sistemas», «Electrónica». */
@@ -31,13 +37,10 @@ export interface OpcionCursar {
   aConfirmar: boolean;
 }
 
-/** «Ingeniería Electrónica» → «Electrónica». */
-const nombreCorto = (nombre: string) => nombre.replace(/^Ingenier[ií]a\s+(en\s+)?/i, '');
-
-/** La opción de la carrera propia (del régimen del plan ISI) y, después, cada otra carrera que la dicta según la oferta. */
+/** La opción de la carrera propia (del régimen del plan activo) y, después, cada otra carrera que la dicta según la oferta. */
 export function opcionesParaCursar(materiaId: Id, plan: Plan, oferta: ArchivoOferta | null): OpcionCursar[] {
   const materia = [...plan.materias, ...plan.electivas].find(m => m.id === materiaId);
-  const propia: OpcionCursar[] = materia ? [{ carrera: CARRERA_PROPIA, propia: true, cuatrimestre: materia.regimen, horarios: null, aConfirmar: false }] : [];
+  const propia: OpcionCursar[] = materia ? [{ carrera: carreraPropia(plan), propia: true, cuatrimestre: materia.regimen, horarios: null, aConfirmar: false }] : [];
   const otras = (oferta?.ofertas ?? [])
     .filter(o => o.materiaId === materiaId)
     .map((o): OpcionCursar => {
@@ -88,6 +91,8 @@ export interface SugerenciaOferta {
 
 export interface OfertaProxima {
   proximo: { ciclo: number; cuatrimestre: Cuatrimestre } | null;
+  /** La carrera propia para los textos (por defecto «Sistemas»). */
+  carrera?: string;
   sugerencias: SugerenciaOferta[];
 }
 
@@ -98,7 +103,8 @@ export interface OfertaProxima {
 export function ofertaProximoCuatrimestre(e: { items: readonly ItemLista[]; cal: ConsultaCalendario; hoy: Fecha; oferta: ArchivoOferta | null }): OfertaProxima {
   const p = proximoCuatrimestre(e.cal, e.hoy);
   const proximo = p ? { ciclo: p.ciclo, cuatrimestre: p.cuatrimestre } : null;
-  if (!proximo || !e.oferta) return { proximo, sugerencias: [] };
+  const carrera = e.oferta?.carreraPropia ?? CARRERA_POR_DEFECTO;
+  if (!proximo || !e.oferta) return { proximo, carrera, sugerencias: [] };
   const sugerencias: SugerenciaOferta[] = [];
   for (const i of e.items) {
     if (i.clase !== 'materia' || !cumpleFiltro(i, 'habilitadas')) continue;
@@ -111,7 +117,7 @@ export function ofertaProximoCuatrimestre(e: { items: readonly ItemLista[]; cal:
       sugerencias.push({ materiaId: i.id, nombre: i.nombre, carrera: nombreCorto(carrera?.nombre ?? o.carrera), cuatrimestre: o.cuatrimestre, horarios: o.horarios });
     }
   }
-  return { proximo, sugerencias };
+  return { proximo, carrera, sugerencias };
 }
 
 const cuando = (c: CuatrimestreOferta) => (c === 'anual' ? 'anual (desde el 1C)' : `en el ${c}`);
@@ -125,14 +131,15 @@ export function textoSugerencia(s: SugerenciaOferta): string {
 export function mensajeOferta(r: OfertaProxima): Mensaje | null {
   if (!r.proximo || r.sugerencias.length === 0) return null;
   const id = `otra-carrera-${r.proximo.ciclo}-${r.proximo.cuatrimestre.toLowerCase()}`;
-  const cierre = `Es a confirmar: preguntá en la facultad. Valen las correlativas de ${CARRERA_PROPIA}.`;
+  const propia = r.carrera ?? CARRERA_POR_DEFECTO;
+  const cierre = `Es a confirmar: preguntá en la facultad. Valen las correlativas de ${propia}.`;
   const accion = { texto: 'Ver habilitadas', destino: 'habilitadas' as const };
   if (r.sugerencias.length === 1) {
     const s = r.sugerencias[0]!;
     return {
       id,
       titulo: `Podrías cursar ${s.nombre} ${cuando(s.cuatrimestre)} con ${s.carrera}`,
-      texto: `${CARRERA_PROPIA} no la da en el ${r.proximo.cuatrimestre}, pero ${s.carrera} sí. ${cierre}`,
+      texto: `${propia} no la da en el ${r.proximo.cuatrimestre}, pero ${s.carrera} sí. ${cierre}`,
       accion,
     };
   }
