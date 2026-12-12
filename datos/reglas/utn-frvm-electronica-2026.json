@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "tipo": "reglas",
+  "id": "utn-frvm-electronica-reglas-2026",
+  "planId": "utn-frvm-electronica-2023",
+  "versionDatos": 1,
+  "nota": "Solo las básicas que Electrónica comparte con ISI (Inglés I y II, Análisis Matemático I y II, Álgebra y Geometría Analítica), copiadas de las reglas de ISI porque las dicta la misma cátedra (grilla de horarios 2026: Inglés «todas las carreras»; hoja «Solo profes»). Todo es «a confirmar» para Electrónica. Las materias propias de Electrónica no tienen reglas en esta versión.",
+  "reglas": [
+    {
+      "materiaId": "ingles-1",
+      "ciclo": 2026,
+      "tipo": "notas",
+      "instancias": 3,
+      "promocion": {
+        "cadaInstanciaMin": 8
+      },
+      "regular": {
+        "cadaInstanciaMin": 6
+      },
+      "recuperatorios": "1 recuperatorio para la aprobación directa y 2 para la no directa; sirven si una instancia da menos que el mínimo o por inasistencia.",
+      "tambien": [
+        "Tener aprobados los trabajos prácticos de cada módulo antes de cada instancia",
+        "Asistencia de 75 % o más"
+      ],
+      "resumen": "Tres instancias: con 8 o más en todas aprobás directo; con 6 o más en todas regularizás y rendís final.",
+      "fuente": {
+        "archivo": "ingles_I.pdf",
+        "seccion": "13. Metodología de evaluación",
+        "cita": "El alumno que apruebe las tres instancias de evaluación con un 80% (lo que equivale a 8) está en condiciones de aprobar la materia de manera directa. [...] El alumno tiene derecho a un (1) recuperatorio para lograr la aprobación directa. [...] Los estudiantes se encontrarán bajo dicha condición si aprueban las tres instancias de evaluación con el 60% (lo que equivale al 6). [...] dos (2) recuperatorios para lograr la aprobación no directa."
+      },
+      "verificar": [
+        "Regla copiada de la planificación de ISI: confirmar para Electrónica (misma cátedra según la grilla de horarios 2026, pero la planificación de Electrónica no se bajó)."
+      ]
+    },
+    {
+      "materiaId": "analisis-matematico-1",
+      "ciclo": 2026,
+      "tipo": "texto",
+      "instancias": null,
+      "recuperatorios": "Los cuestionarios se recuperan con un Cuestionario Integrador; las evaluaciones escritas, con otra instancia escrita. La Actividad Colaborativa no se recupera.",
+      "tambien": [],
+      "resumen": "Cuestionarios, una Actividad Colaborativa (mínimo 6, no se recupera) y evaluaciones escritas; la aprobación directa pide además una Evaluación Escrita Integradora.",
+      "fuente": {
+        "archivo": "analisis_matematico_I.pdf",
+        "seccion": "13. Metodología de evaluación",
+        "cita": "Aprobación directa: [...] Todas estas Instancia evaluativas el promedio debe ser 6(siete). [...] Los estudiantes tenga todas las instancias de evaluación aprobada con nota 6 o mayor, debe hacer una Evaluación Escrita Integradora para acceder la Aprobación Directa, que nota mínima es 6 (seis)."
+      },
+      "verificar": [
+        "Contradicción en el texto: «el promedio debe ser 6(siete)». No se sabe si es 6 o 7: confirmar con la cátedra o en el aula virtual.",
+        "Ofrece también una tabla de ponderaciones (cuestionarios 5/5/5/15 %, escritas 16 y 30 %, colaborativa 24 %) como «otra forma de evaluación»: no queda claro cuándo aplica.",
+        "No se calcula: con la contradicción del promedio y sin saber cuándo vale la tabla de ponderaciones, cualquier cálculo sería interpretar.",
+        "Regla copiada de la planificación de ISI: confirmar para Electrónica (misma cátedra según la grilla de horarios 2026, pero la planificación de Electrónica no se bajó)."
+      ]
+    },
+    {
+      "materiaId": "algebra-geometria-analitica",
+      "ciclo": 2026,
+      "tipo": "partes",
+      "instancias": null,
+      "partes": [
+        {
+          "id": "ra1",
+          "nombre": "RA 1",
+          "peso": 1,
+          "min": 6,
+          "componentes": [
+            {
+              "nombre": "Actividad integradora 1",
+              "peso": 80
+            },
+            {
+              "nombre": "Cuestionario 1",
+              "peso": 20
+            }
+          ]
+        },
+        {
+          "id": "ra2",
+          "nombre": "RA 2",
+          "peso": 1,
+          "min": 6,
+          "componentes": [
+            {
+              "nombre": "Actividad integradora 2",
+              "peso": 70
+            },
+            {
+              "nombre": "Cuestionario 2",
+              "peso": 30
+            }
+          ]
+        },
+        {
+          "id": "ra3",
+          "nombre": "RA 3",
+          "peso": 1,
+          "min": 6,
+          "componentes": [
+            {
+              "nombre": "Actividad integradora 3",
+              "peso": 100
+            }
+          ]
+        }
+      ],
+      "promocion": {
+        "promedioMin": 7
+      },
+      "regular": {
+        "promedioMin": 6,
+        "partesAprobadasMin": 2
+      },
+      "recuperatorios": "Se pueden recuperar las actividades integradoras (no los cuestionarios); hay una segunda instancia de recuperación y un examen integrador si hay dos o tres resultados de aprendizaje desaprobados.",
+      "tambien": [],
+      "resumen": "Tres resultados de aprendizaje (RA) con nota ponderada (RA 1: 80 % integradora + 20 % cuestionario; RA 2: 70 % + 30 %; RA 3: 100 % exposición). Con los tres aprobados y promedio de 7 o más, aprobación directa; con al menos dos aprobados y promedio de 6 o más, regular.",
+      "fuente": {
+        "archivo": "algebra_y_geometria_analitica.pdf",
+        "seccion": "13. Metodología de evaluación · Condiciones de aprobación",
+        "cita": "Promedio ponderado de notas finales de cada RA [RA 1: Actividad integradora 1 80 %, Evaluación de Recursos 20 %; RA 2: 70 %, 30 %; RA 3: Actividad integradora 3 100 %]. [...] Aprobación Directa: Si todos los RA están aprobados y el promedio es de 7 puntos o más. [...] Condición Regular: Si todos los RA están aprobados y el promedio es de 6 puntos [...] Si hay dos RA aprobados, el estudiante alcanza la condición regular con un promedio de 6 puntos y debe rendir examen final."
+      },
+      "verificar": [
+        "No define cuándo un RA está aprobado: acá se toma una nota de 6 o más (la de aprobación de la Ord. 1549). Confirmar con la cátedra.",
+        "El promedio se toma entre los tres RA, cada uno con el mismo peso; la planificación no lo dice explícitamente.",
+        "También dice «Todas las actividades integradoras deben estar aprobadas», lo que choca con regularizar con dos RA aprobados: acá se sigue la condición regular con dos RA.",
+        "Los recuperatorios se ponderan de nuevo con las demás actividades (cargalos como recuperatorio de la actividad que reemplazan); el examen integrador de dos o tres RA desaprobados no se calcula.",
+        "Regla copiada de la planificación de ISI: confirmar para Electrónica (misma cátedra según la grilla de horarios 2026, pero la planificación de Electrónica no se bajó)."
+      ]
+    },
+    {
+      "materiaId": "ingles-2",
+      "ciclo": 2026,
+      "tipo": "notas",
+      "instancias": 3,
+      "promocion": {
+        "cadaInstanciaMin": 8
+      },
+      "regular": {
+        "cadaInstanciaMin": 6
+      },
+      "recuperatorios": "1 recuperatorio para la aprobación directa y 2 para la no directa; sirven si una instancia da menos que el mínimo o por inasistencia. Si el recuperatorio de la directa no llega a 8, rendís final con aprobación no directa.",
+      "tambien": [
+        "Tener aprobados los trabajos prácticos de cada módulo antes de cada instancia",
+        "Asistencia de 75 % o más"
+      ],
+      "resumen": "Tres instancias (la 3 es una presentación oral): con 8 o más en todas aprobás directo; con 6 o más en todas regularizás y rendís final.",
+      "fuente": {
+        "archivo": "ingles_II.pdf",
+        "seccion": "13. Metodología de evaluación",
+        "cita": "El alumno que apruebe las tres instancias de evaluación con un 80% (lo que equivale a 8) está en condiciones de aprobar la materia de manera directa. [...] El alumno tiene derecho a un (1) recuperatorio para lograr la aprobación directa [...] Los estudiantes se encontrarán bajo dicha condición si aprueban las tres instancias de evaluación con el 60% (lo que equivale al 6). [...] El alumno tiene derecho a dos (2) recuperatorios para lograr la aprobación no directa. [...] En caso de no alcanzar el 60 %, el alumno queda en condición de libre."
+      },
+      "verificar": [
+        "Mismo texto que Inglés I, pero no está confirmado con la cátedra para 2026.",
+        "No aclara si el recuperatorio de la directa cuenta además como uno de los dos de la no directa.",
+        "Regla copiada de la planificación de ISI: confirmar para Electrónica (misma cátedra según la grilla de horarios 2026, pero la planificación de Electrónica no se bajó)."
+      ]
+    },
+    {
+      "materiaId": "analisis-matematico-2",
+      "ciclo": 2026,
+      "tipo": "texto",
+      "instancias": null,
+      "recuperatorios": "Con un RA desaprobado se recupera su Actividad Integradora (para la directa, con promedio de 7 o más); también se puede recuperar la del RA aprobado con menor nota para subir el promedio. Con dos RA desaprobados, un examen integrador. Los cuestionarios no se recuperan. Hay una segunda instancia de recuperación con fecha a definir, y faltar a una actividad integradora obliga a recuperarla.",
+      "tambien": [],
+      "resumen": "Cinco resultados de aprendizaje (RA) evaluados con tres actividades integradoras: la 1 (RA 1 y 2) y la 2 (RA 3 y 4) son escritas; la 3 (RA 5) es un trabajo de ecuaciones diferenciales y es obligatoria. Con todos los RA aprobados y promedio de 7 o más, aprobación directa; con promedio de 6, regular. También regularizás con la Actividad Integradora 3 y otro RA aprobados.",
+      "fuente": {
+        "archivo": "analisis_matematico_II.pdf",
+        "seccion": "13. Metodología de evaluación · Condiciones de aprobación",
+        "cita": "La Actividad Integradora 3 (Trabajo Práctico sobre Ecuaciones Diferenciales Ordinarias EDO) debe estar aprobada para cumplir con los requisitos del curso. [...] De las dos actividades integradoras restantes, al menos una debe estar aprobada para obtener la condición regular. [...] Aprobación Directa: Si todos los RA están aprobados y el promedio es de 7 puntos o más, el estudiante alcanza la aprobación directa de la materia. [...] Condición Regular: Si todos los RA están aprobados y el promedio es de 6 puntos, el estudiante adquiere la condición regular y debe rendir examen final. Si la Actividad Integradora 3 (EDO) y al menos un RA adicional están aprobados, el estudiante alcanza la condición regular con un promedio de 6 puntos y debe rendir examen final."
+      },
+      "verificar": [
+        "Pide el promedio de los RA, pero hay cinco RA y tres actividades integradoras (la 1 y la 2 evalúan dos RA cada una): no dice si se promedian las tres actividades o los cinco RA, y el resultado cambia.",
+        "No publica ponderaciones ni dice si los cuestionarios de autoevaluación cuentan para la nota (son «formativos», pero «no tienen opción de recuperación»).",
+        "No define cuándo un RA está aprobado (¿6 o más?).",
+        "Para regularizar con un RA desaprobado exige que la Actividad Integradora 3 sea una de las aprobadas, y eso no se puede expresar contando partes aprobadas.",
+        "No se calcula: sin saber cómo se promedian los RA ni con qué nota se aprueban, cualquier cálculo sería interpretar.",
+        "Regla copiada de la planificación de ISI: confirmar para Electrónica (misma cátedra según la grilla de horarios 2026, pero la planificación de Electrónica no se bajó)."
+      ]
+    }
+  ]
+}
