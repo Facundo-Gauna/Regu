@@ -41,6 +41,8 @@ export interface ArchivoOferta {
   nota: string;
   carreras: CarreraOferta[];
   ofertas: OfertaMateria[];
+  /** Solo en memoria (no está en el archivo): cómo se nombra la carrera propia del plan activo en los textos. */
+  carreraPropia?: string;
 }
 
 export type ResultadoOferta = { ok: true; oferta: ArchivoOferta; avisos: string[] } | { ok: false; errores: string[] };

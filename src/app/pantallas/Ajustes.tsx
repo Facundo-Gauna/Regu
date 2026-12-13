@@ -13,8 +13,11 @@ import { ETIQUETA_AVISOS, INTERVALO_AVISOS_MS } from '../../vista/avisos.ts';
 import { Aviso, Boton, Campo, Icono, Seccion } from '../componentes.tsx';
 import { useInstalacion } from '../instalacion.ts';
 import { ImportarPaginas } from '../importar.tsx';
-import { referencia, type Modelo } from '../modelo.ts';
-import { actualizar, borrarTodo, guardarPrefs, pedirProteccion, reemplazarDatos, salirModoEjemplo, useStore } from '../store.ts';
+import type { Modelo } from '../modelo.ts';
+import { catalogoPlanes, registro } from '../registro-planes.ts';
+import { cargarReferencia } from '../referencia.ts';
+import { avisoCambioDeCarrera } from '../../vista/planes.ts';
+import { actualizar, borrarTodo, guardarPrefs, obtenerEstado, pedirProteccion, reemplazarDatos, salirModoEjemplo, useStore } from '../store.ts';
 
 function descargar(nombre: string, texto: string): void {
   const url = URL.createObjectURL(new Blob([texto], { type: 'application/json' }));
@@ -127,10 +130,13 @@ function Avisos() {
   );
 }
 
-type LecturaBackup = { nombre: string; r: ReturnType<typeof leerBackupTexto> };
+export type LecturaBackup = { nombre: string; r: ReturnType<typeof leerBackupTexto> };
 
 /** Resultado de validar un backup (de un archivo o de Drive) y la confirmación antes de reemplazar los datos. */
-function ResultadoImportacion({ resultado, reemplaza, onCerrar, onListo }: { resultado: LecturaBackup; reemplaza: boolean; onCerrar: () => void; onListo?: () => void }) {
+export function ResultadoImportacion({ resultado, reemplaza, onCerrar, onListo }: { resultado: LecturaBackup; reemplaza: boolean; onCerrar: () => void; onListo?: () => void }) {
+  // Si el backup es de otro plan registrado, importarlo cambia la carrera: se avisa con nombres legibles.
+  const cambio = resultado.r.ok ? avisoCambioDeCarrera(registro.planes, resultado.r.datos.perfil.planId, obtenerEstado().datos?.perfil.planId) : null;
+  const avisosImport = resultado.r.ok ? [...(cambio ? [cambio] : []), ...resultado.r.avisos] : [];
   return (
     <>
       {!resultado.r.ok && (
@@ -140,9 +146,9 @@ function ResultadoImportacion({ resultado, reemplaza, onCerrar, onListo }: { res
         </Aviso>
       )}
       {resultado.r.ok && (
-        <Aviso tipo={resultado.r.avisos.length ? 'alerta' : 'ok'} titulo={`«${resultado.nombre}» es válido`}>
+        <Aviso tipo={avisosImport.length ? 'alerta' : 'ok'} titulo={`«${resultado.nombre}» es válido`}>
           {resultado.r.datos.materias.length} materias con datos, {resultado.r.datos.electivasElegidas.length} electivas elegidas.
-          {resultado.r.avisos.length > 0 && <ul class="razones">{resultado.r.avisos.slice(0, 6).map(t => <li key={t}>{t}</li>)}</ul>}
+          {avisosImport.length > 0 && <ul class="razones">{avisosImport.slice(0, 6).map(t => <li key={t}>{t}</li>)}</ul>}
           <div class="botonera">
             <Boton
               variante="primario"
@@ -166,7 +172,7 @@ function ResultadoImportacion({ resultado, reemplaza, onCerrar, onListo }: { res
 /** Importación de un backup: valida, muestra el resultado y pide confirmación antes de reemplazar los datos. */
 export function ImportarBackup({ onListo, reemplaza = true }: { onListo?: () => void; reemplaza?: boolean }) {
   const [resultado, setResultado] = useState<LecturaBackup | null>(null);
-  const plan = referencia.ok ? referencia.plan : undefined;
+  const plan = catalogoPlanes;
 
   const elegir = async (e: Event) => {
     // currentTarget vale null después de un await: se guarda antes.
@@ -197,7 +203,7 @@ const ETIQUETA_DRIVE: Record<AccionDrive, string> = {
   desconectar: 'Desconectar',
 };
 
-function useEnLinea(): boolean {
+export function useEnLinea(): boolean {
   const [enLinea, setEnLinea] = useState(() => navigator.onLine !== false);
   useEffect(() => {
     const cambiar = () => setEnLinea(navigator.onLine !== false);
@@ -222,7 +228,7 @@ function CopiaDrive({ datos }: { datos: DatosUsuario }) {
   const [cargado, setCargado] = useState<(LecturaBackup & { comparacion: string; registro: RegistroDrive }) | null>(null);
   // Sube con cada acción y con «Desconectar»: lo que contesta tarde una operación vieja no toca la pantalla
   const vuelta = useRef(0);
-  const plan = referencia.ok ? referencia.plan : undefined;
+  const plan = catalogoPlanes;
   const { acciones, aviso } = botonesDrive({ conectado, ocupado, enLinea });
 
   const fallar = (e: unknown) => {
@@ -321,6 +327,7 @@ function CopiaDrive({ datos }: { datos: DatosUsuario }) {
       <p class="nota-ayuda">
         Opcional. Es solo una copia que vos guardás o cargás con estos botones: la app no sube nada sola y tus datos siguen en este dispositivo.
         Usar Drive significa iniciar sesión con tu cuenta de Google (Regu no tiene cuentas propias), y Regu solo ve los archivos que crea ella, no el resto de tu Drive.
+        {' '}<a href="/privacidad" target="_blank" rel="noopener">Política de privacidad</a>.
       </p>
       <div class="botonera botonera--apilada">
         {acciones.map(a => (
@@ -381,7 +388,9 @@ export function Ajustes({ m }: { m: Modelo }) {
   };
   const puedeCompartir = typeof navigator.canShare === 'function' && navigator.canShare({ files: [new File([''], 'x.txt', { type: TIPO_PARA_COMPARTIR })] });
 
-  const avisosReferencia = referencia.ok ? referencia.avisos : [];
+  const ref = cargarReferencia(m.datos.perfil.planId);
+  const avisosOferta = ref.ok ? ref.avisosOferta : [];
+  const avisosReferencia = [...(ref.ok ? ref.avisos : []), ...registro.excluidos.flatMap(x => x.errores.map(e => `Plan desactivado: ${e}`))];
 
   return (
     <div class="pagina">
@@ -485,6 +494,12 @@ export function Ajustes({ m }: { m: Modelo }) {
             <details>
               <summary>Ver las {avisosReferencia.length} notas de la transcripción</summary>
               <ul class="razones razones--chico">{avisosReferencia.map(a => <li key={a}>{a}</li>)}</ul>
+            </details>
+          )}
+          {avisosOferta.length > 0 && (
+            <details>
+              <summary>Ver las {avisosOferta.length} notas de la oferta de otras carreras</summary>
+              <ul class="razones razones--chico">{avisosOferta.map(a => <li key={a}>{a}</li>)}</ul>
             </details>
           )}
         </div>

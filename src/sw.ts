@@ -27,7 +27,9 @@ self.addEventListener('message', e => {
 
 precacheAndRoute(self.__WB_MANIFEST, {});
 cleanupOutdatedCaches();
-registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html'), { denylist: [/^\/api\//] }));
+// /privacidad es una página estática aparte (public/privacidad.html, precargada): no tiene que caer en index.html.
+registerRoute(new NavigationRoute(createHandlerBoundToURL('privacidad.html'), { allowlist: [/^\/privacidad\/?$/] }));
+registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html'), { denylist: [/^\/api\//, /^\/privacidad/] }));
 
 // ---------- Avisos ----------
 
@@ -40,7 +42,7 @@ async function avisar(): Promise<void> {
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
   const guardado = await leerParaAvisos();
   if (!guardado) return;
-  const ref = cargarReferencia();
+  const ref = cargarReferencia(guardado.datos?.perfil.planId);
   if (!ref.ok) return;
   const aviso = avisoDelDia({ plan: ref.plan, calendario: ref.calendario, ...guardado, hoy: fechaLocal() });
   if (!aviso) return;

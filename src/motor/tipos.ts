@@ -37,6 +37,7 @@ export interface PaqueteElectivas extends ItemBase {
 }
 
 export interface Electiva extends ItemBase {
+  numero?: number;
   regimen: Regimen;
   regimenOrigen?: 'plan' | 'horario' | 'inferido' | 'usuario';
   horas: number | null;
@@ -50,6 +51,7 @@ export interface Requisito extends ItemBase {
   tipo: 'pps' | 'habilitacion' | 'pasantia' | 'seminario' | 'otro';
   nivel: number;
   horas?: number | null;
+  horasUnidad?: 'reloj' | 'catedra';
   correlativas: Correlativas;
 }
 

@@ -4,26 +4,40 @@
 
 ## En una línea
 
-Regu es una PWA personal, local y sin cuentas que le dice a un estudiante de Ingeniería en Sistemas de Información de la UTN FRVM qué puede cursar, qué puede rendir y cómo viene en cada materia. Producción: https://regu-utn-frvm.vercel.app/ (rama `main`).
+Regu es una PWA personal, local y sin cuentas que le dice a un estudiante de la UTN FRVM (Ingeniería en Sistemas de Información, planes 2023 y 2008, o Ingeniería Electrónica, plan 2023) qué puede cursar, qué puede rendir y cómo viene en cada materia. Producción: https://regu-utn-frvm.vercel.app/ (rama `main`).
 
 ## Dónde estamos
 
 - **`main`** tiene la **0.2.1** (PRs #2, #3 y #4 mergeados; producción la sirve). `npm run check` pasa con 321 tests y `npm run e2e` con 50 de 50.
 - **Revisión nativa de la 0.2: aprobada.** Quedan 3 hallazgos sin bloquear, para más adelante: un aviso de otra pestaña que llega mientras la app todavía carga se pierde (`store.ts:166`), el segundo test de dos pestañas depende del orden (`persistencia.test.ts:264`) y el error al releer desde otra pestaña no se registra (`store.ts:177`).
 - **`feat/version-0.3`** (sin pushear, 0.3.0): reglas de 3.er año (7 materias), horarios con aviso de superposición, oferta de básicas de Electrónica, Mecánica, Química y Civil («Dónde se puede cursar» en la materia, sugerencias en Planificar e Inicio; siempre valen las correlativas de Sistemas) y la copia opcional en Google Drive. `npm run check` pasa con 418 tests y `npm run e2e` con 52 de 52. Revisión nativa de Drive aprobada dos veces y verificación independiente hecha.
-- **Falta de la 0.3:** probar Google Drive de verdad en el celular (el ID de cliente solo admite `https://regu-utn-frvm.vercel.app` y `http://localhost:5173`, y mientras la app de Google esté «en prueba» solo entran los usuarios de prueba); probar «Importar» con páginas reales en el celular; más carreras y su oferta.
+- **`feat/version-0.4`** (sin pushear, 0.4.0, desde la 0.3): Drive para cualquier cuenta de Google (página pública `/privacidad`, enlazada desde Ajustes), «Cargar desde Drive» en la bienvenida, registro de planes (cada plan validado por separado; el plan sale del perfil) con **ISI 2023, ISI 2008 y Electrónica 2023** que se eligen al empezar, y oferta («Dónde se puede cursar», Planificar, Inicio) desde cualquier carrera. Los backups y perfiles viejos cargan igual con ISI 2023. Hechas todas las tareas (T1 a T8). `npm run check` pasa con **500 tests** y `npm run e2e` con **52 de 52**. Revisión nativa aprobada de «Cargar desde Drive» y de la base para varios planes, con verificación independiente de las dos.
+- **Falta de la 0.3 (probar en el celular, ahora junto con la 0.4):** probar «Importar» con páginas reales en el celular. Ya no falta «más carreras y su oferta» (hecho en la 0.4 para ISI 2008 y Electrónica). Probar Drive de verdad queda en la lista de la 0.4.
+- **Falta de la 0.4:**
+  1. **Lo hace el usuario:** publicar la app de Google en la consola: pantalla de consentimiento con página de inicio y política de privacidad (`/privacidad`), dominio `regu-utn-frvm.vercel.app`, y pasarla a «En producción». Mientras no se publique, solo entran los usuarios de prueba. La verificación de marca (logo) es opcional. El permiso `drive.file` no es sensible, así que no hace falta la auditoría de seguridad.
+  2. **Pruebas en el celular:** Drive con otra cuenta de Google (conectar, guardar, y «Cargar desde Drive» desde la bienvenida) y la bienvenida eligiendo cada plan (ISI 2023, ISI 2008, Electrónica 2023).
+  3. **Decisiones abiertas** (datos a confirmar):
+     - Electrónica: el número 43 está repetido en el plan; se marcó `verificar` y se eligió una numeración. Confirmar con autogestión de alguien de Electrónica.
+     - ISI 2008: el régimen de los niveles 1 a 3 se muestra «-» (no está en el plan).
+     - ISI 2008: la electiva 39 tiene correlativas 36 y 37 por confirmar.
+     - Electrónica: los horarios propios no se conocen (la grilla no está en el repo); solo están los de las básicas que ya estaban en la oferta.
+     - Electrónica: faltan las reglas de cátedra propias de Electrónica; las reglas cubren solo las básicas compartidas con ISI.
+     - Oferta de Electrónica: los horarios de las entradas de Sistemas no están cargados.
+     - Equivalencias ISI 2008 → 2023 (cambio de plan): fuera de alcance salvo que se pida.
 
 ## Qué hay hecho
 
 | Área | Qué hay |
 |---|---|
 | Motor | El estado de cada materia se **calcula** (nunca se guarda) desde plan, calendario, hechos cargados y fecha: disponibilidad para cursar y rendir (Ord. 1549), estudiante regular, electivas, títulos |
-| Datos de referencia | Plan ISI 2023 y calendario 2026/27 transcriptos a mano en `datos/`, con validador |
-| Reglas de cátedra | 23 materias (1.er, 2.º y 3.er año) de las planificaciones 2026, todas «a confirmar». 21 se calculan (por notas, por puntos o por partes ponderadas); Análisis Matemático I y II quedan como texto |
+| Datos de referencia | Planes ISI 2023, ISI 2008 y Electrónica 2023 y calendario 2026/27 transcriptos a mano en `datos/`, con validador; un registro de planes (`src/app/registro-planes.ts`) donde cada plan se valida por separado |
+| Reglas de cátedra | ISI 2023: 23 materias (1.er, 2.º y 3.er año) de las planificaciones 2026, todas «a confirmar». 21 se calculan (por notas, por puntos o por partes ponderadas); Análisis Matemático I y II quedan como texto. ISI 2008 reutiliza las de las materias de 2023 que son la misma (15 reglas) y Electrónica 2023 trae 5, de las básicas compartidas con ISI; todas «a confirmar» |
 | Pantallas | Inicio (cursada y notas primero), Materias, Materia en pestañas, Plan (mapa con zoom 40–160 % y «Ver completo»), Finales en calendario, Calendario (lista o mes), Progreso, **Planificar** (qué pasa si, sin guardar nada), Cargar, Contanos, Ajustes |
 | Notas | Evaluaciones, estructura por partes con ponderaciones, sistemas de notas reutilizables, «Cómo se aprueba» por cursada |
 | Horarios | Cada cursada puede tener su horario cargado a mano; si dos se pisan lo avisan Inicio y Planificar |
-| Otras carreras | Solo la oferta de básicas (Electrónica, Mecánica, Química y Civil): en qué cuatrimestre se dictan con cada una, siempre «a confirmar» |
+| Varios planes | Al empezar se elige ISI 2023 (por defecto), ISI 2008 o Electrónica 2023; el plan queda en el perfil y en el backup |
+| Otras carreras | Oferta de básicas desde cualquier plan (para ISI: Electrónica, Mecánica, Química y Civil; para Electrónica: Sistemas, Mecánica, Química y Civil): en qué cuatrimestre se dictan con cada una, siempre «a confirmar»; siempre valen las correlativas del plan propio |
+| Drive | Copia opcional con cualquier cuenta de Google (cuando la app esté publicada). «Cargar desde Drive» también en la bienvenida. Política pública en `/privacidad` |
 | Importar | Ajustes → Tus datos → «Importar de autogestión o del campus». **Se importa:** las notas del campus («Calificaciones → Usuario», `.html` guardado o su código: nota, ponderación, categoría, fecha si está en el nombre; con rango distinto de 0–10 se usa el porcentaje), los finales de «Exámenes» de autogestión (aprobado desde 6, siempre «a confirmar») y las materias de «Materias cursando» (cursada en curso; el cuatrimestre sale del régimen del plan, «sin confirmar»). El «Estado académico» y los totales del campus y las notas de «Materias cursando» se muestran solo como información. **No se importa:** analíticas (solo totales de Metabase) ni inscripción (solo materias habilitadas), ausentes (autogestión no los distingue), equivalencias, asistencia, faltas, notas 0 o fuera de 1 a 10 (se dicen en pantalla). Pantalla de confirmación por materia, choques con «conservar lo mío» por defecto, y la misma validación que un backup antes de guardar. Lector de HTML propio y puro (`src/vista/importar/`), sin dependencias; ejemplos de prueba sintéticos |
 | Persistencia | IndexedDB local; backup que se exporta e importa y se comparte con nombre largo; **varias pestañas abiertas se avisan** por BroadcastChannel y no se pisan |
 | PWA | Instalable, abre sin conexión, avisos con la app cerrada (Periodic Background Sync, solo Chromium con la app instalada), «Agregar a mi calendario» (`.ics`) |
@@ -52,7 +66,9 @@ Regu es una PWA personal, local y sin cuentas que le dice a un estudiante de Ing
 
 ## Qué falta
 
-**Próxima versión** (plan con tareas, tests y riesgos):
+**Próxima versión:** más carreras (Civil e Industrial después: sus correlativas en una sola columna son ambiguas al rendir) y, si se pide, equivalencias entre planes. Plan de la 0.4 con tareas, tests y riesgos: `odd/tasks/version-0.4.md`.
+
+**Versión anterior** (`odd/tasks/version-0.3.md`, hecha):
 - **`odd/tasks/version-0.3.md`:**
   - reglas de 3.er año;
   - horarios con superposición;
@@ -113,7 +129,7 @@ npm run dev        # probar con /?ejemplo=1
 
 ## Dónde está cada cosa
 
-- Planes de trabajo: `odd/tasks/` (0.1, problemas 0.1, 0.2, 0.2.1, 0.3).
+- Planes de trabajo: `odd/tasks/` (0.1, problemas 0.1, 0.2, 0.2.1, 0.3, 0.4).
 - Visión, modelo y reglas del reglamento: [`docs/idea.md`](docs/idea.md); requisitos: [`docs/prd.md`](docs/prd.md); fuentes: [`docs/investigacion.md`](docs/investigacion.md).
 - Formato de los datos y las reglas: [`datos/README.md`](datos/README.md).
 - Producto y marca: [`PRODUCT.md`](PRODUCT.md) y [`DESIGN.md`](DESIGN.md).

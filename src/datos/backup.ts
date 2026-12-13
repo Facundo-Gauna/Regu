@@ -7,6 +7,7 @@
 //  - los ids que no están en el plan NO se borran: se avisan (un plan puede haberse actualizado);
 //  - una versión de esquema desconocida se rechaza.
 
+import type { CatalogoPlanes } from './planes.ts';
 import type {
   CalendarioUsuario, Cursada, DatosMateriaUsuario, DatosUsuario, EleccionElectiva, Evaluacion, EstadoRequisitoUsuario, IntentoFinal, Plan, Umbrales, EstructuraCursada, CriterioAprobacion, CondicionNotas, SistemaNotas, FranjaHoraria,
 } from '../motor/tipos.ts';
@@ -56,7 +57,7 @@ export function serializarBackup(b: BackupUsuario): string {
   return JSON.stringify(b, null, 2);
 }
 
-export function leerBackupTexto(texto: string, plan?: Plan): ResultadoLectura {
+export function leerBackupTexto(texto: string, plan?: Plan | CatalogoPlanes): ResultadoLectura {
   let json: unknown;
   try {
     json = JSON.parse(texto);
@@ -380,7 +381,7 @@ function leerCalendarioUsuario(l: Lector, x: unknown, ruta: string): CalendarioU
 }
 
 /** Valida y normaliza un backup (o el contenido guardado en el dispositivo). */
-export function leerBackup(entrada: unknown, plan?: Plan): ResultadoLectura {
+export function leerBackup(entrada: unknown, destino?: Plan | CatalogoPlanes): ResultadoLectura {
   if (!esObj(entrada)) return { ok: false, errores: ['El archivo no tiene el formato de un backup de Regu'] };
   if (entrada['app'] !== APP) return { ok: false, errores: ['El archivo no es un backup de Regu'] };
   const version = entrada['schemaVersion'];
@@ -397,8 +398,25 @@ export function leerBackup(entrada: unknown, plan?: Plan): ResultadoLectura {
 
   const p = l.objeto(d['perfil'], 'datos.perfil');
   const perfil = p
-    ? { planId: l.texto(p, 'planId', 'datos.perfil') ?? '', calendarioId: l.texto(p, 'calendarioId', 'datos.perfil') ?? '', anioIngreso: l.entero(p, 'anioIngreso', 'datos.perfil', 1950, 2200) ?? 0 }
+    ? { planId: p['planId'] == null || p['planId'] === '' ? '' : l.texto(p, 'planId', 'datos.perfil') ?? '', calendarioId: l.texto(p, 'calendarioId', 'datos.perfil') ?? '', anioIngreso: l.entero(p, 'anioIngreso', 'datos.perfil', 1950, 2200) ?? 0 }
     : { planId: '', calendarioId: '', anioIngreso: 0 };
+
+  // Con un catálogo, el backup se valida contra el plan que dice tener: uno vacío usa el plan por defecto (con aviso)
+  // y uno que Regu no tiene es un error (no se puede validar con otro plan).
+  let plan: Plan | undefined;
+  if (destino && 'buscar' in destino) {
+    if (!perfil.planId) {
+      plan = destino.porDefecto;
+      if (!plan) return { ok: false, errores: ['El backup no dice de qué plan es y Regu no tiene un plan por defecto con el que validarlo'] };
+      l.avisos.push(`El backup no dice de qué plan es: se usa '${plan.id}'`);
+      perfil.planId = plan.id;
+    } else {
+      plan = destino.buscar(perfil.planId);
+      if (!plan) return { ok: false, errores: [`Este backup es del plan ${perfil.planId}, que Regu todavía no tiene`] };
+    }
+  } else {
+    plan = destino;
+  }
 
   const materias = l.lista(d, 'materias', 'datos').map((m, i) => leerMateria(l, m, `datos.materias[${i}]`)).filter((m): m is DatosMateriaUsuario => !!m);
   const vistas = new Set<string>();

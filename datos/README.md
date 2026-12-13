@@ -11,16 +11,22 @@ datos/
 │   ├── plan.schema.json          JSON Schema del plan
 │   └── calendario.schema.json    JSON Schema del calendario
 ├── planes/
-│   └── utn-frvm-isi-2023.json    Plan ISI 2023 (transcripto 23/11/2026)
+│   ├── utn-frvm-isi-2023.json         Plan ISI 2023 (transcripto 23/11/2026)
+│   ├── utn-frvm-isi-2008.json         Plan ISI 2008 (35 materias, electivas 39–48)
+│   └── utn-frvm-electronica-2023.json Plan Ingeniería Electrónica 2023 (6 niveles, PPS de 200 horas reloj)
 ├── calendarios/
 │   └── utn-frvm-2026-27.json     Calendario académico 2026/27
 ├── reglas/
-│   └── utn-frvm-isi-2026.json    Reglas de aprobación de las cátedras de 1.er, 2.º y 3.er año (planificaciones 2026)
+│   ├── utn-frvm-isi-2026.json            ISI 2023: 1.er, 2.º y 3.er año (planificaciones 2026)
+│   ├── utn-frvm-isi-2008-2026.json       ISI 2008: reutiliza las de las materias de 2023 que son la misma (a confirmar)
+│   └── utn-frvm-electronica-2026.json    Electrónica 2023: solo las básicas compartidas con ISI (a confirmar)
 └── oferta/
-    └── utn-frvm-2026.json        Básicas de ISI que también dicta Electrónica: cuatrimestre y horario (2026)
+    ├── utn-frvm-2026.json                    ISI 2023: básicas que también dictan otras carreras (cuatrimestre y horario, 2026)
+    ├── utn-frvm-isi-2008-2026.json           ISI 2008: las mismas comisiones que la de ISI 2023
+    └── utn-frvm-electronica-2026.json        Electrónica 2023: básicas que también se dictan con Sistemas, Mecánica, Química y Civil
 ```
 
-Validar todo: `node herramientas/validar-datos.mjs` (sin dependencias). Sale con código 1 si hay errores. Cada oferta se valida contra el plan de `datos/planes` cuyo `id` es su `planId`.
+Validar todo: `node herramientas/validar-datos.mjs` (sin dependencias). Sale con código 1 si hay errores. Cada archivo de reglas y cada oferta se valida contra el plan de `datos/planes` cuyo `id` es su `planId`. Cada plan se valida por separado: uno con errores se desactiva solo y no rompe a los demás.
 
 ## 1. Convenciones
 
@@ -58,11 +64,12 @@ Cada materia, electiva y requisito tiene:
 
 - `paquetesElectivas`: lo que el plan exige por nivel. `horasExigidas: null` = el plan oficial lo indica, pero no está transcripto.
 - `electivas`: catálogo de las materias electivas que se pueden tomar, con sus horas, régimen y correlativas. `paquetesSugeridos` es solo una sugerencia: **el usuario elige** a qué paquete imputa cada electiva (ver §4).
-- Las correlativas de las electivas del catálogo actual están **adaptadas del plan 2008** y marcadas con `verificar`.
+- Las correlativas de las electivas del catálogo de ISI 2023 están **adaptadas del plan 2008** y marcadas con `verificar`.
+- `numero` (opcional) en las electivas: el número del PDF, para mostrarlo. Los números son únicos entre materias, requisitos y electivas, salvo un número repetido en ítems que tienen todos `verificar` (es un aviso, no un error: pasa con el 43 de Electrónica).
 
 ### Requisitos no-materia
 
-PPS, habilitación profesional, pasantías, seminarios. Usan el mismo formato de correlativas: `cursar` = para iniciarlo, `rendir` = para acreditarlo.
+PPS, habilitación profesional, pasantías, seminarios. Usan el mismo formato de correlativas: `cursar` = para iniciarlo, `rendir` = para acreditarlo. `horasUnidad` (opcional, `reloj` o `catedra`) dice en qué unidad están sus horas: la PPS de Electrónica pide 200 horas reloj.
 
 ### Títulos
 
@@ -154,7 +161,7 @@ La fuente de verdad de la forma de los datos es el código: `DatosUsuario` en `s
 
 ## 4 ter. Oferta de otras carreras
 
-`datos/oferta/*.json` (tipo `oferta`) dice qué materias del plan propio (ISI) se dictan también en otra carrera, en qué cuatrimestre y con qué horario, para poder cursarlas con esa carrera. Solo las básicas comunes, no el plan completo de la otra carrera. Forma: `ArchivoOferta` en `src/datos/oferta.ts`, validada por `validarOferta`. Es de solo lectura: no cambia el perfil ni el backup.
+`datos/oferta/*.json` (tipo `oferta`) dice qué materias del plan propio (el de su `planId`: ISI 2023, ISI 2008 o Electrónica 2023) se dictan también en otra carrera, en qué cuatrimestre y con qué horario, para poder cursarlas con esa carrera. Solo las básicas comunes, no el plan completo de la otra carrera. Forma: `ArchivoOferta` en `src/datos/oferta.ts`, validada por `validarOferta`. Es de solo lectura: no cambia el perfil ni el backup.
 
 ```json
 {
@@ -176,12 +183,15 @@ La fuente de verdad de la forma de los datos es el código: `DatosUsuario` en `s
 - `horarios`: franjas semanales como las de una cursada (`dia` de `lun` a `sab`, `inicio` y `fin` en `HH:MM`, el fin después del inicio). Son aproximadas: pueden cambiar. `null` = sin conocer; nunca se inventa un horario. Solo se cargan cuando la grilla da el día y la hora con seguridad; no hay grilla del 1C.
 - Los datos no son oficiales: cada oferta lleva sus dudas en `verificar` y se muestra «a confirmar».
 - Siempre valen las correlativas del plan propio (ISI), aunque se curse con otra carrera.
-- Carreras cargadas: Electrónica, Mecánica, Química y Civil (planes 2023). Solo entran las básicas con el mismo nombre que en ISI y con régimen en el plan de la otra carrera; si falta el régimen (Mecánica 4.º y 5.º nivel, Civil desde el 2.º nivel) o el nombre es otro, queda afuera. Una anual o un 1C nunca llevan horario: la única grilla es la del 2C.
+- Un archivo por plan: la oferta de ISI 2023 y la de ISI 2008 traen Electrónica, Mecánica, Química y Civil; la de Electrónica trae Sistemas, Mecánica, Química y Civil. Las comisiones de Mecánica, Química y Civil son las mismas en los tres; los horarios propios de Electrónica no se conocen y los de las entradas de Sistemas de la oferta de Electrónica todavía no están cargados (`null`). Solo entran las básicas con el mismo nombre que en el plan propio y con régimen en el plan de la otra carrera; si falta el régimen (Mecánica 4.º y 5.º nivel, Civil desde el 2.º nivel) o el nombre es otro, queda afuera. Una anual o un 1C nunca llevan horario: la única grilla es la del 2C.
 
 ## 5. Agregar o actualizar un plan
 
-1. Copiar un plan existente y cambiar `id`, `carrera`, `anioPlan`.
+1. Copiar un plan existente a `datos/planes/` y cambiar `id`, `carrera`, `anioPlan`.
 2. Transcribir materias por nivel; usar ids descriptivos.
 3. Lo que no esté en el PDF va en `null` + `verificar`.
-4. Correr `node herramientas/validar-datos.mjs` hasta tener 0 errores.
-5. Subir `versionDatos` en cada cambio.
+4. Opcional: un archivo de reglas en `datos/reglas/` y una oferta en `datos/oferta/`, ambos con `planId` igual al `id` del plan (las reglas de una materia que no tiene regla quedan «a confirmar» o sin regla).
+5. Declararlo en `src/app/registro-planes.ts`: un `import` del JSON del plan, uno de sus reglas y uno de su oferta (los dos opcionales) y una línea en `ENTRADAS`:
+   `{ id: 'utn-frvm-isi-2008', plan: isi2008, reglas: reglasIsi2008, oferta: ofertaIsi2008 }`. La bienvenida lo ofrece sola.
+6. Correr `node herramientas/validar-datos.mjs` hasta tener 0 errores.
+7. Subir `versionDatos` en cada cambio.

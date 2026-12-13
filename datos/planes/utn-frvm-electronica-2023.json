@@ -1,0 +1,1229 @@
+{
+  "$schema": "../esquemas/plan.schema.json",
+  "schemaVersion": 1,
+  "tipo": "plan",
+  "id": "utn-frvm-electronica-2023",
+  "institucion": {
+    "universidad": "Universidad Tecnológica Nacional",
+    "facultad": "Facultad Regional Villa María"
+  },
+  "carrera": {
+    "id": "electronica",
+    "nombre": "Ingeniería Electrónica",
+    "titulo": "Ingeniero/a Electrónico/a",
+    "tipo": "grado"
+  },
+  "anioPlan": 2023,
+  "versionDatos": "2026.1",
+  "fuentes": [
+    {
+      "descripcion": "Plan de estudios Ingeniería Electrónica 2023 (resumen FRVM, imagen escaneada)",
+      "url": "https://frvm.utn.edu.ar/static/assets/resources/plan_electronica_2023.pdf",
+      "consultado": "2026-11-23"
+    }
+  ],
+  "niveles": 6,
+  "cargaHorariaUltimoNivel": null,
+  "materias": [
+    {
+      "id": "informatica-1",
+      "numero": 1,
+      "nombre": "Informática I",
+      "nivel": 1,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "notas": "En el plan figura «Informática I (Int)»: materia integradora."
+    },
+    {
+      "id": "algebra-geometria-analitica",
+      "numero": 2,
+      "nombre": "Álgebra y Geometría Analítica",
+      "nivel": 1,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "analisis-matematico-1",
+      "numero": 3,
+      "nombre": "Análisis Matemático I",
+      "nivel": 1,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "ingenieria-sociedad",
+      "numero": 4,
+      "nombre": "Ingeniería y Sociedad",
+      "nivel": 1,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "En el plan la celda «Cursada» de esta materia está vacía (las demás tienen «-»): se tomó como sin correlativas."
+      ]
+    },
+    {
+      "id": "analisis-matematico-2",
+      "numero": 5,
+      "nombre": "Análisis Matemático II",
+      "nivel": 1,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "algebra-geometria-analitica",
+            "analisis-matematico-1"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "algebra-geometria-analitica",
+            "analisis-matematico-1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "fisica-1",
+      "numero": 6,
+      "nombre": "Física I",
+      "nivel": 1,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "diseno-asistido-computadora",
+      "numero": 7,
+      "nombre": "Diseño Asistido por Computadora",
+      "nivel": 1,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "informatica-2",
+      "numero": 8,
+      "nombre": "Informática II",
+      "nivel": 2,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "informatica-1",
+            "algebra-geometria-analitica",
+            "analisis-matematico-1"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "informatica-1",
+            "algebra-geometria-analitica",
+            "analisis-matematico-1"
+          ]
+        }
+      },
+      "notas": "En el plan figura «Informática II (Int)»: materia integradora."
+    },
+    {
+      "id": "analisis-senales-sistemas",
+      "numero": 9,
+      "nombre": "Análisis de Señales y Sistemas",
+      "nivel": 2,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-2"
+          ],
+          "aprobadas": [
+            "algebra-geometria-analitica",
+            "analisis-matematico-1"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-2"
+          ]
+        }
+      }
+    },
+    {
+      "id": "quimica-general",
+      "numero": 10,
+      "nombre": "Química General",
+      "nivel": 2,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "fisica-2",
+      "numero": 11,
+      "nombre": "Física II",
+      "nivel": 2,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-1",
+            "fisica-1"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-1",
+            "fisica-1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "probabilidad-estadistica",
+      "numero": 12,
+      "nombre": "Probabilidad y Estadística",
+      "nivel": 2,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "algebra-geometria-analitica",
+            "analisis-matematico-1"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "algebra-geometria-analitica",
+            "analisis-matematico-1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "fisica-electronica",
+      "numero": 13,
+      "nombre": "Física Electrónica",
+      "nivel": 2,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "fisica-2"
+          ],
+          "aprobadas": [
+            "algebra-geometria-analitica",
+            "analisis-matematico-1",
+            "fisica-1"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "fisica-2"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ingles-1",
+      "numero": 14,
+      "nombre": "Inglés I",
+      "nivel": 2,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "notas": "En el plan figura «Ingles I», dentro del 2.º nivel (en ISI está en el 1.º)."
+    },
+    {
+      "id": "teoria-circuitos-1",
+      "numero": 15,
+      "nombre": "Teoría de los Circuitos I",
+      "nivel": 3,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-2",
+            "fisica-2"
+          ],
+          "aprobadas": [
+            "analisis-matematico-1",
+            "fisica-1"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-2",
+            "fisica-2"
+          ]
+        }
+      },
+      "notas": "En el plan figura «Teoría de los Circuitos I (int)»: materia integradora."
+    },
+    {
+      "id": "tecnicas-digitales-1",
+      "numero": 16,
+      "nombre": "Técnicas Digitales I",
+      "nivel": 3,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "informatica-1"
+          ],
+          "aprobadas": [
+            "algebra-geometria-analitica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "informatica-1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "dispositivos-electronicos",
+      "numero": 17,
+      "nombre": "Dispositivos Electrónicos",
+      "nivel": 3,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "informatica-1",
+            "analisis-matematico-1",
+            "quimica-general"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "informatica-1",
+            "analisis-matematico-1",
+            "quimica-general"
+          ]
+        }
+      }
+    },
+    {
+      "id": "legislacion",
+      "numero": 18,
+      "nombre": "Legislación",
+      "nivel": 3,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "informatica-2"
+          ],
+          "aprobadas": [
+            "ingenieria-sociedad"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "informatica-2"
+          ]
+        }
+      }
+    },
+    {
+      "id": "electronica-aplicada-1",
+      "numero": 19,
+      "nombre": "Electrónica Aplicada I",
+      "nivel": 3,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "quimica-general",
+            "fisica-2"
+          ],
+          "aprobadas": [
+            "informatica-1",
+            "analisis-matematico-1",
+            "fisica-1"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "quimica-general",
+            "fisica-2"
+          ]
+        }
+      }
+    },
+    {
+      "id": "medios-enlace",
+      "numero": 20,
+      "nombre": "Medios de Enlace",
+      "nivel": 3,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-2",
+            "fisica-2"
+          ],
+          "aprobadas": [
+            "algebra-geometria-analitica",
+            "analisis-matematico-1",
+            "fisica-1"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-2",
+            "fisica-2"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ingles-2",
+      "numero": 21,
+      "nombre": "Inglés II",
+      "nivel": 3,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": [
+            "ingles-1"
+          ]
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "tecnicas-digitales-2",
+      "numero": 22,
+      "nombre": "Técnicas Digitales II",
+      "nivel": 4,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "informatica-2",
+            "tecnicas-digitales-1",
+            "electronica-aplicada-1"
+          ],
+          "aprobadas": [
+            "quimica-general",
+            "fisica-2"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "informatica-2",
+            "tecnicas-digitales-1",
+            "electronica-aplicada-1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "medidas-electronicas-1",
+      "numero": 23,
+      "nombre": "Medidas Electrónicas I",
+      "nivel": 4,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-senales-sistemas",
+            "teoria-circuitos-1",
+            "tecnicas-digitales-1",
+            "electronica-aplicada-1"
+          ],
+          "aprobadas": [
+            "analisis-matematico-2",
+            "quimica-general",
+            "fisica-2"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-senales-sistemas",
+            "teoria-circuitos-1",
+            "tecnicas-digitales-1",
+            "electronica-aplicada-1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "teoria-circuitos-2",
+      "numero": 24,
+      "nombre": "Teoría de los Circuitos II",
+      "nivel": 4,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-senales-sistemas",
+            "teoria-circuitos-1"
+          ],
+          "aprobadas": [
+            "analisis-matematico-2",
+            "fisica-2"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-senales-sistemas",
+            "teoria-circuitos-1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "maquinas-instalaciones-electricas",
+      "numero": 25,
+      "nombre": "Máquinas e Instalaciones Eléctricas",
+      "nivel": 4,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-senales-sistemas",
+            "teoria-circuitos-1"
+          ],
+          "aprobadas": [
+            "analisis-matematico-2",
+            "fisica-2"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-senales-sistemas",
+            "teoria-circuitos-1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "sistemas-comunicaciones",
+      "numero": 26,
+      "nombre": "Sistemas de Comunicaciones",
+      "nivel": 4,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-senales-sistemas",
+            "probabilidad-estadistica",
+            "electronica-aplicada-1",
+            "medios-enlace"
+          ],
+          "aprobadas": [
+            "analisis-matematico-2",
+            "fisica-2"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-senales-sistemas",
+            "probabilidad-estadistica",
+            "electronica-aplicada-1",
+            "medios-enlace"
+          ]
+        }
+      }
+    },
+    {
+      "id": "electronica-aplicada-2",
+      "numero": 27,
+      "nombre": "Electrónica Aplicada II",
+      "nivel": 4,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-senales-sistemas",
+            "fisica-electronica",
+            "teoria-circuitos-1",
+            "dispositivos-electronicos",
+            "electronica-aplicada-1"
+          ],
+          "aprobadas": [
+            "analisis-matematico-2",
+            "fisica-2",
+            "ingles-1"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-senales-sistemas",
+            "fisica-electronica",
+            "teoria-circuitos-1",
+            "dispositivos-electronicos",
+            "electronica-aplicada-1"
+          ]
+        }
+      },
+      "notas": "En el plan figura «Electrónica Aplicada II (Int)»: materia integradora."
+    },
+    {
+      "id": "seguridad-higiene-medio-ambiente",
+      "numero": 28,
+      "nombre": "Seguridad, Higiene y Medio Ambiente",
+      "nivel": 4,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": [
+            "ingenieria-sociedad",
+            "quimica-general"
+          ]
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "tecnicas-digitales-3",
+      "numero": 29,
+      "nombre": "Técnicas Digitales III",
+      "nivel": 5,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "tecnicas-digitales-2"
+          ],
+          "aprobadas": [
+            "informatica-2",
+            "tecnicas-digitales-1",
+            "electronica-aplicada-1"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "tecnicas-digitales-2"
+          ]
+        }
+      }
+    },
+    {
+      "id": "medidas-electronicas-2",
+      "numero": 30,
+      "nombre": "Medidas Electrónicas II",
+      "nivel": 5,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "tecnicas-digitales-2",
+            "medidas-electronicas-1",
+            "sistemas-comunicaciones",
+            "electronica-aplicada-2"
+          ],
+          "aprobadas": [
+            "diseno-asistido-computadora",
+            "fisica-electronica",
+            "teoria-circuitos-1",
+            "tecnicas-digitales-1",
+            "electronica-aplicada-1",
+            "ingles-2"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "tecnicas-digitales-2",
+            "medidas-electronicas-1",
+            "sistemas-comunicaciones",
+            "electronica-aplicada-2"
+          ]
+        }
+      },
+      "notas": "En el plan figura «Medidas Electrónicas II (Int)»: materia integradora."
+    },
+    {
+      "id": "sistemas-control",
+      "numero": 31,
+      "nombre": "Sistemas de Control",
+      "nivel": 5,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "teoria-circuitos-2",
+            "maquinas-instalaciones-electricas"
+          ],
+          "aprobadas": [
+            "fisica-electronica",
+            "teoria-circuitos-1"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "teoria-circuitos-2",
+            "maquinas-instalaciones-electricas"
+          ]
+        }
+      }
+    },
+    {
+      "id": "electronica-aplicada-3",
+      "numero": 32,
+      "nombre": "Electrónica Aplicada III",
+      "nivel": 5,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "teoria-circuitos-2",
+            "sistemas-comunicaciones",
+            "electronica-aplicada-2"
+          ],
+          "aprobadas": [
+            "fisica-electronica",
+            "teoria-circuitos-1",
+            "electronica-aplicada-1"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "teoria-circuitos-2",
+            "sistemas-comunicaciones",
+            "electronica-aplicada-2"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tecnologia-electronica",
+      "numero": 33,
+      "nombre": "Tecnología Electrónica",
+      "nivel": 5,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "medidas-electronicas-1"
+          ],
+          "aprobadas": [
+            "fisica-electronica",
+            "tecnicas-digitales-1",
+            "electronica-aplicada-1"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "medidas-electronicas-1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "electronica-potencia",
+      "numero": 34,
+      "nombre": "Electrónica de Potencia",
+      "nivel": 5,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "medidas-electronicas-1",
+            "maquinas-instalaciones-electricas",
+            "electronica-aplicada-2"
+          ],
+          "aprobadas": [
+            "fisica-electronica",
+            "tecnicas-digitales-1",
+            "electronica-aplicada-1"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "medidas-electronicas-1",
+            "maquinas-instalaciones-electricas",
+            "electronica-aplicada-2"
+          ]
+        }
+      }
+    },
+    {
+      "id": "organizacion-industrial",
+      "numero": 35,
+      "nombre": "Organización Industrial",
+      "nivel": 5,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "legislacion"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "legislacion"
+          ]
+        }
+      }
+    },
+    {
+      "id": "economia",
+      "numero": 36,
+      "nombre": "Economía",
+      "nivel": 6,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "informatica-2"
+          ],
+          "aprobadas": [
+            "ingenieria-sociedad"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "informatica-2"
+          ]
+        }
+      }
+    },
+    {
+      "id": "proyecto-final",
+      "numero": 37,
+      "nombre": "Proyecto Final",
+      "nivel": 6,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "tecnicas-digitales-3",
+            "medidas-electronicas-2",
+            "electronica-aplicada-3"
+          ],
+          "aprobadas": [
+            "tecnicas-digitales-2",
+            "medidas-electronicas-1",
+            "maquinas-instalaciones-electricas",
+            "electronica-aplicada-2"
+          ]
+        },
+        "rendir": {
+          "aprobadas": "todas"
+        }
+      },
+      "verificar": [
+        "«TODAS» para rendir: el plan no aclara si incluye las electivas (no hay paquete de electivas con horas exigidas en este plan)."
+      ]
+    }
+  ],
+  "paquetesElectivas": [],
+  "electivas": [
+    {
+      "id": "introduccion-electronica",
+      "nombre": "Introducción a la Electrónica",
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "paquetesSugeridos": [],
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "notas": "Electiva «(Elec)» del 1.º nivel en el plan.",
+      "verificar": [
+        "En el plan figura como «(Elec)» en el 1.º nivel y sin número."
+      ]
+    },
+    {
+      "id": "control-procesos",
+      "numero": 38,
+      "nombre": "Control de Procesos",
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "paquetesSugeridos": [],
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "medidas-electronicas-1",
+            "sistemas-control"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "medidas-electronicas-1",
+            "sistemas-control"
+          ]
+        }
+      },
+      "notas": "Electiva «(Elec)» del 6.º nivel en el plan."
+    },
+    {
+      "id": "control-numerico",
+      "numero": 39,
+      "nombre": "Control Numérico",
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "paquetesSugeridos": [],
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "tecnicas-digitales-2",
+            "sistemas-control"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "tecnicas-digitales-2",
+            "sistemas-control"
+          ]
+        }
+      },
+      "notas": "Electiva «(Elec)» del 6.º nivel en el plan."
+    },
+    {
+      "id": "tratamiento-digital-senales",
+      "numero": 40,
+      "nombre": "Tratamiento Digital de Señales",
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "paquetesSugeridos": [],
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "tecnicas-digitales-2",
+            "sistemas-comunicaciones"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "tecnicas-digitales-2",
+            "sistemas-comunicaciones"
+          ]
+        }
+      },
+      "notas": "Electiva «(Elec)» del 6.º nivel en el plan."
+    },
+    {
+      "id": "lenguaje-descripcion-simulacion-hardware",
+      "numero": 41,
+      "nombre": "Lenguaje de Descripción y Simulación de Hardware",
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "paquetesSugeridos": [],
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "tecnicas-digitales-2",
+            "electronica-aplicada-2"
+          ],
+          "aprobadas": [
+            "tecnicas-digitales-1"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "tecnicas-digitales-2",
+            "electronica-aplicada-2"
+          ]
+        }
+      },
+      "notas": "Electiva «(Elec)» del 6.º nivel en el plan."
+    },
+    {
+      "id": "hardware-sistemas-embebidos",
+      "numero": 43,
+      "nombre": "Hardware para Sistemas Embebidos",
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "paquetesSugeridos": [],
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "tecnicas-digitales-2",
+            "electronica-aplicada-2"
+          ],
+          "aprobadas": [
+            "tecnicas-digitales-1"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "tecnicas-digitales-2",
+            "electronica-aplicada-2"
+          ]
+        }
+      },
+      "notas": "Electiva «(Elec)» del 5.º nivel en el plan.",
+      "verificar": [
+        "El número 43 figura dos veces en el plan (esta materia, en el 5.º nivel, y Radio Comunicaciones Fijas y Móviles, en el 6.º). Se conservaron ambas con 43: confirmar la numeración con autogestión."
+      ]
+    },
+    {
+      "id": "radio-comunicaciones-fijas-moviles",
+      "numero": 43,
+      "nombre": "Radio Comunicaciones Fijas y Móviles",
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "paquetesSugeridos": [],
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "tecnicas-digitales-2",
+            "sistemas-comunicaciones"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "tecnicas-digitales-2",
+            "sistemas-comunicaciones"
+          ]
+        }
+      },
+      "notas": "Electiva «(Elec)» del 6.º nivel en el plan.",
+      "verificar": [
+        "El número 43 figura dos veces en el plan (esta materia, en el 6.º nivel, y Hardware para Sistemas Embebidos, en el 5.º). Se conservaron ambas con 43; por la secuencia (41, 43, 44) podría ser el 42: confirmar con autogestión."
+      ]
+    },
+    {
+      "id": "introduccion-test-circuitos-sistemas",
+      "numero": 44,
+      "nombre": "Introducción al Test de Circuitos y Sistemas",
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "paquetesSugeridos": [],
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "tecnicas-digitales-2",
+            "electronica-aplicada-2"
+          ],
+          "aprobadas": [
+            "tecnicas-digitales-1"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "tecnicas-digitales-2",
+            "electronica-aplicada-2"
+          ]
+        }
+      },
+      "notas": "Electiva «(Elec)» del 6.º nivel en el plan."
+    },
+    {
+      "id": "tv-digital-terrestre",
+      "numero": 45,
+      "nombre": "TV Digital Terrestre",
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "paquetesSugeridos": [],
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "tecnicas-digitales-2",
+            "sistemas-comunicaciones"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "tecnicas-digitales-2",
+            "sistemas-comunicaciones"
+          ]
+        }
+      },
+      "notas": "Electiva «(Elec)» del 6.º nivel en el plan."
+    }
+  ],
+  "requisitos": [
+    {
+      "id": "practica-profesional-supervisada",
+      "numero": 46,
+      "nombre": "Práctica Profesional Supervisada",
+      "tipo": "pps",
+      "nivel": 6,
+      "horas": 200,
+      "horasUnidad": "reloj",
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "El plan solo dice «200 Horas Reloj» (celdas combinadas, sin columnas de correlativas): se cargó sin correlativas. Confirmar con la facultad."
+      ]
+    }
+  ],
+  "titulos": [
+    {
+      "id": "ingeniero-electronico",
+      "nombre": "Ingeniero/a Electrónico/a",
+      "tipo": "final",
+      "hastaNivel": null,
+      "verificar": [
+        "El nombre exacto del título no figura en el resumen del plan: se tomó de la carrera."
+      ]
+    }
+  ]
+}

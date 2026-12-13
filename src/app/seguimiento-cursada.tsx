@@ -5,7 +5,9 @@ import { fechaLista } from '../vista/formato.ts';
 import { formatearNota, reglaEnCursada, seguimientoCursada, veredictoCriterio, type EstadoCondicion, type NivelNota, type ReglaEnCursada, type ResultadoNivel } from '../vista/seguimiento.ts';
 import { Boton, Icono, Seccion, SinConfirmar } from './componentes.tsx';
 import { BotonBorrar } from './boton-borrar.tsx';
-import { referencia } from './modelo.ts';
+import { reglaDePlan } from '../datos/planes.ts';
+import { registro } from './registro-planes.ts';
+import { obtenerEstado } from './store.ts';
 import { Medidor } from './medidor.tsx';
 import { Referencias } from './referencias.tsx';
 import { VistaEstructura } from './estructura.tsx';
@@ -15,7 +17,9 @@ import { idNuevo } from './formulario-evaluacion.tsx';
 
 const TONO_NIVEL: Record<NivelNota, string> = { promocion: 'aprobada', regular: 'regular', debajo: 'recursar', pendiente: 'bloqueada' };
 /** La regla de la cátedra para esa materia y ciclo, si la tenemos transcripta. */
-export const reglaDe = (materiaId: string, ciclo: number): ReglaCursada | undefined => (referencia.ok ? referencia.reglas.find(r => r.materiaId === materiaId && r.ciclo === ciclo) : undefined);
+export const reglaDe = (materiaId: string, ciclo: number): ReglaCursada | undefined => {
+  return reglaDePlan(registro, obtenerEstado().datos?.perfil.planId, materiaId, ciclo);
+};
 
 const TEXTO_TIPO = { parcial: 'Parcial', tp: 'Trabajo práctico', recuperatorio: 'Recuperatorio', otra: 'Otra' } as const;
 

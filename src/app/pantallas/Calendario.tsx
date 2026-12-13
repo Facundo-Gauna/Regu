@@ -7,7 +7,7 @@ import { fechaCorta, rangoLista } from '../../vista/formato.ts';
 import { Aviso, Boton, Campo, Hoja, Icono, Segmentado } from '../componentes.tsx';
 import type { Modelo } from '../modelo.ts';
 import { actualizar } from '../store.ts';
-import { referencia } from '../modelo.ts';
+import { registro } from '../registro-planes.ts';
 import { GrillaMes } from '../mes.tsx';
 import { descargarIcs } from '../ics-descarga.ts';
 
@@ -43,7 +43,7 @@ export function Calendario({ m }: { m: Modelo }) {
     <div class="pagina">
       <h1 class="pagina__titulo">Calendario</h1>
       <p class="seccion__texto">
-        Calendario académico {referencia.ok ? referencia.calendario.versionDatos : ''} de la FRVM. Si algo cambió o falta, cargalo vos.
+        Calendario académico {registro.calendario?.versionDatos ?? ''} de la FRVM. Si algo cambió o falta, cargalo vos.
       </p>
       <div class="botonera">
         <Boton chico onClick={() => setEdicion({ tipo: 'cuatrimestre' })}><Icono nombre="agregar" tam={16} /> Cursado</Boton>
