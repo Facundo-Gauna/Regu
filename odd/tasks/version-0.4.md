@@ -2,7 +2,7 @@
 
 Sigue a la 0.3 (`feat/version-0.3`, sin pushear). Rama nueva `feat/version-0.4` desde la 0.3; un commit por tarea, y las de riesgo alto van en un commit solo.
 Orden: privacidad → cargar desde Drive al empezar → mapa de lo que hoy supone un solo plan → base para varios planes → ISI 2008 y Electrónica (en paralelo) → oferta desde cualquier carrera → docs y versión.
-**Estado: hecha (`npm run check` con 500 tests). Falta: publicar la app de Google (usuario), `npm run e2e` (Firefox) y probar en el celular.**
+**Estado: hecha (`npm run check` con 500 tests, `npm run e2e` 52 de 52). Falta: publicar la app de Google (usuario) y probar en el celular.**
 
 ## Specs
 
