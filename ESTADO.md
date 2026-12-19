@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-> Foto del **7/12/2026**, para retomar en otra sesión sin releer nada. Si algo de acá contradice al código, manda el código.
+> Foto del **19/12/2026**, para retomar en otra sesión sin releer nada. Si algo de acá contradice al código, manda el código.
 
 ## En una línea
 
@@ -8,12 +8,14 @@ Regu es una PWA personal, local y sin cuentas que le dice a un estudiante de la 
 
 ## Dónde estamos
 
-- **`main`** tiene la **0.2.1** (PRs #2, #3 y #4 mergeados; producción la sirve). `npm run check` pasa con 321 tests y `npm run e2e` con 50 de 50.
-- **Revisión nativa de la 0.2: aprobada.** Quedan 3 hallazgos sin bloquear, para más adelante: un aviso de otra pestaña que llega mientras la app todavía carga se pierde (`store.ts:166`), el segundo test de dos pestañas depende del orden (`persistencia.test.ts:264`) y el error al releer desde otra pestaña no se registra (`store.ts:177`).
-- **`feat/version-0.3`** (sin pushear, 0.3.0): reglas de 3.er año (7 materias), horarios con aviso de superposición, oferta de básicas de Electrónica, Mecánica, Química y Civil («Dónde se puede cursar» en la materia, sugerencias en Planificar e Inicio; siempre valen las correlativas de Sistemas) y la copia opcional en Google Drive. `npm run check` pasa con 418 tests y `npm run e2e` con 52 de 52. Revisión nativa de Drive aprobada dos veces y verificación independiente hecha.
-- **`feat/version-0.4`** (sin pushear, 0.4.0, desde la 0.3): Drive para cualquier cuenta de Google (página pública `/privacidad`, enlazada desde Ajustes), «Cargar desde Drive» en la bienvenida, registro de planes (cada plan validado por separado; el plan sale del perfil) con **ISI 2023, ISI 2008 y Electrónica 2023** que se eligen al empezar, y oferta («Dónde se puede cursar», Planificar, Inicio) desde cualquier carrera. Los backups y perfiles viejos cargan igual con ISI 2023. Hechas todas las tareas (T1 a T8). `npm run check` pasa con **500 tests** y `npm run e2e` con **52 de 52**. Revisión nativa aprobada de «Cargar desde Drive» y de la base para varios planes, con verificación independiente de las dos.
-- **Falta de la 0.3 (probar en el celular, ahora junto con la 0.4):** probar «Importar» con páginas reales en el celular. Ya no falta «más carreras y su oferta» (hecho en la 0.4 para ISI 2008 y Electrónica). Probar Drive de verdad queda en la lista de la 0.4.
-- **Falta de la 0.4:**
+- **`main`** tiene la **0.4.0** (PR #7, mergeado el 13/12/2026; antes la 0.3 con los PRs #5 y #6). Producción sale de `main`. Las ramas `feat/version-0.3` y `feat/version-0.4` siguen en GitHub, ya mergeadas.
+- **Qué trajo la 0.3:** reglas de 3.er año (7 materias), horarios con aviso de superposición, oferta de básicas de Electrónica, Mecánica, Química y Civil («Dónde se puede cursar» en la materia, sugerencias en Planificar e Inicio), importar de autogestión y del campus, y la copia opcional en Google Drive.
+- **Qué trajo la 0.4:** Drive para cualquier cuenta de Google (página pública `/privacidad`, enlazada desde Ajustes), «Cargar desde Drive» en la bienvenida, registro de planes (cada plan validado por separado; el plan sale del perfil) con **ISI 2023, ISI 2008 y Electrónica 2023** que se eligen al empezar, y oferta desde cualquier carrera. Los backups y perfiles viejos cargan igual con ISI 2023. Al cerrarla, `npm run check` pasó con **500 tests** y `npm run e2e` con **52 de 52**.
+- **Revisión del 19/12/2026:** `npm test` en Node 22.24 dio 473 tests en verde sin instalar dependencias; los únicos 2 en rojo son los archivos `avisos.test.ts` y `persistencia.test.ts`, que no cargan sin `fake-indexeddb`. No hay CI en el repo (no existe `.github/`).
+- **Siguen abiertos de la revisión nativa de la 0.2** (sin bloquear): un aviso de otra pestaña que llega mientras la app todavía carga se pierde (`store.ts:166`), el error al releer desde otra pestaña no se registra (`store.ts:178`) y el test «dos pestañas: borrar todo en una vacía la otra» depende del test anterior porque no borra la base al empezar (`persistencia.test.ts:264`).
+- **Calendario:** los datos llegan hasta el 26/3/2027 (fin del ciclo 2026: 12/3/2027). El calendario académico 2027 todavía no se publicó; cuando salga hay que cargarlo en `datos/calendarios/`.
+- **Regu-feedback:** 1 issue abierto (#1, 1/12/2026, etiqueta `error`), que es un mensaje de prueba de la versión 0.1.0 («Me gusta la idea del proyecto»), no un error.
+- **Falta (pendiente de la 0.3 y la 0.4):**
   1. **Lo hace el usuario:** publicar la app de Google en la consola: pantalla de consentimiento con página de inicio y política de privacidad (`/privacidad`), dominio `regu-utn-frvm.vercel.app`, y pasarla a «En producción». Mientras no se publique, solo entran los usuarios de prueba. La verificación de marca (logo) es opcional. El permiso `drive.file` no es sensible, así que no hace falta la auditoría de seguridad.
   2. **Pruebas en el celular:** Drive con otra cuenta de Google (conectar, guardar, y «Cargar desde Drive» desde la bienvenida) y la bienvenida eligiendo cada plan (ISI 2023, ISI 2008, Electrónica 2023).
   3. **Decisiones abiertas** (datos a confirmar):
@@ -66,15 +68,9 @@ Regu es una PWA personal, local y sin cuentas que le dice a un estudiante de la 
 
 ## Qué falta
 
-**Próxima versión:** más carreras (Civil e Industrial después: sus correlativas en una sola columna son ambiguas al rendir) y, si se pide, equivalencias entre planes. Plan de la 0.4 con tareas, tests y riesgos: `odd/tasks/version-0.4.md`.
+**Próxima versión:** más carreras (Civil e Industrial después: sus correlativas en una sola columna son ambiguas al rendir) y, si se pide, equivalencias entre planes. Todavía no hay plan escrito para la 0.5.
 
-**Versión anterior** (`odd/tasks/version-0.3.md`, hecha):
-- **`odd/tasks/version-0.3.md`:**
-  - reglas de 3.er año;
-  - horarios con superposición;
-  - todas las carreras, empezando por la más sencilla, y **cursar una materia con otra carrera** (en qué cuatrimestre la da cada una);
-  - importar de autogestión y del campus (hecho; falta probarlo con páginas reales en el celular y ver cómo se ven un ausente, un desaprobado y una nota en «Materias cursando»);
-  - «Conectar Google Drive» como copia opcional (necesita un proyecto de Google Cloud; cambia «sin cuentas» solo para quien lo activa).
+**Versiones anteriores** (hechas y mergeadas): `odd/tasks/version-0.3.md` y `odd/tasks/version-0.4.md`. De la 0.3 queda probar «Importar» con páginas reales en el celular y ver cómo se ven un ausente, un desaprobado y una nota en «Materias cursando».
 
 **Datos y reglas:**
 - Confirmar las reglas con quienes cursan; cada una trae su lista de dudas.

@@ -15,7 +15,7 @@ Es **local y sin cuentas de Regu**: tus datos quedan en tu dispositivo. Solo si 
 
 ## Estado
 
-El MVP está **completo y probado**. La **0.4.0** (`feat/version-0.4`, sin pushear) suma varios planes, «Cargar desde Drive» en la bienvenida y la página pública de privacidad. Las reglas de aprobación de ISI 2023 están cargadas para las 23 materias de **1.er, 2.º y 3.er año**, todavía sin confirmar con la cátedra. El detalle de lo hecho, lo que falta y las decisiones tomadas está en [`ESTADO.md`](ESTADO.md).
+El MVP está **completo y probado**. La **0.4.0** (en `main` desde el 13/12/2026) suma varios planes, «Cargar desde Drive» en la bienvenida y la página pública de privacidad. Las reglas de aprobación de ISI 2023 están cargadas para las 23 materias de **1.er, 2.º y 3.er año**, todavía sin confirmar con la cátedra. El detalle de lo hecho, lo que falta y las decisiones tomadas está en [`ESTADO.md`](ESTADO.md).
 
 ## Capturas
 
@@ -34,7 +34,7 @@ El MVP está **completo y probado**. La **0.4.0** (`feat/version-0.4`, sin pushe
 - **Varias carreras y planes:** al empezar elegís ISI 2023, ISI 2008 o Ingeniería Electrónica 2023 (el plan queda guardado en tu perfil). Cada plan trae sus materias, régimen y correlativas. Los datos de ISI 2008 y de Electrónica son transcripciones nuevas y están **a confirmar**. Las reglas de cátedra de ISI 2008 reutilizan las de las materias de 2023 que son la misma, y las de Electrónica cubren solo las básicas que comparte con ISI; para el resto no hay regla y se dice «a confirmar». Los horarios propios de Electrónica no están cargados.
 - **Disponibilidad:** qué podés cursar y qué podés rendir, con el porqué de cada respuesta. Aplica las reglas de la Ord. 1549: correlativas al inscribirse, excepción de las últimas materias, correlativas que no se exigen al rendir dentro del ciclo lectivo siguiente al cursado, límite de 4 aplazos (los ausentes no cuentan) y condición de estudiante regular.
 - **Camino de cada materia:** Cursada → Final → Aprobada, con una sola acción por estado. Cuando cursás, contás cómo te fue (promoción, regular o libre) y se ve en el momento.
-- **Notas de la cursada y qué te falta:** cargás parciales, trabajos prácticos y recuperatorios; ves el promedio y la mínima. Para las materias de 1.er y 2.º año, la app compara tus notas con la regla de la planificación 2026 de la cátedra (con la fuente y las dudas a la vista) y te dice si por las notas cumplís, no cumplís o todavía no se sabe. La asistencia y los laboratorios los listás aparte porque la app no los conoce. No promete resultados.
+- **Notas de la cursada y qué te falta:** cargás parciales, trabajos prácticos y recuperatorios; ves el promedio y la mínima. Para las materias de 1.er, 2.º y 3.er año de ISI 2023 (y las que comparten ISI 2008 y Electrónica), la app compara tus notas con la regla de la planificación 2026 de la cátedra (con la fuente y las dudas a la vista) y te dice si por las notas cumplís, no cumplís o todavía no se sabe. La asistencia y los laboratorios los listás aparte porque la app no los conoce. No promete resultados.
 - **Mapa del plan:** el plan por año, con los caminos entre materias al elegir una (qué necesita, qué desbloquea).
 - **Finales y calendario:** turnos de final, mesas móviles, inscripciones con el cierre a 48 h hábiles, y el calendario académico, que podés completar cuando la facultad publica fechas nuevas.
 - **Progreso:** promedios con y sin aplazos, electivas, requisitos y avance hacia el título intermedio y el final.
@@ -56,7 +56,7 @@ Más en [`docs/idea.md`](docs/idea.md) y [`docs/prd.md`](docs/prd.md).
 
 ## Empezar
 
-Requisitos: **Node ≥ 22.12** para compilar y servir la app. Las pruebas ejecutan TypeScript directamente con Node y se verificaron con **Node 26**; no se probaron con versiones menores. Las pruebas en navegador necesitan **Firefox** instalado.
+Requisitos: **Node ≥ 22.12** para compilar y servir la app. Las pruebas ejecutan TypeScript directamente con Node, así que necesitan una versión que lo haga sin opciones extra (**Node 22.18 o más nuevo**); se verificaron con Node 26 y con Node 22.24. Las pruebas en navegador necesitan **Firefox** instalado.
 
 ```sh
 git clone git@github.com:Facundo-Gauna/Regu.git
@@ -85,11 +85,11 @@ Abrí la app con datos de ejemplo en `http://localhost:5173/?ejemplo=1` (se guar
 
 `npm run check` corre los tests unitarios (motor, datos, vista, persistencia con IndexedDB simulada). `npm run e2e` maneja la app dentro de un Firefox real, como lo haría una persona: primer uso, cargar y recargar, uso sin conexión, cursadas, finales y notas, calendario, backup (exportar, borrar todo, importar), modo ejemplo y la barra lateral de escritorio. Con `E2E_PREFIJO=/subcarpeta/ npm run e2e` repite todo con la app servida bajo una subcarpeta.
 
-No se probó todavía en dispositivos Android ni iOS reales, ni en Chrome o Safari.
+En un Android real (Chrome) se probó la versión 0.2.0; falta probar iOS y Safari. El detalle está en [`docs/pruebas-dispositivo.md`](docs/pruebas-dispositivo.md).
 
 ## Deploy en Vercel
 
-Regu es una carpeta de archivos estáticos y funciona sin servidor ni variables de entorno. La excepción es «Contanos», que necesita la función de Vercel y tres variables (ver [`ESTADO.md`](ESTADO.md)). Producción: https://regu-utn-frvm.vercel.app/. La función de «Contanos» todavía no se verificó en Vercel: tras el primer despliegue hay que mirar su log de compilación y mandar un mensaje de prueba.
+Regu es una carpeta de archivos estáticos y funciona sin servidor ni variables de entorno. La excepción es «Contanos», que necesita la función de Vercel y tres variables (ver [`ESTADO.md`](ESTADO.md)). Producción: https://regu-utn-frvm.vercel.app/. La función de «Contanos» ya se verificó en producción; si se vuelve a desplegar desde cero, conviene mandar un mensaje de prueba y mirar su log.
 
 1. En Vercel: **Add New → Project** e importá `Facundo-Gauna/Regu`.
 2. El preset es **Vite** (se detecta solo): comando `npm run build`, carpeta de salida `dist`.
@@ -128,7 +128,7 @@ ESTADO.md         Estado del proyecto y lo que falta
 
 ## Límites conocidos
 
-- **Dos pestañas a la vez** (la app instalada y una pestaña del navegador): gana la última en guardar. Usá una por vez.
+- **Dos pestañas a la vez** (la app instalada y una pestaña del navegador): se avisan entre sí y cada una vuelve a leer lo que guardó la otra. Si las dos cambian algo en el mismo instante, puede ganar la última en guardar, así que conviene usar una por vez.
 - **Los datos de referencia son una transcripción a mano** de documentos publicados por la facultad, y varios son imágenes escaneadas. Las dudas están marcadas en la app (Ajustes → Datos de referencia).
 - **No hay conexión con autogestión ni con el campus virtual.** Un navegador no puede leer esos sitios sin que lo permitan, y entrar con tu usuario implicaría guardar credenciales en un servidor. Por eso se importa subiendo la página guardada o pegando su texto.
 
@@ -140,7 +140,7 @@ Nada sale de tu dispositivo salvo lo que vos mandás desde «Contanos» y, si la
 
 ## Marca y créditos
 
-La marca "regu" está dibujada con trazos propios y toma los colores y el estilo de la UTN FRVM (ámbar `#F5A800`, negro y blanco). **No usa el logo ni el asterisco oficial de la UTN.** La tipografía es [Montserrat](https://github.com/JulietaUla/Montserrat) con licencia SIL Open Font License; el texto de la licencia está en [`src/app/fuentes/MONTSERRAT-OFL.txt`](src/app/fuentes/MONTSERRAT-OFL.txt). Las ordenanzas, planes y planificaciones son de la UTN FRVM.
+La marca "regu" está dibujada con trazos propios y toma los colores y el estilo de la UTN FRVM (ámbar `#F5A800`, negro y blanco). **No usa el logo ni el asterisco oficial de la UTN.** Las tipografías son [Montserrat](https://github.com/JulietaUla/Montserrat) y Fraunces (titulares), las dos con licencia SIL Open Font License; los textos de las licencias están en [`src/app/fuentes/MONTSERRAT-OFL.txt`](src/app/fuentes/MONTSERRAT-OFL.txt) y [`src/app/fuentes/FRAUNCES-OFL.txt`](src/app/fuentes/FRAUNCES-OFL.txt). Las ordenanzas, planes y planificaciones son de la UTN FRVM.
 
 ## Licencia
 
