@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { construirNotificacion, urlDeNotificacion, ventanaAEnfocar } from '../src/vista/sw-logica.ts';
+import { construirNotificacion, rutasDeNavegacion, urlDeNotificacion, ventanaAEnfocar } from '../src/vista/sw-logica.ts';
 
 const SCOPE = 'https://regu.example/app/';
 
@@ -32,4 +32,24 @@ test('construirNotificacion arma título, texto, etiqueta, íconos y destino den
   assert.equal(n.opciones.icon, SCOPE + 'icon-192.png');
   assert.equal(n.opciones.badge, SCOPE + 'icon-192.png');
   assert.deepEqual(n.opciones.data, { url: SCOPE + '#/finales' });
+});
+
+test('rutasDeNavegacion: /privacidad va a su página y /api/ queda afuera, en la raíz y en una subcarpeta', () => {
+  const casos: [string, string][] = [['https://regu.example/', '/'], ['https://regu.example/sub/carpeta/', '/sub/carpeta/']];
+  for (const [scope, base] of casos) {
+    const r = rutasDeNavegacion(scope);
+    const esPrivacidad = (p: string) => r.privacidad.test(p);
+    const excluida = (p: string) => r.excluidas.some(x => x.test(p));
+    assert.ok(esPrivacidad(base + 'privacidad'), scope);
+    assert.ok(esPrivacidad(base + 'privacidad/'), scope);
+    assert.ok(!esPrivacidad(base + 'privacidades'), scope);
+    assert.ok(!esPrivacidad(base), scope);
+    assert.ok(excluida(base + 'privacidad'), scope);
+    assert.ok(excluida(base + 'api/feedback'), scope);
+    assert.ok(excluida('/api/feedback'), scope);
+    assert.ok(!excluida(base), scope);
+    assert.ok(!excluida(base + 'index.html'), scope);
+  }
+  // Un punto u otro carácter especial de la carpeta no se toma como comodín
+  assert.ok(!rutasDeNavegacion('https://regu.example/a.b/').privacidad.test('/axb/privacidad'));
 });
