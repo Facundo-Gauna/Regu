@@ -262,6 +262,7 @@ test('dos pestañas: lo que guarda una lo ve la otra, y una edición posterior d
 });
 
 test('dos pestañas: borrar todo en una vacía la otra', async () => {
+  await borrarBase(); // no depende de lo que dejó el test anterior
   const a = await recargar();
   const b = await recargar();
   a.crearPerfil(plan.id, calendario.id, 2026);
