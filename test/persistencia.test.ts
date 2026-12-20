@@ -299,3 +299,132 @@ test('dos pestañas: el modo ejemplo no recibe ni manda cambios', async () => {
   await new Promise(r => setTimeout(r, 100));
   assert.equal(b.obtenerEstado().datos?.perfil.anioIngreso, 2033);
 });
+
+/**
+ * Demora el final de las lecturas (transacciones readonly) hasta que se suelte la puerta. Sirve para que un aviso de otra
+ * pestaña llegue mientras esta todavía carga. Devuelve cuántas lecturas se demoraron, la puerta y cómo deshacerlo.
+ */
+const demorarLecturas = () => {
+  const proto = IDBDatabase.prototype as unknown as { transaction: (...a: unknown[]) => IDBTransaction };
+  const original = proto.transaction;
+  let soltar!: () => void;
+  const puerta = new Promise<void>(r => (soltar = r));
+  const estado = { demoradas: 0, activo: true };
+  proto.transaction = function (this: IDBDatabase, ...args: unknown[]) {
+    const tx = original.apply(this, args);
+    if (estado.activo && args[1] !== 'readwrite') {
+      estado.demoradas++;
+      let alTerminar: ((ev: Event) => void) | null = null;
+      // El getter devuelve null para que IndexedDB no llame al manejador por su cuenta: lo llama la puerta.
+      Object.defineProperty(tx, 'oncomplete', { configurable: true, get: () => null, set: f => (alTerminar = f) });
+      tx.addEventListener('complete', ev => void puerta.then(() => alTerminar?.call(tx, ev)));
+    }
+    return tx;
+  };
+  return {
+    estado,
+    soltar: () => {
+      estado.activo = false;
+      soltar();
+    },
+    deshacer: () => {
+      estado.activo = false;
+      soltar();
+      proto.transaction = original;
+    },
+  };
+};
+
+test('dos pestañas: un aviso que llega mientras la otra todavía carga no se pierde', async () => {
+  await borrarBase();
+  const b = await recargar();
+  b.crearPerfil(plan.id, calendario.id, 2026);
+  await b.esperarGuardado();
+  const demora = demorarLecturas();
+  try {
+    const a = (await import(`../src/app/store.ts?recarga=${++n}`)) as Store;
+    const carga = a.iniciar({ ejemplo: false });
+    await hasta(() => demora.estado.demoradas >= 2, 'A empezó a leer');
+    // A ya leyó el perfil de 2026 pero todavía no terminó de cargar: B guarda y avisa
+    b.actualizar(d => A.fijarAnioIngreso(d, 2040));
+    await b.esperarGuardado();
+    await new Promise(r => setTimeout(r, 60)); // el aviso llega a A mientras carga
+    demora.soltar();
+    await carga;
+    await hasta(() => a.obtenerEstado().datos?.perfil.anioIngreso === 2040, 'A ve el cambio que B guardó mientras A cargaba');
+  } finally {
+    demora.deshacer();
+  }
+});
+
+test('dos pestañas: si no se puede leer lo que guardó la otra, se avisa en pantalla', async () => {
+  await borrarBase();
+  const a = await recargar();
+  const b = await recargar();
+  b.crearPerfil(plan.id, calendario.id, 2026);
+  await b.esperarGuardado();
+  await hasta(() => a.obtenerEstado().datos !== null, 'A ve el perfil');
+  assert.equal(a.obtenerEstado().errorOtraPestania, undefined);
+  const proto = IDBObjectStore.prototype as unknown as { get: (...x: unknown[]) => IDBRequest };
+  const get = proto.get;
+  proto.get = () => {
+    throw new Error('lectura rota');
+  };
+  try {
+    b.actualizar(d => A.fijarAnioIngreso(d, 2041));
+    await b.esperarGuardado();
+    await hasta(() => a.obtenerEstado().errorOtraPestania !== undefined, 'A avisa que no pudo leer');
+    assert.match(a.obtenerEstado().errorOtraPestania!, /lectura rota/);
+  } finally {
+    proto.get = get;
+  }
+  // Cuando vuelve a poder leer, el aviso se va
+  b.actualizar(d => A.fijarAnioIngreso(d, 2042));
+  await b.esperarGuardado();
+  await hasta(() => a.obtenerEstado().datos?.perfil.anioIngreso === 2042, 'A vuelve a leer');
+  assert.equal(a.obtenerEstado().errorOtraPestania, undefined);
+});
+
+test('un error al guardar las preferencias se avisa, y se va con el próximo guardado bueno', async () => {
+  await borrarBase();
+  const s = await recargar();
+  s.crearPerfil(plan.id, calendario.id, 2026);
+  await s.esperarGuardado();
+  const proto = IDBObjectStore.prototype as unknown as { put: (...x: unknown[]) => IDBRequest };
+  const put = proto.put;
+  proto.put = function (this: IDBObjectStore, ...args: unknown[]) {
+    if (args[1] === 'prefs') throw new Error('sin espacio');
+    return put.apply(this, args);
+  };
+  try {
+    s.guardarPrefs({ tema: 'oscuro' });
+    await s.esperarGuardado();
+    assert.match(s.obtenerEstado().errorGuardado ?? '', /sin espacio/);
+  } finally {
+    proto.put = put;
+  }
+  s.guardarPrefs({ tema: 'claro' });
+  await s.esperarGuardado();
+  assert.equal(s.obtenerEstado().errorGuardado, undefined);
+});
+
+test('dos pestañas: un aviso que llega mientras se sale del modo ejemplo tampoco se pierde', async () => {
+  await borrarBase();
+  const b = await recargar();
+  b.crearPerfil(plan.id, calendario.id, 2026);
+  await b.esperarGuardado();
+  const a = await recargar({ ejemplo: true });
+  const demora = demorarLecturas();
+  try {
+    const salida = a.salirModoEjemplo();
+    await hasta(() => demora.estado.demoradas >= 2, 'A empezó a leer lo guardado');
+    b.actualizar(d => A.fijarAnioIngreso(d, 2043));
+    await b.esperarGuardado();
+    await new Promise(r => setTimeout(r, 60));
+    demora.soltar();
+    await salida;
+    await hasta(() => a.obtenerEstado().datos?.perfil.anioIngreso === 2043, 'A ve el cambio de B');
+  } finally {
+    demora.deshacer();
+  }
+});

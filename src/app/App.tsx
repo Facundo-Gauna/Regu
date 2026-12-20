@@ -150,6 +150,7 @@ export function App() {
           </div>
         )}
         {s.errorGuardado && <Aviso tipo="error" titulo="No se pudieron guardar los cambios">{s.errorGuardado}. Descargá un backup desde Ajustes.</Aviso>}
+        {s.errorOtraPestania && <Aviso tipo="error" titulo="No se pudo leer lo que guardó otra pestaña">Recargá la app antes de seguir, así no se pisan esos cambios. ({s.errorOtraPestania})</Aviso>}
         {s.actualizacionDisponible && (
           <Aviso tipo="info" titulo="Hay una versión nueva de Regu" accion={<div class="botonera"><Boton chico variante="primario" onClick={aplicarActualizacionApp}>Actualizar</Boton><Boton chico variante="texto" onClick={descartarActualizacion}>Después</Boton></div>}>
             Tus datos no se tocan.

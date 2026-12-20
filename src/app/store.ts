@@ -31,6 +31,8 @@ export interface EstadoApp {
   /** El navegador aceptó guardar de forma persistente (no la borra por falta de espacio). */
   almacenamientoProtegido: boolean | null;
   errorGuardado?: string;
+  /** No se pudo leer lo que guardó otra pestaña: lo que hay en pantalla puede estar viejo y conviene recargar. */
+  errorOtraPestania?: string;
   /** "Hoy" real (cambia a medianoche). La fecha efectiva puede estar simulada en las preferencias. */
   hoyReal: Fecha;
   actualizacionDisponible: boolean;
@@ -110,6 +112,7 @@ export async function iniciar(opciones: { ejemplo: boolean }): Promise<void> {
     // Datos guardados ilegibles: no se pisan, se le avisa al usuario.
     emitir({ cargando: false, errorCarga: e instanceof Error ? e.message : String(e), persistente: almacen.persistente });
   }
+  releerSiHuboAviso();
 }
 
 /** Pide que el navegador no borre los datos si falta espacio (DAT-3). */
@@ -148,6 +151,10 @@ function iniciarRelojDeFecha(): void {
 // (después de sus propias escrituras en curso) en lugar de seguir con datos viejos que pisarían lo de la primera.
 const idPestania = Math.random().toString(36).slice(2);
 let canal: BroadcastChannel | null = null;
+/** Llegó un aviso de otra pestaña mientras esta cargaba: lo leído al cargar puede ser anterior a ese cambio. */
+let avisoDuranteCarga = false;
+/** Está leyendo lo guardado al salir del modo ejemplo: un aviso que llegue ahora también se guarda para después. */
+let leyendoAlSalirDeEjemplo = false;
 
 function abrirCanal(): void {
   if (typeof BroadcastChannel === 'undefined' || canal) return;
@@ -162,8 +169,19 @@ function avisarAOtrasPestanias(): void {
   if (estado.modo === 'normal') canal?.postMessage({ de: idPestania });
 }
 
+/** Al terminar de cargar: si mientras tanto otra pestaña avisó que guardó, se vuelve a leer. */
+function releerSiHuboAviso(): void {
+  if (!avisoDuranteCarga) return;
+  avisoDuranteCarga = false;
+  void releerDeOtraPestania();
+}
+
 async function releerDeOtraPestania(): Promise<void> {
-  if (estado.modo !== 'normal' || estado.cargando || estado.errorCarga) return;
+  if (estado.cargando || leyendoAlSalirDeEjemplo) {
+    avisoDuranteCarga = true;
+    return;
+  }
+  if (estado.modo !== 'normal' || estado.errorCarga) return;
   try {
     let cola: Promise<void>;
     let datos: DatosUsuario | null;
@@ -173,9 +191,13 @@ async function releerDeOtraPestania(): Promise<void> {
       await cola;
       [datos, prefs] = await Promise.all([almacen.cargarUsuario(), almacen.cargarPrefs()]);
     } while (colaGuardado !== cola); // hubo un cambio propio mientras se leía: se vuelve a esperar
-    if (estado.modo === 'normal') emitir({ datos, prefs });
-  } catch {
-    // Si no se puede leer, se sigue con lo que hay en pantalla; lo guardado no se toca.
+    if (estado.modo === 'normal') emitir({ datos, prefs, errorOtraPestania: undefined });
+  } catch (e) {
+    // Lo guardado no se toca y se sigue con lo que hay en pantalla, pero se avisa: si se edita sobre datos viejos, se
+    // pisaría lo que guardó la otra pestaña.
+    const motivo = e instanceof Error ? e.message : String(e);
+    console.error('Regu: no se pudo leer lo que guardó otra pestaña:', motivo);
+    if (estado.modo === 'normal') emitir({ errorOtraPestania: motivo });
   }
 }
 
@@ -259,8 +281,14 @@ export function guardarPrefs(cambio: Partial<Preferencias>): void {
   const prefs = { ...estado.prefs, ...cambio };
   emitir({ prefs });
   // En la misma cola que los datos: se guardan en orden y esperarGuardado() las incluye.
-  const escritura = escribirYa(() => almacen.guardarPrefs(prefs)).then(avisarAOtrasPestanias);
-  colaGuardado = colaGuardado.then(() => escritura).catch(() => undefined);
+  const escritura = escribirYa(() => almacen.guardarPrefs(prefs));
+  colaGuardado = colaGuardado
+    .then(() => escritura)
+    .then(() => {
+      if (estado.errorGuardado) emitir({ errorGuardado: undefined });
+      avisarAOtrasPestanias();
+    })
+    .catch(e => emitir({ errorGuardado: e instanceof Error ? e.message : 'No se pudieron guardar las preferencias' }));
 }
 
 // ---------- Modo ejemplo ----------
@@ -279,12 +307,16 @@ export async function salirModoEjemplo(): Promise<void> {
   if (typeof history !== 'undefined' && typeof location !== 'undefined' && location.search.includes('ejemplo')) {
     history.replaceState(null, '', location.pathname + location.hash);
   }
+  leyendoAlSalirDeEjemplo = true;
   try {
     const [datos, prefs] = await Promise.all([almacen.cargarUsuario(), almacen.cargarPrefs()]);
     emitir({ modo: 'normal', datos, prefs, persistente: almacen.persistente });
   } catch (e) {
     emitir({ modo: 'normal', datos: null, persistente: almacen.persistente, errorCarga: e instanceof Error ? e.message : String(e) });
+  } finally {
+    leyendoAlSalirDeEjemplo = false;
   }
+  releerSiHuboAviso();
 }
 
 // ---------- Actualización de la app (service worker) ----------
