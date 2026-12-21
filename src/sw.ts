@@ -15,7 +15,7 @@ import { fechaLocal } from './datos/hoy.ts';
 import { avisoDelDia, ETIQUETA_AVISOS } from './vista/avisos.ts';
 import { anotarAvisoNotificado, leerParaAvisos } from './app/almacen-idb.ts';
 import { cargarReferencia } from './app/referencia.ts';
-import { construirNotificacion, urlDeNotificacion, ventanaAEnfocar } from './vista/sw-logica.ts';
+import { construirNotificacion, rutasDeNavegacion, urlDeNotificacion, ventanaAEnfocar } from './vista/sw-logica.ts';
 
 declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: Parameters<typeof precacheAndRoute>[0] };
 
@@ -28,8 +28,10 @@ self.addEventListener('message', e => {
 precacheAndRoute(self.__WB_MANIFEST, {});
 cleanupOutdatedCaches();
 // /privacidad es una página estática aparte (public/privacidad.html, precargada): no tiene que caer en index.html.
-registerRoute(new NavigationRoute(createHandlerBoundToURL('privacidad.html'), { allowlist: [/^\/privacidad\/?$/] }));
-registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html'), { denylist: [/^\/api\//, /^\/privacidad/] }));
+// Las rutas son relativas a la carpeta de la app, así que también andan si se sirve desde una subcarpeta.
+const rutas = rutasDeNavegacion(self.registration.scope);
+registerRoute(new NavigationRoute(createHandlerBoundToURL('privacidad.html'), { allowlist: [rutas.privacidad] }));
+registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html'), { denylist: rutas.excluidas }));
 
 // ---------- Avisos ----------
 

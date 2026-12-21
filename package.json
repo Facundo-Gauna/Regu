@@ -6,7 +6,7 @@
   "description": "Regu: tu cursada en la UTN FRVM, en un solo lugar",
   "type": "module",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.18"
   },
   "scripts": {
     "dev": "vite",

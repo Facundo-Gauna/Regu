@@ -29,3 +29,18 @@ export function urlDeNotificacion(datos: unknown, scope: string): string {
 export function ventanaAEnfocar<T extends { url: string }>(ventanas: readonly T[], scope: string): T | undefined {
   return ventanas.find(v => v.url.startsWith(scope));
 }
+
+const escapar = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Rutas de navegación del service worker, relativas a la carpeta donde está la app (`scope`), para que también anden si
+ * se sirve desde una subcarpeta. `privacidad` es la página estática aparte; `excluidas` no caen en index.html: la API
+ * (en la raíz, donde la llama «Contanos», o bajo la carpeta) y la página de privacidad.
+ */
+export function rutasDeNavegacion(scope: string): { privacidad: RegExp; excluidas: RegExp[] } {
+  const base = escapar(new URL(scope).pathname.replace(/\/?$/, '/'));
+  return {
+    privacidad: new RegExp(`^${base}privacidad\\/?$`),
+    excluidas: [/^\/api\//, new RegExp(`^${base}api\\/`), new RegExp(`^${base}privacidad`)],
+  };
+}

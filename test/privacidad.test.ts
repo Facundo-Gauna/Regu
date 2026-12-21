@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { rutasDeNavegacion } from '../src/vista/sw-logica.ts';
 
 const leer = (ruta: string) => readFileSync(new URL(`../${ruta}`, import.meta.url), 'utf8');
 
@@ -14,8 +15,11 @@ test('la página pública de privacidad existe y dice lo que Google y la gente n
 
 test('el service worker no deja que la navegación a /privacidad caiga en index.html', () => {
   const sw = leer('src/sw.ts');
-  assert.match(sw, /denylist:\s*\[[^\]]*\/\^\\\/privacidad/);
-  assert.match(sw, /createHandlerBoundToURL\('privacidad\.html'\)/);
+  assert.match(sw, /denylist:\s*rutas\.excluidas/);
+  assert.match(sw, /createHandlerBoundToURL\('privacidad\.html'\),\s*\{\s*allowlist:\s*\[rutas\.privacidad\]/);
+  const rutas = rutasDeNavegacion('https://regu-utn-frvm.vercel.app/');
+  assert.ok(rutas.excluidas.some(r => r.test('/privacidad')), '/privacidad no cae en index.html');
+  assert.ok(rutas.privacidad.test('/privacidad'), '/privacidad va a privacidad.html');
 });
 
 test('Vercel sirve /privacidad con la página estática', () => {
