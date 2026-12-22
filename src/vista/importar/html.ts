@@ -20,7 +20,7 @@ const ENTIDADES: Record<string, string> = {
 export function decodificar(s: string): string {
   return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (todo, e: string) => {
     if (e[0] === '#') {
-      const n = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      const n = e[1] === 'x' || e[1] === 'X' ? Number.parseInt(e.slice(2), 16) : Number.parseInt(e.slice(1), 10);
       return Number.isFinite(n) && n > 0 && n < 0x110000 ? String.fromCodePoint(n) : todo;
     }
     return ENTIDADES[e] ?? todo;
@@ -162,5 +162,7 @@ export function textoConLineas(n: Nodo): string {
     }
   };
   recorrer(n);
-  return partes.join('').split('\n').map(l => l.replace(/ *\t */g, '\t').replace(/^[ \t]+|[ \t]+$/g, '')).filter(Boolean).join('\n');
+  return partes.join('').split('\n')
+    // Acá los espacios ya son de a uno: solo quedan espacios y tabulaciones. Se recorta cada celda y después el renglón.
+    .map(l => l.split('\t').map(c => c.trim()).join('\t').trim()).filter(Boolean).join('\n');
 }

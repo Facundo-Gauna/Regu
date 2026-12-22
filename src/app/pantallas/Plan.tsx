@@ -100,7 +100,7 @@ export function Plan({ m, inicial }: { m: Modelo; inicial?: string }) {
     const natural = (ultima.right - primera.left) / (escalaRef.current || 1);
     // Ancho útil del marco: sin su relleno y con un margen para que no aparezca la barra de desplazamiento
     const estilo = getComputedStyle(caja);
-    const visible = caja.clientWidth - parseFloat(estilo.paddingLeft) - parseFloat(estilo.paddingRight) - 4;
+    const visible = caja.clientWidth - Number.parseFloat(estilo.paddingLeft) - Number.parseFloat(estilo.paddingRight) - 4;
     setEscala(escalaAjustada(visible, natural));
   };
   const cambiarEscala = (delta: number) => setEscala(e => limitarEscala(e + delta));
@@ -196,7 +196,7 @@ export function Plan({ m, inicial }: { m: Modelo; inicial?: string }) {
         {escala < 1 ? <Boton chico variante="texto" onClick={() => setEscala(1)}>Tamaño normal</Boton> : <Boton chico variante="texto" onClick={verCompleto}>Ver completo</Boton>}
       </div>
 
-      <div class="mapa-marco" ref={marco} tabIndex={0} role="region" aria-label="Mapa del plan de estudios, se desplaza hacia los costados">
+      <div class="mapa-marco" ref={marco} tabIndex={0 /* NOSONAR: región con desplazamiento; con el teclado hay que poder enfocarla para moverla (WCAG 2.1.1) */} role="region" aria-label="Mapa del plan de estudios, se desplaza hacia los costados">
         <div class={`mapa${escala < ESCALA_COMPACTA ? ' mapa--compacto' : ''}`} ref={mapa} style={{ zoom: escala }}>
           <svg class="mapa__conectores" aria-hidden="true" focusable="false">
             <defs>

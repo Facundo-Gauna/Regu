@@ -57,20 +57,41 @@ export function textoParaCompartir(e: EnvioFeedback): string {
   return [`Regu · ${tipo}`, '', e.mensaje, ...(lineas.length ? ['', ...lineas] : [])].join('\n');
 }
 
+/**
+ * Safari: el número sale de un «Version/N» que tenga «Safari» después, en el mismo renglón (como /Version\/(\d+).*Safari/),
+ * en una sola pasada aunque haya muchos «Version/».
+ */
+const FINES_DE_RENGLON = '\n\r\u2028\u2029';
+
+function versionDeSafari(ua: string): string | undefined {
+  let safari = -1;
+  let corte = -1;
+  for (const m of ua.matchAll(/Version\/(\d+)/g)) {
+    if (safari < m.index) safari = ua.indexOf('Safari', m.index);
+    if (safari < 0) return undefined;
+    if (corte < m.index) {
+      corte = m.index;
+      while (corte < ua.length && !FINES_DE_RENGLON.includes(ua[corte]!)) corte++;
+    }
+    if (safari < corte) return m[1];
+  }
+  return undefined;
+}
+
 /** «Firefox 140 · Android»: alcanza para reproducir un problema sin mandar el user agent entero. */
 export function resumirNavegador(ua: string): string {
   // El orden importa: Edge y Chrome también dicen «Safari», y Edge dice «Chrome»
-  const navegadores: [string, RegExp][] = [
+  const navegadores: [string, RegExp | null][] = [
     ['Edge', /Edg\w*\/(\d+)/],
     ['Samsung Internet', /SamsungBrowser\/(\d+)/],
     ['Firefox', /(?:Firefox|FxiOS)\/(\d+)/],
     ['Chrome', /(?:Chrome|CriOS)\/(\d+)/],
-    ['Safari', /Version\/(\d+).*Safari/],
+    ['Safari', null],
   ];
   const sistemas: [string, RegExp][] = [['Android', /Android/], ['iOS', /iPhone|iPad|iPod/], ['Windows', /Windows/], ['macOS', /Mac OS X/], ['Linux', /Linux/]];
   let navegador: string | undefined;
   for (const [nombre, patron] of navegadores) {
-    const version = patron.exec(ua)?.[1];
+    const version = patron ? patron.exec(ua)?.[1] : versionDeSafari(ua);
     if (version) { navegador = `${nombre} ${version}`; break; }
   }
   const sistema = sistemas.find(([, patron]) => patron.test(ua))?.[0];

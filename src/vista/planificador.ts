@@ -48,7 +48,7 @@ export interface Planificacion {
 /** Inicio del próximo cuatrimestre después de `hoy`. Sin dato en el calendario, se estima con el del año anterior. */
 export function proximoInicio(calendario: Calendario, hoy: Fecha, datos?: DatosUsuario): { fecha: Fecha; estimada: boolean } {
   const cal = new ConsultaCalendario(aplicarCalendarioUsuario(calendario, datos?.calendario)).cal;
-  const inicios = cal.cuatrimestres.map(q => q.inicio).sort();
+  const inicios = cal.cuatrimestres.map(q => q.inicio).sort((a, b) => a.localeCompare(b));
   const conocido = inicios.find(f => f > hoy);
   if (conocido) return { fecha: conocido, estimada: false };
   const estimado = inicios.map(f => sumarAnios(f, 1)).find(f => f > hoy);

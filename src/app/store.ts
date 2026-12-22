@@ -209,12 +209,8 @@ async function releerDeOtraPestania(): Promise<void> {
  * orden en que se pidieron). La cola solo sirve para esperar el guardado y reportar errores en orden.
  */
 function escribirYa(escribir: () => Promise<void>): Promise<void> {
-  let escritura: Promise<void>;
-  try {
-    escritura = escribir();
-  } catch (e) {
-    escritura = Promise.reject(e);
-  }
+  // El ejecutor de la promesa corre en el momento, y si `escribir` tira un error sincrónico la promesa queda rechazada
+  const escritura = new Promise<void>(resolver => resolver(escribir()));
   escritura.catch(() => undefined); // el error se reporta en la cola, no como promesa sin atender
   return escritura;
 }

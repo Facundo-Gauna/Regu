@@ -24,12 +24,36 @@ const renglones = (texto: string) => texto.split(/\r?\n/).map(l => l.trim()).fil
 
 const RE_FECHA = /^(\d{2})-(\d{2})-(\d{4})$/;
 const RE_NOTA = /^(\d{1,3})(?:[.,](\d+))?\s*(?:\([^)]*\))?$/;
-const RE_FILA = /^(\d{2}-\d{2}-\d{4})\s+(.+?)\s+(\d{1,3}(?:[.,]\d+)?\s*\([^)]*\))$/;
+const RE_INICIO_NOTA = /^\d{1,3}(?:[.,]\d+)?(?=\(|$)/;
+
+/**
+ * Una fila entera en un renglón: «fecha materia nota (en letras)», con la materia más corta posible. Es lo que hacía
+ * /^(fecha)\s+(.+?)\s+(\d{1,3}(?:[.,]\d+)?\s*\([^)]*\))$/, recorriendo palabras para no tardar de más con muchos espacios.
+ */
+function partirFila(l: string): [string, string, string] | null {
+  if (!l.endsWith(')')) return null;
+  const palabras = [...l.matchAll(/\S+/g)];
+  const fecha = palabras[0];
+  if (palabras.length < 3 || fecha?.index !== 0 || !RE_FECHA.test(fecha[0])) return null;
+  // Entre el paréntesis de la nota y el final no puede haber otro «)»
+  const otroCierre = l.lastIndexOf(')', l.length - 2);
+  for (let k = 2; k < palabras.length; k++) {
+    const p = palabras[k]!;
+    if (p.index <= otroCierre) continue;
+    const numero = RE_INICIO_NOTA.exec(p[0]);
+    if (!numero) continue;
+    const abre = numero[0].length < p[0].length ? p.index + numero[0].length : palabras[k + 1]?.index;
+    if (abre === undefined || l[abre] !== '(') continue;
+    const anterior = palabras[k - 1]!;
+    return [fecha[0], l.slice(palabras[1]!.index, anterior.index + anterior[0].length), l.slice(p.index)];
+  }
+  return null;
+}
 
 export function leerExamenes(texto: string): { finales: FinalLeido[]; noImportables: FilaDescartada[] } {
   const piezas = renglones(texto).flatMap(l => {
-    const fila = RE_FILA.exec(l);
-    return fila ? [fila[1]!, fila[2]!, fila[3]!] : l.split('\t').map(x => x.trim()).filter(Boolean);
+    const fila = partirFila(l);
+    return fila ?? l.split('\t').map(x => x.trim()).filter(Boolean);
   });
   const finales: FinalLeido[] = [];
   const noImportables: FilaDescartada[] = [];
@@ -64,19 +88,26 @@ export function leerExamenes(texto: string): { finales: FinalLeido[]; noImportab
   return { finales, noImportables };
 }
 
-const RE_PLAN = /^(.*?)\s*Plan:\s*(\d{4})\s*[-–]\s*A[ñn]o\s+Cursado:\s*(\d{4})\s*$/i;
+const RE_RESTO_PLAN = /^Plan:\s*(\d{4})\s*[-–]\s*A[ñn]o\s+Cursado:\s*(\d{4})\s*$/i;
+
+/** «Materia Plan: 2023 - Año Cursado: 2026»: [materia (puede faltar), plan, año]. Solo puede calzar el último «Plan:». */
+function leerPlan(l: string): [string, string, string] | null {
+  const ultimo = [...l.matchAll(/Plan:/gi)].at(-1);
+  const resto = ultimo ? RE_RESTO_PLAN.exec(l.slice(ultimo.index)) : null;
+  return ultimo && resto ? [l.slice(0, ultimo.index).trimEnd(), resto[1]!, resto[2]!] : null;
+}
 const RE_SECCION = /^(Notas|Faltas)\b\s*\d*$/i;
 const SIN_DATOS = /^No hay datos disponibles\.?$/i;
 
 export function leerCursando(texto: string): { materias: MateriaCursando[] } {
   const ls = renglones(texto.replace(/\t/g, ' '));
-  const planes = new Map<number, RegExpExecArray>();
+  const planes = new Map<number, [string, string, string]>();
   const nombres = new Set<number>();
   ls.forEach((l, i) => {
-    const m = RE_PLAN.exec(l);
+    const m = leerPlan(l);
     if (!m) return;
     planes.set(i, m);
-    if (!m[1]) nombres.add(i - 1);
+    if (!m[0]) nombres.add(i - 1);
   });
   const materias: MateriaCursando[] = [];
   let actual: MateriaCursando | null = null;
@@ -84,8 +115,8 @@ export function leerCursando(texto: string): { materias: MateriaCursando[] } {
   ls.forEach((l, i) => {
     const plan = planes.get(i);
     if (plan) {
-      const materia = plan[1] || ls[i - 1] || '';
-      actual = materia ? { materia, plan: Number(plan[2]), ciclo: Number(plan[3]), notas: [] } : null;
+      const materia = plan[0] || ls[i - 1] || '';
+      actual = materia ? { materia, plan: Number(plan[1]), ciclo: Number(plan[2]), notas: [] } : null;
       if (actual) materias.push(actual);
       seccion = null;
       return;
