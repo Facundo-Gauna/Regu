@@ -1,0 +1,22 @@
+name: Validaciones
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+
+concurrency:
+  group: validaciones-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+  security-events: write
+  actions: read
+
+jobs:
+  validaciones:
+    uses: Facundo-Gauna/validaciones/.github/workflows/validaciones-reutilizable.yml@v1
