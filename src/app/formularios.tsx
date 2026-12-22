@@ -190,7 +190,7 @@ export function FormComoTeFue({ m, materiaId, onListo }: { m: Modelo; materiaId:
     return (
       <form class="formulario" onSubmit={confirmarPromo}>
         <Campo etiqueta="Nota (si la sabés)">
-          <input type="number" inputMode="numeric" min={6} max={10} value={nota} onInput={e => setNota(valor(e))} autoFocus />
+          <input type="number" inputMode="numeric" min={6} max={10} value={nota} onInput={e => setNota(valor(e))} />
         </Campo>
         <label class="casilla">
           <input type="checkbox" checked={faltaActa} onChange={e => setFaltaActa(e.currentTarget.checked)} />

@@ -97,11 +97,18 @@ export function crearLimitador(max: number, ventanaMs: number, ahora: () => numb
   };
 }
 
+/** Saca las barras del final («https://x.com//» → «https://x.com»), sin expresión regular que pueda tardar de más. */
+function sinBarrasAlFinal(s: string): string {
+  let fin = s.length;
+  while (fin > 0 && s[fin - 1] === '/') fin--;
+  return s.slice(0, fin);
+}
+
 const responder = (status: number, cuerpo: { ok: true } | { error: string }) => Response.json(cuerpo, { status });
 
 export async function manejar(req: Request, entorno: Entorno, deps: { fetch: typeof fetch; limitar: (clave: string) => boolean }): Promise<Response> {
   if (req.method !== 'POST') return responder(405, { error: 'Método no permitido' });
-  const origenes = (entorno.ORIGENES_PERMITIDOS ?? '').split(',').map(o => o.trim().replace(/\/+$/, '')).filter(Boolean);
+  const origenes = (entorno.ORIGENES_PERMITIDOS ?? '').split(',').map(o => sinBarrasAlFinal(o.trim())).filter(Boolean);
   const origen = req.headers.get('origin');
   if (!origen || !origenes.includes(origen)) return responder(403, { error: 'Origen no permitido' });
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'desconocida';

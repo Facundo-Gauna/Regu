@@ -20,7 +20,10 @@ const ofIsi23 = cargarOferta(json('datos/oferta/utn-frvm-2026.json'), isi2023);
 const ofIsi08 = cargarOferta(json('datos/oferta/utn-frvm-isi-2008-2026.json'), planIsi08);
 const ofElec = cargarOferta(json('datos/oferta/utn-frvm-electronica-2026.json'), planElec);
 const cal = new ConsultaCalendario(calendario);
-assert.ok(ofIsi23.ok && ofIsi08.ok && ofElec.ok);
+
+test('las tres ofertas de prueba cargan', () => {
+  assert.ok(ofIsi23.ok && ofIsi08.ok && ofElec.ok);
+});
 
 test('la carrera propia sale del plan: «Sistemas» para ISI, «Electrónica» para Electrónica', () => {
   assert.equal(carreraPropia(isi2023), 'Sistemas');

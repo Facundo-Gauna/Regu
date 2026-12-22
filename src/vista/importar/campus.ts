@@ -71,7 +71,37 @@ export function tipoPorNombre(nombre: string): TipoEvaluacion {
   return 'otra';
 }
 
-const sinComision = (s: string) => s.replace(/\s*[-–]?\s*comisi[oó]n\s*\d+\s*$/i, '').trim();
+/** Saca un «- Comisión 3» del final, recorriendo de atrás para adelante (sin expresión regular que pueda tardar de más). */
+function sinComision(s: string): string {
+  const t = s.trimEnd();
+  let i = t.length;
+  while (i > 0 && esDigito(t[i - 1])) i--;
+  const antes = t.slice(0, i).trimEnd();
+  if (i === t.length || !/comisi[oó]n$/i.test(antes)) return s.trim();
+  let r = antes.slice(0, -'comision'.length).trimEnd();
+  if (r.endsWith('-') || r.endsWith('–')) r = r.slice(0, -1);
+  return r.trim();
+}
+
+const esDigito = (c: string | undefined) => c !== undefined && c >= '0' && c <= '9';
+
+/** El primer «número %» del texto (25 %, 12,5%), como /(\d+(?:[.,]\d+)?)\s*%/ pero sin retroceso. */
+function numeroAntesDePorcentaje(s: string): string | null {
+  for (let p = s.indexOf('%'); p >= 0; p = s.indexOf('%', p + 1)) {
+    let fin = p;
+    while (fin > 0 && /\s/.test(s[fin - 1]!)) fin--;
+    let ini = fin;
+    while (ini > 0 && esDigito(s[ini - 1])) ini--;
+    if (ini === fin) continue;
+    const sep = s[ini - 1];
+    if ((sep === '.' || sep === ',') && esDigito(s[ini - 2])) {
+      ini--;
+      while (ini > 0 && esDigito(s[ini - 1])) ini--;
+    }
+    return s.slice(ini, fin);
+  }
+  return null;
+}
 
 const celdas = (tr: Nodo) => tr.hijos.filter((h): h is Nodo => typeof h !== 'string' && (h.tag === 'td' || h.tag === 'th'));
 const columna = (cs: Nodo[], c: string) => cs.find(x => tieneClase(x, `column-${c}`));
@@ -83,8 +113,10 @@ function rango(s: string): { min: number; max: number } | null {
 
 function nombreDelCurso(doc: Nodo): string {
   const titulo = textoDe(primero(doc, n => n.tag === 'title') ?? { tag: '', attrs: {}, hijos: [] });
-  const m = /^\s*Usuario\s*\|\s*(.+?)\s*\|[^|]*$/.exec(titulo);
-  if (m) return m[1]!;
+  // «Usuario | Nombre del curso | CVFRVM»: lo que queda entre la primera y la última barra
+  const partes = titulo.split('|');
+  const curso = partes.slice(1, -1).join('|').trim();
+  if (partes.length >= 3 && partes[0]!.trim() === 'Usuario' && curso) return curso;
   const h1 = primero(doc, n => n.tag === 'h1');
   return h1 ? textoDe(h1) : '';
 }
@@ -146,7 +178,7 @@ export function leerCampus(html: string): LecturaCampus | null {
     let nota = bruto;
     if (escala && !(escala.min === 0 && escala.max === 10)) {
       const porcentaje = numeroConComa(texto('percentage'));
-      nota = porcentaje !== null ? porcentaje / 10 : escala.max > escala.min ? ((bruto - escala.min) / (escala.max - escala.min)) * 10 : NaN;
+      nota = porcentaje !== null ? porcentaje / 10 : escala.max > escala.min ? ((bruto - escala.min) / (escala.max - escala.min)) * 10 : Number.NaN;
     }
     nota = Math.round(nota * 100) / 100;
     if (!(nota >= 1 && nota <= 10)) {
@@ -155,8 +187,8 @@ export function leerCampus(html: string): LecturaCampus | null {
     }
     const categoriaId = ids.at(-1);
     const fecha = fechaEnNombre(nombre);
-    const pesoNum = /(\d+(?:[.,]\d+)?)\s*%/.exec(peso);
-    const p = pesoNum ? numeroConComa(pesoNum[1]!) : null;
+    const pesoNum = numeroAntesDePorcentaje(peso);
+    const p = pesoNum ? numeroConComa(pesoNum) : null;
     const limpio = sinComision(nombre);
     r.items.push({
       categoria: categoriaId === undefined || categoriaId === raiz ? null : categorias.get(categoriaId) ?? null,

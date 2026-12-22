@@ -17,8 +17,12 @@ const TIPOS: { valor: TipoEvaluacion; etiqueta: string }[] = [
   { valor: 'otra', etiqueta: 'Otra' },
 ];
 
+/** randomUUID solo existe en contextos seguros (https); getRandomValues está también en http. */
 export function idNuevo(): string {
-  return globalThis.crypto?.randomUUID?.() ?? `ev-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  const uuid = globalThis.crypto.randomUUID?.();
+  if (uuid) return uuid;
+  const azar = Array.from(globalThis.crypto.getRandomValues(new Uint32Array(2)), n => n.toString(36)).join('');
+  return `ev-${Date.now().toString(36)}-${azar}`;
 }
 
 /** Carga o edita una evaluación de la cursada. La nota puede quedar vacía hasta que te la den. */

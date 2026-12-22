@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Genera el favicon y los íconos de la PWA en public/ a partir del dibujo de src/app/marca.ts.
-// Requiere `rsvg-convert` (librsvg). Uso: node herramientas/generar-iconos.mjs
+// Requiere `rsvg-convert` (librsvg; otra ubicación con RSVG_CONVERT=/ruta/absoluta). Uso: node herramientas/generar-iconos.mjs
 
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { svgIcono } from '../src/app/marca.ts';
+import { ejecutable } from './ejecutable.mjs';
 
 const publico = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 mkdirSync(publico, { recursive: true });
@@ -25,11 +26,12 @@ const iconos = [
 ];
 
 const tmp = mkdtempSync(join(tmpdir(), 'regu-iconos-'));
+const rsvg = ejecutable('rsvg-convert', 'RSVG_CONVERT');
 try {
   for (const [nombre, lado, margen, redondeo] of iconos) {
     const svg = join(tmp, nombre.replace('.png', '.svg'));
     writeFileSync(svg, svgIcono(lado, margen, redondeo));
-    execFileSync('rsvg-convert', ['-w', String(lado), '-h', String(lado), svg, '-o', join(publico, nombre)]);
+    execFileSync(rsvg, ['-w', String(lado), '-h', String(lado), svg, '-o', join(publico, nombre)]);
     console.log(`✓ public/${nombre}`);
   }
 } finally {

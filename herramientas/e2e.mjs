@@ -12,24 +12,32 @@
 //    servidor no responde hasta recibir los resultados, así Firefox no saca su captura ni se cierra antes de tiempo.
 //  - Imprime los resultados y sale con código 1 si algo falló. La captura final queda en .e2e/ultima.png.
 //
-// Requiere Firefox instalado. No descarga ni ejecuta nada externo.
+// Requiere Firefox instalado (o su ruta absoluta en FIREFOX). No descarga ni ejecuta nada externo.
 
 import http from 'node:http';
-import { spawn, execFileSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ejecutable } from './ejecutable.mjs';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(raiz, 'dist');
 const arnes = process.env['E2E_ARNES'] ?? join(raiz, 'herramientas', 'e2e', 'arnes.html'); // E2E_ARNES: otra página de pruebas (depuración)
 const LIMITE_MS = 150_000;
 // La app se sirve bajo este prefijo (por defecto en la raíz). Siempre termina en /.
-const PREFIJO = (() => { const p = process.env['E2E_PREFIJO'] ?? '/'; return (p.startsWith('/') ? p : `/${p}`).replace(/\/*$/, '/'); })();
+const PREFIJO = (() => {
+  const p = process.env['E2E_PREFIJO'] ?? '/';
+  let r = p.startsWith('/') ? p : `/${p}`;
+  while (r.endsWith('/')) r = r.slice(0, -1);
+  return `${r}/`;
+})();
 
 if (process.argv.includes('--build') || !existsSync(join(dist, 'index.html'))) {
-  execFileSync('npm', ['run', 'build'], { cwd: raiz, stdio: 'inherit' });
+  // Lo mismo que `npm run build` (vite build), sin lanzar otro programa
+  const { build } = await import('vite');
+  await build({ root: raiz });
 }
 
 const MIME = {
@@ -124,7 +132,7 @@ const puerto = servidor.address().port;
 
 const perfil = mkdtempSync(join(tmpdir(), 'regu-e2e-'));
 const captura = join(perfil, 'captura.png');
-const firefox = spawn('firefox', ['--headless', '--no-remote', '--profile', perfil, '--screenshot', captura, '--window-size=980,900', `http://127.0.0.1:${puerto}/e2e.html?base=${encodeURIComponent(PREFIJO)}`], { stdio: 'ignore' });
+const firefox = spawn(ejecutable('firefox', 'FIREFOX'), ['--headless', '--no-remote', '--profile', perfil, '--screenshot', captura, '--window-size=980,900', `http://127.0.0.1:${puerto}/e2e.html?base=${encodeURIComponent(PREFIJO)}`], { stdio: 'ignore' });
 const reloj = setTimeout(() => firefox.kill('SIGKILL'), LIMITE_MS);
 const codigo = await new Promise(ok => {
   firefox.on('exit', ok);

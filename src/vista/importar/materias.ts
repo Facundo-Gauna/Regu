@@ -7,11 +7,24 @@ const CARRERAS = ['sistemas', 'isi', 'electronica', 'electrica', 'mecanica', 'qu
 /** Saca del nombre del curso lo que no es la materia: el año, la carrera («- Sistemas») y la comisión. */
 export function limpiarNombreCurso(nombre: string): string {
   let s = nombre.replace(/\s+/g, ' ').trim();
-  s = s.replace(/[-–(]?\s*\b(comisi[oó]n|com\.?)\s*\d+\)?/gi, ' ');
+  // Los espacios ya son de a uno
+  s = s.replace(/[-–(]? ?\b(comisi[oó]n|com\.?) ?\d+\)?/gi, ' ');
   s = s.replace(/\b(19|20)\d{2}\b/g, ' ');
   // Un sufijo «- Carrera» al final
-  s = s.replace(/\s[-–]\s*([^-–]+)$/u, (todo, resto: string) => (CARRERAS.includes(normalizar(resto).replace(/[^a-z]/g, '')) ? '' : todo));
-  return s.replace(/\s+/g, ' ').replace(/^[\s\-–]+|[\s\-–]+$/g, '').trim();
+  const guion = Math.max(s.lastIndexOf('-'), s.lastIndexOf('–'));
+  const resto = s.slice(guion + 1).trimStart();
+  if (guion > 0 && /\s/.test(s[guion - 1]!) && resto && CARRERAS.includes(normalizar(resto).replace(/[^a-z]/g, ''))) s = s.slice(0, guion - 1);
+  return sinGuionesNiEspaciosEnLosBordes(s.replace(/\s+/g, ' '));
+}
+
+/** Saca espacios y guiones de las puntas, recorriendo el texto una vez. */
+function sinGuionesNiEspaciosEnLosBordes(s: string): string {
+  const borde = (c: string | undefined) => c === ' ' || c === '-' || c === '–';
+  let ini = 0;
+  let fin = s.length;
+  while (ini < fin && borde(s[ini])) ini++;
+  while (fin > ini && borde(s[fin - 1])) fin--;
+  return s.slice(ini, fin);
 }
 
 const palabras = (s: string) => normalizar(s).replace(/[^a-z0-9]+/g, ' ').trim();

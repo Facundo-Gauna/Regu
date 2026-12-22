@@ -95,7 +95,7 @@
     await esperarHojaCerrada();
   }
   /** Cuántas materias aprobadas dice Inicio. */
-  const aprobadasInicio = () => (texto(doc().querySelector('.carrera-mini')).match(/(\d+) de \d+ aprobadas/) ?? [])[1];
+  const aprobadasInicio = () => (texto(doc().querySelector('.carrera-mini')).match(/(\d{1,4}) de \d{1,4} aprobadas/) ?? [])[1];
   // Como una persona: después de cada acción se le da tiempo a la interfaz para actualizarse (Preact renderiza en diferido).
   const PAUSA_UI = 60;
   const clic = async (el, descripcion = 'el elemento') => { afirmar(el, `No se encontró ${descripcion}`); el.click(); await pausa(PAUSA_UI); };
@@ -453,7 +453,7 @@
     await clic(opcion('Una idea'));
     await escribir(await cuadro(), 'Estaría bueno ver los finales en el calendario', 'el mensaje');
     await clic(doc().querySelector('.contanos summary'), 'ver qué se manda');
-    afirmar(texto(doc().querySelector('.contanos details')).match(/\d+\.\d+\.\d+/), 'la vista previa no muestra la versión');
+    afirmar(texto(doc().querySelector('.contanos details')).match(/\d{1,4}\.\d{1,4}\.\d{1,4}/), 'la vista previa no muestra la versión');
     await fetch('/__feedbackmodo?demora=800');
     await clic(botonEnviar(), 'Enviar');
     await esperar(() => botonEnviar()?.disabled, 'el botón deshabilitado mientras envía');

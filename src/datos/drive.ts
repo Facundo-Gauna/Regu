@@ -158,7 +158,7 @@ function copiaDe(x: unknown): CopiaDrive {
   if (!o || typeof o.id !== 'string' || typeof o.name !== 'string' || typeof o.modifiedTime !== 'string') throw new ErrorDrive('desconocido', undefined, 'respuesta inesperada');
   const copia: CopiaDrive = { id: o.id, nombre: o.name, modificado: o.modifiedTime, clave: typeof o.appProperties?.reguClave === 'string' ? o.appProperties.reguClave : '' };
   // Drive manda el tamaño como texto (int64)
-  const tamano = typeof o.size === 'string' || typeof o.size === 'number' ? Number(o.size) : NaN;
+  const tamano = typeof o.size === 'string' || typeof o.size === 'number' ? Number(o.size) : Number.NaN;
   if (Number.isFinite(tamano) && tamano >= 0) copia.tamano = tamano;
   return copia;
 }

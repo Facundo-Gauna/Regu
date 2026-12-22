@@ -34,7 +34,7 @@ export type ComparacionCopia = 'sin-copia' | 'sin-registro' | 'mas-nueva' | 'mas
 export function compararCopia(copia: CopiaDrive | null, registro: RegistroDrive | undefined): ComparacionCopia {
   if (!copia) return 'sin-copia';
   const drive = Date.parse(copia.modificado);
-  const propia = registro && registro.id === copia.id ? Date.parse(registro.modificado) : NaN;
+  const propia = registro && registro.id === copia.id ? Date.parse(registro.modificado) : Number.NaN;
   if (Number.isNaN(drive) || Number.isNaN(propia)) return 'sin-registro';
   if (drive === propia) return 'misma';
   return drive > propia ? 'mas-nueva' : 'mas-vieja';

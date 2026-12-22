@@ -78,8 +78,8 @@ Abrí la app con datos de ejemplo en `http://localhost:5173/?ejemplo=1` (se guar
 | `npm run typecheck` | Chequeo de tipos del motor y de la app |
 | `npm run validar-datos` | Valida los planes, sus reglas y su oferta, y el calendario |
 | `npm run check` | Tipos + validación + tests + compilación |
-| `npm run e2e` | Pruebas de extremo a extremo en un Firefox real |
-| `npm run iconos` | Regenera los íconos desde `src/app/marca.ts` (requiere `rsvg-convert`) |
+| `npm run e2e` | Pruebas de extremo a extremo en un Firefox real (se busca en carpetas fijas del sistema; otra ubicación con `FIREFOX=/ruta/absoluta`) |
+| `npm run iconos` | Regenera los íconos desde `src/app/marca.ts` (requiere `rsvg-convert`; otra ubicación con `RSVG_CONVERT=/ruta/absoluta`) |
 
 ### Qué cubren las pruebas
 
