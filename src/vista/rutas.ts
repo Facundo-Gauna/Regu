@@ -1,5 +1,6 @@
 // Rutas de la app, con hash (#/materias): funcionan en cualquier hosting estático y sin configurar el servidor.
 
+import { DATOS_AVISO, type AvisoRef, type DatoAviso } from './feedback.ts';
 import { FILTROS, type Filtro } from './materias.ts';
 
 export type Ruta =
@@ -13,7 +14,7 @@ export type Ruta =
   | { nombre: 'planificar' }
   | { nombre: 'ajustes' }
   | { nombre: 'cargar'; materiaId?: string; parte?: string }
-  | { nombre: 'contanos'; desde?: 'regla'; titulo?: string; materiaId?: string }
+  | { nombre: 'contanos'; desde?: 'regla'; titulo?: string; materiaId?: string; dato?: DatoAviso }
   | { nombre: 'mas' };
 
 const FILTROS_VALIDOS = new Set<string>(FILTROS.map(f => f.clave));
@@ -49,12 +50,15 @@ export function parseRuta(hash: string): Ruta {
       const t = params.get('t');
       const m = params.get('m');
       if (params.get('d') !== 'regla' || !t) return { nombre: 'contanos' };
-      return { nombre: 'contanos', desde: 'regla', titulo: t, ...(m ? { materiaId: m } : {}) };
+      const dato = DATOS_AVISO.find(d => d === params.get('k'));
+      return { nombre: 'contanos', desde: 'regla', titulo: t, ...(m ? { materiaId: m } : {}), ...(dato ? { dato } : {}) };
     }
     case 'mas': return { nombre: 'mas' };
     default: return { nombre: 'inicio' };
   }
 }
+
+const parametro = (nombre: string, valor: string | undefined) => (valor ? `&${nombre}=${encodeURIComponent(valor)}` : '');
 
 export const enlaces = {
   inicio: () => '#/',
@@ -67,8 +71,8 @@ export const enlaces = {
   planificar: () => '#/planificar',
   ajustes: () => '#/ajustes',
   mas: () => '#/mas',
-  contanos: (ctx?: { desde: 'regla'; titulo: string; materiaId?: string | undefined }) =>
-    ctx ? `#/contanos?d=regla&t=${encodeURIComponent(ctx.titulo)}${ctx.materiaId ? `&m=${encodeURIComponent(ctx.materiaId)}` : ''}` : '#/contanos',
+  contanos: (ctx?: Omit<AvisoRef, 'materiaId' | 'dato'> & { materiaId?: string | undefined; dato?: DatoAviso | undefined }) =>
+    ctx ? `#/contanos?d=regla&t=${encodeURIComponent(ctx.titulo)}${parametro('m', ctx.materiaId)}${parametro('k', ctx.dato)}` : '#/contanos',
   cargar: (materiaId?: string, parte?: string) =>
     materiaId ? `#/cargar?m=${encodeURIComponent(materiaId)}${parte ? `&p=${encodeURIComponent(parte)}` : ''}` : '#/cargar',
 };

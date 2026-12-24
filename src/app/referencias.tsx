@@ -36,12 +36,19 @@ export function Referencias({ cursada, s, materiaId, onAjustar }: { cursada: Cur
         {partes > 1 && <div class="t-bloqueada"><dt>Cada parte</dt><dd>{formatearNota(minimo ?? MINIMO_PARTE_GENERAL)}</dd></div>}
       </dl>
       {origen.explicacion ? (
-        <SinConfirmar titulo="Notas sin confirmar" etiqueta={origen.texto} materiaId={materiaId}>
+        <SinConfirmar titulo="Notas sin confirmar" etiqueta={origen.texto} materiaId={materiaId} dato="notas">
           <p class="seccion__texto">{origen.explicacion}</p>
           {partes > 1 && minimo === undefined && <p class="seccion__texto">El {MINIMO_PARTE_GENERAL} para aprobar cada parte también es un valor por defecto.</p>}
         </SinConfirmar>
       ) : (
-        <p class="referencias__origen">{origen.texto}{partes > 1 && minimo === undefined ? ` · cada parte: ${MINIMO_PARTE_GENERAL}, sin confirmar` : ''}</p>
+        <>
+          <p class="referencias__origen">{origen.texto}</p>
+          {partes > 1 && minimo === undefined && (
+            <SinConfirmar titulo="Nota para aprobar cada parte" etiqueta={`Cada parte: ${MINIMO_PARTE_GENERAL}, sin confirmar`} materiaId={materiaId} dato="notas">
+              <p class="seccion__texto">El {MINIMO_PARTE_GENERAL} para aprobar cada parte es un valor por defecto.</p>
+            </SinConfirmar>
+          )}
+        </>
       )}
       <p class="fila__detalle">No es el resultado oficial: lo confirman la cátedra y autogestión.</p>
     </div>

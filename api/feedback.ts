@@ -12,17 +12,56 @@ export const ETIQUETAS = {
 } as const;
 type Tipo = keyof typeof ETIQUETAS;
 
+// Listas cerradas de un aviso de «dato mal» (las mismas de src/vista/feedback.ts)
+export const DATOS = {
+  correlativas: 'Correlativas', cuatrimestre: 'Cuatrimestre', horario: 'Horario', notas: 'Notas para aprobar',
+  electivas: 'Electivas', titulo: 'Título', otro: 'Otro dato',
+} as const;
+
+export const MOTIVOS = {
+  'falta-correlativa': 'Falta una correlativa',
+  'sobra-correlativa': 'Sobra una correlativa',
+  'condicion-correlativa': 'Pide regular y es aprobada (o al revés)',
+  'otro-cuatrimestre': 'Es en otro cuatrimestre',
+  anual: 'Es anual (o no lo es)',
+  'otro-horario': 'Es otro día u horario',
+  'mi-catedra': 'En mi cátedra es distinto',
+  'nota-promocion': 'Se promociona con otra nota',
+  'nota-regular': 'Se regulariza con otra nota',
+  'otras-horas': 'Las horas son otras',
+  'falta-electiva': 'Falta una electiva',
+  'sobra-electiva': 'Hay una que no se dicta',
+  'otras-condiciones': 'Pide otras cosas',
+  'otro-nombre': 'Se llama distinto',
+  desactualizado: 'Está desactualizado',
+  otra: 'Otra cosa',
+} as const;
+
 const CLAVES_TECNICO = ['version', 'pantalla', 'navegador', 'tema'] as const;
-const CLAVES_CONTEXTO = ['titulo', 'materia'] as const;
-const NOMBRES: Record<string, string> = { version: 'Versión', pantalla: 'Pantalla', navegador: 'Navegador', tema: 'Tema', titulo: 'Sobre', materia: 'Materia' };
+// En este orden salen en la tabla
+const CLAVES_CONTEXTO = ['carrera', 'plan', 'titulo', 'materia', 'dato', 'actual', 'motivo'] as const;
+const NOMBRES: Record<string, string> = { version: 'Versión', pantalla: 'Pantalla', navegador: 'Navegador', tema: 'Tema', titulo: 'Sobre', materia: 'Materia', carrera: 'Carrera', plan: 'Plan', dato: 'Dato a revisar', actual: 'Regu muestra', motivo: 'Motivo' };
+// Lo que en la tabla se escribe con su nombre, no con la clave
+const LISTAS: Record<string, Record<string, string>> = { dato: DATOS, motivo: MOTIVOS };
 
 export interface Entorno { GITHUB_TOKEN?: string | undefined; FEEDBACK_REPO?: string | undefined; ORIGENES_PERMITIDOS?: string | undefined }
+
+interface Contexto {
+  desde: 'regla';
+  titulo: string;
+  carrera?: string;
+  plan?: string;
+  materia?: string;
+  dato?: keyof typeof DATOS;
+  actual?: string;
+  motivo?: keyof typeof MOTIVOS;
+}
 
 export interface EnvioValido {
   tipo: Tipo;
   mensaje: string;
   tecnico?: Record<string, string>;
-  contexto?: { desde: 'regla'; titulo: string; materia?: string };
+  contexto?: Contexto;
   sitio_web: string;
 }
 
@@ -39,19 +78,29 @@ function elegir(x: unknown, claves: readonly string[]): Record<string, string> {
   return r;
 }
 
+/** El contexto, solo si tiene título; dato y motivo, solo si están en sus listas. */
+function elegirContexto(x: unknown): Contexto | undefined {
+  const c = elegir(x, CLAVES_CONTEXTO);
+  if (!c['titulo']) return undefined;
+  for (const [clave, lista] of Object.entries(LISTAS)) if (c[clave] && !Object.hasOwn(lista, c[clave])) delete c[clave];
+  return { desde: 'regla', ...c } as Contexto;
+}
+
 export function validarEnvio(x: unknown): EnvioValido | null {
   if (!esObjeto(x)) return null;
   const { tipo, mensaje } = x;
   if (typeof tipo !== 'string' || !Object.hasOwn(ETIQUETAS, tipo) || typeof mensaje !== 'string') return null;
   const texto = mensaje.trim();
-  if (texto.length < LIMITES.mensajeMin || texto.length > LIMITES.mensajeMax) return null;
+  const contexto = elegirContexto(x['contexto']);
+  // Con un motivo elegido el mensaje es opcional; «Otra cosa» sola no dice qué está mal
+  const minimo = contexto?.motivo && contexto.motivo !== 'otra' ? 0 : LIMITES.mensajeMin;
+  if (texto.length < minimo || texto.length > LIMITES.mensajeMax) return null;
   const tecnico = elegir(x['tecnico'], CLAVES_TECNICO);
-  const ctx = elegir(x['contexto'], CLAVES_CONTEXTO);
   return {
     tipo: tipo as Tipo,
     mensaje: texto,
     ...(Object.keys(tecnico).length ? { tecnico } : {}),
-    ...(ctx['titulo'] ? { contexto: { desde: 'regla' as const, titulo: ctx['titulo'], ...(ctx['materia'] ? { materia: ctx['materia'] } : {}) } } : {}),
+    ...(contexto ? { contexto } : {}),
     sitio_web: '',
   };
 }
@@ -71,14 +120,26 @@ export function celda(v: string): string {
     .replace(/@/g, '@​');
 }
 
+const nombrar = (k: string, v: string) => LISTAS[k]?.[v] ?? v;
+
+/** Sin mensaje, el título dice el motivo y de qué habla. */
+function resumen({ mensaje, contexto }: EnvioValido): string {
+  const texto = mensaje || [contexto?.motivo && MOTIVOS[contexto.motivo], contexto?.materia ?? contexto?.titulo].filter(Boolean).join(' · ');
+  return Array.from(texto.replace(/\s+/g, ' ')).slice(0, mensaje ? 60 : 100).join('');
+}
+
+function bloqueDeMensaje(mensaje: string): string[] {
+  if (!mensaje) return ['Sin mensaje: eligieron un motivo.'];
+  const marca = cerca(mensaje);
+  return [`${marca}text`, mensaje, marca];
+}
+
 export function armarIssue(e: EnvioValido): { title: string; body: string; labels: string[] } {
-  const inicio = Array.from(e.mensaje.replace(/\s+/g, ' ')).slice(0, 60).join('');
-  const marca = cerca(e.mensaje);
   const datos: [string, unknown][] = [...Object.entries(e.contexto ?? {}), ...Object.entries(e.tecnico ?? {})];
-  const filas = datos.filter(([k]) => k !== 'desde').map(([k, v]) => `| ${NOMBRES[k] ?? celda(k)} | ${celda(String(v))} |`);
+  const filas = datos.filter(([k]) => k !== 'desde').map(([k, v]) => `| ${NOMBRES[k] ?? celda(k)} | ${celda(nombrar(k, String(v)))} |`);
   return {
-    title: `[${ETIQUETAS[e.tipo]}] ${inicio}`,
-    body: [`${marca}text`, e.mensaje, marca, ...(filas.length ? ['', '| Dato | Valor |', '|---|---|', ...filas] : [])].join('\n'),
+    title: `[${ETIQUETAS[e.tipo]}] ${resumen(e)}`,
+    body: [...bloqueDeMensaje(e.mensaje), ...(filas.length ? ['', '| Dato | Valor |', '|---|---|', ...filas] : [])].join('\n'),
     labels: [e.tipo],
   };
 }

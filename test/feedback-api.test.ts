@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LIMITES, ETIQUETAS, POST, armarIssue, celda, cerca, crearLimitador, manejar, validarEnvio, type Entorno } from '../api/feedback.ts';
-import { MENSAJE_MAX, MENSAJE_MIN, TIPOS, validarMensaje } from '../src/vista/feedback.ts';
+import { LIMITES, ETIQUETAS, DATOS, MOTIVOS as MOTIVOS_API, POST, armarIssue, celda, cerca, crearLimitador, manejar, validarEnvio, type Entorno } from '../api/feedback.ts';
+import { CONTEXTO_MAX, DATOS_AVISO, MENSAJE_MAX, MENSAJE_MIN, MOTIVOS, NOMBRE_DATO, TIPOS, validarMensaje } from '../src/vista/feedback.ts';
 
 const ORIGEN = 'https://regu.example';
 const ENTORNO: Entorno = { GITHUB_TOKEN: 't0ken', FEEDBACK_REPO: 'Facundo-Gauna/Regu-feedback', ORIGENES_PERMITIDOS: `${ORIGEN}, http://localhost:5173` };
@@ -129,4 +129,61 @@ test('si GitHub rechaza, el log de la función dice el código y el motivo de Gi
   assert.ok(log.includes('401'), log);
   assert.ok(log.includes('Bad credentials'), log);
   assert.ok(!log.includes('t0ken'), 'el log no debe incluir el token');
+});
+
+const AVISO = { desde: 'regla', titulo: 'Datos sin confirmar', materia: 'Física I', carrera: 'Ingeniería Civil', plan: '2023', dato: 'cuatrimestre', actual: 'Anual', motivo: 'otro-cuatrimestre' };
+const SIN_MENSAJE = { tipo: 'regla', mensaje: '', sitio_web: '', contexto: AVISO };
+
+test('con un motivo válido se acepta sin mensaje, y el issue se entiende igual', async () => {
+  const g = github();
+  assert.equal((await manejar(pedido(SIN_MENSAJE), ENTORNO, g.deps)).status, 201);
+  const issue = JSON.parse(String(g.llamadas[0]!.init.body));
+  assert.equal(issue.title, '[Una regla o dato está mal] Es en otro cuatrimestre · Física I');
+  assert.equal(issue.body, [
+    'Sin mensaje: eligieron un motivo.', '', '| Dato | Valor |', '|---|---|',
+    '| Carrera | Ingeniería Civil |', '| Plan | 2023 |', '| Sobre | Datos sin confirmar |', '| Materia | Física I |',
+    '| Dato a revisar | Cuatrimestre |', '| Regu muestra | Anual |', '| Motivo | Es en otro cuatrimestre |',
+  ].join('\n'));
+  // con un mensaje corto el título sale del mensaje y el texto va entero
+  const corto = armarIssue(validarEnvio({ ...SIN_MENSAJE, mensaje: ' es 2C ' })!);
+  assert.equal(corto.title, '[Una regla o dato está mal] es 2C');
+  assert.ok(corto.body.startsWith('```text\nes 2C\n```'));
+});
+
+test('sin motivo válido rige el mínimo, y con motivo rige el máximo: 400', async () => {
+  const g = github();
+  for (const malo of [
+    { ...SIN_MENSAJE, contexto: { ...AVISO, motivo: 'inventado' } },
+    { ...SIN_MENSAJE, contexto: { ...AVISO, motivo: 'toString' } },
+    { ...SIN_MENSAJE, contexto: { ...AVISO, motivo: undefined } },
+    { ...SIN_MENSAJE, contexto: { ...AVISO, motivo: 'otra' } },
+    { ...SIN_MENSAJE, contexto: { ...AVISO, titulo: '' } },
+    { ...SIN_MENSAJE, contexto: undefined },
+    { ...SIN_MENSAJE, mensaje: 'a'.repeat(LIMITES.mensajeMax + 1) },
+  ]) assert.equal((await manejar(pedido(malo), ENTORNO, g.deps)).status, 400, JSON.stringify(malo).slice(0, 80));
+  assert.equal(g.llamadas.length, 0);
+});
+
+test('los campos nuevos se validan contra listas cerradas, se recortan y se escapan', () => {
+  const e = validarEnvio({ ...VALIDO, contexto: { ...AVISO, dato: 'x|y', motivo: 'z', actual: '@a | ' + 'b'.repeat(900), carrera: 7, notas: '10' } })!;
+  assert.deepEqual(Object.keys(e.contexto!), ['desde', 'plan', 'titulo', 'materia', 'actual']);
+  assert.equal(e.contexto!.actual!.length, LIMITES.contextoMax);
+  assert.ok(armarIssue(e).body.includes('| Regu muestra | @\u200ba \\| '));
+});
+
+test('un envío de una versión vieja arma el mismo issue de siempre', () => {
+  const { title, body, labels } = armarIssue(validarEnvio({ tipo: 'regla', mensaje: 'se aprueba con siete', tecnico: { version: '0.5.1' }, contexto: { desde: 'regla', titulo: 'Dudas', materia: 'Álgebra' }, sitio_web: '' })!);
+  assert.equal(title, '[Una regla o dato está mal] se aprueba con siete');
+  assert.equal(body, '```text\nse aprueba con siete\n```\n\n| Dato | Valor |\n|---|---|\n| Sobre | Dudas |\n| Materia | Álgebra |\n| Versión | 0.5.1 |');
+  assert.deepEqual(labels, ['regla']);
+});
+
+test('cliente y servidor comparan las listas cerradas, y el envío más largo entra', () => {
+  assert.equal(LIMITES.contextoMax, CONTEXTO_MAX);
+  assert.deepEqual(DATOS, NOMBRE_DATO);
+  assert.deepEqual(Object.keys(DATOS), [...DATOS_AVISO]);
+  assert.deepEqual(MOTIVOS_API, MOTIVOS);
+  const lleno = 'é'.repeat(CONTEXTO_MAX);
+  const envio = { tipo: 'regla', mensaje: '€'.repeat(MENSAJE_MAX), sitio_web: '', contexto: { ...AVISO, titulo: 'Datos sin confirmar', materia: 'é'.repeat(80), carrera: 'é'.repeat(80), actual: lleno } };
+  assert.ok(Buffer.byteLength(JSON.stringify(envio)) < LIMITES.cuerpoMax);
 });

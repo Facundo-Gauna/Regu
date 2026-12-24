@@ -144,7 +144,7 @@ export function Progreso({ m }: { m: Modelo }) {
           ))}
         </ul>
         {r.titulos.some(t => t.incierto) && (
-          <SinConfirmar titulo="Faltan las horas de electivas" etiqueta="Títulos sin confirmar">
+          <SinConfirmar titulo="Faltan las horas de electivas" etiqueta="Títulos sin confirmar" dato="titulo">
             <p class="seccion__texto">No se puede confirmar si los títulos están completos. Cargá las horas en «Electivas».</p>
           </SinConfirmar>
         )}
@@ -157,7 +157,7 @@ export function Progreso({ m }: { m: Modelo }) {
             <p class="seccion__texto">
               Elegí tus electivas y a qué paquete suman. Su estado se carga en <a href={enlaces.materias()}>Materias</a>.
             </p>
-            <SinConfirmar titulo="Electivas sin confirmar">
+            <SinConfirmar titulo="Electivas sin confirmar" dato="electivas">
               <p class="seccion__texto">Las correlativas y las horas de las electivas del plan 2023 todavía no están confirmadas: Regu no las muestra como habilitadas hasta que las cargues vos.</p>
             </SinConfirmar>
             <ul class="lista">{r.paquetes.map(p => <li key={p.id}><Paquete m={m} p={p} /></li>)}</ul>
@@ -172,7 +172,7 @@ export function Progreso({ m }: { m: Modelo }) {
               <strong>{q.nombre}</strong>
               <span class="fila__detalle">{q.iniciar.puede ? 'Podés iniciarlo' : q.iniciar.razones.at(-1)}</span>
               {!!m.plan.requisitos.find(x => x.id === q.id)?.verificar?.length && (
-                <SinConfirmar titulo={q.nombre}>
+                <SinConfirmar titulo={q.nombre} materiaId={q.id}>
                   <ul class="razones">{m.plan.requisitos.find(x => x.id === q.id)!.verificar!.map(t => <li key={t}>{t}</li>)}</ul>
                 </SinConfirmar>
               )}

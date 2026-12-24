@@ -177,7 +177,7 @@ export function App() {
           {ruta.nombre === 'planificar' && <Planificar m={m} />}
           {ruta.nombre === 'ajustes' && <Ajustes m={m} />}
           {ruta.nombre === 'mas' && <Mas />}
-          {ruta.nombre === 'contanos' && <Contanos key={`${ruta.titulo}-${ruta.materiaId}`} m={m} ruta={ruta} />}
+          {ruta.nombre === 'contanos' && <Contanos key={`${ruta.titulo}-${ruta.materiaId}-${ruta.dato}`} m={m} ruta={ruta} />}
           {ruta.nombre === 'cargar' && <Cargar key={`${ruta.materiaId}-${ruta.parte}`} m={m} materiaId={ruta.materiaId} parte={ruta.parte} />}
         </Transicion>
       </main>

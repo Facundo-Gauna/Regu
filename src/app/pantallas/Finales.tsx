@@ -75,7 +75,7 @@ export function Finales({ m }: { m: Modelo }) {
                       </span>
                     )}
                     {i.sinConfirmar.length > 0 && (
-                      <SinConfirmar titulo={i.nombre}>
+                      <SinConfirmar titulo={i.nombre} materiaId={i.id}>
                         <ul class="razones">{i.sinConfirmar.map(t => <li key={t}>{t}</li>)}</ul>
                       </SinConfirmar>
                     )}

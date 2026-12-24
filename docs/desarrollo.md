@@ -70,7 +70,7 @@ Regu es una carpeta de archivos estáticos: funciona sin servidor ni variables d
 
 [`vercel.json`](../vercel.json) solo define cabeceras de caché: `sw.js` e `index.html` se revalidan siempre y `assets/` se cachea para siempre. Para instalarla y que abra sin conexión hace falta **HTTPS** (Vercel lo da por defecto).
 
-**«Contanos»** crea un issue en un repo privado. Variables en Vercel, en Production y Preview (después de cambiarlas hay que volver a desplegar):
+**«Contanos»** crea un issue en un repo privado. Cada «Sin confirmar» tiene el botón «Avisar que está mal»: la ruta lleva solo el título, el id de la materia y el tipo de dato (`#/contanos?d=regla&t=…&m=…&k=…`), y la carrera, el plan, el nombre y lo que Regu muestra hoy salen del modelo (`src/vista/feedback-contexto.ts`). Tipos de dato y motivos son listas cerradas, repetidas en `api/feedback.ts` (un test las compara); con un motivo válido el mensaje es opcional. Nunca se mandan notas, historial ni nombre, y los envíos de versiones anteriores se aceptan igual. Variables en Vercel, en Production y Preview (después de cambiarlas hay que volver a desplegar):
 
 - `GITHUB_TOKEN`: *fine-grained token* con acceso solo al repo de comentarios y permiso Issues: Read and write.
 - `FEEDBACK_REPO`: `owner/repo` del repo de comentarios (sin link ni `.git`). Necesita las etiquetas `error`, `regla`, `idea` y `otro`.

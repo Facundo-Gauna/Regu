@@ -71,6 +71,14 @@ test('ruta de Contanos, con el contexto del aviso', () => {
   assert.equal(pestaña({ nombre: 'contanos' }), 'mas');
 });
 
+test('ruta de Contanos con el tipo de dato: solo los de la lista', () => {
+  const ctx = { desde: 'regla' as const, titulo: 'Notas', materiaId: 'am1', dato: 'notas' as const };
+  assert.equal(enlaces.contanos(ctx), '#/contanos?d=regla&t=Notas&m=am1&k=notas');
+  assert.deepEqual(parseRuta(enlaces.contanos(ctx)), { nombre: 'contanos', ...ctx });
+  assert.deepEqual(parseRuta('#/contanos?d=regla&t=x&k=cualquiera'), { nombre: 'contanos', desde: 'regla', titulo: 'x' });
+  assert.equal(enlaces.contanos({ desde: 'regla', titulo: 'x' }), '#/contanos?d=regla&t=x');
+});
+
 test('ruta de planificar: existe, tiene enlace y cuelga de Más', () => {
   assert.deepEqual(parseRuta('#/planificar'), { nombre: 'planificar' });
   assert.deepEqual(parseRuta(enlaces.planificar()), { nombre: 'planificar' });
