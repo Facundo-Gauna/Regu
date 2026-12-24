@@ -8,6 +8,7 @@ import { Barra, Boton, Campo, Icono, Seccion, SinConfirmar } from '../componente
 import { Selector } from '../selector.tsx';
 import type { Modelo } from '../modelo.ts';
 import { actualizar } from '../store.ts';
+import { BotonTuAnio } from '../tu-anio.tsx';
 
 const fmt = (n: number | null) => (n === null ? '—' : n.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 
@@ -103,6 +104,7 @@ export function Progreso({ m }: { m: Modelo }) {
   return (
     <div class="pagina">
       <h1 class="pagina__titulo">Progreso</h1>
+      <div class="tu-anio__entrada"><BotonTuAnio m={m} /></div>
 
       <Seccion titulo="Carrera">
         <div class="cifras">

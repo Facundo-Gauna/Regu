@@ -1258,3 +1258,15 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
   100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--giro)); }
 }
 @keyframes sello-pulso { 0% { transform: rotate(-8deg) scale(0.4); } 60% { transform: rotate(-8deg) scale(1.15); } 100% { transform: rotate(-8deg) scale(1); } }
+
+/* ---------- Tu año en Regu ---------- */
+
+.tu-anio__entrada { display: flex; }
+.tu-anio__vista { display: flex; justify-content: center; background: var(--superficie-2); border-radius: var(--radio-chico); padding: 12px; }
+.tu-anio__tarjeta { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: var(--sombra); }
+.tu-anio__vista--historia .tu-anio__tarjeta { max-width: 260px; }
+.tu-anio__vista--cuadrada .tu-anio__tarjeta { max-width: 360px; }
+.tu-anio__datos { display: flex; flex-direction: column; gap: 4px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.tu-anio__dato { display: flex; align-items: center; gap: 12px; min-height: var(--toque); cursor: pointer; }
+.tu-anio__dato input { width: 20px; height: 20px; flex: none; }
+.tu-anio__acciones { display: flex; flex-wrap: wrap; gap: 10px; }
