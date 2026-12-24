@@ -15,15 +15,11 @@ export interface Pregunta {
   tipo: TipoPregunta;
   texto: string;
   opciones: Opcion[];
-  /** Ofrece un texto corto además de las opciones. */
-  conDetalle: boolean;
 }
 export interface RespuestaElegida { opcion?: string | undefined; detalle?: string | undefined }
 export type Situacion = 'cursada' | 'cursando' | undefined;
 
 export const NO_SE = 'No sé';
-/** Lo que se manda cuando se escribió algo sin tocar ninguna opción. */
-const SOLO_TEXTO = 'Ver detalle';
 
 interface Duda {
   plan: string;
@@ -70,7 +66,7 @@ interface Candidata extends Pregunta { nivel: number; deLaCarrera: boolean }
 
 function crear(plan: Plan, sujeto: { id: string; nivel?: number }, tipo: TipoPregunta, textos: string[], opciones: Opcion[], deLaCarrera = false): Candidata {
   const id = `${plan.id}/${sujeto.id}/${tipo}`;
-  return { id, sujetoId: sujeto.id, tipo, texto: variante(id, textos), opciones, conDetalle: tipo !== 'cuatrimestre', nivel: sujeto.nivel ?? 99, deLaCarrera };
+  return { id, sujetoId: sujeto.id, tipo, texto: variante(id, textos), opciones, nivel: sujeto.nivel ?? 99, deLaCarrera };
 }
 
 function deCuatrimestre(plan: Plan): Candidata[] {
@@ -184,6 +180,9 @@ export function siguienteRonda(pendientes: Pregunta[]): Pregunta[] {
   return [...ronda, ...resto.slice(0, DATOS_MAX_RESPUESTAS - ronda.length)];
 }
 
+/** ¿La opción elegida necesita que se escriba algo? Solo entonces se muestra el campo y viaja el texto. */
+export const pideTexto = (p: Pregunta, opcion?: string): boolean => p.opciones.some(o => o.texto === opcion && o.pideDetalle);
+
 /** «Ingeniería en Sistemas de Información» → «Sistemas de Información». */
 export const nombreCorto = (carrera: string): string => carrera.replace(/^Ingeniería (?:en )?/, '');
 
@@ -206,11 +205,12 @@ export function armarEnvioDatos(plan: Plan, ronda: Pregunta[], elegidas: Record<
       contestadas.push(p.id);
       continue;
     }
-    const texto = detalle?.trim().slice(0, CONTEXTO_MAX);
-    if (!opcion && !texto) continue;
-    if (!texto && p.opciones.some(o => o.texto === opcion && o.pideDetalle)) falta ??= p.id;
+    if (!opcion) continue;
+    const escribe = pideTexto(p, opcion);
+    const texto = escribe ? detalle?.trim().slice(0, CONTEXTO_MAX) : undefined;
+    if (escribe && !texto) falta ??= p.id;
     contestadas.push(p.id);
-    respuestas.push({ id: p.id, pregunta: p.texto.slice(0, CONTEXTO_MAX), respuesta: opcion ?? SOLO_TEXTO, ...(texto ? { detalle: texto } : {}) });
+    respuestas.push({ id: p.id, pregunta: p.texto.slice(0, CONTEXTO_MAX), respuesta: opcion, ...(texto ? { detalle: texto } : {}) });
   }
   const envio: EnvioDatos | null = respuestas.length
     ? { tipo: 'dato', carrera: plan.carrera.nombre, plan: String(plan.anioPlan), respuestas, sitio_web: trampa }

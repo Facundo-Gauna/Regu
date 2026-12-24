@@ -123,14 +123,15 @@ const ronda = siguienteRonda(preguntasPendientes(mecanica, nada, SIN));
 
 test('el envío lleva solo las respuestas, la carrera y el plan', () => {
   const [a, b, c] = ronda;
+  const escribir = a!.opciones.find(o => o.pideDetalle)!.texto;
   const r = armarEnvioDatos(mecanica, ronda, {
-    [a!.id]: { opcion: a!.opciones[0]!.texto, detalle: '  algo  ' },
+    [a!.id]: { opcion: escribir, detalle: '  algo  ' },
     [b!.id]: { opcion: NO_SE, detalle: 'no va' },
     [c!.id]: {},
   });
   assert.deepEqual(r.envio, {
     tipo: 'dato', carrera: 'Ingeniería Mecánica', plan: '2023',
-    respuestas: [{ id: a!.id, pregunta: a!.texto, respuesta: a!.opciones[0]!.texto, detalle: 'algo' }],
+    respuestas: [{ id: a!.id, pregunta: a!.texto, respuesta: escribir, detalle: 'algo' }],
     sitio_web: '',
   });
   assert.deepEqual(r.contestadas, [a!.id, b!.id]);
@@ -147,11 +148,14 @@ test('todo «No sé»: no hay envío; nada tocado: nada contestado', () => {
   assert.deepEqual(armarEnvioDatos(mecanica, ronda, {}), { envio: null, contestadas: [] });
 });
 
-test('una opción que pide escribir, sin texto, se avisa; texto sin opción cuenta', () => {
+test('una opción que pide escribir, sin texto, se avisa; con otra opción el texto escrito antes no viaja', () => {
   const q = preguntasPendientes(mecanica, nada, SIN).find(x => x.opciones.some(o => o.pideDetalle))!;
   const opcion = q.opciones.find(o => o.pideDetalle)!.texto;
   assert.equal(armarEnvioDatos(mecanica, [q], { [q.id]: { opcion, detalle: '  ' } }).falta, q.id);
-  assert.equal(armarEnvioDatos(mecanica, [q], { [q.id]: { detalle: 'son 120' } }).envio?.respuestas[0]?.detalle, 'son 120');
+  const sinTexto = ronda.find(x => x.opciones.some(o => !o.pideDetalle))!;
+  const r = armarEnvioDatos(mecanica, [sinTexto], { [sinTexto.id]: { opcion: sinTexto.opciones.find(o => !o.pideDetalle)!.texto, detalle: 'quedó de antes' } });
+  assert.equal(r.envio?.respuestas[0]?.detalle, undefined);
+  assert.equal(r.falta, undefined);
 });
 
 test('nombre corto de la carrera, y «dato» no es un tipo que se elija en Contanos', () => {

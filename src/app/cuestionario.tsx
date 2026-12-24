@@ -1,7 +1,7 @@
 // «¿Nos das una mano?»: la invitación dentro de «Contanos» y la pantalla con una ronda de hasta 3 preguntas.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
-  NO_SE, armarEnvioDatos, nombreCorto, preguntasPendientes, siguienteRonda, situacionDe, textoDeDatos, type Pregunta, type RespuestaElegida,
+  NO_SE, armarEnvioDatos, nombreCorto, pideTexto, preguntasPendientes, siguienteRonda, situacionDe, textoDeDatos, type Pregunta, type RespuestaElegida,
 } from '../vista/cuestionario.ts';
 import { CONTEXTO_MAX, DATOS_MAX_RESPUESTAS, mandarEnvio } from '../vista/feedback.ts';
 import { enlaces } from '../vista/rutas.ts';
@@ -47,7 +47,7 @@ function CampoDePregunta({ p, valor, error, onCambio }: { p: Pregunta; valor: Re
     <div class="tarjeta cuestionario__pregunta">
       <Segmentado nombre={p.id} etiqueta={p.texto} valor={valor.opcion ?? ''} opciones={opciones.map(o => ({ valor: o, etiqueta: o }))}
         onCambio={opcion => onCambio({ ...valor, opcion })} />
-      {p.conDetalle && valor.opcion !== NO_SE && (
+      {pideTexto(p, valor.opcion) && (
         <Campo etiqueta="Escribilo acá (corto)" {...(error ? { error: 'Escribilo acá o tocá «No sé».' } : {})}>
           <input type="text" maxLength={CONTEXTO_MAX} value={valor.detalle ?? ''} onInput={e => onCambio({ ...valor, detalle: e.currentTarget.value })} />
         </Campo>

@@ -794,7 +794,7 @@ details[open] > summary { margin-bottom: 4px; }
 .veredicto__detalle { font-size: 0.88rem; color: var(--texto-suave); }
 
 .plegable { background: var(--superficie); border: 1px solid var(--borde); border-radius: var(--radio); }
-.plegable > summary { gap: 12px; padding: 0 16px; list-style: none; font-size: 0.9rem; }
+.plegable > summary { gap: 12px; padding: 8px 16px; list-style: none; font-size: 0.9rem; }
 .plegable > summary::-webkit-details-marker { display: none; }
 .plegable > summary::after { content: ''; flex: none; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); }
 .plegable[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
