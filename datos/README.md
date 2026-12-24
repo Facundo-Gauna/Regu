@@ -15,7 +15,9 @@ datos/
 │   ├── utn-frvm-isi-2008.json         Plan ISI 2008 (35 materias, electivas 39–48)
 │   ├── utn-frvm-electronica-2023.json Plan Ingeniería Electrónica 2023 (6 niveles, PPS de 200 horas reloj)
 │   ├── utn-frvm-civil-2023.json       Plan Ingeniería Civil 2023, Ord. CSU 1853 (41 materias, paquetes de electivas sin detalle; sin reglas ni oferta)
-│   └── utn-frvm-industrial-2023.json  Plan Ingeniería Industrial 2023, Ord. CSU 1908 (42 materias, régimen sin especificar; sin reglas ni oferta)
+│   ├── utn-frvm-industrial-2023.json  Plan Ingeniería Industrial 2023, Ord. CSU 1908 (42 materias, régimen sin especificar; sin reglas ni oferta)
+│   ├── utn-frvm-mecanica-2023.json   Plan Ingeniería Mecánica 2023 (40 materias, régimen sin especificar en 4.º y 5.º; sin reglas ni oferta)
+│   └── utn-frvm-quimica-2023.json    Plan Ingeniería Química 2023 (41 materias, paquetes de electivas sin detalle; sin reglas ni oferta)
 ├── calendarios/
 │   └── utn-frvm-2026-27.json     Calendario académico 2026/27
 ├── reglas/

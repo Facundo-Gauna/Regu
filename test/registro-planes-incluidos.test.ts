@@ -20,8 +20,8 @@ const entradas: EntradaPlan[] = lineas.map(l => {
 const calendarioApp = leer(rutas.get(/crearRegistro\(ENTRADAS, (\w+)\)/.exec(fuente)?.[1] ?? '') ?? assert.fail('sin calendario'));
 const registro = crearRegistro(entradas, calendarioApp);
 
-test('R3-001 la lista leída de la app tiene los cinco planes', () => {
-  assert.deepEqual(entradas.map(e => e.id), ['utn-frvm-isi-2023', 'utn-frvm-isi-2008', 'utn-frvm-electronica-2023', 'utn-frvm-civil-2023', 'utn-frvm-industrial-2023']);
+test('R3-001 la lista leída de la app tiene los siete planes', () => {
+  assert.deepEqual(entradas.map(e => e.id), ['utn-frvm-isi-2023', 'utn-frvm-isi-2008', 'utn-frvm-electronica-2023', 'utn-frvm-civil-2023', 'utn-frvm-industrial-2023', 'utn-frvm-mecanica-2023', 'utn-frvm-quimica-2023']);
 });
 
 test('D1 las notas de ISI 2023 son las de antes del cambio: Plan: + Calendario:, sin avisos de la oferta mezclados', () => {
@@ -46,10 +46,10 @@ test('R3-005 las reglas de un perfil de ISI 2008 salen de las reglas de ISI 2008
   assert.notEqual(propia, en2023);
 });
 
-// Civil e Industrial (0.5) entran solo con el plan: sus reglas y su oferta todavía no están cargadas.
-const SOLO_PLAN = ['utn-frvm-civil-2023', 'utn-frvm-industrial-2023'];
+// Civil e Industrial (0.5) y Mecánica y Química (0.6) entran solo con el plan: sus reglas y su oferta todavía no están cargadas.
+const SOLO_PLAN = ['utn-frvm-civil-2023', 'utn-frvm-industrial-2023', 'utn-frvm-mecanica-2023', 'utn-frvm-quimica-2023'];
 
-test('S3 la app incluye los cinco planes, todos válidos; los tres primeros con sus reglas y su oferta', () => {
+test('S3 la app incluye los siete planes, todos válidos; los tres primeros con sus reglas y su oferta', () => {
   assert.deepEqual(registro.excluidos, []);
   assert.deepEqual(registro.planes.map(p => p.id), ['utn-frvm-isi-2023', 'utn-frvm-isi-2008', 'utn-frvm-electronica-2023', ...SOLO_PLAN]);
   for (const p of registro.planes) {

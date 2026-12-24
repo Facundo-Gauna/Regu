@@ -1,0 +1,1164 @@
+{
+  "$schema": "../esquemas/plan.schema.json",
+  "schemaVersion": 1,
+  "tipo": "plan",
+  "id": "utn-frvm-mecanica-2023",
+  "institucion": {
+    "universidad": "Universidad Tecnológica Nacional",
+    "facultad": "Facultad Regional Villa María"
+  },
+  "carrera": {
+    "id": "mecanica",
+    "nombre": "Ingeniería Mecánica",
+    "titulo": "Ingeniero/a Mecánico/a",
+    "tipo": "grado"
+  },
+  "anioPlan": 2023,
+  "versionDatos": "2026.1",
+  "fuentes": [
+    {
+      "descripcion": "Plan de estudios Ingeniería Mecánica 2023 (resumen FRVM, imagen escaneada)",
+      "url": "https://frvm.utn.edu.ar/",
+      "consultado": "2026-12-24"
+    }
+  ],
+  "niveles": 5,
+  "cargaHorariaUltimoNivel": null,
+  "materias": [
+    {
+      "id": "analisis-matematico-i",
+      "numero": 1,
+      "nombre": "Análisis Matemático I",
+      "nivel": 1,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "quimica-general",
+      "numero": 2,
+      "nombre": "Química General",
+      "nivel": 1,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "algebra-y-geometria-analitica",
+      "numero": 3,
+      "nombre": "Álgebra y Geometría Analítica",
+      "nivel": 1,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "notas": "En el plan figura «Algebra y Geometría Analítica» (sin tilde)."
+    },
+    {
+      "id": "fisica-i",
+      "numero": 4,
+      "nombre": "Física I",
+      "nivel": 1,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "ingenieria-y-sociedad",
+      "numero": 5,
+      "nombre": "Ingeniería y Sociedad",
+      "nivel": 1,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "ingenieria-mecanica-i",
+      "numero": 6,
+      "nombre": "Ingeniería Mecánica I",
+      "nivel": 1,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "notas": "En el plan figura «Ingeniería Mecánica I (Int)»: materia integradora."
+    },
+    {
+      "id": "sistemas-de-representacion",
+      "numero": 7,
+      "nombre": "Sistemas de Representación",
+      "nivel": 1,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "fundamentos-de-informatica",
+      "numero": 8,
+      "nombre": "Fundamentos de Informática",
+      "nivel": 1,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "materiales-no-metalicos",
+      "numero": 9,
+      "nombre": "Materiales No Metálicos",
+      "nivel": 2,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "quimica-general",
+            "fisica-i"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "quimica-general",
+            "fisica-i"
+          ]
+        }
+      }
+    },
+    {
+      "id": "estabilidad-i",
+      "numero": 10,
+      "nombre": "Estabilidad I",
+      "nivel": 2,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica",
+            "fisica-i"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica",
+            "fisica-i"
+          ]
+        }
+      }
+    },
+    {
+      "id": "materiales-metalicos",
+      "numero": 11,
+      "nombre": "Materiales Metálicos",
+      "nivel": 2,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "quimica-general",
+            "fisica-i"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "quimica-general",
+            "fisica-i"
+          ]
+        }
+      }
+    },
+    {
+      "id": "analisis-matematico-ii",
+      "numero": 12,
+      "nombre": "Análisis Matemático II",
+      "nivel": 2,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica"
+          ]
+        }
+      }
+    },
+    {
+      "id": "fisica-ii",
+      "numero": 13,
+      "nombre": "Física II",
+      "nivel": 2,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-i",
+            "fisica-i"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-i",
+            "fisica-i"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ingenieria-ambiental-y-seguridad-industrial",
+      "numero": 14,
+      "nombre": "Ingeniería Ambiental y Seguridad Industrial",
+      "nivel": 2,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "quimica-general",
+            "fisica-i"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "quimica-general",
+            "fisica-i"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ingenieria-mecanica-ii",
+      "numero": 15,
+      "nombre": "Ingeniería Mecánica II",
+      "nivel": 2,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "fisica-i",
+            "ingenieria-mecanica-i"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "fisica-i",
+            "ingenieria-mecanica-i"
+          ]
+        }
+      },
+      "notas": "En el plan figura «Ingeniería Mecánica II (Int)»: materia integradora."
+    },
+    {
+      "id": "ingles-i",
+      "numero": 16,
+      "nombre": "Inglés I",
+      "nivel": 2,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "termodinamica",
+      "numero": 17,
+      "nombre": "Termodinámica",
+      "nivel": 3,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-ii",
+            "fisica-ii"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica",
+            "fisica-i"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-ii",
+            "fisica-ii"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mecanica-racional",
+      "numero": 18,
+      "nombre": "Mecánica Racional",
+      "nivel": 3,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "estabilidad-i",
+            "analisis-matematico-ii"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica",
+            "fisica-i"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "estabilidad-i",
+            "analisis-matematico-ii"
+          ]
+        }
+      }
+    },
+    {
+      "id": "estabilidad-ii",
+      "numero": 19,
+      "nombre": "Estabilidad II",
+      "nivel": 3,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "estabilidad-i",
+            "analisis-matematico-ii"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica",
+            "fisica-i"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "estabilidad-i",
+            "analisis-matematico-ii"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mediciones-y-ensayos",
+      "numero": 20,
+      "nombre": "Mediciones y Ensayos",
+      "nivel": 3,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "estabilidad-i",
+            "materiales-metalicos",
+            "fisica-ii"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "fisica-i"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "estabilidad-i",
+            "materiales-metalicos",
+            "fisica-ii"
+          ]
+        }
+      }
+    },
+    {
+      "id": "diseno-mecanico",
+      "numero": 21,
+      "nombre": "Diseño Mecánico",
+      "nivel": 3,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "materiales-no-metalicos",
+            "estabilidad-i",
+            "materiales-metalicos"
+          ],
+          "aprobadas": [
+            "fisica-i",
+            "ingenieria-mecanica-i",
+            "sistemas-de-representacion",
+            "fundamentos-de-informatica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "materiales-no-metalicos",
+            "estabilidad-i",
+            "materiales-metalicos"
+          ]
+        }
+      }
+    },
+    {
+      "id": "calculo-avanzado",
+      "numero": 22,
+      "nombre": "Cálculo Avanzado",
+      "nivel": 3,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-ii"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica",
+            "fundamentos-de-informatica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-ii"
+          ]
+        }
+      },
+      "notas": "En el plan figura «Calculo Avanzado» (sin tilde)."
+    },
+    {
+      "id": "ingenieria-mecanica-iii",
+      "numero": 23,
+      "nombre": "Ingeniería Mecánica III",
+      "nivel": 3,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "materiales-no-metalicos",
+            "materiales-metalicos",
+            "ingenieria-mecanica-ii"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "quimica-general",
+            "fisica-i",
+            "ingenieria-mecanica-i"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "materiales-no-metalicos",
+            "materiales-metalicos",
+            "ingenieria-mecanica-ii"
+          ]
+        }
+      },
+      "notas": "En el plan figura «Ingeniería Mecánica III (Int)»: materia integradora."
+    },
+    {
+      "id": "probabilidad-y-estadistica",
+      "numero": 24,
+      "nombre": "Probabilidad y Estadística",
+      "nivel": 3,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ingles-ii",
+      "numero": 25,
+      "nombre": "Inglés II",
+      "nivel": 3,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": [
+            "ingles-i"
+          ]
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "notas": "En el plan figura «Ingles II» (sin tilde).",
+      "verificar": [
+        "El plan pide 16 aprobada para cursar y «-» para rendir: se transcribió tal cual. Confirmar con la facultad."
+      ]
+    },
+    {
+      "id": "economia",
+      "numero": 26,
+      "nombre": "Economía",
+      "nivel": 4,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "ingenieria-mecanica-ii"
+          ],
+          "aprobadas": [
+            "ingenieria-y-sociedad"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "ingenieria-mecanica-ii"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (la celda está vacía)."
+      ]
+    },
+    {
+      "id": "elementos-de-maquinas",
+      "numero": 27,
+      "nombre": "Elementos de Máquinas",
+      "nivel": 4,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "materiales-no-metalicos",
+            "materiales-metalicos",
+            "mecanica-racional",
+            "estabilidad-ii",
+            "ingenieria-mecanica-iii"
+          ],
+          "aprobadas": [
+            "quimica-general",
+            "estabilidad-i",
+            "analisis-matematico-ii"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "materiales-no-metalicos",
+            "materiales-metalicos",
+            "mecanica-racional",
+            "estabilidad-ii",
+            "ingenieria-mecanica-iii"
+          ]
+        }
+      },
+      "notas": "En el plan figura «Elementos de Maquinas (Int)»: materia integradora.",
+      "verificar": [
+        "Régimen no informado en el plan (la celda está vacía)."
+      ]
+    },
+    {
+      "id": "tecnologia-del-calor",
+      "numero": 28,
+      "nombre": "Tecnología del Calor",
+      "nivel": 4,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "termodinamica"
+          ],
+          "aprobadas": [
+            "analisis-matematico-ii",
+            "fisica-ii"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "termodinamica"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (la celda está vacía)."
+      ]
+    },
+    {
+      "id": "metrologia-e-ingenieria-de-calidad",
+      "numero": 29,
+      "nombre": "Metrología e Ingeniería de Calidad",
+      "nivel": 4,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "mediciones-y-ensayos",
+            "probabilidad-y-estadistica"
+          ],
+          "aprobadas": [
+            "algebra-y-geometria-analitica",
+            "materiales-metalicos",
+            "fisica-ii"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "mediciones-y-ensayos",
+            "probabilidad-y-estadistica"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (la celda está vacía)."
+      ]
+    },
+    {
+      "id": "mecanica-de-los-fluidos",
+      "numero": 30,
+      "nombre": "Mecánica de los Fluidos",
+      "nivel": 4,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "termodinamica"
+          ],
+          "aprobadas": [
+            "analisis-matematico-ii",
+            "fisica-ii"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "termodinamica"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (la celda está vacía)."
+      ]
+    },
+    {
+      "id": "electrotecnia-y-maquinas-electricas",
+      "numero": 31,
+      "nombre": "Electrotecnia y Máquinas Eléctricas",
+      "nivel": 4,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-ii",
+            "fisica-ii"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica",
+            "fisica-i"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-ii",
+            "fisica-ii"
+          ]
+        }
+      },
+      "notas": "En el plan figura «Electrotecnia y Maquinas Eléctricas» (sin tilde).",
+      "verificar": [
+        "Régimen no informado en el plan (la celda está vacía)."
+      ]
+    },
+    {
+      "id": "electronica-y-sistemas-de-control",
+      "numero": 32,
+      "nombre": "Electrónica y Sistemas de Control",
+      "nivel": 4,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-ii",
+            "fisica-ii",
+            "calculo-avanzado"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica",
+            "fisica-i"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-ii",
+            "fisica-ii",
+            "calculo-avanzado"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (la celda está vacía)."
+      ]
+    },
+    {
+      "id": "estabilidad-iii",
+      "numero": 33,
+      "nombre": "Estabilidad III",
+      "nivel": 4,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "estabilidad-ii"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica",
+            "fisica-i",
+            "estabilidad-i"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "estabilidad-ii"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (la celda está vacía)."
+      ]
+    },
+    {
+      "id": "tecnologia-de-fabricacion",
+      "numero": 34,
+      "nombre": "Tecnología de Fabricación",
+      "nivel": 5,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "elementos-de-maquinas",
+            "metrologia-e-ingenieria-de-calidad"
+          ],
+          "aprobadas": [
+            "materiales-no-metalicos",
+            "estabilidad-i",
+            "materiales-metalicos",
+            "diseno-mecanico"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "elementos-de-maquinas",
+            "metrologia-e-ingenieria-de-calidad"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (la celda está vacía)."
+      ]
+    },
+    {
+      "id": "maquinas-alternativas-y-turbomaquinas",
+      "numero": 35,
+      "nombre": "Máquinas Alternativas y Turbomáquinas",
+      "nivel": 5,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "tecnologia-del-calor"
+          ],
+          "aprobadas": [
+            "fisica-ii",
+            "termodinamica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "tecnologia-del-calor"
+          ]
+        }
+      },
+      "notas": "En el plan figura «Maquinas Alternativas y Turbomaquinas» (sin tilde).",
+      "verificar": [
+        "Régimen no informado en el plan (la celda está vacía)."
+      ]
+    },
+    {
+      "id": "instalaciones-industriales",
+      "numero": 36,
+      "nombre": "Instalaciones Industriales",
+      "nivel": 5,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "mediciones-y-ensayos",
+            "tecnologia-del-calor",
+            "mecanica-de-los-fluidos",
+            "electrotecnia-y-maquinas-electricas",
+            "electronica-y-sistemas-de-control"
+          ],
+          "aprobadas": [
+            "estabilidad-i",
+            "ingenieria-ambiental-y-seguridad-industrial",
+            "termodinamica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "mediciones-y-ensayos",
+            "tecnologia-del-calor",
+            "mecanica-de-los-fluidos",
+            "electrotecnia-y-maquinas-electricas",
+            "electronica-y-sistemas-de-control"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (la celda está vacía)."
+      ]
+    },
+    {
+      "id": "organizacion-industrial",
+      "numero": 37,
+      "nombre": "Organización Industrial",
+      "nivel": 5,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "economia"
+          ],
+          "aprobadas": [
+            "ingenieria-mecanica-ii"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "economia"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (la celda está vacía)."
+      ]
+    },
+    {
+      "id": "legislacion",
+      "numero": 38,
+      "nombre": "Legislación",
+      "nivel": 5,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "ingenieria-mecanica-ii"
+          ],
+          "aprobadas": [
+            "ingenieria-y-sociedad"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "ingenieria-mecanica-ii"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (la celda está vacía)."
+      ]
+    },
+    {
+      "id": "mantenimiento",
+      "numero": 39,
+      "nombre": "Mantenimiento",
+      "nivel": 5,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "mediciones-y-ensayos",
+            "economia",
+            "elementos-de-maquinas"
+          ],
+          "aprobadas": [
+            "materiales-metalicos",
+            "fisica-ii",
+            "mecanica-racional",
+            "estabilidad-ii"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "mediciones-y-ensayos",
+            "economia",
+            "elementos-de-maquinas"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (la celda está vacía)."
+      ]
+    },
+    {
+      "id": "proyecto-final",
+      "numero": 40,
+      "nombre": "Proyecto Final",
+      "nivel": 5,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "elementos-de-maquinas",
+            "metrologia-e-ingenieria-de-calidad",
+            "electrotecnia-y-maquinas-electricas",
+            "electronica-y-sistemas-de-control"
+          ],
+          "aprobadas": [
+            "mecanica-racional",
+            "estabilidad-ii",
+            "mediciones-y-ensayos",
+            "diseno-mecanico"
+          ]
+        },
+        "rendir": {
+          "aprobadas": "todas"
+        }
+      },
+      "notas": "En el plan figura «Proyecto Final (Int)»: materia integradora.",
+      "verificar": [
+        "Régimen no informado en el plan (la celda está vacía).",
+        "«TODAS» para rendir: el plan no aclara si incluye las electivas."
+      ]
+    }
+  ],
+  "paquetesElectivas": [
+    {
+      "id": "electivas-nivel-4",
+      "nombre": "Paquete de Materias Electivas 4.º nivel",
+      "nivel": 4,
+      "cuatrimestre": null,
+      "horasExigidas": null,
+      "verificar": [
+        "El plan lista la fila «Paquete de Materias Electivas 4to nivel» sin materias ni horas; horas exigidas y materias desconocidas."
+      ]
+    },
+    {
+      "id": "electivas-nivel-5",
+      "nombre": "Paquete de Materias Electivas 5.º nivel",
+      "nivel": 5,
+      "cuatrimestre": null,
+      "horasExigidas": null,
+      "verificar": [
+        "El plan lista la fila «Paquete de Materias Electivas 5to nivel» sin materias ni horas; horas exigidas y materias desconocidas."
+      ]
+    }
+  ],
+  "electivas": [
+    {
+      "id": "fisica-iii",
+      "nombre": "Física III",
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "paquetesSugeridos": [],
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-ii",
+            "fisica-ii"
+          ],
+          "aprobadas": [
+            "quimica-general"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "quimica-general",
+            "analisis-matematico-ii",
+            "fisica-ii"
+          ]
+        }
+      },
+      "notas": "Electiva «(Elec)» del 3.º nivel en el plan; figura como «Fisica III» (sin tilde).",
+      "verificar": [
+        "En el plan figura como «(Elec)» en el 3.º nivel y sin número."
+      ]
+    }
+  ],
+  "requisitos": [
+    {
+      "id": "practica-profesional-supervisada",
+      "numero": null,
+      "nombre": "Práctica Profesional Supervisada",
+      "tipo": "pps",
+      "nivel": 5,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "elementos-de-maquinas",
+            "metrologia-e-ingenieria-de-calidad",
+            "electrotecnia-y-maquinas-electricas",
+            "electronica-y-sistemas-de-control"
+          ],
+          "aprobadas": [
+            "mecanica-racional",
+            "estabilidad-ii",
+            "mediciones-y-ensayos",
+            "diseno-mecanico"
+          ]
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "notas": "En el plan figura «Practico Profesional Supervisada».",
+      "verificar": [
+        "El plan la lista sin número y sin horas, con el régimen vacío."
+      ]
+    }
+  ],
+  "titulos": [
+    {
+      "id": "ingeniero-mecanico",
+      "nombre": "Ingeniero/a Mecánico/a",
+      "tipo": "final",
+      "hastaNivel": null,
+      "verificar": [
+        "El nombre exacto del título no figura en el resumen del plan: se tomó de la carrera. El plan no muestra título intermedio."
+      ]
+    }
+  ]
+}
