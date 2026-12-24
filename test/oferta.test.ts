@@ -240,6 +240,14 @@ test('cargarOferta: devuelve la oferta si es válida y los errores si no (la app
   assert.deepEqual(sinPlan, { ok: false, errores: ['Oferta: no hay plan válido para comprobarla'] });
 });
 
+test('validar-datos no corta la salida cuando quien la lee va lento', () => {
+  // La salida supera los 64 KB que entran en la tubería: terminar con process.exit() perdía el resto
+  const script = join(raiz, 'herramientas/validar-datos.mjs');
+  const salida = execFileSync('sh', ['-c', '"$0" "$1" | (sleep 1; cat)', process.execPath, script], { encoding: 'utf8' });
+  assert.ok(Buffer.byteLength(salida) > 65536, `llegaron ${Buffer.byteLength(salida)} bytes`);
+  assert.match(salida, /✓ datos\/oferta\/utn-frvm-2026\.json: 0 errores/);
+});
+
 test('validar-datos revisa datos/oferta contra el plan y falla con una oferta rota', () => {
   const salida = execFileSync(process.execPath, [join(raiz, 'herramientas/validar-datos.mjs')], { encoding: 'utf8' });
   assert.match(salida, /✓ datos\/oferta\/utn-frvm-2026\.json: 0 errores/);

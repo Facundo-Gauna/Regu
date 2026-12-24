@@ -67,4 +67,4 @@ for (const archivo of archivos) {
   for (const a of avisos) console.log(`   aviso  ${a}`);
   totalErrores += errores.length;
 }
-process.exit(totalErrores ? 1 : 0);
+process.exitCode = totalErrores ? 1 : 0; // sin process.exit(): cortaría la salida que falta escribir
