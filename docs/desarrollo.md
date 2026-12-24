@@ -38,7 +38,7 @@ Con datos de ejemplo: `http://localhost:5173/?ejemplo=1` (se guarda solo en memo
 
 `npm run e2e` maneja la app dentro de un Firefox real, como lo haría una persona: primer uso, cargar y recargar, uso sin conexión, cursadas, finales y notas, calendario, backup, importar, modo ejemplo y la barra lateral de escritorio. Con `E2E_PREFIJO=/subcarpeta/ npm run e2e` repite todo con la app servida bajo una subcarpeta. Las pruebas en un celular real están en [`pruebas-dispositivo.md`](pruebas-dispositivo.md).
 
-La CI (`.github/workflows/validaciones.yml`) corre las validaciones en cada PR y push a `main`.
+La CI corre las validaciones (`.github/workflows/validaciones.yml`) y el e2e en Firefox, en la raíz y bajo una subcarpeta (`.github/workflows/e2e.yml`), en cada PR y push a `main`; si el e2e falla, sube `.e2e/` como artefacto.
 
 ## Estructura
 
