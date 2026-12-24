@@ -2,7 +2,7 @@
 
 import type { ResultadoCursada } from '../motor/tipos.ts';
 
-/** Materias con promoción de la parte práctica, según las planificaciones relevadas (docs/investigacion.md §4). */
+/** Materias con promoción de la parte práctica, según las planificaciones de cátedra relevadas. */
 const CON_PRACTICA_PROMOCIONABLE = new Set(['fisica-2', 'seguridad-informatica', 'tecnologias-dlt-blockchain']);
 export const admitePracticaPromocionada = (materiaId: string) => CON_PRACTICA_PROMOCIONABLE.has(materiaId);
 

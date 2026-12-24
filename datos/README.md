@@ -58,7 +58,7 @@ Cada materia, electiva y requisito tiene:
 
 - `"todas"` en `rendir.aprobadas`: todas las materias obligatorias, los paquetes de electivas y los requisitos del plan, **excepto** el propio ítem y los demás que también digan `"todas"`. En ISI 2023 lo usan Proyecto Final y PPS.
 - Las correlativas pueden apuntar a materias obligatorias o a electivas, nunca a paquetes, requisitos ni títulos.
-- **Excepciones del reglamento**: no van en el plan; las aplica el motor (§4 de `docs/idea.md`). Son la de 1 ciclo lectivo para rendir, la de aprobación directa y la de últimas materias.
+- **Excepciones del reglamento**: no van en el plan; las aplica el motor (`src/motor/`). Son la de 1 ciclo lectivo para rendir, la de aprobación directa y la de últimas materias.
 
 ### Electivas
 
