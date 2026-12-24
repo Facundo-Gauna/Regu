@@ -1,0 +1,1138 @@
+{
+  "$schema": "../esquemas/plan.schema.json",
+  "schemaVersion": 1,
+  "tipo": "plan",
+  "id": "utn-frvm-quimica-2023",
+  "institucion": {
+    "universidad": "Universidad Tecnológica Nacional",
+    "facultad": "Facultad Regional Villa María"
+  },
+  "carrera": {
+    "id": "quimica",
+    "nombre": "Ingeniería Química",
+    "titulo": "Ingeniero/a Químico/a",
+    "tipo": "grado"
+  },
+  "anioPlan": 2023,
+  "versionDatos": "2026.1",
+  "fuentes": [
+    {
+      "descripcion": "Plan de estudios Ingeniería Química 2023 (resumen FRVM, imagen escaneada)",
+      "url": "https://frvm.utn.edu.ar/",
+      "consultado": "2026-12-24"
+    }
+  ],
+  "niveles": 5,
+  "cargaHorariaUltimoNivel": null,
+  "materias": [
+    {
+      "id": "introduccion-a-la-ingenieria-quimica",
+      "numero": 1,
+      "nombre": "Introducción a la Ingeniería Química",
+      "nivel": 1,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "ingenieria-y-sociedad",
+      "numero": 2,
+      "nombre": "Ingeniería y Sociedad",
+      "nivel": 1,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "algebra-y-geometria-analitica",
+      "numero": 3,
+      "nombre": "Álgebra y Geometría Analítica",
+      "nivel": 1,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "analisis-matematico-i",
+      "numero": 4,
+      "nombre": "Análisis Matemático I",
+      "nivel": 1,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "fisica-i",
+      "numero": 5,
+      "nombre": "Física I",
+      "nivel": 1,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "quimica",
+      "numero": 6,
+      "nombre": "Química",
+      "nivel": 1,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "sistemas-de-representacion",
+      "numero": 7,
+      "nombre": "Sistemas de Representación",
+      "nivel": 1,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "ingles-i",
+      "numero": 16,
+      "nombre": "Inglés I",
+      "nivel": 1,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "fundamentos-de-informatica",
+      "numero": 8,
+      "nombre": "Fundamentos de Informática",
+      "nivel": 2,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "introduccion-a-equipos-y-procesos",
+      "numero": 9,
+      "nombre": "Introducción a Equipos y Procesos",
+      "nivel": 2,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "introduccion-a-la-ingenieria-quimica",
+            "quimica"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "introduccion-a-la-ingenieria-quimica",
+            "quimica"
+          ]
+        }
+      }
+    },
+    {
+      "id": "probabilidad-y-estadistica",
+      "numero": 10,
+      "nombre": "Probabilidad y Estadística",
+      "nivel": 2,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "algebra-y-geometria-analitica",
+            "analisis-matematico-i"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "algebra-y-geometria-analitica",
+            "analisis-matematico-i"
+          ]
+        }
+      }
+    },
+    {
+      "id": "quimica-inorganica",
+      "numero": 11,
+      "nombre": "Química Inorgánica",
+      "nivel": 2,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "quimica"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "quimica"
+          ]
+        }
+      }
+    },
+    {
+      "id": "analisis-matematico-ii",
+      "numero": 12,
+      "nombre": "Análisis Matemático II",
+      "nivel": 2,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "algebra-y-geometria-analitica",
+            "analisis-matematico-i"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "algebra-y-geometria-analitica",
+            "analisis-matematico-i"
+          ]
+        }
+      }
+    },
+    {
+      "id": "fisica-ii",
+      "numero": 13,
+      "nombre": "Física II",
+      "nivel": 2,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-i",
+            "fisica-i"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-i",
+            "fisica-i"
+          ]
+        }
+      }
+    },
+    {
+      "id": "quimica-organica",
+      "numero": 14,
+      "nombre": "Química Orgánica",
+      "nivel": 2,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "quimica"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "quimica"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ingles-ii",
+      "numero": 26,
+      "nombre": "Inglés II",
+      "nivel": 2,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "ingles-i"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "ingles-i"
+          ]
+        }
+      }
+    },
+    {
+      "id": "legislacion",
+      "numero": 15,
+      "nombre": "Legislación",
+      "nivel": 3,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "introduccion-a-la-ingenieria-quimica",
+            "ingenieria-y-sociedad"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "introduccion-a-la-ingenieria-quimica",
+            "ingenieria-y-sociedad"
+          ]
+        }
+      }
+    },
+    {
+      "id": "balances-de-masa-y-energia",
+      "numero": 17,
+      "nombre": "Balances de Masa y Energía",
+      "nivel": 3,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "quimica",
+            "sistemas-de-representacion",
+            "fundamentos-de-informatica",
+            "introduccion-a-equipos-y-procesos",
+            "fisica-ii"
+          ],
+          "aprobadas": [
+            "introduccion-a-la-ingenieria-quimica",
+            "algebra-y-geometria-analitica",
+            "analisis-matematico-i"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "quimica",
+            "sistemas-de-representacion",
+            "fundamentos-de-informatica",
+            "introduccion-a-equipos-y-procesos",
+            "fisica-ii"
+          ]
+        }
+      }
+    },
+    {
+      "id": "termodinamica",
+      "numero": 18,
+      "nombre": "Termodinámica",
+      "nivel": 3,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "quimica-inorganica",
+            "analisis-matematico-ii",
+            "fisica-ii"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "quimica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "quimica-inorganica",
+            "analisis-matematico-ii",
+            "fisica-ii"
+          ]
+        }
+      }
+    },
+    {
+      "id": "matematica-superior-aplicada",
+      "numero": 19,
+      "nombre": "Matemática Superior Aplicada",
+      "nivel": 3,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-ii"
+          ],
+          "aprobadas": [
+            "algebra-y-geometria-analitica",
+            "analisis-matematico-i"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-ii"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ciencia-de-los-materiales",
+      "numero": 20,
+      "nombre": "Ciencia de los Materiales",
+      "nivel": 3,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "introduccion-a-equipos-y-procesos",
+            "quimica-inorganica",
+            "quimica-organica"
+          ],
+          "aprobadas": [
+            "introduccion-a-la-ingenieria-quimica",
+            "quimica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "introduccion-a-equipos-y-procesos",
+            "quimica-inorganica",
+            "quimica-organica"
+          ]
+        }
+      }
+    },
+    {
+      "id": "fisicoquimica",
+      "numero": 21,
+      "nombre": "Fisicoquímica",
+      "nivel": 3,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "introduccion-a-equipos-y-procesos",
+            "analisis-matematico-ii",
+            "fisica-ii"
+          ],
+          "aprobadas": [
+            "algebra-y-geometria-analitica",
+            "analisis-matematico-i",
+            "quimica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "introduccion-a-equipos-y-procesos",
+            "analisis-matematico-ii",
+            "fisica-ii"
+          ]
+        }
+      }
+    },
+    {
+      "id": "fenomenos-de-transporte",
+      "numero": 22,
+      "nombre": "Fenómenos de Transporte",
+      "nivel": 3,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "introduccion-a-equipos-y-procesos",
+            "analisis-matematico-ii",
+            "fisica-ii"
+          ],
+          "aprobadas": [
+            "algebra-y-geometria-analitica",
+            "analisis-matematico-i",
+            "quimica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "introduccion-a-equipos-y-procesos",
+            "analisis-matematico-ii",
+            "fisica-ii"
+          ]
+        }
+      }
+    },
+    {
+      "id": "quimica-analitica",
+      "numero": 23,
+      "nombre": "Química Analítica",
+      "nivel": 3,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "probabilidad-y-estadistica",
+            "quimica-inorganica",
+            "quimica-organica"
+          ],
+          "aprobadas": [
+            "ingenieria-y-sociedad",
+            "quimica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "probabilidad-y-estadistica",
+            "quimica-inorganica",
+            "quimica-organica"
+          ]
+        }
+      }
+    },
+    {
+      "id": "microbiologia-y-quimica-biologica",
+      "numero": 24,
+      "nombre": "Microbiología y Química Biológica",
+      "nivel": 3,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "quimica-inorganica",
+            "quimica-organica"
+          ],
+          "aprobadas": [
+            "quimica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "quimica-inorganica",
+            "quimica-organica"
+          ]
+        }
+      }
+    },
+    {
+      "id": "quimica-aplicada",
+      "numero": 25,
+      "nombre": "Química Aplicada",
+      "nivel": 3,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "introduccion-a-equipos-y-procesos",
+            "quimica-inorganica",
+            "fisica-ii",
+            "quimica-organica"
+          ],
+          "aprobadas": [
+            "introduccion-a-la-ingenieria-quimica",
+            "ingenieria-y-sociedad",
+            "quimica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "introduccion-a-equipos-y-procesos",
+            "quimica-inorganica",
+            "fisica-ii",
+            "quimica-organica"
+          ]
+        }
+      },
+      "verificar": [
+        "El plan escribe «1-2-6-1» en Aprobada (el 1 repetido): se cargaron 1, 2 y 6. Confirmar con la facultad."
+      ]
+    },
+    {
+      "id": "diseno-simulacion-optimizacion-y-seguridad-de-procesos",
+      "numero": 27,
+      "nombre": "Diseño, Sim., Optimización y Seg. de Procesos",
+      "nivel": 4,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "balances-de-masa-y-energia",
+            "matematica-superior-aplicada"
+          ],
+          "aprobadas": [
+            "sistemas-de-representacion",
+            "fundamentos-de-informatica",
+            "introduccion-a-equipos-y-procesos",
+            "analisis-matematico-ii",
+            "ingles-ii"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "balances-de-masa-y-energia",
+            "matematica-superior-aplicada"
+          ]
+        }
+      }
+    },
+    {
+      "id": "operaciones-unitarias-i",
+      "numero": 28,
+      "nombre": "Operaciones Unitarias I",
+      "nivel": 4,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "balances-de-masa-y-energia",
+            "termodinamica",
+            "fenomenos-de-transporte"
+          ],
+          "aprobadas": [
+            "introduccion-a-equipos-y-procesos",
+            "analisis-matematico-ii",
+            "fisica-ii"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "balances-de-masa-y-energia",
+            "termodinamica",
+            "fenomenos-de-transporte"
+          ]
+        }
+      }
+    },
+    {
+      "id": "tecnologia-de-la-energia-termica",
+      "numero": 29,
+      "nombre": "Tecnología de la Energía Térmica",
+      "nivel": 4,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "balances-de-masa-y-energia",
+            "termodinamica",
+            "fisicoquimica",
+            "fenomenos-de-transporte"
+          ],
+          "aprobadas": [
+            "introduccion-a-equipos-y-procesos",
+            "analisis-matematico-ii",
+            "fisica-ii"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "balances-de-masa-y-energia",
+            "termodinamica",
+            "fisicoquimica",
+            "fenomenos-de-transporte"
+          ]
+        }
+      }
+    },
+    {
+      "id": "economia",
+      "numero": 30,
+      "nombre": "Economía",
+      "nivel": 4,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "introduccion-a-equipos-y-procesos"
+          ],
+          "aprobadas": [
+            "ingenieria-y-sociedad",
+            "algebra-y-geometria-analitica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "introduccion-a-equipos-y-procesos"
+          ]
+        }
+      }
+    },
+    {
+      "id": "operaciones-unitarias-ii",
+      "numero": 31,
+      "nombre": "Operaciones Unitarias II",
+      "nivel": 4,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "termodinamica",
+            "fisicoquimica",
+            "fenomenos-de-transporte"
+          ],
+          "aprobadas": [
+            "introduccion-a-equipos-y-procesos",
+            "analisis-matematico-ii",
+            "fisica-ii",
+            "quimica-organica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "termodinamica",
+            "fisicoquimica",
+            "fenomenos-de-transporte"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ingenieria-de-las-reacciones-quimicas",
+      "numero": 32,
+      "nombre": "Ingeniería de las Reacciones Químicas",
+      "nivel": 4,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "balances-de-masa-y-energia",
+            "termodinamica",
+            "fisicoquimica",
+            "fenomenos-de-transporte"
+          ],
+          "aprobadas": [
+            "quimica-inorganica",
+            "analisis-matematico-ii",
+            "quimica-organica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "balances-de-masa-y-energia",
+            "termodinamica",
+            "fisicoquimica",
+            "fenomenos-de-transporte"
+          ]
+        }
+      }
+    },
+    {
+      "id": "calidad-y-control-estadistico-de-los-procesos",
+      "numero": 33,
+      "nombre": "Calidad y Control Estadístico de los Procesos",
+      "nivel": 4,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "probabilidad-y-estadistica"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "probabilidad-y-estadistica"
+          ]
+        }
+      }
+    },
+    {
+      "id": "organizacion-industrial",
+      "numero": 34,
+      "nombre": "Organización Industrial",
+      "nivel": 4,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "probabilidad-y-estadistica"
+          ],
+          "aprobadas": [
+            "ingenieria-y-sociedad",
+            "introduccion-a-equipos-y-procesos",
+            "legislacion"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "probabilidad-y-estadistica"
+          ]
+        }
+      }
+    },
+    {
+      "id": "control-automatico-de-procesos",
+      "numero": 35,
+      "nombre": "Control Automático de Procesos",
+      "nivel": 5,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "diseno-simulacion-optimizacion-y-seguridad-de-procesos",
+            "operaciones-unitarias-ii"
+          ],
+          "aprobadas": [
+            "balances-de-masa-y-energia",
+            "matematica-superior-aplicada",
+            "quimica-analitica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "diseno-simulacion-optimizacion-y-seguridad-de-procesos",
+            "operaciones-unitarias-ii"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mecanica-industrial",
+      "numero": 36,
+      "nombre": "Mecánica Industrial",
+      "nivel": 5,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "introduccion-a-equipos-y-procesos",
+            "fisicoquimica"
+          ],
+          "aprobadas": [
+            "fisica-i",
+            "quimica-inorganica",
+            "ciencia-de-los-materiales"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "introduccion-a-equipos-y-procesos",
+            "fisicoquimica"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ingenieria-ambiental",
+      "numero": 37,
+      "nombre": "Ingeniería Ambiental",
+      "nivel": 5,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "quimica-aplicada",
+            "operaciones-unitarias-i",
+            "operaciones-unitarias-ii",
+            "ingenieria-de-las-reacciones-quimicas"
+          ],
+          "aprobadas": [
+            "legislacion",
+            "balances-de-masa-y-energia",
+            "quimica-analitica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "quimica-aplicada",
+            "operaciones-unitarias-i",
+            "operaciones-unitarias-ii",
+            "ingenieria-de-las-reacciones-quimicas"
+          ]
+        }
+      }
+    },
+    {
+      "id": "procesos-biotecnologicos",
+      "numero": 38,
+      "nombre": "Procesos Biotecnológicos",
+      "nivel": 5,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "balances-de-masa-y-energia",
+            "fisicoquimica",
+            "fenomenos-de-transporte",
+            "microbiologia-y-quimica-biologica"
+          ],
+          "aprobadas": [
+            "introduccion-a-equipos-y-procesos",
+            "quimica-inorganica",
+            "quimica-organica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "balances-de-masa-y-energia",
+            "fisicoquimica",
+            "fenomenos-de-transporte",
+            "microbiologia-y-quimica-biologica"
+          ]
+        }
+      }
+    },
+    {
+      "id": "higiene-y-seguridad-en-el-trabajo",
+      "numero": 39,
+      "nombre": "Higiene y Seguridad en el Trabajo",
+      "nivel": 5,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "quimica-inorganica",
+            "quimica-organica",
+            "balances-de-masa-y-energia"
+          ],
+          "aprobadas": [
+            "introduccion-a-equipos-y-procesos"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "quimica-inorganica",
+            "quimica-organica",
+            "balances-de-masa-y-energia"
+          ]
+        }
+      }
+    },
+    {
+      "id": "maquinas-e-instalaciones-electricas",
+      "numero": 40,
+      "nombre": "Máquinas e Instalaciones Eléctricas",
+      "nivel": 5,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "operaciones-unitarias-i"
+          ],
+          "aprobadas": [
+            "introduccion-a-equipos-y-procesos",
+            "fisica-ii"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "operaciones-unitarias-i"
+          ]
+        }
+      },
+      "notas": "En el plan figura «Maquinas e Instalaciones Eléctricas» (sin tilde)."
+    },
+    {
+      "id": "proyecto-final",
+      "numero": 41,
+      "nombre": "Proyecto Final",
+      "nivel": 5,
+      "regimen": "anual",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "diseno-simulacion-optimizacion-y-seguridad-de-procesos",
+            "operaciones-unitarias-i",
+            "tecnologia-de-la-energia-termica",
+            "operaciones-unitarias-ii",
+            "ingenieria-de-las-reacciones-quimicas",
+            "organizacion-industrial"
+          ],
+          "aprobadas": [
+            "balances-de-masa-y-energia",
+            "fisicoquimica",
+            "fenomenos-de-transporte",
+            "quimica-aplicada",
+            "economia"
+          ]
+        },
+        "rendir": {
+          "aprobadas": "todas"
+        }
+      },
+      "verificar": [
+        "«TODAS» para rendir: el plan no aclara si incluye las electivas."
+      ]
+    }
+  ],
+  "paquetesElectivas": [
+    {
+      "id": "electivas-nivel-4",
+      "nombre": "Paquete de Materias Electivas 4.º nivel",
+      "nivel": 4,
+      "cuatrimestre": null,
+      "horasExigidas": null,
+      "verificar": [
+        "El plan lista la fila «Paquete de Materias Electivas 4to Nivel» sin materias ni horas; horas exigidas y materias desconocidas."
+      ]
+    },
+    {
+      "id": "electivas-nivel-5",
+      "nombre": "Paquete de Materias Electivas 5.º nivel",
+      "nivel": 5,
+      "cuatrimestre": null,
+      "horasExigidas": null,
+      "verificar": [
+        "El plan lista la fila «Paquete de Materias Electivas 5to Nivel» sin materias ni horas; horas exigidas y materias desconocidas."
+      ]
+    }
+  ],
+  "electivas": [],
+  "requisitos": [
+    {
+      "id": "practica-profesional-supervisada",
+      "numero": null,
+      "nombre": "Práctica Profesional Supervisada",
+      "tipo": "pps",
+      "nivel": 5,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "El plan la lista sin número, con Cursada y Aprobada en «-»: se cargó sin correlativas ni horas. Confirmar con la facultad."
+      ]
+    }
+  ],
+  "titulos": [
+    {
+      "id": "ingeniero-quimico",
+      "nombre": "Ingeniero/a Químico/a",
+      "tipo": "final",
+      "hastaNivel": null,
+      "verificar": [
+        "El nombre exacto del título no figura en el resumen del plan: se tomó de la carrera. El plan no muestra título intermedio."
+      ]
+    }
+  ]
+}

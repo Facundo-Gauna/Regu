@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { fechaCorta } from '../vista/formato.ts';
 import { enlaces, parseRuta, pestaña, type Ruta } from '../vista/rutas.ts';
 import { Aviso, Boton, Icono, Logo, type NombreIconoUi } from './componentes.tsx';
+import { Cuestionario } from './cuestionario.tsx';
 import { useModelo, useReferencia } from './modelo.ts';
 import { BotonAyuda } from './ayuda.tsx';
 import { Recorrido } from './tutorial.tsx';
@@ -19,6 +20,7 @@ import { Materias } from './pantallas/Materias.tsx';
 import { Mas } from './pantallas/Mas.tsx';
 import { Plan } from './pantallas/Plan.tsx';
 import { Progreso } from './pantallas/Progreso.tsx';
+import { Tramites } from './pantallas/Tramites.tsx';
 import { aplicarActualizacionApp, descartarActualizacion, guardarPrefs, registrarVisita, salirModoEjemplo, useStore } from './store.ts';
 
 let primeraPantallaPintada = false;
@@ -52,6 +54,18 @@ const TITULOS: Record<Ruta['nombre'], string> = {
   inicio: 'Inicio', materias: 'Materias', materia: 'Materia', plan: 'Plan', finales: 'Finales', calendario: 'Calendario', progreso: 'Progreso', planificar: 'Planificar', ajustes: 'Ajustes', mas: 'Más', cargar: 'Cargar nota', contanos: 'Contanos',
 };
 
+/** Cambia cuando cambia la pantalla: así entra con el fundido. */
+function claveDePantalla(ruta: Ruta): string {
+  if (ruta.nombre === 'materia') return `materia-${ruta.id}`;
+  if (ruta.nombre === 'contanos' && ruta.preguntas) return 'preguntas';
+  if (ruta.nombre === 'mas' && ruta.tramites) return 'tramites';
+  return ruta.nombre;
+}
+
+function tituloDe(ruta: Ruta): string {
+  return ruta.nombre === 'mas' && ruta.tramites ? 'Trámites' : TITULOS[ruta.nombre];
+}
+
 export function App() {
   const s = useStore();
   const ruta = useRuta();
@@ -71,7 +85,7 @@ export function App() {
   // Cada pantalla arranca arriba y actualiza el título de la pestaña
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = ruta.nombre === 'inicio' ? 'Regu' : `${TITULOS[ruta.nombre]} · Regu`;
+    document.title = ruta.nombre === 'inicio' ? 'Regu' : `${tituloDe(ruta)} · Regu`;
   }, [ruta]);
 
   // Registra la visita de hoy (para el saludo de «volviste» en Inicio): al abrir con datos y si cambia el día
@@ -125,7 +139,7 @@ export function App() {
     <div class="app">
       <header class="cabecera">
         <a href={enlaces.inicio()} class="cabecera__logo" aria-label="Regu, ir al inicio"><Logo alto={24} /></a>
-        <span class="cabecera__titulo">{TITULOS[ruta.nombre]}</span>
+        <span class="cabecera__titulo">{tituloDe(ruta)}</span>
         {(m.simulada || s.modo === 'ejemplo') && (
           <span class="cabecera__modos">
             {m.simulada && <span class="cabecera__modo cabecera__modo--fecha">Fecha simulada</span>}
@@ -166,7 +180,7 @@ export function App() {
             Tus datos no se tocan.
           </Aviso>
         )}
-        <Transicion key={ruta.nombre === 'materia' ? `materia-${ruta.id}` : ruta.nombre}>
+        <Transicion key={claveDePantalla(ruta)}>
           {ruta.nombre === 'inicio' && <Inicio m={m} />}
           {ruta.nombre === 'materias' && <Materias m={m} filtro={ruta.filtro} />}
           {ruta.nombre === 'materia' && <Materia key={ruta.id} m={m} id={ruta.id} />}
@@ -176,8 +190,10 @@ export function App() {
           {ruta.nombre === 'progreso' && <Progreso m={m} />}
           {ruta.nombre === 'planificar' && <Planificar m={m} />}
           {ruta.nombre === 'ajustes' && <Ajustes m={m} />}
-          {ruta.nombre === 'mas' && <Mas />}
-          {ruta.nombre === 'contanos' && <Contanos key={`${ruta.titulo}-${ruta.materiaId}`} m={m} ruta={ruta} />}
+          {ruta.nombre === 'mas' && !ruta.tramites && <Mas />}
+          {ruta.nombre === 'mas' && ruta.tramites && <Tramites />}
+          {ruta.nombre === 'contanos' && ruta.preguntas && <Cuestionario key={m.plan.id} m={m} />}
+          {ruta.nombre === 'contanos' && !ruta.preguntas && <Contanos key={`${ruta.titulo}-${ruta.materiaId}-${ruta.dato}`} m={m} ruta={ruta} />}
           {ruta.nombre === 'cargar' && <Cargar key={`${ruta.materiaId}-${ruta.parte}`} m={m} materiaId={ruta.materiaId} parte={ruta.parte} />}
         </Transicion>
       </main>

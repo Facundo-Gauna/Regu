@@ -48,7 +48,7 @@ function ReglaCatedra({ regla, cursada, rc, onUsar }: { regla: ReglaCursada; cur
       <div class="regla__cab">
         <strong>Regla de tu cátedra · planificación {regla.ciclo}</strong>
         {aConfirmar && (
-          <SinConfirmar titulo="Dudas sobre esta regla" materiaId={regla.materiaId}>
+          <SinConfirmar titulo="Dudas sobre esta regla" materiaId={regla.materiaId} dato="notas">
             <p class="seccion__texto">La transcribimos de la planificación, pero nadie de la cátedra la confirmó:</p>
             <ul class="razones">{regla.verificar.map(t => <li key={t}>{t}</li>)}</ul>
           </SinConfirmar>

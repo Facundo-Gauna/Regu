@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { FILTROS, agrupar, contarPorFiltro, nivelActual, type Filtro } from '../../vista/materias.ts';
 import { enlaces } from '../../vista/rutas.ts';
-import { FilaMateria, Vacio } from '../componentes.tsx';
+import { AvisarMal, FilaMateria, Vacio } from '../componentes.tsx';
 import type { Modelo } from '../modelo.ts';
 
 export function Materias({ m, filtro }: { m: Modelo; filtro: Filtro }) {
@@ -43,7 +43,10 @@ export function Materias({ m, filtro }: { m: Modelo; filtro: Filtro }) {
               <span class="seccion__n">{g.items.length}</span>
             </summary>
             {g.clave === 'electivas' && (
-              <p class="seccion__texto">Correlativas y horas sin confirmar: no figuran como habilitadas.</p>
+              <>
+                <p class="seccion__texto">Correlativas y horas sin confirmar: no figuran como habilitadas.</p>
+                <AvisarMal titulo="Electivas sin confirmar" dato="electivas" />
+              </>
             )}
             <ul class="lista">
               {g.items.map(i => (

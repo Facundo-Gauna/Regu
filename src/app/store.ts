@@ -12,6 +12,7 @@ import { datosEjemplo } from '../datos/ejemplo.ts';
 import { fechaLocal } from '../datos/hoy.ts';
 import { crearAlmacen } from './almacen-idb.ts';
 import { borrarBorrador } from './borrador.ts';
+import { borrarCuestionario } from './cuestionario-guardado.ts';
 
 
 /** Tope de ids descartados que se recuerdan (los más viejos ya no vuelven a aparecer: tienen el período en el id). */
@@ -248,6 +249,7 @@ export async function borrarTodo(): Promise<void> {
   await colaGuardado;
   await almacen.borrarUsuario();
   borrarBorrador(); // puede tener un contacto escrito
+  borrarCuestionario();
   emitir({ datos: null, errorGuardado: undefined });
   avisarAOtrasPestanias();
 }

@@ -1,15 +1,7 @@
 // Borrador de «Contanos»: queda en este navegador hasta que se envía. localStorage puede fallar (modo privado).
-import type { ContextoFeedback, TipoFeedback } from '../vista/feedback.ts';
+import type { Borrador } from '../vista/feedback-contexto.ts';
 
 const CLAVE = 'regu.contanos.borrador';
-
-export interface Borrador {
-  tipo: TipoFeedback;
-  mensaje: string;
-  incluirTecnico: boolean;
-  /** El aviso desde donde se escribió: es parte del mensaje aunque se retome desde Más. */
-  contexto?: ContextoFeedback | undefined;
-}
 
 export function leerBorrador(): Borrador | null {
   try {
@@ -22,7 +14,7 @@ export function leerBorrador(): Borrador | null {
 
 export function guardarBorrador(b: Borrador): void {
   try {
-    if (b.mensaje) localStorage.setItem(CLAVE, JSON.stringify(b));
+    if (b.mensaje || b.motivo) localStorage.setItem(CLAVE, JSON.stringify(b));
     else localStorage.removeItem(CLAVE);
   } catch { /* sin almacenamiento: no hay borrador */ }
 }

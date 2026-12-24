@@ -16,7 +16,60 @@ export const MENSAJE_MAX = 2000;
 export const CONTEXTO_MAX = 200;
 
 export interface DatosTecnicos { version: string; pantalla: string; navegador: string; tema: string }
-export interface ContextoFeedback { desde: 'regla'; titulo: string; materia?: string }
+
+// Qué dato está mal y por qué: listas cerradas, las mismas que valida api/feedback.ts (un test las compara)
+export const DATOS_AVISO = ['correlativas', 'cuatrimestre', 'horario', 'notas', 'electivas', 'titulo', 'otro'] as const;
+export type DatoAviso = (typeof DATOS_AVISO)[number];
+
+export const NOMBRE_DATO: Record<DatoAviso, string> = {
+  correlativas: 'Correlativas', cuatrimestre: 'Cuatrimestre', horario: 'Horario', notas: 'Notas para aprobar',
+  electivas: 'Electivas', titulo: 'Título', otro: 'Otro dato',
+};
+
+export const MOTIVOS = {
+  'falta-correlativa': 'Falta una correlativa',
+  'sobra-correlativa': 'Sobra una correlativa',
+  'condicion-correlativa': 'Pide regular y es aprobada (o al revés)',
+  'otro-cuatrimestre': 'Es en otro cuatrimestre',
+  anual: 'Es anual (o no lo es)',
+  'otro-horario': 'Es otro día u horario',
+  'mi-catedra': 'En mi cátedra es distinto',
+  'nota-promocion': 'Se promociona con otra nota',
+  'nota-regular': 'Se regulariza con otra nota',
+  'otras-horas': 'Las horas son otras',
+  'falta-electiva': 'Falta una electiva',
+  'sobra-electiva': 'Hay una que no se dicta',
+  'otras-condiciones': 'Pide otras cosas',
+  'otro-nombre': 'Se llama distinto',
+  desactualizado: 'Está desactualizado',
+  otra: 'Otra cosa',
+} as const;
+export type MotivoFeedback = keyof typeof MOTIVOS;
+
+export const MOTIVOS_POR_DATO: Record<DatoAviso, readonly MotivoFeedback[]> = {
+  correlativas: ['falta-correlativa', 'sobra-correlativa', 'condicion-correlativa', 'otra'],
+  cuatrimestre: ['otro-cuatrimestre', 'anual', 'otra'],
+  horario: ['otro-horario', 'otra'],
+  notas: ['mi-catedra', 'nota-promocion', 'nota-regular', 'otra'],
+  electivas: ['otras-horas', 'falta-electiva', 'sobra-electiva', 'falta-correlativa', 'otra'],
+  titulo: ['otras-condiciones', 'otro-nombre', 'otra'],
+  otro: ['desactualizado', 'mi-catedra', 'otra'],
+};
+
+/** Lo que trae el botón «Avisar que está mal»: ids y tipo de dato. El resto sale del modelo. */
+export interface AvisoRef { desde: 'regla'; titulo: string; materiaId?: string; dato?: DatoAviso }
+
+export interface ContextoFeedback {
+  desde: 'regla';
+  titulo: string;
+  materia?: string;
+  dato?: DatoAviso;
+  carrera?: string;
+  plan?: string;
+  /** Lo que Regu muestra hoy. */
+  actual?: string;
+  motivo?: MotivoFeedback;
+}
 export interface EnvioFeedback {
   tipo: TipoFeedback;
   mensaje: string;
@@ -26,9 +79,23 @@ export interface EnvioFeedback {
   sitio_web: string;
 }
 
-export function validarMensaje(mensaje: string): string | null {
+/** El cuestionario «¿Nos das una mano?»: un envío por ronda. No es un tipo que se elija en Contanos. */
+export const DATOS_MAX_RESPUESTAS = 3;
+export interface RespuestaDato { id: string; pregunta: string; respuesta: string; detalle?: string }
+export interface EnvioDatos {
+  tipo: 'dato';
+  carrera: string;
+  plan: string;
+  respuestas: RespuestaDato[];
+  sitio_web: string;
+}
+
+/** Con un motivo elegido el mensaje es opcional; «Otra cosa» sola no dice qué está mal. */
+export const mensajeOpcional = (motivo?: MotivoFeedback): boolean => motivo !== undefined && motivo !== 'otra';
+
+export function validarMensaje(mensaje: string, motivo?: MotivoFeedback): string | null {
   const largo = mensaje.trim().length;
-  if (largo < MENSAJE_MIN) return `Escribí al menos ${MENSAJE_MIN} caracteres.`;
+  if (!mensajeOpcional(motivo) && largo < MENSAJE_MIN) return `Escribí al menos ${MENSAJE_MIN} caracteres.`;
   if (largo > MENSAJE_MAX) return `El mensaje no puede pasar de ${MENSAJE_MAX} caracteres.`;
   return null;
 }
@@ -43,18 +110,30 @@ export function armarEnvio(f: { tipo: TipoFeedback; mensaje: string; incluirTecn
   };
 }
 
-export function textoParaCompartir(e: EnvioFeedback): string {
+/** Todo lo que acompaña al tipo y al mensaje, con los nombres que ve la persona. */
+export function camposDelEnvio(e: EnvioFeedback): [string, string][] {
+  const c = e.contexto;
   const datos: [string, string | undefined][] = [
-    ['Sobre', e.contexto?.titulo],
-    ['Materia', e.contexto?.materia],
+    ['Carrera', c?.carrera],
+    ['Plan', c?.plan],
+    ['Sobre', c?.titulo],
+    ['Materia', c?.materia],
+    ['Dato', c?.dato && NOMBRE_DATO[c.dato]],
+    ['Regu muestra', c?.actual],
+    ['Motivo', c?.motivo && MOTIVOS[c.motivo]],
     ['Versión', e.tecnico?.version],
     ['Pantalla', e.tecnico?.pantalla],
     ['Navegador', e.tecnico?.navegador],
     ['Tema', e.tecnico?.tema],
   ];
-  const tipo = TIPOS.find(t => t.clave === e.tipo)?.texto ?? e.tipo;
-  const lineas = datos.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
-  return [`Regu · ${tipo}`, '', e.mensaje, ...(lineas.length ? ['', ...lineas] : [])].join('\n');
+  return datos.filter((d): d is [string, string] => !!d[1]);
+}
+
+export const nombreTipo = (tipo: TipoFeedback): string => TIPOS.find(t => t.clave === tipo)?.texto ?? tipo;
+
+export function textoParaCompartir(e: EnvioFeedback): string {
+  const lineas = camposDelEnvio(e).map(([k, v]) => `${k}: ${v}`);
+  return [`Regu · ${nombreTipo(e.tipo)}`, '', e.mensaje, ...(lineas.length ? ['', ...lineas] : [])].join('\n');
 }
 
 /**
@@ -98,10 +177,10 @@ export function resumirNavegador(ua: string): string {
   return [navegador, sistema].filter(Boolean).join(' · ') || 'Desconocido';
 }
 
-export function contextoDesde(p: { desde?: string | undefined; titulo?: string | undefined; materiaId?: string | undefined }, nombreMateria: (id: string) => string | undefined): ContextoFeedback | undefined {
+export function contextoDesde(p: { desde?: string | undefined; titulo?: string | undefined; materiaId?: string | undefined; dato?: DatoAviso | undefined }, nombreMateria: (id: string) => string | undefined): ContextoFeedback | undefined {
   if (p.desde !== 'regla' || !p.titulo) return undefined;
   const materia = p.materiaId ? nombreMateria(p.materiaId) : undefined;
-  return { desde: 'regla', titulo: p.titulo.slice(0, CONTEXTO_MAX), ...(materia ? { materia } : {}) };
+  return { desde: 'regla', titulo: p.titulo.slice(0, CONTEXTO_MAX), ...(materia ? { materia } : {}), ...(p.dato ? { dato: p.dato } : {}) };
 }
 
 /** Qué le pasó al envío, según lo que contestó el servidor (null = no hubo respuesta: sin red o tiempo agotado). */
@@ -111,4 +190,19 @@ export function resultadoDeEnvio(status: number | null): 'enviado' | 'tope' | 's
   if (status === 201) return 'enviado';
   if (status === 429) return 'tope';
   return 'servidor';
+}
+
+/** Manda un envío a la función y cuenta qué pasó. Nunca lanza. */
+export async function mandarEnvio(url: string, envio: EnvioFeedback | EnvioDatos, pedir: typeof fetch = fetch): Promise<ReturnType<typeof resultadoDeEnvio>> {
+  try {
+    const r = await pedir(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(envio),
+      signal: AbortSignal.timeout(15_000),
+    });
+    return resultadoDeEnvio(r.status);
+  } catch {
+    return 'red'; // sin conexión o se agotó el tiempo
+  }
 }

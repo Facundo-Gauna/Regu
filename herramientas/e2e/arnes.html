@@ -424,7 +424,7 @@
   await prueba('Desde «Sin confirmar»: Contanos abre con el tipo de regla y el contexto a la vista', async () => {
     await clic(hallar('button', 'Sin confirmar', doc().querySelector('.regla')), 'Sin confirmar');
     await esperar(hoja, 'la hoja de dudas');
-    await clic(hallar('dialog[open] a', '¿En tu cátedra es distinto? Contanos'), 'el enlace a Contanos');
+    await clic(hallar('dialog[open] a', 'Avisar que está mal'), 'el botón «Avisar que está mal»');
     await cuadro();
     afirmar(!hoja(), 'la hoja quedó abierta');
     afirmar(opcion('Una regla o dato está mal').checked, 'el tipo debería ser «Una regla o dato está mal»');
@@ -436,7 +436,14 @@
     irA('#/contanos');
     await cuadro();
     afirmar(hallar('.contanos', 'Sobre: «Dudas sobre esta regla» · Análisis Matemático I'), 'el borrador perdió de qué materia hablaba');
+    // con un motivo tocado el mensaje pasa a ser opcional, y el motivo y lo que Regu muestra se ven en lo que se manda
+    afirmar(hallar('.contanos', 'Hoy Regu muestra:'), 'falta lo que Regu muestra hoy');
+    await clic(opcion('En mi cátedra es distinto'), 'el motivo');
+    afirmar(hallar('.contanos', 'Contanos más (opcional)'), 'con motivo el mensaje debería ser opcional');
+    afirmar(texto(doc().querySelector('.contanos details')).includes('Motivo: En mi cátedra es distinto'), 'la vista previa no muestra el motivo');
     await escribir(await cuadro(), '', 'vaciar el borrador');
+    await clic(hallar('.contanos button', 'Quitar: es por otra cosa'), 'Quitar el aviso');
+    afirmar(!hallar('.contanos', 'Sobre: «'), 'el aviso no se quitó');
     await abrirMateria('analisis-matematico-1', 'Análisis Matemático I');
     await pestania('Notas');
     await esperar(() => doc().querySelector('.regla'), 'volver a la materia');
@@ -478,6 +485,32 @@
     await clic(botonEnviar(), 'Enviar');
     await esperar(async () => (await enviados()).length === 2, 'el segundo envío');
     afirmar(!('tecnico' in (await enviados())[1]), 'viajaron datos técnicos sin el tilde');
+  });
+
+  await prueba('Cuestionario: se contesta una ronda, llega, agradece y no vuelve a preguntar lo mismo', async () => {
+    irA('#/mas'); // Contanos quedó en el agradecimiento del envío anterior
+    await pausa(PAUSA_UI);
+    irA('#/contanos');
+    await clic(await esperar(() => hallar('.contanos a', 'Dale, a ver'), 'la invitación'), 'Dale, a ver');
+    const preguntas = () => todos('.cuestionario fieldset legend').map(texto);
+    await esperar(() => preguntas().length === 3, 'las 3 preguntas');
+    const primeras = preguntas();
+    const antes = (await enviados()).length;
+    const [uno, ...resto] = todos('.cuestionario fieldset');
+    await clic(todos('input[type=radio]', uno)[0], 'una respuesta');
+    // Si la opción pide texto, se completa
+    const campo = uno.parentElement.querySelector('input[type=text]');
+    if (campo) await escribir(campo, 'prueba', 'el detalle');
+    for (const f of resto) await clic(hallar('.segmentado__opcion', 'No sé', f).querySelector('input'), 'No sé');
+    await clic(doc().querySelector('.cuestionario button[type=submit]'), 'Enviar respuestas');
+    await esperar(() => hallar('.cuestionario', '¡Gracias! Nos ayuda un montón.'), 'el agradecimiento');
+    const lista = await enviados();
+    afirmar(lista.length === antes + 1, `llegaron ${lista.length - antes} envíos`);
+    const ultimo = lista.at(-1);
+    afirmar(Object.keys(ultimo).sort().join() === 'carrera,plan,respuestas,sitio_web,tipo' && ultimo.respuestas.length === 1, JSON.stringify(ultimo));
+    await clic(hallar('.cuestionario button', 'Dale, otra'), 'otra ronda');
+    await esperar(() => preguntas().length > 0, 'la ronda siguiente');
+    afirmar(preguntas().every(p => !primeras.includes(p)), `se repitió una pregunta: ${preguntas().join(' | ')}`);
   });
 
   await prueba('Contanos: el borrador sobrevive a recargar; si falla aparecen Copiar y Compartir y el borrador queda', async () => {
@@ -1105,6 +1138,16 @@
     await esperar(() => hallarExacto('h1', 'Planificar'), 'volver a Planificar');
     afirmar(!chips().some(c => c.getAttribute('aria-pressed') === 'true'), 'la simulación quedó guardada');
     afirmar(!hallarExacto('button', 'Empezar de nuevo'), 'sigue habiendo una simulación');
+  });
+
+  await prueba('Trámites: desde Más, los grupos se despliegan y dicen qué formulario usar', async () => {
+    await cargar(`${BASE}?ejemplo=1#/mas`);
+    await clic(await esperar(() => hallar('a.fila', 'Trámites'), 'la entrada Trámites'), 'Trámites');
+    await esperar(() => hallarExacto('h1', 'Trámites'), 'la pantalla Trámites');
+    afirmar(todos('details.plegable').length === 7, `hay ${todos('details.plegable').length} grupos`);
+    const grupo = hallar('details.plegable', 'Me quiero ir a otra regional');
+    await clic(grupo.querySelector('summary'), 'el grupo');
+    await esperar(() => grupo.open && texto(grupo).includes('Solicitud de Pase'), 'el formulario de pase');
   });
 
   await prueba('Cursar con otra carrera: la materia dice dónde se puede cursar, a confirmar y con las correlativas de Sistemas', async () => {

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { GROSOR, LETRAS, VIEWBOX_PALABRA } from './marca.ts';
 import type { Icono as NombreIcono, Presentacion } from '../vista/estados.ts';
 import type { ItemLista } from '../vista/materias.ts';
+import type { DatoAviso } from '../vista/feedback.ts';
 import { enlaces } from '../vista/rutas.ts';
 import { EtiquetaCampo } from './selector.tsx';
 
@@ -101,8 +102,17 @@ export function AvisoDatos({ textos }: { textos: string[] }) {
   );
 }
 
+/** El botón que abre «Contanos» sabiendo de qué dato se trata. Sin `dato`, lo elige la persona allá. */
+export function AvisarMal({ titulo, materiaId, dato, onClick }: { titulo: string; materiaId?: string | undefined; dato?: DatoAviso | undefined; onClick?: () => void }) {
+  return (
+    <a class="boton boton--secundario boton--avisar" href={enlaces.contanos({ desde: 'regla', titulo, materiaId, dato })} onClick={onClick}>
+      <Icono nombre="alerta" tam={16} /> Avisar que está mal
+    </a>
+  );
+}
+
 /** «Sin confirmar ⓘ»: la advertencia queda a la vista y la explicación se abre al tocarla. No usar dentro de un enlace. */
-export function SinConfirmar({ titulo, etiqueta = 'Sin confirmar', materiaId, children }: { titulo: string; etiqueta?: string; materiaId?: string; children: ComponentChildren | ((cerrar: () => void) => ComponentChildren) }) {
+export function SinConfirmar({ titulo, etiqueta = 'Sin confirmar', materiaId, dato, children }: { titulo: string; etiqueta?: string; materiaId?: string; dato?: DatoAviso; children: ComponentChildren | ((cerrar: () => void) => ComponentChildren) }) {
   const [abierta, setAbierta] = useState(false);
   const cerrar = () => setAbierta(false);
   return (
@@ -113,7 +123,7 @@ export function SinConfirmar({ titulo, etiqueta = 'Sin confirmar', materiaId, ch
       {/* La hoja queda montada: al cerrarse con close() el navegador devuelve el foco al botón */}
       <Hoja abierta={abierta} titulo={titulo} onCerrar={cerrar}>
         {typeof children === 'function' ? children(cerrar) : children}
-        <a class="enlace-contanos" href={enlaces.contanos({ desde: 'regla', titulo, materiaId })} onClick={cerrar}>¿En tu cátedra es distinto? Contanos</a>
+        <AvisarMal titulo={titulo} materiaId={materiaId} dato={dato} onClick={cerrar} />
       </Hoja>
     </>
   );
