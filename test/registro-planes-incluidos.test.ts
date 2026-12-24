@@ -20,8 +20,8 @@ const entradas: EntradaPlan[] = lineas.map(l => {
 const calendarioApp = leer(rutas.get(/crearRegistro\(ENTRADAS, (\w+)\)/.exec(fuente)?.[1] ?? '') ?? assert.fail('sin calendario'));
 const registro = crearRegistro(entradas, calendarioApp);
 
-test('R3-001 la lista leída de la app tiene los tres planes', () => {
-  assert.deepEqual(entradas.map(e => e.id), ['utn-frvm-isi-2023', 'utn-frvm-isi-2008', 'utn-frvm-electronica-2023']);
+test('R3-001 la lista leída de la app tiene los cinco planes', () => {
+  assert.deepEqual(entradas.map(e => e.id), ['utn-frvm-isi-2023', 'utn-frvm-isi-2008', 'utn-frvm-electronica-2023', 'utn-frvm-civil-2023', 'utn-frvm-industrial-2023']);
 });
 
 test('D1 las notas de ISI 2023 son las de antes del cambio: Plan: + Calendario:, sin avisos de la oferta mezclados', () => {
@@ -46,12 +46,16 @@ test('R3-005 las reglas de un perfil de ISI 2008 salen de las reglas de ISI 2008
   assert.notEqual(propia, en2023);
 });
 
-test('S3 la app incluye ISI 2023, ISI 2008 y Electrónica 2023, todos válidos y con sus reglas', () => {
+// Civil e Industrial (0.5) entran solo con el plan: sus reglas y su oferta todavía no están cargadas.
+const SOLO_PLAN = ['utn-frvm-civil-2023', 'utn-frvm-industrial-2023'];
+
+test('S3 la app incluye los cinco planes, todos válidos; los tres primeros con sus reglas y su oferta', () => {
   assert.deepEqual(registro.excluidos, []);
-  assert.deepEqual(registro.planes.map(p => p.id), ['utn-frvm-isi-2023', 'utn-frvm-isi-2008', 'utn-frvm-electronica-2023']);
+  assert.deepEqual(registro.planes.map(p => p.id), ['utn-frvm-isi-2023', 'utn-frvm-isi-2008', 'utn-frvm-electronica-2023', ...SOLO_PLAN]);
   for (const p of registro.planes) {
-    assert.ok(p.reglas.length > 0, `${p.id} sin reglas`);
-    assert.ok(p.oferta, `${p.id} sin oferta`);
+    const soloPlan = SOLO_PLAN.includes(p.id);
+    assert.equal(p.reglas.length > 0, !soloPlan, `${p.id}: reglas`);
+    assert.equal(Boolean(p.oferta), !soloPlan, `${p.id}: oferta`);
     assert.ok(!p.avisos.some(a => a.includes('se descartaron')), `${p.id}: ${p.avisos.join(' | ')}`);
   }
 });

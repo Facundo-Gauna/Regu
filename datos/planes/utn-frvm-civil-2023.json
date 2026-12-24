@@ -1,0 +1,1396 @@
+{
+  "$schema": "../esquemas/plan.schema.json",
+  "schemaVersion": 1,
+  "tipo": "plan",
+  "id": "utn-frvm-civil-2023",
+  "institucion": {
+    "universidad": "Universidad Tecnológica Nacional",
+    "facultad": "Facultad Regional Villa María"
+  },
+  "carrera": {
+    "id": "civil",
+    "nombre": "Ingeniería Civil",
+    "titulo": "Ingeniero/a Civil",
+    "tipo": "grado"
+  },
+  "anioPlan": 2023,
+  "versionDatos": "2026.1",
+  "fuentes": [
+    {
+      "descripcion": "Plan de estudios Ingeniería Civil 2023, Ord. CSU 1853 (resumen FRVM, una página)",
+      "url": "https://www.frvm.utn.edu.ar/static/assets/resources/plan_civil_2023.pdf",
+      "consultado": "2026-12-21"
+    }
+  ],
+  "niveles": 6,
+  "cargaHorariaUltimoNivel": null,
+  "materias": [
+    {
+      "id": "analisis-matematico-i",
+      "numero": 1,
+      "nombre": "Análisis Matemático I",
+      "nivel": 1,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "algebra-y-geometria-analitica",
+      "numero": 2,
+      "nombre": "Álgebra y Geometría Analítica",
+      "nivel": 1,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "ingenieria-y-sociedad",
+      "numero": 3,
+      "nombre": "Ingeniería y Sociedad",
+      "nivel": 1,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "ingenieria-civil-i",
+      "numero": 4,
+      "nombre": "Ingeniería Civil I",
+      "nivel": 1,
+      "regimen": "1C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "sistemas-de-representacion",
+      "numero": 5,
+      "nombre": "Sistemas de Representación",
+      "nivel": 1,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "quimica-general",
+      "numero": 6,
+      "nombre": "Química General",
+      "nivel": 1,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "fisica-i",
+      "numero": 7,
+      "nombre": "Física I",
+      "nivel": 1,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "fundamentos-de-informatica",
+      "numero": 8,
+      "nombre": "Fundamentos de Informática",
+      "nivel": 1,
+      "regimen": "2C",
+      "regimenOrigen": "plan",
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      }
+    },
+    {
+      "id": "analisis-matematico-ii",
+      "numero": 9,
+      "nombre": "Análisis Matemático II",
+      "nivel": 2,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "estabilidad",
+      "numero": 10,
+      "nombre": "Estabilidad",
+      "nivel": 2,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica",
+            "sistemas-de-representacion",
+            "fisica-i",
+            "fundamentos-de-informatica"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica",
+            "sistemas-de-representacion",
+            "fisica-i",
+            "fundamentos-de-informatica"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "ingenieria-civil-ii",
+      "numero": 11,
+      "nombre": "Ingeniería Civil II",
+      "nivel": 2,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "ingenieria-y-sociedad",
+            "ingenieria-civil-i",
+            "sistemas-de-representacion",
+            "fundamentos-de-informatica"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "ingenieria-y-sociedad",
+            "ingenieria-civil-i",
+            "sistemas-de-representacion",
+            "fundamentos-de-informatica"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "tecnologia-de-los-materiales",
+      "numero": 12,
+      "nombre": "Tecnología de los materiales",
+      "nivel": 2,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-i",
+            "sistemas-de-representacion",
+            "quimica-general",
+            "fisica-i"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-i",
+            "sistemas-de-representacion",
+            "quimica-general",
+            "fisica-i"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "fisica-ii",
+      "numero": 13,
+      "nombre": "Física II",
+      "nivel": 2,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-i",
+            "fisica-i"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-i",
+            "fisica-i"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "probabilidad-y-estadisticas",
+      "numero": 14,
+      "nombre": "Probabilidad y Estadísticas",
+      "nivel": 2,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "ingles-i",
+      "numero": 15,
+      "nombre": "Inglés I",
+      "nivel": 2,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "ingenieria-y-sociedad"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "ingenieria-y-sociedad"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "resistencia-de-materiales",
+      "numero": 16,
+      "nombre": "Resistencia de materiales",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "estabilidad"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica",
+            "fisica-i",
+            "fundamentos-de-informatica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "estabilidad"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "tecnologia-del-hormigon",
+      "numero": 17,
+      "nombre": "Tecnología del hormigon",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "tecnologia-de-los-materiales",
+            "probabilidad-y-estadisticas",
+            "ingles-i"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica",
+            "quimica-general",
+            "fisica-i"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "tecnologia-de-los-materiales",
+            "probabilidad-y-estadisticas",
+            "ingles-i"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8).",
+        "El plan escribe «Tecnología del hormigon» (sin tilde); se transcribió tal cual."
+      ]
+    },
+    {
+      "id": "tecnologia-de-la-construccion",
+      "numero": 18,
+      "nombre": "Tecnología de la Construcción",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "estabilidad",
+            "ingenieria-civil-ii",
+            "tecnologia-de-los-materiales",
+            "ingles-i"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica",
+            "ingenieria-civil-i",
+            "sistemas-de-representacion",
+            "quimica-general",
+            "fisica-i",
+            "fundamentos-de-informatica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "estabilidad",
+            "ingenieria-civil-ii",
+            "tecnologia-de-los-materiales",
+            "ingles-i"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "geotopografia",
+      "numero": 19,
+      "nombre": "Geotopografía",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-ii",
+            "ingenieria-civil-ii",
+            "fisica-ii",
+            "probabilidad-y-estadisticas"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica",
+            "ingenieria-civil-i",
+            "sistemas-de-representacion",
+            "fisica-i"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-ii",
+            "ingenieria-civil-ii",
+            "fisica-ii",
+            "probabilidad-y-estadisticas"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "hidraulica-general-y-aplicada",
+      "numero": 20,
+      "nombre": "Hidráulica General y Aplicada",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-ii",
+            "estabilidad",
+            "ingenieria-civil-ii",
+            "fisica-ii",
+            "probabilidad-y-estadisticas"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica",
+            "sistemas-de-representacion",
+            "fisica-i",
+            "fundamentos-de-informatica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-ii",
+            "estabilidad",
+            "ingenieria-civil-ii",
+            "fisica-ii",
+            "probabilidad-y-estadisticas"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "calculo-avanzado",
+      "numero": 21,
+      "nombre": "Cálculo Avanzado",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-ii",
+            "estabilidad",
+            "tecnologia-de-los-materiales",
+            "probabilidad-y-estadisticas"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica",
+            "sistemas-de-representacion",
+            "fisica-i",
+            "fundamentos-de-informatica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-ii",
+            "estabilidad",
+            "tecnologia-de-los-materiales",
+            "probabilidad-y-estadisticas"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "instalaciones-electricas-acusticas",
+      "numero": 22,
+      "nombre": "Instalaciones Eléctricas Acústicas",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "ingenieria-civil-ii",
+            "tecnologia-de-los-materiales",
+            "fisica-ii"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica",
+            "ingenieria-civil-i",
+            "sistemas-de-representacion",
+            "quimica-general",
+            "fisica-i"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "ingenieria-civil-ii",
+            "tecnologia-de-los-materiales",
+            "fisica-ii"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "instalaciones-termomecanicas",
+      "numero": 23,
+      "nombre": "Instalaciones Termomecánicas",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "ingenieria-civil-ii",
+            "tecnologia-de-los-materiales",
+            "fisica-ii"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica",
+            "ingenieria-civil-i",
+            "sistemas-de-representacion",
+            "quimica-general",
+            "fisica-i"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "ingenieria-civil-ii",
+            "tecnologia-de-los-materiales",
+            "fisica-ii"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "economia",
+      "numero": 24,
+      "nombre": "Economía",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "ingenieria-civil-ii",
+            "probabilidad-y-estadisticas",
+            "ingles-i"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica",
+            "ingenieria-y-sociedad",
+            "ingenieria-civil-i",
+            "fundamentos-de-informatica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "ingenieria-civil-ii",
+            "probabilidad-y-estadisticas",
+            "ingles-i"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "ingles-ii",
+      "numero": 25,
+      "nombre": "Inglés II",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "ingles-i"
+          ],
+          "aprobadas": [
+            "ingenieria-y-sociedad",
+            "ingenieria-civil-i"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "ingles-i"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "geotecnia",
+      "numero": 26,
+      "nombre": "Geotecnia",
+      "nivel": 4,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "resistencia-de-materiales",
+            "tecnologia-del-hormigon",
+            "tecnologia-de-la-construccion",
+            "geotopografia",
+            "hidraulica-general-y-aplicada"
+          ],
+          "aprobadas": [
+            "analisis-matematico-ii",
+            "estabilidad",
+            "ingenieria-civil-ii",
+            "tecnologia-de-los-materiales",
+            "fisica-ii",
+            "probabilidad-y-estadisticas"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "resistencia-de-materiales",
+            "tecnologia-del-hormigon",
+            "tecnologia-de-la-construccion",
+            "geotopografia",
+            "hidraulica-general-y-aplicada"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "instalaciones-sanitarias-y-de-gas",
+      "numero": 27,
+      "nombre": "Instalaciones Sanitarias y de Gas",
+      "nivel": 4,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "tecnologia-de-la-construccion",
+            "geotopografia",
+            "hidraulica-general-y-aplicada",
+            "economia"
+          ],
+          "aprobadas": [
+            "sistemas-de-representacion",
+            "quimica-general",
+            "fisica-i",
+            "fundamentos-de-informatica",
+            "tecnologia-de-los-materiales"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "tecnologia-de-la-construccion",
+            "geotopografia",
+            "hidraulica-general-y-aplicada",
+            "economia"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "diseno-arquitectonica-planeamiento-y-urbanismo",
+      "numero": 28,
+      "nombre": "Diseño Arquitectónica, Planeamiento y Urbanismo (E.I)",
+      "nivel": 4,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "tecnologia-de-la-construccion",
+            "geotopografia",
+            "instalaciones-electricas-acusticas",
+            "instalaciones-termomecanicas",
+            "economia",
+            "ingles-ii"
+          ],
+          "aprobadas": [
+            "estabilidad",
+            "ingenieria-civil-ii",
+            "tecnologia-de-los-materiales",
+            "ingles-i"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "tecnologia-de-la-construccion",
+            "geotopografia",
+            "instalaciones-electricas-acusticas",
+            "instalaciones-termomecanicas",
+            "economia",
+            "ingles-ii"
+          ]
+        }
+      },
+      "notas": "En el plan figura «Diseño Arquitectónica, Planeamiento y Urbanismo (E.I)»: «E.I» (materia integradora).",
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8).",
+        "El nombre figura así en el plan («Diseño Arquitectónica»); se transcribió tal cual."
+      ]
+    },
+    {
+      "id": "analisis-estructural-i",
+      "numero": 29,
+      "nombre": "Análisis Estructural I",
+      "nivel": 4,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "resistencia-de-materiales",
+            "tecnologia-del-hormigon"
+          ],
+          "aprobadas": [
+            "analisis-matematico-ii",
+            "estabilidad",
+            "ingenieria-civil-ii",
+            "probabilidad-y-estadisticas"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "resistencia-de-materiales",
+            "tecnologia-del-hormigon"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "estructuras-de-hormigon",
+      "numero": 30,
+      "nombre": "Estructuras de Hormigón",
+      "nivel": 4,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "resistencia-de-materiales",
+            "tecnologia-del-hormigon",
+            "tecnologia-de-la-construccion",
+            "geotopografia",
+            "ingles-ii"
+          ],
+          "aprobadas": [
+            "analisis-matematico-ii",
+            "estabilidad",
+            "ingenieria-civil-ii",
+            "tecnologia-de-los-materiales",
+            "fisica-ii",
+            "probabilidad-y-estadisticas"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "resistencia-de-materiales",
+            "tecnologia-del-hormigon",
+            "tecnologia-de-la-construccion",
+            "geotopografia",
+            "ingles-ii"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "hidrologia-y-obras-hidraulicas",
+      "numero": 31,
+      "nombre": "Hidrología y Obras Hidráulicas",
+      "nivel": 4,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "resistencia-de-materiales",
+            "tecnologia-de-la-construccion",
+            "geotopografia",
+            "hidraulica-general-y-aplicada",
+            "economia",
+            "ingles-ii"
+          ],
+          "aprobadas": [
+            "analisis-matematico-ii",
+            "estabilidad",
+            "ingenieria-civil-ii",
+            "tecnologia-de-los-materiales",
+            "fisica-ii",
+            "probabilidad-y-estadisticas"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "resistencia-de-materiales",
+            "tecnologia-de-la-construccion",
+            "geotopografia",
+            "hidraulica-general-y-aplicada",
+            "economia",
+            "ingles-ii"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "ingenieria-legal",
+      "numero": 32,
+      "nombre": "Ingeniería Legal",
+      "nivel": 4,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-ii",
+            "ingenieria-civil-ii",
+            "probabilidad-y-estadisticas",
+            "ingles-i"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-y-geometria-analitica",
+            "ingenieria-y-sociedad",
+            "ingenieria-civil-i",
+            "fundamentos-de-informatica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-ii",
+            "ingenieria-civil-ii",
+            "probabilidad-y-estadisticas",
+            "ingles-i"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "construcciones-metalicas-y-de-madera",
+      "numero": 33,
+      "nombre": "Construcciones Metálicas y de Madera",
+      "nivel": 5,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "calculo-avanzado",
+            "analisis-estructural-i"
+          ],
+          "aprobadas": [
+            "resistencia-de-materiales",
+            "tecnologia-del-hormigon",
+            "tecnologia-de-la-construccion",
+            "geotopografia"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "calculo-avanzado",
+            "analisis-estructural-i"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "cimentaciones",
+      "numero": 34,
+      "nombre": "Cimentaciones",
+      "nivel": 5,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "calculo-avanzado",
+            "geotecnia",
+            "analisis-estructural-i",
+            "estructuras-de-hormigon",
+            "hidrologia-y-obras-hidraulicas"
+          ],
+          "aprobadas": [
+            "resistencia-de-materiales",
+            "tecnologia-del-hormigon",
+            "tecnologia-de-la-construccion",
+            "geotopografia",
+            "hidraulica-general-y-aplicada"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "calculo-avanzado",
+            "geotecnia",
+            "analisis-estructural-i",
+            "estructuras-de-hormigon",
+            "hidrologia-y-obras-hidraulicas"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "ingenieria-sanitaria",
+      "numero": 35,
+      "nombre": "Ingeniería Sanitaria",
+      "nivel": 5,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "geotecnia",
+            "instalaciones-sanitarias-y-de-gas",
+            "hidrologia-y-obras-hidraulicas"
+          ],
+          "aprobadas": [
+            "tecnologia-del-hormigon",
+            "tecnologia-de-la-construccion",
+            "geotopografia",
+            "hidraulica-general-y-aplicada",
+            "ingles-ii"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "geotecnia",
+            "instalaciones-sanitarias-y-de-gas",
+            "hidrologia-y-obras-hidraulicas"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "organizacion-y-conduccion-de-obras",
+      "numero": 36,
+      "nombre": "Organización y Conducción de Obras",
+      "nivel": 5,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "geotecnia",
+            "instalaciones-sanitarias-y-de-gas",
+            "diseno-arquitectonica-planeamiento-y-urbanismo",
+            "estructuras-de-hormigon",
+            "hidrologia-y-obras-hidraulicas"
+          ],
+          "aprobadas": [
+            "tecnologia-del-hormigon",
+            "tecnologia-de-la-construccion",
+            "geotopografia",
+            "hidraulica-general-y-aplicada",
+            "instalaciones-electricas-acusticas",
+            "instalaciones-termomecanicas",
+            "economia",
+            "ingles-ii"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "geotecnia",
+            "instalaciones-sanitarias-y-de-gas",
+            "diseno-arquitectonica-planeamiento-y-urbanismo",
+            "estructuras-de-hormigon",
+            "hidrologia-y-obras-hidraulicas"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "vias-de-comunicacion-i",
+      "numero": 37,
+      "nombre": "Vías de Comunicación I",
+      "nivel": 5,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "tecnologia-del-hormigon",
+            "tecnologia-de-la-construccion",
+            "geotopografia"
+          ],
+          "aprobadas": [
+            "analisis-matematico-ii",
+            "estabilidad",
+            "ingenieria-civil-ii",
+            "tecnologia-de-los-materiales",
+            "probabilidad-y-estadisticas",
+            "ingles-i"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "tecnologia-del-hormigon",
+            "tecnologia-de-la-construccion",
+            "geotopografia"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "analisis-estructural-ii",
+      "numero": 38,
+      "nombre": "Análisis Estructural II",
+      "nivel": 5,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "calculo-avanzado",
+            "geotecnia",
+            "analisis-estructural-i",
+            "estructuras-de-hormigon",
+            "hidrologia-y-obras-hidraulicas"
+          ],
+          "aprobadas": [
+            "resistencia-de-materiales",
+            "tecnologia-del-hormigon",
+            "tecnologia-de-la-construccion",
+            "geotopografia",
+            "ingles-ii"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "calculo-avanzado",
+            "geotecnia",
+            "analisis-estructural-i",
+            "estructuras-de-hormigon",
+            "hidrologia-y-obras-hidraulicas"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "vias-de-comunicacion-ii",
+      "numero": 39,
+      "nombre": "Vías de Comunicación II",
+      "nivel": 5,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "geotecnia",
+            "estructuras-de-hormigon",
+            "hidrologia-y-obras-hidraulicas",
+            "ingenieria-legal",
+            "vias-de-comunicacion-i"
+          ],
+          "aprobadas": [
+            "resistencia-de-materiales",
+            "tecnologia-del-hormigon",
+            "tecnologia-de-la-construccion",
+            "geotopografia",
+            "hidraulica-general-y-aplicada",
+            "economia"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "geotecnia",
+            "estructuras-de-hormigon",
+            "hidrologia-y-obras-hidraulicas",
+            "ingenieria-legal",
+            "vias-de-comunicacion-i"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "gestion-ambiental-y-desarrollo-sustentable",
+      "numero": 40,
+      "nombre": "Gestión Ambiental y Desarrollo Sustentable",
+      "nivel": 5,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "geotecnia",
+            "diseno-arquitectonica-planeamiento-y-urbanismo",
+            "hidrologia-y-obras-hidraulicas",
+            "ingenieria-legal"
+          ],
+          "aprobadas": [
+            "hidraulica-general-y-aplicada",
+            "economia",
+            "ingles-ii"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "geotecnia",
+            "diseno-arquitectonica-planeamiento-y-urbanismo",
+            "hidrologia-y-obras-hidraulicas",
+            "ingenieria-legal"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8)."
+      ]
+    },
+    {
+      "id": "proyecto-final",
+      "numero": 41,
+      "nombre": "Proyecto Final (E.I)",
+      "nivel": 6,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "geotecnia",
+            "instalaciones-sanitarias-y-de-gas",
+            "diseno-arquitectonica-planeamiento-y-urbanismo",
+            "analisis-estructural-i",
+            "estructuras-de-hormigon",
+            "hidrologia-y-obras-hidraulicas",
+            "ingenieria-legal"
+          ],
+          "aprobadas": [
+            "ingles-i",
+            "resistencia-de-materiales",
+            "tecnologia-del-hormigon",
+            "tecnologia-de-la-construccion",
+            "geotopografia",
+            "hidraulica-general-y-aplicada",
+            "instalaciones-electricas-acusticas",
+            "instalaciones-termomecanicas",
+            "economia",
+            "ingles-ii"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "geotecnia",
+            "instalaciones-sanitarias-y-de-gas",
+            "diseno-arquitectonica-planeamiento-y-urbanismo",
+            "analisis-estructural-i",
+            "estructuras-de-hormigon",
+            "hidrologia-y-obras-hidraulicas",
+            "ingenieria-legal"
+          ]
+        }
+      },
+      "notas": "En el plan figura «Proyecto Final (E.I)»: «E.I» (materia integradora).",
+      "verificar": [
+        "Régimen no informado en el plan (solo figura en los ítems 1 a 8).",
+        "El plan lista la Cursada y la Aprobada en una sola tabla «Para cursar y rendir»: para rendir se cargó la columna Cursada como aprobadas (misma convención que Electrónica). Confirmar con la facultad."
+      ]
+    }
+  ],
+  "paquetesElectivas": [
+    {
+      "id": "electivas-nivel-3",
+      "nombre": "Paquete de Materias Electivas 3.er nivel",
+      "nivel": 3,
+      "cuatrimestre": null,
+      "horasExigidas": null,
+      "verificar": [
+        "El plan lista la fila «Paquete de Materias Electivas 3er nivel» sin materias ni horas; horas exigidas y materias desconocidas."
+      ]
+    },
+    {
+      "id": "electivas-nivel-4",
+      "nombre": "Paquete de Materias Electivas 4.º nivel",
+      "nivel": 4,
+      "cuatrimestre": null,
+      "horasExigidas": null,
+      "verificar": [
+        "El plan lista la fila «Paquete de Materias Electivas 4to nivel» sin materias ni horas; horas exigidas y materias desconocidas."
+      ]
+    },
+    {
+      "id": "electivas-nivel-5",
+      "nombre": "Paquete de Materias Electivas 5.º nivel",
+      "nivel": 5,
+      "cuatrimestre": null,
+      "horasExigidas": null,
+      "verificar": [
+        "El plan lista la fila «Paquete de Materias Electivas 5to nivel» sin materias ni horas; horas exigidas y materias desconocidas."
+      ]
+    }
+  ],
+  "electivas": [],
+  "requisitos": [
+    {
+      "id": "practica-profesional-supervisada",
+      "numero": null,
+      "nombre": "Práctica Profesional Supervisada",
+      "tipo": "pps",
+      "nivel": 6,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "geotecnia",
+            "instalaciones-sanitarias-y-de-gas",
+            "diseno-arquitectonica-planeamiento-y-urbanismo",
+            "analisis-estructural-i",
+            "estructuras-de-hormigon",
+            "hidrologia-y-obras-hidraulicas",
+            "ingenieria-legal"
+          ],
+          "aprobadas": [
+            "ingles-i",
+            "resistencia-de-materiales",
+            "tecnologia-del-hormigon",
+            "tecnologia-de-la-construccion",
+            "geotopografia",
+            "hidraulica-general-y-aplicada",
+            "instalaciones-electricas-acusticas",
+            "instalaciones-termomecanicas",
+            "economia",
+            "ingles-ii"
+          ]
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "El plan no da horas ni columnas de correlativas: solo dice que para iniciar y acreditar la PPS hay que cumplir los requisitos académicos exigidos para inscribirse a Proyecto Final. Se cargaron las correlativas de Proyecto Final como requisito para cursarla; para rendir no se cargó ninguna. Confirmar con la facultad."
+      ]
+    }
+  ],
+  "titulos": [
+    {
+      "id": "ingeniero-civil",
+      "nombre": "Ingeniero/a Civil",
+      "tipo": "final",
+      "hastaNivel": null,
+      "verificar": [
+        "El nombre exacto del título no figura en el resumen del plan: se tomó de la carrera. El plan no muestra título intermedio."
+      ]
+    }
+  ]
+}

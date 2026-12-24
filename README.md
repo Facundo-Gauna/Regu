@@ -31,7 +31,7 @@ Para dejar de cruzar a mano el plan, el reglamento, autogestión y el campus. Ab
 - 🗓️ **Qué se viene:** turnos de final, inscripciones y fechas del calendario académico.
 - 🗺️ **El mapa de tu plan**, con lo que te pide y lo que te desbloquea cada materia.
 
-Hoy sirve para **Ingeniería en Sistemas (planes 2023 y 2008)** y **Electrónica (2023)**.
+Hoy sirve para **Ingeniería en Sistemas (planes 2023 y 2008)**, **Electrónica**, **Civil** e **Industrial** (planes 2023).
 
 ## Lo lindo
 
