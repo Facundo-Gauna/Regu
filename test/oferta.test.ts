@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -240,34 +240,10 @@ test('cargarOferta: devuelve la oferta si es válida y los errores si no (la app
   assert.deepEqual(sinPlan, { ok: false, errores: ['Oferta: no hay plan válido para comprobarla'] });
 });
 
-test('validar-datos no corta la salida cuando quien la lee va lento', async () => {
-  // La salida supera los 64 KB que entran en la tubería: terminar con process.exit() perdía el resto
-  const script = join(raiz, 'herramientas/validar-datos.mjs');
-  const salida = await new Promise<string>((resolve, reject) => {
-    const child = spawn(process.execPath, [script], { stdio: ['ignore', 'pipe', 'pipe'] });
-    let out = '';
-    let err = '';
-    child.stdout.setEncoding('utf8');
-    child.stderr.setEncoding('utf8');
-
-    child.stdout.on('data', (chunk: string) => {
-      child.stdout.pause();
-      setTimeout(() => {
-        out += chunk;
-        child.stdout.resume();
-      }, 1000);
-    });
-
-    child.stderr.on('data', (chunk: string) => {
-      err += chunk;
-    });
-
-    child.on('error', reject);
-    child.on('close', code => {
-      if (code === 0) resolve(out);
-      else reject(new Error(`validar-datos terminó con código ${code}: ${err}`));
-    });
-  });
+test('validar-datos no corta la salida cuando quien la lee va lento', () => {
+  // La salida supera los 64 KB que entran en la tubería: terminar con process.exit() perdía el resto.
+  // Hace falta una tubería del shell: con spawn, Node vacía la salida por su cuenta. El comando es fijo, sin rutas adentro.
+  const salida = execFileSync('sh', ['-c', 'node herramientas/validar-datos.mjs | (sleep 1; cat)'], { cwd: raiz, encoding: 'utf8' });
   assert.ok(Buffer.byteLength(salida) > 65536, `llegaron ${Buffer.byteLength(salida)} bytes`);
   assert.match(salida, /✓ datos\/oferta\/utn-frvm-2026\.json: 0 errores/);
 });
