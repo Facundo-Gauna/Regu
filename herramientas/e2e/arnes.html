@@ -313,10 +313,12 @@
       if (tipo) await clic(hallar('dialog[open] label.segmentado__opcion', tipo), tipo);
       await escribir(hoja().querySelector('input[type=number]'), String(nota), 'la nota');
       if (reemplazaNombre) {
-        const sel = await esperar(() => hoja().querySelector('select'), 'la lista «¿Qué evaluación reemplaza?»');
-        const opcion = [...sel.options].find(o => o.textContent.includes(reemplazaNombre));
-        afirmar(opcion, `no hay una opción para ${reemplazaNombre}`);
-        await escribir(sel, opcion.value, 'la lista de reemplazo');
+        // Como una persona: abre la lista propia (combobox) y toca la opción
+        const sel = await esperar(() => hoja().querySelector('[role=combobox]'), 'la lista «¿Qué evaluación reemplaza?»');
+        await clic(sel, 'la lista de reemplazo');
+        const opcion = await esperar(() => [...doc().querySelectorAll('[role=listbox] [role=option]')].find(o => o.textContent.includes(reemplazaNombre)), `una opción para ${reemplazaNombre}`);
+        await clic(opcion, `la opción ${reemplazaNombre}`);
+        await esperar(() => !doc().querySelector('[role=listbox]') && texto(sel).includes(reemplazaNombre), 'la lista cerrada con la opción elegida');
       }
       await clic(hallar('dialog[open] button[type=submit]', 'Cargar nota'));
       await esperarHojaCerrada();

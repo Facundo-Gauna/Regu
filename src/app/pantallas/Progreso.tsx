@@ -5,6 +5,7 @@ import { plural } from '../../vista/formato.ts';
 import { calcularPromedios } from '../../vista/promedios.ts';
 import { enlaces } from '../../vista/rutas.ts';
 import { Barra, Boton, Campo, Icono, Seccion, SinConfirmar } from '../componentes.tsx';
+import { Selector } from '../selector.tsx';
 import type { Modelo } from '../modelo.ts';
 import { actualizar } from '../store.ts';
 
@@ -74,19 +75,15 @@ function Paquete({ m, p }: { m: Modelo; p: ProgresoPaquete }) {
 
       <form class="formulario formulario--linea" onSubmit={agregar}>
         <Campo etiqueta="Agregar electiva">
-          <select value={nueva} onChange={e => setNueva(e.currentTarget.value)}>
-            <option value="">Elegir…</option>
-            {sugeridas.length > 0 && (
-              <optgroup label="Sugeridas para este nivel">
-                {sugeridas.map(e => <option key={e.id} value={e.id}>{e.nombre}</option>)}
-              </optgroup>
-            )}
-            {resto.length > 0 && (
-              <optgroup label="Otras">
-                {resto.map(e => <option key={e.id} value={e.id}>{e.nombre}</option>)}
-              </optgroup>
-            )}
-          </select>
+          <Selector
+            valor={nueva}
+            onCambio={setNueva}
+            opciones={[
+              { valor: '', etiqueta: 'Elegir…' },
+              ...(sugeridas.length > 0 ? [{ grupo: 'Sugeridas para este nivel', opciones: sugeridas.map(e => ({ valor: e.id, etiqueta: e.nombre })) }] : []),
+              ...(resto.length > 0 ? [{ grupo: 'Otras', opciones: resto.map(e => ({ valor: e.id, etiqueta: e.nombre })) }] : []),
+            ]}
+          />
         </Campo>
         <Campo etiqueta="Horas">
           <input type="number" inputMode="numeric" min={0} value={horasNueva} onInput={e => setHorasNueva(e.currentTarget.value)} placeholder="h" />
@@ -177,14 +174,13 @@ export function Progreso({ m }: { m: Modelo }) {
                   <ul class="razones">{m.plan.requisitos.find(x => x.id === q.id)!.verificar!.map(t => <li key={t}>{t}</li>)}</ul>
                 </SinConfirmar>
               )}
-              <label class="campo">
-                <span class="campo__etiqueta">Estado</span>
-                <select value={q.estado} onChange={e => actualizar(d => A.fijarRequisito(d, { requisitoId: q.id, estado: e.currentTarget.value as 'pendiente' | 'en-curso' | 'cumplido' }))}>
-                  <option value="pendiente">Pendiente</option>
-                  <option value="en-curso">En curso</option>
-                  <option value="cumplido">Cumplido</option>
-                </select>
-              </label>
+              <Campo etiqueta="Estado">
+                <Selector
+                  valor={q.estado}
+                  onCambio={v => actualizar(d => A.fijarRequisito(d, { requisitoId: q.id, estado: v as 'pendiente' | 'en-curso' | 'cumplido' }))}
+                  opciones={[{ valor: 'pendiente', etiqueta: 'Pendiente' }, { valor: 'en-curso', etiqueta: 'En curso' }, { valor: 'cumplido', etiqueta: 'Cumplido' }]}
+                />
+              </Campo>
             </li>
           ))}
         </ul>

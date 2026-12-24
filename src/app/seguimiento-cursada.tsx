@@ -103,6 +103,9 @@ export function SeguimientoCursada({ hoy, cursada, regla, materiaId, abrirNota, 
   const conRegla = calculo && rc?.modo === 'calcula' && rc.promocion && rc.regular ? { ...calculo, promocion: rc.promocion, regular: rc.regular } : calculo;
   const nivelTexto: Record<NivelNota, string> = { promocion: `${formatearNota(promocion)} o más`, regular: `${formatearNota(regular)} o más`, debajo: `menos de ${formatearNota(regular)}`, pendiente: 'sin nota' };
 
+  // Visible en la fila (antes era un `title`, que no se ve en el celular)
+  const nombreNivel: Record<NivelNota, string> = { promocion: 'nivel de promoción', regular: 'nivel de regularidad', debajo: 'debajo de la regularidad', pendiente: '' };
+
   return (
     <Seccion titulo="Cómo viene la cursada" acciones={<Boton chico onClick={abrirNota}><Icono nombre="agregar" tam={16} /> Cargar nota</Boton>}>
       {!cursada.estructura && !s.criterio && rc?.modo !== 'ofrecer' && (
@@ -134,9 +137,10 @@ export function SeguimientoCursada({ hoy, cursada, regla, materiaId, abrirNota, 
                       {TEXTO_TIPO[e.tipo]}{e.fecha ? ` · ${fechaLista(e.fecha, hoy)}` : ''}
                       {f.reemplazadaPor ? ` · reemplazada por «${f.reemplazadaPor.nombre}»` : ''}
                       {!f.reemplazadaPor && e.tipo === 'recuperatorio' && e.reemplazaA ? ' · reemplaza otra nota' : ''}
+                      {f.vigente && f.nivel !== 'pendiente' ? ` · ${nombreNivel[f.nivel]} (${nivelTexto[f.nivel]})` : ''}
                     </span>
                   </div>
-                  <span class="nota__valor" title={nivelTexto[f.nivel]}>
+                  <span class="nota__valor">
                     {e.nota !== null ? formatearNota(e.nota) : '–'}
                     <span class="oculto"> ({f.vigente ? nivelTexto[f.nivel] : 'reemplazada'})</span>
                   </span>

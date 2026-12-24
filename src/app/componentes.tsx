@@ -6,6 +6,9 @@ import { GROSOR, LETRAS, VIEWBOX_PALABRA } from './marca.ts';
 import type { Icono as NombreIcono, Presentacion } from '../vista/estados.ts';
 import type { ItemLista } from '../vista/materias.ts';
 import { enlaces } from '../vista/rutas.ts';
+import { EtiquetaCampo } from './selector.tsx';
+
+let contadorCampos = 0;
 
 // ---------- Marca ----------
 
@@ -251,10 +254,11 @@ export function Hoja({ abierta, titulo, onCerrar, children }: { abierta: boolean
 // ---------- Formularios ----------
 
 export function Campo({ etiqueta, ayuda, error, children }: { etiqueta: string; ayuda?: string; error?: string; children: ComponentChildren }) {
+  const idEtiqueta = `campo-${useRef(++contadorCampos).current}`; // el Selector se nombra con esta etiqueta
   return (
     <label class={`campo${error ? ' campo--error' : ''}`}>
-      <span class="campo__etiqueta">{etiqueta}</span>
-      {children}
+      <span class="campo__etiqueta" id={idEtiqueta}>{etiqueta}</span>
+      <EtiquetaCampo.Provider value={idEtiqueta}>{children}</EtiquetaCampo.Provider>
       {ayuda && !error && <span class="campo__ayuda">{ayuda}</span>}
       {error && <span class="campo__error">{error}</span>}
     </label>

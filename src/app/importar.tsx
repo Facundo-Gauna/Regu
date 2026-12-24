@@ -9,7 +9,8 @@ import {
   aplicarImportacion, cuatrimestreDelPlan, decisionInicial, leerPagina, revisarMateria, validarImportacion, AVISO_FINALES,
   type Decision, type Eleccion, type Lectura, type MateriaImportada, type Revision,
 } from '../vista/importar/propuesta.ts';
-import { Aviso, Boton, Hoja, Icono } from './componentes.tsx';
+import { Aviso, Boton, Campo, Hoja, Icono } from './componentes.tsx';
+import { Selector } from './selector.tsx';
 import { idNuevo } from './formulario-evaluacion.tsx';
 import { reemplazarDatos } from './store.ts';
 import './estilos-importar.css';
@@ -185,27 +186,25 @@ function TarjetaMateria({ m, d, datos, plan, hoy, onCambio }: { m: MateriaImport
   return (
     <article class="importar-materia" aria-label={m.nombre}>
       <p class="importar-materia__origen">En la página: <strong>{m.nombre}</strong></p>
-      <label class="campo">
-        <span class="campo__etiqueta">Materia del plan</span>
-        <select value={d.materiaId ?? ''} onChange={e => { const id = e.currentTarget.value || null; onCambio({ ...d, materiaId: id, cuatrimestre: cuatrimestreDelPlan(id, plan), elecciones: {} }); }}>
-          <option value="">No importar esta materia</option>
-          <optgroup label="Materias">{plan.materias.map(x => <option key={x.id} value={x.id}>{x.nombre}</option>)}</optgroup>
-          {plan.electivas.length > 0 && <optgroup label="Electivas">{plan.electivas.map(x => <option key={x.id} value={x.id}>{x.nombre}</option>)}</optgroup>}
-        </select>
-        {revisar && <span class="campo__ayuda importar-materia__revisar">{d.materiaId ? 'El nombre no es igual al del plan: revisá que sea esta.' : 'No la encontramos en el plan: elegí cuál es o queda afuera.'}</span>}
-      </label>
+      <Campo etiqueta="Materia del plan" ayuda={revisar ? (d.materiaId ? 'El nombre no es igual al del plan: revisá que sea esta.' : 'No la encontramos en el plan: elegí cuál es o queda afuera.') : undefined}>
+        <Selector
+          valor={d.materiaId ?? ''}
+          onCambio={v => { const id = v || null; onCambio({ ...d, materiaId: id, cuatrimestre: cuatrimestreDelPlan(id, plan), elecciones: {} }); }}
+          opciones={[
+            { valor: '', etiqueta: 'No importar esta materia' },
+            { grupo: 'Materias', opciones: plan.materias.map(x => ({ valor: x.id, etiqueta: x.nombre })) },
+            ...(plan.electivas.length > 0 ? [{ grupo: 'Electivas', opciones: plan.electivas.map(x => ({ valor: x.id, etiqueta: x.nombre })) }] : []),
+          ]}
+        />
+      </Campo>
 
       {d.materiaId && rev.cursada && (
         rev.cursada.existente ? (
           <p class="fila__detalle">Ya tenés la cursada {rev.cursada.ciclo} ({nombreCuatrimestre(rev.cursada.cuatrimestre)}): {m.evaluaciones.length ? 'las notas van ahí' : 'no cambia nada'}.</p>
         ) : (
-          <label class="campo">
-            <span class="campo__etiqueta">Cursada {rev.cursada.ciclo}, en curso: cuatrimestre (sin confirmar)</span>
-            <select value={d.cuatrimestre} onChange={e => onCambio({ ...d, cuatrimestre: e.currentTarget.value as Cursada['cuatrimestre'] })}>
-              {(['1C', '2C', 'anual'] as const).map(c => <option key={c} value={c}>{nombreCuatrimestre(c)}</option>)}
-            </select>
-            <span class="campo__ayuda">Sale del plan; la página no lo dice.</span>
-          </label>
+          <Campo etiqueta={`Cursada ${rev.cursada.ciclo}, en curso: cuatrimestre (sin confirmar)`} ayuda="Sale del plan; la página no lo dice.">
+            <Selector valor={d.cuatrimestre} onCambio={v => onCambio({ ...d, cuatrimestre: v as Cursada['cuatrimestre'] })} opciones={(['1C', '2C', 'anual'] as const).map(c => ({ valor: c, etiqueta: nombreCuatrimestre(c) }))} />
+          </Campo>
         )
       )}
 

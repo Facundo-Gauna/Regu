@@ -184,6 +184,14 @@ a { color: var(--enlace); }
 img, svg { display: block; max-width: 100%; }
 .icono { flex: none; }
 button, input, select { font: inherit; color: inherit; }
+/* Radios y casillas con el acento del tema */
+input[type='radio'], input[type='checkbox'] { accent-color: var(--foco); }
+/* Barras de desplazamiento finas y del tema */
+* { scrollbar-width: thin; scrollbar-color: var(--borde-campo) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--borde-campo); border-radius: 999px; border: 2px solid var(--fondo); }
+::-webkit-scrollbar-corner { background: transparent; }
 button { cursor: pointer; }
 small { font-size: 0.8em; }
 .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -482,7 +490,7 @@ a.etiqueta { min-height: 32px; }
 /* Horario de una cursada: día, desde, hasta y quitar en una fila */
 .franjas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .franja { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 6px; align-items: center; }
-.franja select, .franja input { min-width: 0; width: 100%; }
+.franja .selector, .franja input { min-width: 0; width: 100%; }
 .campo__etiqueta { font-size: 0.8rem; font-weight: 700; color: var(--texto); }
 .campo__ayuda, .nota-ayuda { font-size: 0.78rem; color: var(--texto-suave); }
 .campo__error { font-size: 0.8rem; font-weight: 700; color: var(--recursar-fg); }
@@ -623,6 +631,13 @@ dialog.hoja::backdrop { background: rgb(0 0 0 / 0.6); }
 .correlativas > div { display: flex; flex-direction: column; gap: 6px; }
 .zona-peligro { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 8px; border-top: 1px dashed var(--borde); }
 details > summary { cursor: pointer; font-weight: 700; font-size: 0.85rem; min-height: var(--toque); display: flex; align-items: center; }
+/* Sin el triángulo del navegador: la flecha es la de la app, igual que en .plegable (los que ya tienen clase propia traen la suya) */
+:is(details:not([class]), .ayuda-chica, .camino__glosa, .importar-materia__ignorados) > summary { gap: 10px; list-style: none; }
+:is(details:not([class]), .ayuda-chica, .camino__glosa, .importar-materia__ignorados) > summary::-webkit-details-marker { display: none; }
+:is(details:not([class]), .ayuda-chica, .camino__glosa, .importar-materia__ignorados) > summary::after { content: ''; flex: none; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+:is(details:not([class]), .ayuda-chica, .camino__glosa, .importar-materia__ignorados)[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.ayuda-chica > summary, .importar-materia__ignorados > summary { width: fit-content; }
+.ayuda-chica > summary::after, .importar-materia__ignorados > summary::after { margin-left: 2px; }
 details[open] > summary { margin-bottom: 4px; }
 
 /* ---------- Mapa del plan ---------- */
@@ -893,7 +908,7 @@ input[type='number']::-webkit-inner-spin-button, input[type='number']::-webkit-o
 .item__texto { flex: 1; min-width: 0; min-height: var(--toque); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: left; background: none; border: 0; padding: 0; overflow-wrap: anywhere; }
 .item__nota { flex: none; min-width: 72px; min-height: var(--toque); padding: 0 10px; border-radius: var(--radio-chico); background: var(--bg); color: var(--fg); border: 1.5px solid color-mix(in srgb, var(--fuerte) 55%, transparent); font-size: 1.2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .item__nota--vacia { background: transparent; color: var(--texto); border: 1.5px dashed var(--borde-campo); font-size: 0.85rem; }
-.item > select.item__asignar { width: 150px; flex: none; }
+.item > .item__asignar { width: 150px; flex: none; }
 .boton--organizar { align-self: stretch; }
 
 .teclado { display: flex; flex-direction: column; gap: 14px; }
@@ -1179,3 +1194,34 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
 .recorrido__tarjeta .botonera > .boton--texto:last-child:not(:first-child) { margin-left: auto; }
 .recorrido__puntos span { width: 8px; height: 8px; border-radius: 50%; background: var(--borde-campo); }
 .recorrido__puntos span.activo { background: var(--texto); }
+
+/* ---------- Selector propio (reemplaza al <select> del navegador) ---------- */
+
+.selector { position: relative; min-width: 0; width: 100%; }
+.selector__boton {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--toque); padding: 8px 12px;
+  background: var(--superficie); color: var(--texto); border: 2px solid var(--borde-campo); border-radius: var(--radio-chico);
+  text-align: left; cursor: pointer;
+}
+.selector__boton:focus-visible, .selector__boton[aria-expanded='true'] { border-color: var(--foco); outline-offset: 0; }
+.selector__boton:disabled { opacity: 0.6; cursor: not-allowed; }
+.selector__boton--vacio .selector__valor { color: var(--texto-suave); }
+.selector__valor { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.selector__flecha { flex: none; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+.selector__boton[aria-expanded='true'] .selector__flecha { transform: translateY(2px) rotate(-135deg); }
+.selector__lista {
+  position: fixed; z-index: 50; overflow-y: auto; overscroll-behavior: contain; padding: 4px;
+  background: var(--superficie); color: var(--texto); border: 1px solid var(--borde-campo); border-radius: var(--radio-chico);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+}
+.selector__titulo { padding: 8px 12px 4px; font-size: 0.75rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; color: var(--texto-suave); }
+.selector__opcion { display: flex; align-items: center; min-height: var(--toque); padding: 6px 12px; border-radius: 8px; cursor: pointer; overflow-wrap: anywhere; }
+.selector__opcion--activa { background: var(--superficie-2); }
+.selector__opcion--elegida { font-weight: 800; }
+.selector__opcion--elegida::after { content: ''; flex: none; margin-left: auto; padding-left: 12px; width: 6px; height: 12px; box-sizing: content-box; border-right: 2px solid var(--foco); border-bottom: 2px solid var(--foco); background: none; transform: translateX(-6px) rotate(45deg); }
+.selector__opcion--apagada { opacity: 0.5; cursor: not-allowed; }
+
+/* Nombres sugeridos al cargar una nota (antes un <datalist>) */
+.sugerencias { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -8px; }
+.sugerencias__chip { min-height: var(--toque); padding: 0 14px; background: var(--superficie-2); color: var(--texto); border: 1px solid var(--borde); border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
+.sugerencias__chip:hover { border-color: var(--foco); }
