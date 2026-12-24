@@ -39,5 +39,10 @@
     "type": "git",
     "url": "git+ssh://git@github.com/Facundo-Gauna/Regu.git"
   },
-  "homepage": "https://github.com/Facundo-Gauna/Regu#readme"
+  "homepage": "https://github.com/Facundo-Gauna/Regu#readme",
+  "overrides": {
+    "vite-prerender-plugin": {
+      "node-html-parser": "^9.0.23"
+    }
+  }
 }
