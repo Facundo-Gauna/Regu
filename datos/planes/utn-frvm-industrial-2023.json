@@ -1,0 +1,1217 @@
+{
+  "$schema": "../esquemas/plan.schema.json",
+  "schemaVersion": 1,
+  "tipo": "plan",
+  "id": "utn-frvm-industrial-2023",
+  "institucion": {
+    "universidad": "Universidad Tecnológica Nacional",
+    "facultad": "Facultad Regional Villa María"
+  },
+  "carrera": {
+    "id": "industrial",
+    "nombre": "Ingeniería Industrial",
+    "titulo": "Ingeniero/a Industrial",
+    "tipo": "grado"
+  },
+  "anioPlan": 2023,
+  "versionDatos": "2026.1",
+  "fuentes": [
+    {
+      "descripcion": "Plan de estudios Ingeniería Industrial 2023, Ord. CSU 1908 (resumen FRVM, una página)",
+      "url": "https://frvm.utn.edu.ar/static/assets/resources/plan_industrial_2023.pdf",
+      "consultado": "2026-12-21"
+    },
+    {
+      "descripcion": "Página de la carrera Ingeniería Industrial (FRVM): título intermedio",
+      "url": "https://frvm.utn.edu.ar/",
+      "consultado": "2026-12-21"
+    }
+  ],
+  "niveles": 5,
+  "cargaHorariaUltimoNivel": null,
+  "materias": [
+    {
+      "id": "analisis-matematico-i",
+      "numero": 1,
+      "nombre": "Análisis Matemático I",
+      "nivel": 1,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "quimica-general",
+      "numero": 2,
+      "nombre": "Química General",
+      "nivel": 1,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "sistemas-de-representacion",
+      "numero": 3,
+      "nombre": "Sistemas de Representación",
+      "nivel": 1,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "informatica-i",
+      "numero": 4,
+      "nombre": "Informática I",
+      "nivel": 1,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "pensamiento-sistemico",
+      "numero": 5,
+      "nombre": "Pensamiento Sistémico",
+      "nivel": 1,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "fisica-i",
+      "numero": 6,
+      "nombre": "Física I",
+      "nivel": 1,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "algebra-general-y-geometria-analitica",
+      "numero": 7,
+      "nombre": "Álgebra General y Geometría Analítica",
+      "nivel": 1,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar.",
+        "En el plan las celdas de Cursada y Aprobada están vacías (sin «-»): se cargó sin correlativas."
+      ]
+    },
+    {
+      "id": "ingenieria-y-sociedad",
+      "numero": 8,
+      "nombre": "Ingeniería y Sociedad",
+      "nivel": 1,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "analisis-matematico-ii",
+      "numero": 9,
+      "nombre": "Análisis Matemático II",
+      "nivel": 2,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-i",
+            "algebra-general-y-geometria-analitica"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-general-y-geometria-analitica"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "administracion-general",
+      "numero": 10,
+      "nombre": "Administración General",
+      "nivel": 2,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "informatica-i",
+            "pensamiento-sistemico",
+            "algebra-general-y-geometria-analitica",
+            "ingenieria-y-sociedad"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "informatica-i",
+            "pensamiento-sistemico",
+            "algebra-general-y-geometria-analitica",
+            "ingenieria-y-sociedad"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "probabilidad-y-estadistica",
+      "numero": 11,
+      "nombre": "Probabilidad y Estadística",
+      "nivel": 2,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-i",
+            "algebra-general-y-geometria-analitica"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-general-y-geometria-analitica"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "ciencia-de-los-materiales",
+      "numero": 12,
+      "nombre": "Ciencia de los Materiales",
+      "nivel": 2,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "quimica-general",
+            "fisica-i"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "quimica-general",
+            "fisica-i"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "fisica-ii",
+      "numero": 13,
+      "nombre": "Física II",
+      "nivel": 2,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-i",
+            "fisica-i"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-i",
+            "fisica-i"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "economia-general",
+      "numero": 14,
+      "nombre": "Economía General",
+      "nivel": 2,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-i",
+            "pensamiento-sistemico",
+            "ingenieria-y-sociedad"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-i",
+            "pensamiento-sistemico",
+            "ingenieria-y-sociedad"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "informatica-ii",
+      "numero": 15,
+      "nombre": "Informática II",
+      "nivel": 2,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "informatica-i"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "informatica-i"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "ingles-i",
+      "numero": 16,
+      "nombre": "Inglés I",
+      "nivel": 2,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "costos-y-presupuestos",
+      "numero": 17,
+      "nombre": "Costos y Presupuestos",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "administracion-general",
+            "economia-general"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "informatica-i",
+            "pensamiento-sistemico",
+            "algebra-general-y-geometria-analitica",
+            "ingenieria-y-sociedad"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "administracion-general",
+            "economia-general"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "estudio-del-trabajo",
+      "numero": 18,
+      "nombre": "Estudio del Trabajo",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "administracion-general",
+            "probabilidad-y-estadistica"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "sistemas-de-representacion",
+            "informatica-i",
+            "pensamiento-sistemico",
+            "algebra-general-y-geometria-analitica",
+            "ingenieria-y-sociedad"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "administracion-general",
+            "probabilidad-y-estadistica"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "comercializacion",
+      "numero": 19,
+      "nombre": "Comercialización",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "administracion-general",
+            "probabilidad-y-estadistica",
+            "economia-general"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "informatica-i",
+            "pensamiento-sistemico",
+            "algebra-general-y-geometria-analitica",
+            "ingenieria-y-sociedad"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "administracion-general",
+            "probabilidad-y-estadistica",
+            "economia-general"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "termodinamica-y-maquinas-termicas",
+      "numero": 20,
+      "nombre": "Termodinámica y Máquinas Térmicas",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "quimica-general",
+            "fisica-ii"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "fisica-i"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "quimica-general",
+            "fisica-ii"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "estatica-y-resistencia-de-materiales",
+      "numero": 21,
+      "nombre": "Estática y Resistencia de Materiales",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-ii",
+            "ciencia-de-los-materiales"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "quimica-general",
+            "fisica-i",
+            "algebra-general-y-geometria-analitica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-ii",
+            "ciencia-de-los-materiales"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "mecanica-de-los-fluidos",
+      "numero": 22,
+      "nombre": "Mecánica de los Fluidos",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-ii"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "fisica-i",
+            "algebra-general-y-geometria-analitica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-ii"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "economia-de-la-empresa",
+      "numero": 23,
+      "nombre": "Economía de la Empresa",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "administracion-general",
+            "economia-general"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "informatica-i",
+            "pensamiento-sistemico",
+            "algebra-general-y-geometria-analitica",
+            "ingenieria-y-sociedad"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "administracion-general",
+            "economia-general"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "electrotecnia-y-maquinas-electricas",
+      "numero": 24,
+      "nombre": "Electrotecnia y Máquinas Eléctricas",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "fisica-ii"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "fisica-i"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "fisica-ii"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "analisis-numerico-y-calculo-avanzado",
+      "numero": 25,
+      "nombre": "Análisis Numérico y Cálculo Avanzado",
+      "nivel": 3,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-ii"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-general-y-geometria-analitica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-ii"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "seguridad-higiene-e-ingenieria-ambiental",
+      "numero": 26,
+      "nombre": "Seguridad, Higiene e Ingeniería Ambiental",
+      "nivel": 4,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "estudio-del-trabajo"
+          ],
+          "aprobadas": [
+            "administracion-general",
+            "probabilidad-y-estadistica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "estudio-del-trabajo"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "investigacion-operativa",
+      "numero": 27,
+      "nombre": "Investigación Operativa",
+      "nivel": 4,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-ii",
+            "probabilidad-y-estadistica",
+            "analisis-numerico-y-calculo-avanzado"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "algebra-general-y-geometria-analitica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-ii",
+            "probabilidad-y-estadistica",
+            "analisis-numerico-y-calculo-avanzado"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "procesos-industriales",
+      "numero": 28,
+      "nombre": "Procesos Industriales",
+      "nivel": 4,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "estudio-del-trabajo",
+            "termodinamica-y-maquinas-termicas",
+            "electrotecnia-y-maquinas-electricas"
+          ],
+          "aprobadas": [
+            "quimica-general",
+            "administracion-general",
+            "ciencia-de-los-materiales",
+            "fisica-ii"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "estudio-del-trabajo",
+            "termodinamica-y-maquinas-termicas",
+            "electrotecnia-y-maquinas-electricas"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "mecanica-y-mecanismos",
+      "numero": 29,
+      "nombre": "Mecánica y Mecanismos",
+      "nivel": 4,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-matematico-ii"
+          ],
+          "aprobadas": [
+            "analisis-matematico-i",
+            "fisica-i",
+            "algebra-general-y-geometria-analitica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-matematico-ii"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "evaluacion-de-proyectos",
+      "numero": 30,
+      "nombre": "Evaluación de Proyectos",
+      "nivel": 4,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "costos-y-presupuestos",
+            "estudio-del-trabajo",
+            "comercializacion",
+            "economia-de-la-empresa"
+          ],
+          "aprobadas": [
+            "administracion-general",
+            "probabilidad-y-estadistica",
+            "economia-general",
+            "ingles-i"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "costos-y-presupuestos",
+            "estudio-del-trabajo",
+            "comercializacion",
+            "economia-de-la-empresa"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "planificacion-y-control-de-la-produccion",
+      "numero": 31,
+      "nombre": "Planificación y Control de la Producción",
+      "nivel": 4,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "estudio-del-trabajo"
+          ],
+          "aprobadas": [
+            "administracion-general",
+            "probabilidad-y-estadistica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "estudio-del-trabajo"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "diseno-del-producto",
+      "numero": 32,
+      "nombre": "Diseño del Producto",
+      "nivel": 4,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "informatica-ii",
+            "comercializacion"
+          ],
+          "aprobadas": [
+            "sistemas-de-representacion",
+            "informatica-i",
+            "administracion-general",
+            "probabilidad-y-estadistica",
+            "economia-general"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "informatica-ii",
+            "comercializacion"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "ingles-ii",
+      "numero": 33,
+      "nombre": "Inglés II",
+      "nivel": 4,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "ingles-i"
+          ],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": [
+            "ingles-i"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "instalaciones-industriales",
+      "numero": 34,
+      "nombre": "Instalaciones Industriales",
+      "nivel": 4,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "termodinamica-y-maquinas-termicas",
+            "estatica-y-resistencia-de-materiales",
+            "mecanica-de-los-fluidos",
+            "electrotecnia-y-maquinas-electricas"
+          ],
+          "aprobadas": [
+            "quimica-general",
+            "analisis-matematico-ii",
+            "ciencia-de-los-materiales",
+            "fisica-ii"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "termodinamica-y-maquinas-termicas",
+            "estatica-y-resistencia-de-materiales",
+            "mecanica-de-los-fluidos",
+            "electrotecnia-y-maquinas-electricas"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "legislacion",
+      "numero": 35,
+      "nombre": "Legislación",
+      "nivel": 4,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": [
+            "administracion-general"
+          ]
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "mantenimiento",
+      "numero": 36,
+      "nombre": "Mantenimiento",
+      "nivel": 5,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "instalaciones-industriales"
+          ],
+          "aprobadas": [
+            "termodinamica-y-maquinas-termicas",
+            "estatica-y-resistencia-de-materiales",
+            "electrotecnia-y-maquinas-electricas"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "instalaciones-industriales"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "manejo-de-materiales-y-distribucion-de-plantas",
+      "numero": 37,
+      "nombre": "Manejo de Materiales y Distribución de Plantas",
+      "nivel": 5,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "estudio-del-trabajo",
+            "mecanica-y-mecanismos"
+          ],
+          "aprobadas": [
+            "analisis-matematico-ii",
+            "administracion-general",
+            "estatica-y-resistencia-de-materiales"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "estudio-del-trabajo",
+            "mecanica-y-mecanismos"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "comercio-exterior",
+      "numero": 38,
+      "nombre": "Comercio Exterior",
+      "nivel": 5,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "evaluacion-de-proyectos"
+          ],
+          "aprobadas": [
+            "estudio-del-trabajo",
+            "comercializacion",
+            "economia-de-la-empresa"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "evaluacion-de-proyectos"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "relaciones-industriales",
+      "numero": 39,
+      "nombre": "Relaciones Industriales",
+      "nivel": 5,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "estudio-del-trabajo"
+          ],
+          "aprobadas": [
+            "administracion-general",
+            "probabilidad-y-estadistica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "estudio-del-trabajo"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "ingenieria-en-calidad",
+      "numero": 40,
+      "nombre": "Ingeniería en Calidad",
+      "nivel": 5,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "estudio-del-trabajo"
+          ],
+          "aprobadas": [
+            "administracion-general",
+            "probabilidad-y-estadistica"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "estudio-del-trabajo"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "control-de-gestion",
+      "numero": 41,
+      "nombre": "Control de Gestión",
+      "nivel": 5,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "costos-y-presupuestos",
+            "economia-de-la-empresa"
+          ],
+          "aprobadas": [
+            "administracion-general",
+            "economia-general"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "costos-y-presupuestos",
+            "economia-de-la-empresa"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar."
+      ]
+    },
+    {
+      "id": "proyecto-final",
+      "numero": 42,
+      "nombre": "Proyecto Final",
+      "nivel": 5,
+      "regimen": null,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [
+            "analisis-numerico-y-calculo-avanzado",
+            "seguridad-higiene-e-ingenieria-ambiental",
+            "investigacion-operativa",
+            "procesos-industriales",
+            "evaluacion-de-proyectos",
+            "planificacion-y-control-de-la-produccion"
+          ],
+          "aprobadas": [
+            "estudio-del-trabajo",
+            "comercializacion",
+            "termodinamica-y-maquinas-termicas",
+            "estatica-y-resistencia-de-materiales",
+            "mecanica-de-los-fluidos",
+            "economia-de-la-empresa",
+            "electrotecnia-y-maquinas-electricas",
+            "ingles-ii"
+          ]
+        },
+        "rendir": {
+          "aprobadas": [
+            "analisis-numerico-y-calculo-avanzado",
+            "seguridad-higiene-e-ingenieria-ambiental",
+            "investigacion-operativa",
+            "procesos-industriales",
+            "evaluacion-de-proyectos",
+            "planificacion-y-control-de-la-produccion"
+          ]
+        }
+      },
+      "verificar": [
+        "Régimen con «-» en el plan; no se especifica. Se deja sin especificar.",
+        "El plan lista la Cursada y la Aprobada en una sola tabla «Para cursar y rendir»: para rendir se cargó la columna Cursada como aprobadas (misma convención que Electrónica). Confirmar con la facultad."
+      ]
+    }
+  ],
+  "paquetesElectivas": [],
+  "electivas": [],
+  "requisitos": [
+    {
+      "id": "practica-profesional-supervisada",
+      "numero": null,
+      "nombre": "Práctica Profesional Supervisada",
+      "tipo": "pps",
+      "nivel": 5,
+      "horas": null,
+      "correlativas": {
+        "cursar": {
+          "regularizadas": [],
+          "aprobadas": []
+        },
+        "rendir": {
+          "aprobadas": []
+        }
+      },
+      "verificar": [
+        "El plan la lista sin número, con régimen, Cursada y Aprobada en «-»: se cargó sin correlativas ni horas. Confirmar con la facultad."
+      ]
+    }
+  ],
+  "titulos": [
+    {
+      "id": "ingeniero-industrial",
+      "nombre": "Ingeniero/a Industrial",
+      "tipo": "final",
+      "hastaNivel": null,
+      "verificar": [
+        "El nombre exacto del título no figura en el resumen del plan: se tomó de la carrera. El resumen no lista materias electivas: confirmar con la facultad si el plan tiene.",
+        "La página de la carrera nombra un título intermedio («Técnico Universitario en Administración, Producción y Gestión Industrial»), pero ninguna fuente consultada dice qué materias pide: no se carga hasta confirmarlo, para no mostrar un avance inventado."
+      ]
+    }
+  ]
+}

@@ -16,6 +16,8 @@ import reglasIsi2008 from '../../datos/reglas/utn-frvm-isi-2008-2026.json';
 import electronica2023 from '../../datos/planes/utn-frvm-electronica-2023.json';
 import reglasElectronica2023 from '../../datos/reglas/utn-frvm-electronica-2026.json';
 import ofertaElectronica2023 from '../../datos/oferta/utn-frvm-electronica-2026.json';
+import civil2023 from '../../datos/planes/utn-frvm-civil-2023.json';
+import industrial2023 from '../../datos/planes/utn-frvm-industrial-2023.json';
 import { catalogoDe, crearRegistro, referenciaDe, type EntradaPlan, type ReferenciaPlan } from '../datos/planes.ts';
 
 export { PLAN_POR_DEFECTO } from '../datos/planes.ts';
@@ -24,6 +26,8 @@ const ENTRADAS: EntradaPlan[] = [
   { id: 'utn-frvm-isi-2023', plan: isi2023, reglas: reglasIsi2023, oferta: ofertaIsi2023 },
   { id: 'utn-frvm-isi-2008', plan: isi2008, reglas: reglasIsi2008, oferta: ofertaIsi2008 },
   { id: 'utn-frvm-electronica-2023', plan: electronica2023, reglas: reglasElectronica2023, oferta: ofertaElectronica2023 },
+  { id: 'utn-frvm-civil-2023', plan: civil2023 },
+  { id: 'utn-frvm-industrial-2023', plan: industrial2023 },
 ];
 
 export const registro = crearRegistro(ENTRADAS, calendarioJson);

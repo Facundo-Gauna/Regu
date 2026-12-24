@@ -7,6 +7,7 @@ import { formatearContra, formatearTotal, MINIMO_PARTE_GENERAL, type CalculoEstr
 import { aplicarPlantilla, plantillasPara, type ClavePlantilla } from '../vista/plantillas.ts';
 import { formatearNota, type ResultadoNivel } from '../vista/seguimiento.ts';
 import { Aviso, Boton, Campo, Icono } from './componentes.tsx';
+import { Selector } from './selector.tsx';
 import { idNuevo } from './formulario-evaluacion.tsx';
 import { Medidor } from './medidor.tsx';
 import { actualizar } from './store.ts';
@@ -134,10 +135,7 @@ export function VistaEstructura({ calculo, umbrales, onNota, onEditar, onAsignar
             {calculo.sinParte.map(e => (
               <li key={e.id} class="item">
                 <span class="item__texto"><strong>{e.nombre}</strong><span class="fila__detalle">{e.nota === null ? 'sin nota' : formatearNota(e.nota)}</span></span>
-                <select class="item__asignar" aria-label={`Asignar ${e.nombre} a una parte`} value="" onChange={ev => ev.currentTarget.value && onAsignar(e, ev.currentTarget.value)}>
-                  <option value="">Asignar a…</option>
-                  {calculo.partes.map(p => <option key={p.parte.id} value={p.parte.id}>{p.parte.nombre}</option>)}
-                </select>
+                <Selector class="item__asignar" etiqueta={`Asignar ${e.nombre} a una parte`} valor="" onCambio={v => v && onAsignar(e, v)} opciones={[{ valor: '', etiqueta: 'Asignar a…' }, ...calculo.partes.map(p => ({ valor: p.parte.id, etiqueta: p.parte.nombre }))]} />
               </li>
             ))}
           </ul>

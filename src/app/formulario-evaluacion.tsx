@@ -4,11 +4,14 @@ import { useState } from 'preact/hooks';
 import type { Evaluacion, ParteCursada, TipoEvaluacion } from '../motor/index.ts';
 import * as A from '../datos/acciones.ts';
 import { Aviso, Boton, Campo, Segmentado } from './componentes.tsx';
+import { Selector } from './selector.tsx';
 import type { Modelo } from './modelo.ts';
 import { actualizar } from './store.ts';
 
 type EventoEntrada = { currentTarget: { value: string } };
 const valor = (e: EventoEntrada) => e.currentTarget.value;
+
+const NOMBRES_SUGERIDOS = ['Parcial 1', 'Parcial 2', 'TP 1', 'TP 2', 'Recuperatorio'];
 
 const TIPOS: { valor: TipoEvaluacion; etiqueta: string }[] = [
   { valor: 'parcial', etiqueta: 'Parcial' },
@@ -60,21 +63,24 @@ export function FormEvaluacion({ m, materiaId, cursadaId, existentes, inicial, p
     onListo();
   };
 
+  // Nombres sugeridos: los que siguen a lo que ya escribió (y ninguno si ya está completo)
+  const escrito = nombre.trim().toLowerCase();
+  const sugerencias = NOMBRES_SUGERIDOS.filter(n => n.toLowerCase().startsWith(escrito) && n.toLowerCase() !== escrito);
+
   return (
     <form class="formulario" onSubmit={guardar}>
       <Campo etiqueta="Nombre">
-        <input type="text" value={nombre} onInput={e => setNombre(valor(e))} placeholder="Ej.: Parcial 1" list="nombres-evaluacion" required />
-        <datalist id="nombres-evaluacion">
-          {['Parcial 1', 'Parcial 2', 'TP 1', 'TP 2', 'Recuperatorio'].map(n => <option key={n} value={n} />)}
-        </datalist>
+        <input type="text" value={nombre} onInput={e => setNombre(valor(e))} placeholder="Ej.: Parcial 1" required />
       </Campo>
+      {sugerencias.length > 0 && (
+        <div class="sugerencias" role="group" aria-label="Nombres sugeridos">
+          {sugerencias.map(n => <button key={n} type="button" class="sugerencias__chip" onClick={() => setNombre(n)}>{n}</button>)}
+        </div>
+      )}
       <Segmentado nombre="tipo-evaluacion" etiqueta="Tipo" valor={tipo} onCambio={setTipo} opciones={TIPOS} />
       {partes && !(tipo === 'recuperatorio' && reemplaza) && (
         <Campo etiqueta="Parte">
-          <select value={parte} onChange={e => setParte(e.currentTarget.value)}>
-            <option value="">Sin parte (no cuenta)</option>
-            {partes.map(p => <option key={p.id} value={p.id}>{p.nombre}</option>)}
-          </select>
+          <Selector valor={parte} onCambio={setParte} opciones={[{ valor: '', etiqueta: 'Sin parte (no cuenta)' }, ...partes.map(p => ({ valor: p.id, etiqueta: p.nombre }))]} />
         </Campo>
       )}
       <Campo etiqueta="Nota" ayuda="De 1 a 10. Dejala vacía si todavía no te la dieron.">
@@ -85,10 +91,7 @@ export function FormEvaluacion({ m, materiaId, cursadaId, existentes, inicial, p
       </Campo>
       {tipo === 'recuperatorio' && (
         <Campo etiqueta="¿Qué evaluación reemplaza?" ayuda="Reemplaza a la nota elegida. Si tu cátedra calcula distinto, cargala como «Otra».">
-          <select value={reemplaza} onChange={e => setReemplaza(e.currentTarget.value)}>
-            <option value="">Ninguna: cuenta como una más</option>
-            {candidatas.map(c => <option key={c.id} value={c.id}>{c.nombre}{c.nota != null ? ` (${c.nota})` : ''}</option>)}
-          </select>
+          <Selector valor={reemplaza} onCambio={setReemplaza} opciones={[{ valor: '', etiqueta: 'Ninguna: cuenta como una más' }, ...candidatas.map(c => ({ valor: c.id, etiqueta: `${c.nombre}${c.nota != null ? ` (${c.nota})` : ''}` }))]} />
         </Campo>
       )}
       {error && <Aviso tipo="error">{error}</Aviso>}

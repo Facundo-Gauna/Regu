@@ -15,3 +15,11 @@ planes/*
 
 # Capturas y HTML reales de autogestión y del campus: tienen datos personales y no se suben
 cambios/fotos_campus_autogestion/
+
+# Notas internas: repo privado Facundo-Gauna/Regu-notas clonado en notas/ (odd es un enlace a notas/odd)
+notas/
+odd
+# Herramientas locales del agente y exportes sueltos
+.atl/
+.superpowers/
+issues_sonarqube.md

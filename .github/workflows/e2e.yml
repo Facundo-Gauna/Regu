@@ -1,0 +1,47 @@
+name: E2E
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: e2e-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: Pruebas de extremo a extremo (Firefox)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Instalar Firefox
+        id: firefox
+        uses: browser-actions/setup-firefox@0bc507ddf224827e3b1af68e014d5e42ab93e795 # v1.7.2
+      - name: E2E en la raíz
+        run: npm run e2e -- --build
+        env:
+          FIREFOX: ${{ steps.firefox.outputs.firefox-path }}
+      - name: E2E bajo una subcarpeta
+        run: npm run e2e
+        env:
+          FIREFOX: ${{ steps.firefox.outputs.firefox-path }}
+          E2E_PREFIJO: /regu-demo/
+      - name: Subir capturas
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e
+          path: .e2e/
+          include-hidden-files: true
+          if-no-files-found: ignore

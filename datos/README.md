@@ -13,7 +13,9 @@ datos/
 ├── planes/
 │   ├── utn-frvm-isi-2023.json         Plan ISI 2023 (transcripto 23/11/2026)
 │   ├── utn-frvm-isi-2008.json         Plan ISI 2008 (35 materias, electivas 39–48)
-│   └── utn-frvm-electronica-2023.json Plan Ingeniería Electrónica 2023 (6 niveles, PPS de 200 horas reloj)
+│   ├── utn-frvm-electronica-2023.json Plan Ingeniería Electrónica 2023 (6 niveles, PPS de 200 horas reloj)
+│   ├── utn-frvm-civil-2023.json       Plan Ingeniería Civil 2023, Ord. CSU 1853 (41 materias, paquetes de electivas sin detalle; sin reglas ni oferta)
+│   └── utn-frvm-industrial-2023.json  Plan Ingeniería Industrial 2023, Ord. CSU 1908 (42 materias, régimen sin especificar; sin reglas ni oferta)
 ├── calendarios/
 │   └── utn-frvm-2026-27.json     Calendario académico 2026/27
 ├── reglas/
@@ -58,7 +60,7 @@ Cada materia, electiva y requisito tiene:
 
 - `"todas"` en `rendir.aprobadas`: todas las materias obligatorias, los paquetes de electivas y los requisitos del plan, **excepto** el propio ítem y los demás que también digan `"todas"`. En ISI 2023 lo usan Proyecto Final y PPS.
 - Las correlativas pueden apuntar a materias obligatorias o a electivas, nunca a paquetes, requisitos ni títulos.
-- **Excepciones del reglamento**: no van en el plan; las aplica el motor (§4 de `docs/idea.md`). Son la de 1 ciclo lectivo para rendir, la de aprobación directa y la de últimas materias.
+- **Excepciones del reglamento**: no van en el plan; las aplica el motor (`src/motor/`). Son la de 1 ciclo lectivo para rendir, la de aprobación directa y la de últimas materias.
 
 ### Electivas
 

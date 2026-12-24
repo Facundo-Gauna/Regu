@@ -6,6 +6,7 @@ import * as A from '../datos/acciones.ts';
 import { DIAS, ordenarFranjas, textoFranja, textoSuperposicion, validarFranja, type Superposicion } from '../vista/horarios.ts';
 import { enlaces } from '../vista/rutas.ts';
 import { Aviso, Boton, Icono } from './componentes.tsx';
+import { Selector } from './selector.tsx';
 import { actualizar } from './store.ts';
 
 /** «Lun 18:00–20:00 · Jue 18:00–20:00», o null sin horario. */
@@ -40,9 +41,7 @@ export function FormHorarios({ materiaId, cursada, onListo }: { materiaId: strin
       <ul class="franjas">
         {filas.map((f, i) => (
           <li key={i} class="franja">
-            <select aria-label={`Día ${i + 1}`} value={f.dia} onChange={e => cambiar(i, { dia: e.currentTarget.value as DiaSemana })}>
-              {DIAS.map(d => <option key={d.valor} value={d.valor}>{d.corto}</option>)}
-            </select>
+            <Selector etiqueta={`Día ${i + 1}`} valor={f.dia} onCambio={v => cambiar(i, { dia: v as DiaSemana })} opciones={DIAS.map(d => ({ valor: d.valor, etiqueta: d.corto }))} />
             <input type="time" aria-label={`Desde (fila ${i + 1})`} value={f.inicio} onInput={e => cambiar(i, { inicio: e.currentTarget.value })} />
             <input type="time" aria-label={`Hasta (fila ${i + 1})`} value={f.fin} onInput={e => cambiar(i, { fin: e.currentTarget.value })} />
             <Boton chico variante="texto" aria-label={`Quitar fila ${i + 1}`} onClick={() => { setFilas(fs => fs.filter((_, j) => j !== i)); setError(''); }}>

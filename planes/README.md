@@ -15,4 +15,4 @@ Los datos ya transcriptos están en [`../datos/`](../datos/). Para rehacer o rev
 | Planificaciones de cátedra (una por materia, con las condiciones de aprobación) | listado en https://frvm.utn.edu.ar/cultura-utn/planificaciones-catedra/ , archivos en `https://frvm.utn.edu.ar/static/assets/resources/planificaciones_catedra/<carrera>/<materia>.pdf` |
 | Planes de las demás carreras (Civil, Electrónica, Industrial, Mecánica, Química, Administración Rural, tecnicaturas) | los aportó el usuario; se publican en https://frvm.utn.edu.ar/ |
 
-Varios son imágenes escaneadas sin texto: se transcribieron a mano y quedaron marcados con `verificar` donde hubo dudas (ver [`../docs/investigacion.md`](../docs/investigacion.md)). Los datos oficiales los publica la facultad y pueden cambiar durante el año; la fuente de verdad es siempre autogestión.
+Varios son imágenes escaneadas sin texto: se transcribieron a mano y quedaron marcados con `verificar` donde hubo dudas. Los datos oficiales los publica la facultad y pueden cambiar durante el año; la fuente de verdad es siempre autogestión.

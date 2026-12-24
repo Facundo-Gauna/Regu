@@ -6,6 +6,7 @@ import { conectarDrive, desconectarDrive, olvidarToken, tokenDrive } from '../dr
 import { guardarPrefs } from '../store.ts';
 import '../estilos-drive.css';
 import { Aviso, Boton, Campo, Icono, Logo } from '../componentes.tsx';
+import { Selector } from '../selector.tsx';
 import { PLAN_POR_DEFECTO, catalogoPlanes, registro } from '../registro-planes.ts';
 import { argumentosPerfil, nombreDePlan, planDeBienvenida } from '../../vista/planes.ts';
 import { crearPerfil, entrarModoEjemplo } from '../store.ts';
@@ -163,9 +164,7 @@ export function Bienvenida() {
       <form class="tarjeta formulario" onSubmit={empezar}>
         {registro.planes.length > 1 ? (
           <Campo etiqueta="Carrera y plan">
-            <select value={elegido.id} onChange={e => setPlanId(e.currentTarget.value)}>
-              {registro.planes.map(p => <option key={p.id} value={p.id}>{p.plan.carrera.nombre} · Plan {p.plan.anioPlan}</option>)}
-            </select>
+            <Selector valor={elegido.id} onCambio={setPlanId} opciones={registro.planes.map(p => ({ valor: p.id, etiqueta: `${p.plan.carrera.nombre} · Plan ${p.plan.anioPlan}` }))} />
           </Campo>
         ) : (
           <div>
