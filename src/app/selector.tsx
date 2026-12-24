@@ -139,6 +139,7 @@ export function Selector({ valor, onCambio, opciones, placeholder = 'Elegir…',
       key={`${i}-${o.valor}`}
       id={`${id}-o${i}`}
       role="option"
+      tabIndex={-1}
       aria-selected={i === elegida}
       aria-disabled={o.deshabilitada || undefined}
       class={`selector__opcion${i === activa ? ' selector__opcion--activa' : ''}${i === elegida ? ' selector__opcion--elegida' : ''}${o.deshabilitada ? ' selector__opcion--apagada' : ''}`}
@@ -190,6 +191,7 @@ export function Selector({ valor, onCambio, opciones, placeholder = 'Elegir…',
           ref={lista}
           id={`${id}-lista`}
           role="listbox"
+          tabIndex={-1}
           aria-labelledby={etiquetaCampo}
           aria-label={etiqueta}
           class="selector__lista"
