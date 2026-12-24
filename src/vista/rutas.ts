@@ -15,7 +15,7 @@ export type Ruta =
   | { nombre: 'ajustes' }
   | { nombre: 'cargar'; materiaId?: string; parte?: string }
   | { nombre: 'contanos'; preguntas?: true; desde?: 'regla'; titulo?: string; materiaId?: string; dato?: DatoAviso }
-  | { nombre: 'mas' };
+  | { nombre: 'mas'; tramites?: true };
 
 const FILTROS_VALIDOS = new Set<string>(FILTROS.map(f => f.clave));
 
@@ -54,7 +54,7 @@ export function parseRuta(hash: string): Ruta {
       const dato = DATOS_AVISO.find(d => d === params.get('k'));
       return { nombre: 'contanos', desde: 'regla', titulo: t, ...(m ? { materiaId: m } : {}), ...(dato ? { dato } : {}) };
     }
-    case 'mas': return { nombre: 'mas' };
+    case 'mas': return partes[1] === 'tramites' ? { nombre: 'mas', tramites: true } : { nombre: 'mas' };
     default: return { nombre: 'inicio' };
   }
 }
@@ -72,6 +72,8 @@ export const enlaces = {
   planificar: () => '#/planificar',
   ajustes: () => '#/ajustes',
   mas: () => '#/mas',
+  /** La guía corta de trámites. */
+  tramites: () => '#/mas/tramites',
   contanos: (ctx?: Omit<AvisoRef, 'materiaId' | 'dato'> & { materiaId?: string | undefined; dato?: DatoAviso | undefined }) =>
     ctx ? `#/contanos?d=regla&t=${encodeURIComponent(ctx.titulo)}${parametro('m', ctx.materiaId)}${parametro('k', ctx.dato)}` : '#/contanos',
   /** El cuestionario «¿Nos das una mano?». */

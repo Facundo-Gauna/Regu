@@ -1140,6 +1140,16 @@
     afirmar(!hallarExacto('button', 'Empezar de nuevo'), 'sigue habiendo una simulación');
   });
 
+  await prueba('Trámites: desde Más, los grupos se despliegan y dicen qué formulario usar', async () => {
+    await cargar(`${BASE}?ejemplo=1#/mas`);
+    await clic(await esperar(() => hallar('a.fila', 'Trámites'), 'la entrada Trámites'), 'Trámites');
+    await esperar(() => hallarExacto('h1', 'Trámites'), 'la pantalla Trámites');
+    afirmar(todos('details.plegable').length === 7, `hay ${todos('details.plegable').length} grupos`);
+    const grupo = hallar('details.plegable', 'Me quiero ir a otra regional');
+    await clic(grupo.querySelector('summary'), 'el grupo');
+    await esperar(() => grupo.open && texto(grupo).includes('Solicitud de Pase'), 'el formulario de pase');
+  });
+
   await prueba('Cursar con otra carrera: la materia dice dónde se puede cursar, a confirmar y con las correlativas de Sistemas', async () => {
     await cargar(`${BASE}?ejemplo=1#/materia/legislacion`);
     const seccion = await esperar(() => hallar('.seccion', 'Dónde se puede cursar'), 'la sección «Dónde se puede cursar»');

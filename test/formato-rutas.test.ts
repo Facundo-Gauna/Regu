@@ -92,3 +92,11 @@ test('ruta del cuestionario: dentro de Contanos, sin cambiar las otras', () => {
   assert.deepEqual(parseRuta('#/contanos/otra'), { nombre: 'contanos' });
   assert.equal(enlaces.contanos(), '#/contanos');
 });
+
+test('ruta de Trámites: dentro de Más, sin cambiar Más', () => {
+  assert.equal(enlaces.tramites(), '#/mas/tramites');
+  assert.deepEqual(parseRuta(enlaces.tramites()), { nombre: 'mas', tramites: true });
+  assert.equal(pestaña(parseRuta(enlaces.tramites())), 'mas');
+  assert.deepEqual(parseRuta(enlaces.mas()), { nombre: 'mas' });
+  assert.deepEqual(parseRuta('#/mas/otra'), { nombre: 'mas' });
+});

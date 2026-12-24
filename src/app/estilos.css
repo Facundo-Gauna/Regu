@@ -800,6 +800,9 @@ details[open] > summary { margin-bottom: 4px; }
 .plegable[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
 .plegable__cuerpo { display: flex; flex-direction: column; gap: 10px; padding: 2px 16px 16px; }
 .plegable__cuerpo h3 { font-size: 0.8rem; font-weight: 800; }
+/* Guía de trámites: cada formulario dentro de su grupo */
+.tramite { display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; }
+.tramite + .tramite { border-top: 1px solid var(--borde); padding-top: 12px; }
 .etiqueta small { font-weight: 600; opacity: 0.85; }
 
 /* ---------- Camino de la materia: cursada → final → aprobada ---------- */
