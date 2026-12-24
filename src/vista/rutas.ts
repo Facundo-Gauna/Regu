@@ -14,7 +14,7 @@ export type Ruta =
   | { nombre: 'planificar' }
   | { nombre: 'ajustes' }
   | { nombre: 'cargar'; materiaId?: string; parte?: string }
-  | { nombre: 'contanos'; desde?: 'regla'; titulo?: string; materiaId?: string; dato?: DatoAviso }
+  | { nombre: 'contanos'; preguntas?: true; desde?: 'regla'; titulo?: string; materiaId?: string; dato?: DatoAviso }
   | { nombre: 'mas' };
 
 const FILTROS_VALIDOS = new Set<string>(FILTROS.map(f => f.clave));
@@ -47,6 +47,7 @@ export function parseRuta(hash: string): Ruta {
     case 'planificar': return { nombre: 'planificar' };
     case 'ajustes': return { nombre: 'ajustes' };
     case 'contanos': {
+      if (partes[1] === 'preguntas') return { nombre: 'contanos', preguntas: true };
       const t = params.get('t');
       const m = params.get('m');
       if (params.get('d') !== 'regla' || !t) return { nombre: 'contanos' };
@@ -73,6 +74,8 @@ export const enlaces = {
   mas: () => '#/mas',
   contanos: (ctx?: Omit<AvisoRef, 'materiaId' | 'dato'> & { materiaId?: string | undefined; dato?: DatoAviso | undefined }) =>
     ctx ? `#/contanos?d=regla&t=${encodeURIComponent(ctx.titulo)}${parametro('m', ctx.materiaId)}${parametro('k', ctx.dato)}` : '#/contanos',
+  /** El cuestionario «¿Nos das una mano?». */
+  preguntas: () => '#/contanos/preguntas',
   cargar: (materiaId?: string, parte?: string) =>
     materiaId ? `#/cargar?m=${encodeURIComponent(materiaId)}${parte ? `&p=${encodeURIComponent(parte)}` : ''}` : '#/cargar',
 };

@@ -7,13 +7,13 @@ import { armarContexto, notasQueMuestra, retomarBorrador, type Borrador } from '
 import { enlaces, type Ruta } from '../../vista/rutas.ts';
 import { borrarBorrador, guardarBorrador, leerBorrador } from '../borrador.ts';
 import { Aviso, Boton, Campo, Segmentado } from '../componentes.tsx';
+import { Invitacion } from '../cuestionario.tsx';
 import type { Modelo } from '../modelo.ts';
 import { reglaDe } from '../seguimiento-cursada.tsx';
 import { useStore } from '../store.ts';
+import { AvisoDeFallo, BotonesDeSalida, TextoACopiar, URL_ENVIO, esFallo, useSalidaManual } from './envio.tsx';
 
 type Estado = 'editando' | 'enviando' | 'enviado' | 'error' | 'servidor' | 'tope';
-
-const URL_ENVIO: string = import.meta.env['VITE_FEEDBACK_URL'] ?? '/api/feedback';
 
 /** El botón del que se viene, si la ruta lo trae. */
 function avisoDeRuta(r: Extract<Ruta, { nombre: 'contanos' }>): AvisoRef | undefined {
@@ -95,7 +95,6 @@ export function Contanos({ m, ruta }: { m: Modelo; ruta: Extract<Ruta, { nombre:
   }, []);
   const [estado, setEstado] = useState<Estado>('editando');
   const [error, setError] = useState<string>();
-  const [copia, setCopia] = useState<'copiado' | 'a-mano'>();
   const [trampa, setTrampa] = useState('');
   const enviando = useRef(false);
 
@@ -109,13 +108,14 @@ export function Contanos({ m, ruta }: { m: Modelo; ruta: Extract<Ruta, { nombre:
     tipo: borrador.tipo, mensaje: borrador.mensaje, incluirTecnico: borrador.incluirTecnico, tecnico, trampa,
     ...(contexto ? { contexto } : {}),
   });
+  const salida = useSalidaManual(() => textoParaCompartir(armar()));
 
   const cambiar = (cambios: Partial<Borrador>) => {
     const b = { ...borrador, ...cambios };
     setBorrador(b);
     guardarBorrador(b);
     setError(undefined);
-    setCopia(undefined);
+    salida.olvidar();
   };
 
   // Sin esto, al recargar volvería el aviso que trae la dirección
@@ -138,32 +138,11 @@ export function Contanos({ m, ruta }: { m: Modelo; ruta: Extract<Ruta, { nombre:
     if (problema) return setError(problema);
     enviando.current = true;
     setEstado('enviando');
-    setCopia(undefined);
+    salida.olvidar();
     const v = await mandarEnvio(URL_ENVIO, armar());
     if (v === 'enviado') borrarBorrador();
     enviando.current = false;
     setEstado(v === 'red' ? 'error' : v);
-  };
-
-  const copiar = async () => {
-    try {
-      // El navegador puede no contestar nunca (permiso sin resolver): sin límite, el botón no haría nada
-      await Promise.race([
-        navigator.clipboard.writeText(textoParaCompartir(armar())),
-        new Promise((_, rechazar) => setTimeout(() => rechazar(new Error('sin respuesta')), 1500)),
-      ]);
-      setCopia('copiado');
-    } catch {
-      setCopia('a-mano');
-    }
-  };
-
-  const compartir = async () => {
-    try {
-      await navigator.share({ text: textoParaCompartir(armar()) });
-    } catch (e) {
-      if (!(e instanceof Error && e.name === 'AbortError')) setCopia('a-mano'); // cancelar no es un error
-    }
   };
 
   if (estado === 'enviado') {
@@ -179,11 +158,12 @@ export function Contanos({ m, ruta }: { m: Modelo; ruta: Extract<Ruta, { nombre:
   }
 
   const largo = borrador.mensaje.trim().length;
-  const fallo = estado === 'error' || estado === 'servidor' || estado === 'tope';
+  const fallo = esFallo(estado);
 
   return (
     <div class="pagina contanos">
       <h1 class="pagina__titulo">Contanos</h1>
+      {!contexto && <Invitacion m={m} />}
       <form class="formulario" onSubmit={enviar} noValidate>
         <Segmentado nombre="tipo" etiqueta="¿Qué querés contarnos?" valor={borrador.tipo} opciones={TIPOS.map(t => ({ valor: t.clave, etiqueta: t.texto }))} onCambio={tipo => cambiar({ tipo })} />
         {contexto && <Resumen c={contexto} onQuitar={quitarAviso} />}
@@ -203,19 +183,12 @@ export function Contanos({ m, ruta }: { m: Modelo; ruta: Extract<Ruta, { nombre:
           <input type="text" name="sitio_web" tabIndex={-1} autocomplete="off" value={trampa} onInput={e => setTrampa(e.currentTarget.value)} />
         </div>
         <p class="nota-ayuda">Lo que escribas, incluido tu contacto si lo dejás, le llega a quien hace Regu.</p>
-        {estado === 'error' && <Aviso tipo="error" titulo="No se pudo enviar. Queda guardado: probá de nuevo cuando tengas internet" />}
-        {estado === 'servidor' && <Aviso tipo="error" titulo="Tu mensaje no llegó: el servidor de Regu no pudo guardarlo. No es tu conexión. Queda guardado: copialo o compartilo abajo" />}
-        {estado === 'tope' && <Aviso tipo="alerta" titulo="Mandaste varios seguidos. Probá en un rato." />}
+        <AvisoDeFallo estado={estado} />
         <div class="botonera">
           <Boton type="submit" variante="primario" disabled={estado === 'enviando'}>{estado === 'enviando' ? 'Enviando…' : 'Enviar'}</Boton>
-          {fallo && <Boton onClick={copiar}>{copia === 'copiado' ? 'Copiado' : 'Copiar'}</Boton>}
-          {fallo && typeof navigator.share === 'function' && <Boton onClick={compartir}>Compartir</Boton>}
+          {fallo && <BotonesDeSalida salida={salida} />}
         </div>
-        {copia === 'a-mano' && (
-          <Campo etiqueta="Seleccioná y copiá el texto">
-            <textarea readOnly rows={8} value={textoParaCompartir(armar())} onFocus={e => e.currentTarget.select()} />
-          </Campo>
-        )}
+        <TextoACopiar salida={salida} />
       </form>
     </div>
   );

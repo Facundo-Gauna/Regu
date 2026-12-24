@@ -7,7 +7,7 @@ const OPCIONES: { href: string; icono: NombreIconoUi; titulo: string; detalle: s
   { href: enlaces.calendario(), icono: 'calendario', titulo: 'Calendario', detalle: 'Cursado, turnos de final e inscripciones' },
   { href: enlaces.planificar(), icono: 'plan', titulo: 'Planificar', detalle: 'Qué pasa si aprobás o regularizás una materia' },
   { href: enlaces.progreso(), icono: 'progreso', titulo: 'Progreso', detalle: 'Promedios, títulos, electivas y requisitos' },
-  { href: enlaces.contanos(), icono: 'editar', titulo: 'Contanos', detalle: 'Un problema, una regla mal o una idea' },
+  { href: enlaces.contanos(), icono: 'editar', titulo: 'Contanos', detalle: 'Un problema, una idea o darnos una mano' },
   { href: enlaces.ajustes(), icono: 'ajustes', titulo: 'Ajustes', detalle: 'Backup, tema, fecha y datos de referencia' },
 ];
 

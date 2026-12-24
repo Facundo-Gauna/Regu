@@ -34,3 +34,8 @@ test('vite dev y preview sirven /privacidad', () => {
 test('Ajustes enlaza a la página de privacidad', () => {
   assert.match(leer('src/app/pantallas/Ajustes.tsx'), /href="\/privacidad"/);
 });
+
+test('la privacidad cuenta qué manda el cuestionario de Contanos', () => {
+  const html = leer('public/privacidad.html');
+  for (const frase of ['¿Nos das una mano?', 'nombres de las materias']) assert.ok(html.includes(frase), `falta «${frase}»`);
+});

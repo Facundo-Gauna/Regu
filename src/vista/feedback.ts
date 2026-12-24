@@ -79,6 +79,17 @@ export interface EnvioFeedback {
   sitio_web: string;
 }
 
+/** El cuestionario «¿Nos das una mano?»: un envío por ronda. No es un tipo que se elija en Contanos. */
+export const DATOS_MAX_RESPUESTAS = 3;
+export interface RespuestaDato { id: string; pregunta: string; respuesta: string; detalle?: string }
+export interface EnvioDatos {
+  tipo: 'dato';
+  carrera: string;
+  plan: string;
+  respuestas: RespuestaDato[];
+  sitio_web: string;
+}
+
 /** Con un motivo elegido el mensaje es opcional; «Otra cosa» sola no dice qué está mal. */
 export const mensajeOpcional = (motivo?: MotivoFeedback): boolean => motivo !== undefined && motivo !== 'otra';
 
@@ -182,7 +193,7 @@ export function resultadoDeEnvio(status: number | null): 'enviado' | 'tope' | 's
 }
 
 /** Manda un envío a la función y cuenta qué pasó. Nunca lanza. */
-export async function mandarEnvio(url: string, envio: EnvioFeedback, pedir: typeof fetch = fetch): Promise<ReturnType<typeof resultadoDeEnvio>> {
+export async function mandarEnvio(url: string, envio: EnvioFeedback | EnvioDatos, pedir: typeof fetch = fetch): Promise<ReturnType<typeof resultadoDeEnvio>> {
   try {
     const r = await pedir(url, {
       method: 'POST',

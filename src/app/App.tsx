@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { fechaCorta } from '../vista/formato.ts';
 import { enlaces, parseRuta, pestaña, type Ruta } from '../vista/rutas.ts';
 import { Aviso, Boton, Icono, Logo, type NombreIconoUi } from './componentes.tsx';
+import { Cuestionario } from './cuestionario.tsx';
 import { useModelo, useReferencia } from './modelo.ts';
 import { BotonAyuda } from './ayuda.tsx';
 import { Recorrido } from './tutorial.tsx';
@@ -51,6 +52,13 @@ const PESTAÑAS: { clave: ReturnType<typeof pestaña>; href: string; icono: Nomb
 const TITULOS: Record<Ruta['nombre'], string> = {
   inicio: 'Inicio', materias: 'Materias', materia: 'Materia', plan: 'Plan', finales: 'Finales', calendario: 'Calendario', progreso: 'Progreso', planificar: 'Planificar', ajustes: 'Ajustes', mas: 'Más', cargar: 'Cargar nota', contanos: 'Contanos',
 };
+
+/** Cambia cuando cambia la pantalla: así entra con el fundido. */
+function claveDePantalla(ruta: Ruta): string {
+  if (ruta.nombre === 'materia') return `materia-${ruta.id}`;
+  if (ruta.nombre === 'contanos' && ruta.preguntas) return 'preguntas';
+  return ruta.nombre;
+}
 
 export function App() {
   const s = useStore();
@@ -166,7 +174,7 @@ export function App() {
             Tus datos no se tocan.
           </Aviso>
         )}
-        <Transicion key={ruta.nombre === 'materia' ? `materia-${ruta.id}` : ruta.nombre}>
+        <Transicion key={claveDePantalla(ruta)}>
           {ruta.nombre === 'inicio' && <Inicio m={m} />}
           {ruta.nombre === 'materias' && <Materias m={m} filtro={ruta.filtro} />}
           {ruta.nombre === 'materia' && <Materia key={ruta.id} m={m} id={ruta.id} />}
@@ -177,7 +185,8 @@ export function App() {
           {ruta.nombre === 'planificar' && <Planificar m={m} />}
           {ruta.nombre === 'ajustes' && <Ajustes m={m} />}
           {ruta.nombre === 'mas' && <Mas />}
-          {ruta.nombre === 'contanos' && <Contanos key={`${ruta.titulo}-${ruta.materiaId}-${ruta.dato}`} m={m} ruta={ruta} />}
+          {ruta.nombre === 'contanos' && ruta.preguntas && <Cuestionario key={m.plan.id} m={m} />}
+          {ruta.nombre === 'contanos' && !ruta.preguntas && <Contanos key={`${ruta.titulo}-${ruta.materiaId}-${ruta.dato}`} m={m} ruta={ruta} />}
           {ruta.nombre === 'cargar' && <Cargar key={`${ruta.materiaId}-${ruta.parte}`} m={m} materiaId={ruta.materiaId} parte={ruta.parte} />}
         </Transicion>
       </main>

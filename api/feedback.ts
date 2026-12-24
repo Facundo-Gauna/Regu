@@ -2,7 +2,7 @@
 // Sin imports locales a propósito: así no depende de cómo Vercel resuelva archivos .ts de otras carpetas.
 // El token vive solo acá (variables de entorno). El contenido del mensaje no se escribe en los logs.
 
-export const LIMITES = { mensajeMin: 10, mensajeMax: 2000, contextoMax: 200, cuerpoMax: 8192, porHora: 5 };
+export const LIMITES = { mensajeMin: 10, mensajeMax: 2000, contextoMax: 200, cuerpoMax: 8192, porHora: 5, respuestasMax: 3 };
 
 export const ETIQUETAS = {
   error: 'Algo anda mal',
@@ -105,6 +105,54 @@ export function validarEnvio(x: unknown): EnvioValido | null {
   };
 }
 
+// ---------- Respuestas del cuestionario «¿Nos das una mano?» (un envío por ronda) ----------
+
+const ETIQUETA_DATOS = 'Datos de una carrera';
+
+interface Respuesta { id: string; pregunta: string; respuesta: string; detalle?: string }
+export interface DatosValidos { carrera: string; plan: string; respuestas: Respuesta[] }
+
+/** Texto recortado; vacío si no es texto. */
+const textoCorto = (x: unknown): string => (typeof x === 'string' ? x.trim().slice(0, LIMITES.contextoMax) : '');
+
+function elegirRespuesta(x: unknown): Respuesta | null {
+  if (!esObjeto(x) || (x['detalle'] !== undefined && typeof x['detalle'] !== 'string')) return null;
+  const [id, pregunta, respuesta, detalle] = [x['id'], x['pregunta'], x['respuesta'], x['detalle']].map(textoCorto);
+  if (!id || !pregunta || !respuesta) return null;
+  return { id, pregunta, respuesta, ...(detalle ? { detalle } : {}) };
+}
+
+export function validarDatos(x: unknown): DatosValidos | null {
+  if (!esObjeto(x) || x['tipo'] !== 'dato') return null;
+  const carrera = textoCorto(x['carrera']);
+  const plan = textoCorto(x['plan']);
+  const lista: unknown = x['respuestas'];
+  if (!carrera || !plan || !Array.isArray(lista) || !lista.length || lista.length > LIMITES.respuestasMax) return null;
+  const respuestas = lista.map(elegirRespuesta).filter(r => r !== null);
+  return respuestas.length === lista.length ? { carrera, plan, respuestas } : null;
+}
+
+export function armarIssueDatos({ carrera, plan, respuestas }: DatosValidos): { title: string; body: string; labels: string[] } {
+  const cuantas = respuestas.length === 1 ? '1 respuesta' : `${respuestas.length} respuestas`;
+  const filas = respuestas.map(r => `| ${[r.pregunta, r.respuesta, r.detalle ?? '', r.id].map(celda).join(' | ')} |`);
+  return {
+    title: `[${ETIQUETA_DATOS}] ${carrera.replace(/\s+/g, ' ')} · ${cuantas}`,
+    body: ['| Dato | Valor |', '|---|---|', `| Carrera | ${celda(carrera)} |`, `| Plan | ${celda(plan)} |`, '',
+      '| Pregunta | Respuesta | Detalle | Id |', '|---|---|---|---|', ...filas].join('\n'),
+    labels: ['dato'],
+  };
+}
+
+/** El issue de cualquiera de los dos envíos; null si no vale. */
+function issueDe(x: unknown) {
+  if (esObjeto(x) && x['tipo'] === 'dato') {
+    const datos = validarDatos(x);
+    return datos && armarIssueDatos(datos);
+  }
+  const envio = validarEnvio(x);
+  return envio && armarIssue(envio);
+}
+
 /** Cerca de bloque de código más larga que cualquier corrida de comillas invertidas del texto: no se puede «salir» de ella. */
 export function cerca(texto: string): string {
   const mayor = Math.max(0, ...(texto.match(/`+/g) ?? []).map(c => c.length));
@@ -185,8 +233,8 @@ export async function manejar(req: Request, entorno: Entorno, deps: { fetch: typ
   }
   // Campo trampa: se le dice que sí al bot y no se crea nada
   if (esObjeto(dato) && dato['sitio_web']) return responder(201, { ok: true });
-  const envio = validarEnvio(dato);
-  if (!envio) return responder(400, { error: 'Datos inválidos' });
+  const issue = issueDe(dato);
+  if (!issue) return responder(400, { error: 'Datos inválidos' });
   const { GITHUB_TOKEN: token, FEEDBACK_REPO: repo } = entorno;
   if (!token || !repo) {
     console.error('feedback: faltan GITHUB_TOKEN o FEEDBACK_REPO');
@@ -202,7 +250,7 @@ export async function manejar(req: Request, entorno: Entorno, deps: { fetch: typ
         'User-Agent': 'regu-feedback',
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(armarIssue(envio)),
+      body: JSON.stringify(issue),
       signal: AbortSignal.timeout(8000),
     });
     if (!r.ok) {

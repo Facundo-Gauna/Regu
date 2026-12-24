@@ -514,6 +514,12 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { border-color
 /* Los motivos son frases: uno por renglón */
 .contanos .contanos__motivos .segmentado__opciones { grid-template-columns: 1fr; }
 .contanos__contexto { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; overflow-wrap: anywhere; }
+/* «¿Nos das una mano?»: la pregunta es el título de su grupo y las opciones van una por renglón */
+.cuestionario__invitacion { align-items: flex-start; }
+.cuestionario__subtitulo { font-size: 1rem; }
+.cuestionario__pregunta { gap: 10px; }
+.cuestionario .segmentado legend { font-size: 0.95rem; text-transform: none; letter-spacing: normal; color: var(--texto); margin-bottom: 8px; overflow-wrap: anywhere; }
+.cuestionario .segmentado__opciones { display: grid; grid-template-columns: 1fr; }
 /* Campo trampa de «Contanos»: fuera de la pantalla, solo lo completan los bots */
 .trampa { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 

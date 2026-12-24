@@ -84,3 +84,11 @@ test('ruta de planificar: existe, tiene enlace y cuelga de Más', () => {
   assert.deepEqual(parseRuta(enlaces.planificar()), { nombre: 'planificar' });
   assert.equal(pestaña(parseRuta('#/planificar')), 'mas');
 });
+
+test('ruta del cuestionario: dentro de Contanos, sin cambiar las otras', () => {
+  assert.deepEqual(parseRuta(enlaces.preguntas()), { nombre: 'contanos', preguntas: true });
+  assert.equal(enlaces.preguntas(), '#/contanos/preguntas');
+  assert.equal(pestaña(parseRuta(enlaces.preguntas())), 'mas');
+  assert.deepEqual(parseRuta('#/contanos/otra'), { nombre: 'contanos' });
+  assert.equal(enlaces.contanos(), '#/contanos');
+});
