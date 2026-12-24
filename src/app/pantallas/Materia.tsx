@@ -18,6 +18,7 @@ import { NOMBRE_PERIODO, periodosInvalidos } from '../../vista/periodo.ts';
 import { GLOSARIO } from '../../vista/resultados.ts';
 import { EditorEstructura, TecladoNota } from '../estructura.tsx';
 import { actualizar } from '../store.ts';
+import { Celebracion } from '../celebracion.tsx';
 import { BotonBorrar } from '../boton-borrar.tsx';
 import { reglaDe, SeguimientoCursada } from '../seguimiento-cursada.tsx';
 import { FormHorarios, resumenHorario } from '../horarios.tsx';
@@ -192,6 +193,7 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
     <div class="pagina">
       <a class="volver" href={enlaces.materias()}><Icono nombre="izq" tam={16} /> Materias</a>
       <header class={`encabezado-materia t-${p.tono}`}>
+        <Celebracion estado={estadoActual} />
         {estadoActual === 'aprobada' && <span class="encabezado-materia__sello" aria-hidden="true"><Icono nombre="check" tam={28} /></span>}
         <h1>{item.nombre}</h1>
         <p class="encabezado-materia__meta">

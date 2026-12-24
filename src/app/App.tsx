@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { fechaCorta } from '../vista/formato.ts';
 import { enlaces, parseRuta, pestaña, type Ruta } from '../vista/rutas.ts';
 import { Aviso, Boton, Icono, Logo, type NombreIconoUi } from './componentes.tsx';
@@ -19,6 +20,15 @@ import { Mas } from './pantallas/Mas.tsx';
 import { Plan } from './pantallas/Plan.tsx';
 import { Progreso } from './pantallas/Progreso.tsx';
 import { aplicarActualizacionApp, descartarActualizacion, guardarPrefs, registrarVisita, salirModoEjemplo, useStore } from './store.ts';
+
+let primeraPantallaPintada = false;
+
+/** Envuelve la pantalla actual: al cambiar de ruta  entra con un fundido corto; la primera pintada no anima. */
+function Transicion({ children }: { children: ComponentChildren }) {
+  const animar = useRef(primeraPantallaPintada).current;
+  useEffect(() => { primeraPantallaPintada = true; }, []);
+  return <div class={animar ? 'pantalla-entra' : undefined}>{children}</div>;
+}
 
 function useRuta(): Ruta {
   const [ruta, setRuta] = useState<Ruta>(() => parseRuta(location.hash));
@@ -156,18 +166,20 @@ export function App() {
             Tus datos no se tocan.
           </Aviso>
         )}
-        {ruta.nombre === 'inicio' && <Inicio m={m} />}
-        {ruta.nombre === 'materias' && <Materias m={m} filtro={ruta.filtro} />}
-        {ruta.nombre === 'materia' && <Materia key={ruta.id} m={m} id={ruta.id} />}
-        {ruta.nombre === 'plan' && <Plan m={m} inicial={ruta.seleccion} />}
-        {ruta.nombre === 'finales' && <Finales m={m} />}
-        {ruta.nombre === 'calendario' && <Calendario m={m} />}
-        {ruta.nombre === 'progreso' && <Progreso m={m} />}
-        {ruta.nombre === 'planificar' && <Planificar m={m} />}
-        {ruta.nombre === 'ajustes' && <Ajustes m={m} />}
-        {ruta.nombre === 'mas' && <Mas />}
-        {ruta.nombre === 'contanos' && <Contanos key={`${ruta.titulo}-${ruta.materiaId}`} m={m} ruta={ruta} />}
-        {ruta.nombre === 'cargar' && <Cargar key={`${ruta.materiaId}-${ruta.parte}`} m={m} materiaId={ruta.materiaId} parte={ruta.parte} />}
+        <Transicion key={ruta.nombre === 'materia' ? `materia-${ruta.id}` : ruta.nombre}>
+          {ruta.nombre === 'inicio' && <Inicio m={m} />}
+          {ruta.nombre === 'materias' && <Materias m={m} filtro={ruta.filtro} />}
+          {ruta.nombre === 'materia' && <Materia key={ruta.id} m={m} id={ruta.id} />}
+          {ruta.nombre === 'plan' && <Plan m={m} inicial={ruta.seleccion} />}
+          {ruta.nombre === 'finales' && <Finales m={m} />}
+          {ruta.nombre === 'calendario' && <Calendario m={m} />}
+          {ruta.nombre === 'progreso' && <Progreso m={m} />}
+          {ruta.nombre === 'planificar' && <Planificar m={m} />}
+          {ruta.nombre === 'ajustes' && <Ajustes m={m} />}
+          {ruta.nombre === 'mas' && <Mas />}
+          {ruta.nombre === 'contanos' && <Contanos key={`${ruta.titulo}-${ruta.materiaId}`} m={m} ruta={ruta} />}
+          {ruta.nombre === 'cargar' && <Cargar key={`${ruta.materiaId}-${ruta.parte}`} m={m} materiaId={ruta.materiaId} parte={ruta.parte} />}
+        </Transicion>
       </main>
       {enRecorrido && pideRecorrido && <Recorrido materiaId={m.plan.materias[0]?.id ?? ''} ruta={ruta} />}
     </div>
