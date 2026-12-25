@@ -97,6 +97,8 @@ function enLista(s: Seguimiento, condiciones: Partial<Record<keyof Necesarias, C
     .filter(({ evaluacion: e }) => !(e.tipo === 'recuperatorio' && e.reemplazaA && e.reemplazaA !== e.id && ids.has(e.reemplazaA)))
     .map(f => ({ id: f.evaluacion.id, nota: f.reemplazadaPor ? f.reemplazadaPor.nota : f.evaluacion.nota }));
   const notas = items.flatMap(i => (i.nota === null ? [] : [i.nota]));
+  // Con todas las que se toman ya cargadas el veredicto está dado: una de más no lo contradice
+  if (instancias > 0 && notas.length >= instancias) return new Map();
   const falta = Math.max(instancias, items.length) - notas.length;
   const suma = notas.reduce((a, n) => a + n, 0);
   const r = new Map<Id, Necesarias>();
