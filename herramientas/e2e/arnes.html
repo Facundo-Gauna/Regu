@@ -24,7 +24,8 @@
   // Solo la ruta y en este mismo servidor: una dirección de otro sitio o «javascript:» no se carga
   const BASE = (() => {
     const url = new URL(new URLSearchParams(location.search).get('base') ?? '/', location.origin);
-    if (url.origin !== location.origin) throw new Error(`Base de otro sitio: ${url.origin}`);
+    // Una ruta que empieza con «//» se leería como otro sitio
+    if (url.origin !== location.origin || url.pathname.startsWith('//')) throw new Error(`Base de otro sitio: ${url.href}`);
     return url.pathname;
   })();
   const marco = document.getElementById('app');
