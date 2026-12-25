@@ -6,6 +6,7 @@ import { crearBackup, leerBackup, leerBackupTexto, serializarBackup } from '../s
 import { AlmacenMemoria } from '../src/datos/almacen.ts';
 import type { Cursada, DatosUsuario, Evaluacion } from '../src/motor/tipos.ts';
 import { calcular, formatearContra, formatearTotal } from '../src/vista/estructura.ts';
+import { armar, borradorDe } from '../src/vista/editor-notas.ts';
 import { aplicarPlantilla } from '../src/vista/plantillas.ts';
 import { seguimientoCursada } from '../src/vista/seguimiento.ts';
 
@@ -164,12 +165,16 @@ test('la plantilla de Álgebra compara contra 7 y 6, como su planificación, y s
   assert.equal(aplicarPlantilla('analisis-1', [], () => 'z').estructura.referencias, undefined);
 });
 
-test('la nota para aprobar cada parte se ajusta sin tocar el resto de la estructura', () => {
-  const con = A.fijarMinimoParte(conEstructura(), M, C, 7);
+test('la nota para aprobar cada parte se ajusta desde el editor sin tocar el resto de la estructura', () => {
+  const conMinimo = (d: DatosUsuario, minimo: string) => {
+    const r = armar({ ...borradorDe(cursada(d)), minimo }, cursada(d), undefined, () => 'z');
+    assert.ok(r.ok, r.ok ? '' : r.error);
+    return A.guardarNotas(d, M, C, r.guardado);
+  };
+  const con = conMinimo(conEstructura(), '7');
   assert.equal(cursada(con).estructura?.minimoParte, 7);
   assert.equal(cursada(con).estructura?.partes[0]?.nombre, 'RA 1');
-  assert.equal(cursada(A.fijarMinimoParte(con, M, C, null)).estructura?.minimoParte, undefined);
-  assert.equal(cursada(A.fijarMinimoParte(datosEjemplo(), M, C, 7)).estructura, undefined);
+  assert.equal(cursada(conMinimo(con, '')).estructura?.minimoParte, undefined);
 });
 
 test('puntos: mientras faltan evaluaciones por cargar, que las cargadas sumen menos de 100 no es un error', () => {

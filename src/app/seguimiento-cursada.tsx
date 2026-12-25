@@ -2,7 +2,10 @@ import type { Cursada, Evaluacion, Fecha } from '../motor/index.ts';
 import type { ReglaCursada } from '../motor/tipos.ts';
 import * as A from '../datos/acciones.ts';
 import { fechaLista } from '../vista/formato.ts';
-import { formatearNota, reglaEnCursada, seguimientoCursada, veredictoCriterio, type EstadoCondicion, type NivelNota, type ReglaEnCursada, type ResultadoNivel } from '../vista/seguimiento.ts';
+import { formatearNota, type EstadoCondicion, type NivelNota, type ReglaEnCursada, type ResultadoNivel } from '../vista/seguimiento.ts';
+import { notasNecesarias, resumenCursada, textoNecesarias } from '../vista/resumen-cursada.ts';
+import { porcentajeDeParte } from '../vista/estructura.ts';
+import type { InicioEditor } from './editor-notas.tsx';
 import { Boton, Icono, Seccion, SinConfirmar } from './componentes.tsx';
 import { BotonBorrar } from './boton-borrar.tsx';
 import { reglaDePlan } from '../datos/planes.ts';
@@ -11,9 +14,8 @@ import { obtenerEstado } from './store.ts';
 import { Medidor } from './medidor.tsx';
 import { Referencias } from './referencias.tsx';
 import { VistaEstructura } from './estructura.tsx';
-import { calcular } from '../vista/estructura.ts';
-import { actualizar } from './store.ts';
-import { idNuevo } from './formulario-evaluacion.tsx';
+import { actualizarConDeshacer } from './store.ts';
+import { guardarEvaluacion, idNuevo } from './formulario-evaluacion.tsx';
 
 const TONO_NIVEL: Record<NivelNota, string> = { promocion: 'aprobada', regular: 'regular', debajo: 'recursar', pendiente: 'bloqueada' };
 /** La regla de la cátedra para esa materia y ciclo, si la tenemos transcripta. */
@@ -93,14 +95,18 @@ function ReglaCatedra({ regla, cursada, rc, onUsar }: { regla: ReglaCursada; cur
  * Cómo viene la cursada: las notas que fue cargando, con el promedio y la mínima. Es un resumen de lo cargado:
  * no afirma que vaya a promocionar ni a regularizar, porque eso lo define la planificación de cada cátedra.
  */
-export function SeguimientoCursada({ hoy, cursada, regla, materiaId, abrirNota, editarNota, ponerNota, abrirUmbrales, abrirEstructura, abrirSistema }: { hoy: Fecha; cursada: Cursada; regla?: ReglaCursada; materiaId: string; abrirNota: () => void; editarNota: (e: Evaluacion) => void; ponerNota: (e: Evaluacion) => void; abrirUmbrales: () => void; abrirEstructura: () => void; abrirSistema: () => void }) {
-  const s = seguimientoCursada(cursada, regla);
+export function SeguimientoCursada({ hoy, cursada, regla, materiaId, abrirNota, editarNota, ponerNota, personalizar }: { hoy: Fecha; cursada: Cursada; regla?: ReglaCursada; materiaId: string; abrirNota: () => void; editarNota: (e: Evaluacion) => void; ponerNota: (e: Evaluacion) => void; personalizar: (inicio: InicioEditor) => void }) {
+  const { s, rc, calculo, veredicto } = resumenCursada(cursada, regla);
+  const necesarias = notasNecesarias(cursada, regla);
   const hay = s.filas.length > 0;
   const { promocion, regular } = s.umbrales;
-  const rc = regla ? reglaEnCursada(cursada, regla) : null;
-  const calculo = cursada.estructura ? calcular(cursada, s.umbrales, cursada.criterio) : null;
-  // Con la estructura de la cátedra, el veredicto de arriba es el de la regla: no se muestran dos distintos
-  const conRegla = calculo && rc?.modo === 'calcula' && rc.promocion && rc.regular ? { ...calculo, promocion: rc.promocion, regular: rc.regular } : calculo;
+  /** En una parte que usa porcentajes, asignar pasa por el formulario: sin el suyo no se guarda. */
+  const asignar = (e: Evaluacion, parte: string) => {
+    const suelta: Evaluacion = { ...e, parte };
+    delete suelta.peso;
+    if (porcentajeDeParte(cursada.evaluaciones ?? [], parte, e.id).pide) editarNota(suelta);
+    else guardarEvaluacion(materiaId, cursada.id, suelta, e);
+  };
   const nivelTexto: Record<NivelNota, string> = { promocion: `${formatearNota(promocion)} o más`, regular: `${formatearNota(regular)} o más`, debajo: `menos de ${formatearNota(regular)}`, pendiente: 'sin nota' };
 
   // Visible en la fila (antes era un `title`, que no se ve en el celular)
@@ -111,16 +117,17 @@ export function SeguimientoCursada({ hoy, cursada, regla, materiaId, abrirNota, 
       {!cursada.estructura && !s.criterio && rc?.modo !== 'ofrecer' && (
         <div class="tarjeta definir">
           <strong>¿Cómo se califica esta materia?</strong>
-          <Boton variante="primario" onClick={abrirSistema}>Elegir un sistema de notas</Boton>
+          <Boton variante="primario" onClick={() => personalizar('partidas')}>Elegir un sistema de notas</Boton>
         </div>
       )}
-      {conRegla ? (
+      {calculo ? (
         <VistaEstructura
-          calculo={conRegla}
+          calculo={calculo}
+          necesarias={necesarias}
           umbrales={s.umbrales}
           onNota={ponerNota}
           onEditar={editarNota}
-          onAsignar={(e, parte) => actualizar(d => A.guardarEvaluacion(d, materiaId, cursada.id, { ...e, parte }))}
+          onAsignar={asignar}
         />
       ) : !hay ? (
         <p class="seccion__texto">Cargá tus parciales y trabajos prácticos y acá ves cómo vas.</p>
@@ -139,13 +146,14 @@ export function SeguimientoCursada({ hoy, cursada, regla, materiaId, abrirNota, 
                       {!f.reemplazadaPor && e.tipo === 'recuperatorio' && e.reemplazaA ? ' · reemplaza otra nota' : ''}
                       {f.vigente && f.nivel !== 'pendiente' ? ` · ${nombreNivel[f.nivel]} (${nivelTexto[f.nivel]})` : ''}
                     </span>
+                    {necesarias.has(e.id) && <span class="fila__detalle">{textoNecesarias(necesarias.get(e.id))}</span>}
                   </div>
                   <span class="nota__valor">
                     {e.nota !== null ? formatearNota(e.nota) : '–'}
                     <span class="oculto"> ({f.vigente ? nivelTexto[f.nivel] : 'reemplazada'})</span>
                   </span>
                   <Boton chico variante="texto" aria-label={`Editar ${e.nombre}`} onClick={() => editarNota(e)}><Icono nombre="editar" tam={16} /></Boton>
-                  <BotonBorrar etiqueta={`Borrar ${e.nombre}`} onBorrar={() => actualizar(d => A.quitarEvaluacion(d, materiaId, cursada.id, e.id))} />
+                  <BotonBorrar etiqueta={`Borrar ${e.nombre}`} onBorrar={() => actualizarConDeshacer(`Borraste «${e.nombre}»`, d => A.quitarEvaluacion(d, materiaId, cursada.id, e.id))} />
                 </li>
               );
             })}
@@ -171,20 +179,17 @@ export function SeguimientoCursada({ hoy, cursada, regla, materiaId, abrirNota, 
           </div>
         </>
       )}
-      {!cursada.estructura && cursada.criterio && (
+      {!cursada.estructura && cursada.criterio && veredicto?.promocion && veredicto.regular && (
         <div class="tarjeta regla veredicto-propio">
-          <Condicion titulo="Para promocionar" r={veredictoCriterio(s, cursada.criterio).promocion} />
-          <Condicion titulo="Para regularizar" r={veredictoCriterio(s, cursada.criterio).regular} />
+          <Condicion titulo="Para promocionar" r={veredicto.promocion} />
+          <Condicion titulo="Para regularizar" r={veredicto.regular} />
         </div>
       )}
-      <div class="botonera">
-        <Boton class="boton--organizar" onClick={abrirEstructura}>
-          <Icono nombre={cursada.estructura ? 'editar' : 'plan'} tam={16} /> {cursada.estructura ? 'Editar estructura' : 'Organizar mis notas por partes'}
-        </Boton>
-        <Boton variante="texto" onClick={abrirSistema}>Sistemas de notas</Boton>
-      </div>
-      {regla && rc && <ReglaCatedra regla={regla} cursada={cursada} rc={rc} onUsar={() => actualizar(d => A.usarEstructuraDeRegla(d, materiaId, cursada.id, regla, idNuevo))} />}
-      <Referencias cursada={cursada} s={s} materiaId={materiaId} onAjustar={abrirUmbrales} />
+      <Boton class="boton--organizar" onClick={() => personalizar('evaluaciones')}>
+        <Icono nombre="editar" tam={16} /> Personalizar mis notas
+      </Boton>
+      {regla && rc && <ReglaCatedra regla={regla} cursada={cursada} rc={rc} onUsar={() => actualizarConDeshacer('Usaste la estructura de la cátedra', d => A.usarEstructuraDeRegla(d, materiaId, cursada.id, regla, idNuevo))} />}
+      <Referencias cursada={cursada} s={s} materiaId={materiaId} onAjustar={() => personalizar('criterio')} />
     </Seccion>
   );
 }

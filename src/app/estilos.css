@@ -587,7 +587,8 @@ dialog.hoja::backdrop { background: rgb(0 0 0 / 0.6); }
 /* El título puede ser el nombre de una materia: el tamaño se topea al ancho para que «Comunicaciones» (8 em) entre entera junto a la cruz */
 .hoja__cab { container-type: inline-size; }
 .hoja__cab h2 { min-width: 0; font-family: var(--fuente-serif); font-size: min(1.3rem, 10cqi); font-weight: 500; line-height: 1.2; overflow-wrap: break-word; }
-.hoja__contenido { display: flex; flex-direction: column; gap: 16px; padding: 16px 20px 24px; overflow-y: auto; }
+/* Con posición propia: lo oculto para lectores de pantalla scrollea acá adentro y no estira la hoja, que se llevaba la cabecera */
+.hoja__contenido { position: relative; display: flex; flex-direction: column; gap: 16px; padding: 16px 20px 24px; overflow-y: auto; }
 .hoja__estado { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 @media (min-width: 700px) { dialog.hoja { margin: auto; border-radius: 16px; } }
 
@@ -927,6 +928,8 @@ input[type='number']::-webkit-inner-spin-button, input[type='number']::-webkit-o
 .item__nota--vacia { background: transparent; color: var(--texto); border: 1.5px dashed var(--borde-campo); font-size: 0.85rem; }
 .item > .item__asignar { width: 150px; flex: none; }
 .boton--organizar { align-self: stretch; }
+.item { flex-wrap: wrap; }
+.item__necesaria { flex-basis: 100%; }
 
 .teclado { display: flex; flex-direction: column; gap: 14px; }
 .teclado__numeros { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
@@ -934,12 +937,24 @@ input[type='number']::-webkit-inner-spin-button, input[type='number']::-webkit-o
 .teclado__tecla--activa { background: var(--activo-bg); border-color: var(--activo-bg); color: var(--activo-fg); }
 .teclado__decimal { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 
-.plantillas { display: flex; flex-direction: column; gap: 10px; }
-.plantilla { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; text-align: left; background: var(--superficie); border: 1.5px solid var(--borde-campo); border-radius: var(--radio); }
-.editor__parte { border: 1px solid var(--borde); border-radius: var(--radio); padding: 12px; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.editor-notas { display: flex; flex-direction: column; gap: 16px; }
+.editor-notas__titulo { font-size: 1.05rem; font-weight: 800; scroll-margin-top: 8px; }
+.editor-notas__resumen { gap: 8px; }
+.editor-notas__nivel { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 0.85rem; font-weight: 700; }
+/* Pegado al borde de abajo de la hoja (24px es su margen interno) */
+.editor-notas__anuncio { position: sticky; z-index: 1; bottom: -24px; border: 1px solid var(--borde-campo); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; background: var(--superficie-2); border-radius: var(--radio-chico); font-size: 0.85rem; font-weight: 700; }
+.editor-notas__anuncio p { flex: 1 1 10rem; min-width: 0; }
+/* Vacío no ocupa lugar, pero la región sigue en la página para que se anuncie */
+.editor-notas__anuncio--vacio { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+.editor__lista, .editor__parte { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.editor__parte { border: 1px solid var(--borde); border-radius: var(--radio); padding: 12px; margin: 0; }
 .editor__fila { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .editor__fila .campo:nth-child(2) { width: 72px; }
 .editor__item { display: grid; grid-template-columns: minmax(0, 1fr) 64px var(--toque); gap: 6px; align-items: center; }
+.editor__detalle, .editor__opciones { grid-column: 1 / -1; }
+.editor__opciones { display: flex; flex-direction: column; gap: 10px; padding: 10px; background: var(--superficie-2); border-radius: var(--radio-chico); }
+.editor__suma { font-size: 0.85rem; font-weight: 800; }
+.editor__suelta { display: flex; flex-direction: column; gap: 6px; overflow-wrap: anywhere; }
 
 .cargar__aviso { min-height: 1.4em; margin: -16px 0 -8px; font-weight: 700; color: var(--aprobada-fg); }
 .accesos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
@@ -986,10 +1001,24 @@ input[type='number']::-webkit-inner-spin-button, input[type='number']::-webkit-o
 .fila--menu > .icono:first-child, .acceso > .icono { box-sizing: content-box; max-width: none; padding: 10px; border-radius: 14px; background: var(--superficie-2); color: var(--texto); }
 .acceso > .icono { align-self: flex-start; margin-bottom: 4px; }
 .acceso { box-shadow: var(--sombra); border: 1px solid var(--borde); }
-a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo); }
+a.fila:hover, .acceso:hover { border-color: var(--borde-campo); }
 @media (prefers-reduced-motion: no-preference) {
-  a.fila, .acceso, .plantilla, .boton, .item__nota, .teclado__tecla { transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1); }
-  a.fila:active, .acceso:active, .plantilla:active, .boton:active:not(:disabled), .item__nota:active, .teclado__tecla:active { transform: scale(0.97); }
+  a.fila, .acceso, .boton, .item__nota, .teclado__tecla { transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1); }
+  a.fila:active, .acceso:active, .boton:active:not(:disabled), .item__nota:active, .teclado__tecla:active { transform: scale(0.97); }
+}
+
+/* ---------- Deshacer el último cambio grande ---------- */
+
+/* Sobre la barra de abajo, sin taparla; fija, así no ocupa lugar en la grilla del escritorio */
+.franja-deshacer { position: fixed; z-index: 25; left: 12px; right: 12px; bottom: calc(68px + env(safe-area-inset-bottom)); display: flex; justify-content: center; pointer-events: none; }
+.franja-deshacer__caja { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 8px; width: min(100%, 520px); padding: 8px 8px 8px 14px; background: var(--superficie); color: var(--texto); border: 1.5px solid var(--borde-campo); border-radius: var(--radio); box-shadow: 0 8px 24px rgb(0 0 0 / 0.25); font-size: 0.85rem; font-weight: 700; pointer-events: auto; }
+.franja-deshacer__caja span { flex: 1 1 8rem; min-width: 0; overflow-wrap: anywhere; }
+.franja-deshacer__caja .boton { min-height: var(--toque); }
+/* Con la franja a la vista, el final de la página se puede seguir scrolleando por encima */
+.app:has(.franja-deshacer__caja) .contenido { padding-bottom: calc(184px + env(safe-area-inset-bottom)); }
+@media (min-width: 900px) {
+  .franja-deshacer { left: 248px; bottom: 16px; }
+  .app:has(.franja-deshacer__caja) .contenido { padding-bottom: 130px; }
 }
 
 /* ---------- Ayuda ---------- */
@@ -1042,7 +1071,7 @@ a.fila:hover, .acceso:hover, .plantilla:hover { border-color: var(--borde-campo)
 /* ---------- Cómo se aprueba ---------- */
 
 .criterio__nivel { border: 1px solid var(--borde); border-radius: var(--radio); padding: 14px; margin: 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-.criterio__nivel h3 { font-size: 1.05rem; font-weight: 800; }
+.criterio__nivel h4 { font-size: 1.05rem; font-weight: 800; }
 .referencias__valores dt small { display: block; font-size: 0.76rem; font-weight: 600; line-height: 1.25; }
 .definir { gap: 10px; border: 2px solid var(--foco); }
 

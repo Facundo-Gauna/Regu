@@ -337,6 +337,19 @@ export function guardarEstructura(datos: DatosUsuario, materiaId: Id, cursadaId:
   });
 }
 
+export interface NotasGuardadas {
+  estructura: EstructuraCursada | null;
+  evaluaciones: Evaluacion[];
+  /** Sin esta clave no se toca cómo se aprueba; null vuelve a lo que viene por defecto. */
+  criterio?: CriterioAprobacion | null;
+}
+
+/** Guarda de una vez lo que arma «Personalizar mis notas». */
+export function guardarNotas(datos: DatosUsuario, materiaId: Id, cursadaId: string, n: NotasGuardadas): DatosUsuario {
+  const nuevo = guardarEstructura(datos, materiaId, cursadaId, n.estructura, n.evaluaciones);
+  return n.criterio === undefined ? nuevo : fijarCriterio(nuevo, materiaId, cursadaId, n.criterio);
+}
+
 /** Guarda cómo se aprueba la cursada; las notas de color salen de ahí para que no se contradigan. */
 export function fijarCriterio(datos: DatosUsuario, materiaId: Id, cursadaId: string, criterio: CriterioAprobacion | null): DatosUsuario {
   return editarCursada(datos, materiaId, cursadaId, c => {
@@ -348,22 +361,6 @@ export function fijarCriterio(datos: DatosUsuario, materiaId: Id, cursadaId: str
     c.criterio = criterio;
     const de = (x: CondicionNotas, otra: number) => x.promedioMin ?? x.cadaInstanciaMin ?? otra;
     c.umbrales = { promocion: de(criterio.promocion, 8), regular: de(criterio.regular, 6) };
-  });
-}
-
-export function fijarSinMinimo(datos: DatosUsuario, materiaId: Id, cursadaId: string, sinMinimo: boolean): DatosUsuario {
-  return editarCursada(datos, materiaId, cursadaId, c => {
-    if (!c.estructura) return;
-    if (sinMinimo) c.estructura.sinMinimo = true;
-    else delete c.estructura.sinMinimo;
-  });
-}
-
-export function fijarMinimoParte(datos: DatosUsuario, materiaId: Id, cursadaId: string, minimo: number | null): DatosUsuario {
-  return editarCursada(datos, materiaId, cursadaId, c => {
-    if (!c.estructura) return;
-    if (minimo === null) delete c.estructura.minimoParte;
-    else c.estructura.minimoParte = minimo;
   });
 }
 

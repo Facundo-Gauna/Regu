@@ -3,17 +3,20 @@
 import { useState } from 'preact/hooks';
 import type { Evaluacion, ParteCursada, TipoEvaluacion } from '../motor/index.ts';
 import * as A from '../datos/acciones.ts';
+import { mismosDatos } from '../vista/editor-notas.ts';
+import { leerPorcentaje, porcentajeDeParte } from '../vista/estructura.ts';
+import { formatearNota } from '../vista/seguimiento.ts';
 import { Aviso, Boton, Campo, Segmentado } from './componentes.tsx';
 import { Selector } from './selector.tsx';
 import type { Modelo } from './modelo.ts';
-import { actualizar } from './store.ts';
+import { actualizar, actualizarConDeshacer } from './store.ts';
 
 type EventoEntrada = { currentTarget: { value: string } };
 const valor = (e: EventoEntrada) => e.currentTarget.value;
 
 const NOMBRES_SUGERIDOS = ['Parcial 1', 'Parcial 2', 'TP 1', 'TP 2', 'Recuperatorio'];
 
-const TIPOS: { valor: TipoEvaluacion; etiqueta: string }[] = [
+export const TIPOS: { valor: TipoEvaluacion; etiqueta: string }[] = [
   { valor: 'parcial', etiqueta: 'Parcial' },
   { valor: 'tp', etiqueta: 'Trabajo práctico' },
   { valor: 'recuperatorio', etiqueta: 'Recuperatorio' },
@@ -28,6 +31,27 @@ export function idNuevo(): string {
   return `ev-${Date.now().toString(36)}-${azar}`;
 }
 
+/** Guarda una evaluación. Cambiar lo que ya estaba deja el «Deshacer» a mano. */
+export function guardarEvaluacion(materiaId: string, cursadaId: string, ev: Evaluacion, anterior: Evaluacion | undefined): void {
+  if (anterior && mismosDatos(anterior, ev)) return;
+  const cambio = (d: Parameters<typeof A.guardarEvaluacion>[0]) => A.guardarEvaluacion(d, materiaId, cursadaId, ev);
+  if (anterior) actualizarConDeshacer(`Cambiaste «${ev.nombre}»`, cambio);
+  else actualizar(cambio);
+}
+
+export const escribirPorcentaje = (n: number | undefined) => (n === undefined ? '' : String(n).replace('.', ','));
+
+/** El porcentaje de una nota en una parte que los usa, con cuánto suman las demás. */
+export function CampoPorcentaje({ valor, otras, onCambio }: { valor: string; otras: number; onCambio: (v: string) => void }) {
+  return (
+    <Campo etiqueta="Porcentaje" ayuda={`Las demás de esta parte suman ${formatearNota(otras)} %.`}>
+      <input type="text" inputMode="decimal" value={valor} onInput={e => onCambio(e.currentTarget.value)} />
+    </Campo>
+  );
+}
+
+export const FALTA_PORCENTAJE = 'Poné cuánto vale: un porcentaje de 1 a 100';
+
 /** Carga o edita una evaluación de la cursada. La nota puede quedar vacía hasta que te la den. */
 export function FormEvaluacion({ m, materiaId, cursadaId, existentes, inicial, partes, onListo }: { m: Modelo; materiaId: string; cursadaId: string; existentes: Evaluacion[]; inicial?: Evaluacion; partes?: ParteCursada[]; onListo: () => void }) {
   const [parte, setParte] = useState(inicial?.parte ?? partes?.[0]?.id ?? '');
@@ -38,6 +62,15 @@ export function FormEvaluacion({ m, materiaId, cursadaId, existentes, inicial, p
   const [reemplaza, setReemplaza] = useState(inicial?.reemplazaA ?? '');
   const [error, setError] = useState('');
   const [borrando, setBorrando] = useState(false);
+  const [peso, setPeso] = useState(escribirPorcentaje(inicial?.peso));
+  // Con estructura, un recuperatorio que reemplaza usa el lugar de la otra: no tiene parte ni porcentaje propios
+  const reemplazando = tipo === 'recuperatorio' && !!reemplaza;
+  const porcentaje = partes && !reemplazando ? porcentajeDeParte(existentes, parte, inicial?.id) : { pide: false, otras: 0 };
+  const elegirParte = (p: string) => {
+    setParte(p);
+    // El porcentaje de una parte no vale en otra; al volver a la suya reaparece
+    setPeso(p === inicial?.parte ? escribirPorcentaje(inicial.peso) : '');
+  };
   const candidatas = existentes.filter(e => e.id !== inicial?.id && e.tipo !== 'recuperatorio');
 
   const guardar = (e: Event) => {
@@ -48,6 +81,8 @@ export function FormEvaluacion({ m, materiaId, cursadaId, existentes, inicial, p
       n = Number(nota.replace(',', '.'));
       if (!Number.isFinite(n) || n < 1 || n > 10) return setError('La nota va de 1 a 10. Si todavía no te la dieron, dejala vacía.');
     }
+    const valorPeso = porcentaje.pide ? leerPorcentaje(peso) : null;
+    if (porcentaje.pide && valorPeso === null) return setError(FALTA_PORCENTAJE);
     const ev: Evaluacion = {
       id: inicial?.id ?? idNuevo(),
       nombre: nombre.trim(),
@@ -55,11 +90,10 @@ export function FormEvaluacion({ m, materiaId, cursadaId, existentes, inicial, p
       nota: n,
       ...(fecha ? { fecha } : {}),
       ...(tipo === 'recuperatorio' && reemplaza ? { reemplazaA: reemplaza } : {}),
-      // Con estructura, un recuperatorio que reemplaza usa el lugar de la otra
-      ...(partes && parte && !(tipo === 'recuperatorio' && reemplaza) ? { parte } : !partes && inicial?.parte ? { parte: inicial.parte } : {}),
-      ...(inicial?.peso !== undefined && parte === inicial.parte ? { peso: inicial.peso } : {}),
+      ...(partes && parte && !reemplazando ? { parte } : !partes && inicial?.parte ? { parte: inicial.parte } : {}),
+      ...(valorPeso !== null ? { peso: valorPeso } : !partes && inicial?.peso !== undefined ? { peso: inicial.peso } : {}),
     };
-    actualizar(d => A.guardarEvaluacion(d, materiaId, cursadaId, ev));
+    guardarEvaluacion(materiaId, cursadaId, ev, existentes.find(x => x.id === ev.id));
     onListo();
   };
 
@@ -78,11 +112,12 @@ export function FormEvaluacion({ m, materiaId, cursadaId, existentes, inicial, p
         </div>
       )}
       <Segmentado nombre="tipo-evaluacion" etiqueta="Tipo" valor={tipo} onCambio={setTipo} opciones={TIPOS} />
-      {partes && !(tipo === 'recuperatorio' && reemplaza) && (
+      {partes && !reemplazando && (
         <Campo etiqueta="Parte">
-          <Selector valor={parte} onCambio={setParte} opciones={[{ valor: '', etiqueta: 'Sin parte (no cuenta)' }, ...partes.map(p => ({ valor: p.id, etiqueta: p.nombre }))]} />
+          <Selector valor={parte} onCambio={elegirParte} opciones={[{ valor: '', etiqueta: 'Sin parte (no cuenta)' }, ...partes.map(p => ({ valor: p.id, etiqueta: p.nombre }))]} />
         </Campo>
       )}
+      {porcentaje.pide && <CampoPorcentaje valor={peso} otras={porcentaje.otras} onCambio={setPeso} />}
       <Campo etiqueta="Nota" ayuda="De 1 a 10. Dejala vacía si todavía no te la dieron.">
         <input type="number" inputMode="decimal" min={1} max={10} step="any" value={nota} onInput={e => setNota(valor(e))} />
       </Campo>
@@ -99,7 +134,7 @@ export function FormEvaluacion({ m, materiaId, cursadaId, existentes, inicial, p
       {inicial && partes && (
         <Boton variante="texto" onClick={() => {
           if (!borrando) return setBorrando(true);
-          actualizar(d => A.quitarEvaluacion(d, materiaId, cursadaId, inicial.id));
+          actualizarConDeshacer(`Borraste «${inicial.nombre}»`, d => A.quitarEvaluacion(d, materiaId, cursadaId, inicial.id));
           onListo();
         }}>
           {borrando ? 'Tocá otra vez para borrar' : 'Borrar esta evaluación'}

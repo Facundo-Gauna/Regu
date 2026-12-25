@@ -1,16 +1,13 @@
-// Notas con estructura propia: el teclado para cargar una nota, la vista por partes y el editor.
+// Notas con estructura propia: el teclado para cargar una nota y la vista por partes.
 
 import { useState } from 'preact/hooks';
-import type { Cursada, Evaluacion, Umbrales } from '../motor/tipos.ts';
-import * as A from '../datos/acciones.ts';
-import { formatearContra, formatearTotal, MINIMO_PARTE_GENERAL, type CalculoEstructura, type ItemParte, type ParteCalculada } from '../vista/estructura.ts';
-import { aplicarPlantilla, plantillasPara, type ClavePlantilla } from '../vista/plantillas.ts';
+import type { Evaluacion, Id, Umbrales } from '../motor/tipos.ts';
+import { formatearContra, formatearTotal, type CalculoEstructura, type ItemParte, type ParteCalculada } from '../vista/estructura.ts';
+import { textoNecesarias, type Necesarias } from '../vista/resumen-cursada.ts';
 import { formatearNota, type ResultadoNivel } from '../vista/seguimiento.ts';
-import { Aviso, Boton, Campo, Icono } from './componentes.tsx';
+import { Aviso, Boton, Icono } from './componentes.tsx';
 import { Selector } from './selector.tsx';
-import { idNuevo } from './formulario-evaluacion.tsx';
 import { Medidor } from './medidor.tsx';
-import { actualizar } from './store.ts';
 
 const numero = (s: string) => Number(s.replace(',', '.'));
 
@@ -53,7 +50,7 @@ const ESTADO_PARTE: Record<ParteCalculada['estado'], { tono: string; texto: stri
   desaprobada: { tono: 'recursar', texto: 'No llega' },
   pendiente: { tono: 'bloqueada', texto: 'Falta cargar' },
 };
-const TEXTO_NIVEL = { cumple: ['aprobada', 'Por tus notas, cumplís'], 'no-cumple': ['recursar', 'Por tus notas, no alcanza'], pendiente: ['cursando', 'Todavía no se puede saber'] } as const;
+export const TEXTO_NIVEL = { cumple: ['aprobada', 'Por tus notas, cumplís'], 'no-cumple': ['recursar', 'Por tus notas, no alcanza'], pendiente: ['cursando', 'Todavía no se puede saber'] } as const;
 
 function Nivel({ titulo, r }: { titulo: string; r: ResultadoNivel }) {
   const [tono, texto] = TEXTO_NIVEL[r.estado];
@@ -66,7 +63,7 @@ function Nivel({ titulo, r }: { titulo: string; r: ResultadoNivel }) {
   );
 }
 
-export function FilaItem({ item, minimo, onNota, onEditar, onEditarRecu }: { item: ItemParte; minimo: number; onNota: () => void; onEditar?: () => void; onEditarRecu?: (e: Evaluacion) => void }) {
+export function FilaItem({ item, minimo, onNota, onEditar, onEditarRecu, necesarias }: { item: ItemParte; necesarias?: Necesarias | undefined; minimo: number; onNota: () => void; onEditar?: () => void; onEditarRecu?: (e: Evaluacion) => void }) {
   const e = item.evaluacion;
   const tono = item.nota === null ? 'bloqueada' : item.nota >= minimo ? 'aprobada' : 'recursar';
   const recu = item.reemplazo ?? item.pendiente;
@@ -77,6 +74,7 @@ export function FilaItem({ item, minimo, onNota, onEditar, onEditarRecu }: { ite
       {detalle && <span class="fila__detalle">{detalle}</span>}
     </>
   );
+  const falta = textoNecesarias(necesarias);
   return (
     <li class="item">
       {onEditar
@@ -86,11 +84,12 @@ export function FilaItem({ item, minimo, onNota, onEditar, onEditarRecu }: { ite
       <button type="button" class={`item__nota t-${tono}${item.nota === null ? ' item__nota--vacia' : ''}`} aria-label={`Nota de ${e.nombre}: ${item.nota === null ? 'sin cargar' : formatearNota(item.nota)}`} onClick={onNota}>
         {item.nota === null ? 'Cargar' : formatearNota(item.nota)}
       </button>
+      {falta && <p class="fila__detalle item__necesaria">{falta}</p>}
     </li>
   );
 }
 
-export function TarjetaParte({ p, minimo, unica, onNota, onEditar, accion }: { p: ParteCalculada; minimo: number; unica: boolean; onNota: (e: ItemParte) => void; onEditar?: (e: Evaluacion) => void; accion?: preact.ComponentChildren }) {
+export function TarjetaParte({ p, minimo, unica, onNota, onEditar, accion, necesarias }: { necesarias?: Map<Id, Necesarias>; p: ParteCalculada; minimo: number; unica: boolean; onNota: (e: ItemParte) => void; onEditar?: (e: Evaluacion) => void; accion?: preact.ComponentChildren }) {
   const estado = ESTADO_PARTE[p.estado];
   return (
     <section class="parte" aria-label={p.parte.nombre}>
@@ -106,7 +105,7 @@ export function TarjetaParte({ p, minimo, unica, onNota, onEditar, accion }: { p
       {p.aviso && <Aviso tipo="alerta">{p.aviso}</Aviso>}
       {p.items.length ? (
         <ul class="items">
-          {p.items.map(i => <FilaItem key={i.evaluacion.id} item={i} minimo={minimo} onNota={() => onNota(i)} {...(onEditar ? { onEditar: () => onEditar(i.evaluacion), onEditarRecu: onEditar } : {})} />)}
+          {p.items.map(i => <FilaItem key={i.evaluacion.id} item={i} necesarias={necesarias?.get(i.evaluacion.id)} minimo={minimo} onNota={() => onNota(i)} {...(onEditar ? { onEditar: () => onEditar(i.evaluacion), onEditarRecu: onEditar } : {})} />)}
         </ul>
       ) : (
         <p class="fila__detalle">Todavía no tiene evaluaciones.</p>
@@ -116,7 +115,7 @@ export function TarjetaParte({ p, minimo, unica, onNota, onEditar, accion }: { p
   );
 }
 
-export function VistaEstructura({ calculo, umbrales, onNota, onEditar, onAsignar }: { calculo: CalculoEstructura; umbrales: Umbrales; onNota: (e: Evaluacion) => void; onEditar: (e: Evaluacion) => void; onAsignar: (e: Evaluacion, parte: string) => void }) {
+export function VistaEstructura({ calculo, umbrales, onNota, onEditar, onAsignar, necesarias }: { necesarias: Map<Id, Necesarias>; calculo: CalculoEstructura; umbrales: Umbrales; onNota: (e: Evaluacion) => void; onEditar: (e: Evaluacion) => void; onAsignar: (e: Evaluacion, parte: string) => void }) {
   const unica = calculo.partes.length === 1;
   const notaDe = (i: ItemParte) => onNota(notaVigente(i));
   return (
@@ -127,7 +126,7 @@ export function VistaEstructura({ calculo, umbrales, onNota, onEditar, onAsignar
         <Nivel titulo="Para promocionar" r={calculo.promocion} />
         <Nivel titulo="Para regularizar" r={calculo.regular} />
       </div>
-      {calculo.partes.map(p => <TarjetaParte key={p.parte.id} p={p} minimo={calculo.minimoParte} unica={unica} onNota={notaDe} onEditar={onEditar} />)}
+      {calculo.partes.map(p => <TarjetaParte key={p.parte.id} p={p} minimo={calculo.minimoParte} unica={unica} onNota={notaDe} onEditar={onEditar} necesarias={necesarias} />)}
       {calculo.sinParte.length > 0 && (
         <section class="parte parte--suelta" aria-label="Sin parte">
           <h3>Sin parte: no cuentan</h3>
@@ -142,129 +141,5 @@ export function VistaEstructura({ calculo, umbrales, onNota, onEditar, onAsignar
         </section>
       )}
     </>
-  );
-}
-
-// ---------- Editor ----------
-
-interface ParteBorrador { id: string; nombre: string; peso: string }
-interface EvaluacionBorrador { e: Evaluacion; nombre: string; peso: string }
-
-const aBorrador = (e: Evaluacion): EvaluacionBorrador => ({ e, nombre: e.nombre, peso: e.peso !== undefined ? String(e.peso) : '' });
-
-/** Trabaja sobre un borrador y guarda una sola vez. Nunca borra una evaluación que tenga nota. */
-export function EditorEstructura({ materiaId, cursada, onListo }: { materiaId: string; cursada: Cursada; onListo: () => void }) {
-  const inicial = cursada.estructura;
-  const [partes, setPartes] = useState<ParteBorrador[] | null>(inicial ? inicial.partes.map(p => ({ id: p.id, nombre: p.nombre, peso: String(p.peso) })) : null);
-  const [items, setItems] = useState<EvaluacionBorrador[]>((cursada.evaluaciones ?? []).map(aBorrador));
-  const [referencias, setReferencias] = useState(inicial?.referencias);
-  const [minimo, setMinimo] = useState(inicial?.minimoParte !== undefined ? String(inicial.minimoParte) : '');
-  const [error, setError] = useState('');
-  const [quitando, setQuitando] = useState(false);
-
-  const usar = (clave: ClavePlantilla) => {
-    const r = aplicarPlantilla(clave, cursada.evaluaciones ?? [], idNuevo);
-    setPartes(r.estructura.partes.map(p => ({ id: p.id, nombre: p.nombre, peso: String(p.peso) })));
-    setItems(r.evaluaciones.map(aBorrador));
-    setReferencias(r.estructura.referencias);
-  };
-
-  if (!partes) {
-    return (
-      <div class="plantillas">
-        <p class="seccion__texto">Elegí por dónde empezar. Después cambiás nombres, porcentajes y partes.</p>
-        {plantillasPara(materiaId).map(p => (
-          <button key={p.clave} type="button" class="plantilla" onClick={() => usar(p.clave)}>
-            <strong>{p.nombre}</strong>
-            <span class="fila__detalle">{p.detalle}</span>
-          </button>
-        ))}
-      </div>
-    );
-  }
-
-  // Un recuperatorio que reemplaza a otra no es un ítem: va en el lugar de la que reemplaza
-  const esReemplazo = (x: EvaluacionBorrador) => x.e.tipo === 'recuperatorio' && !!x.e.reemplazaA && items.some(o => o.e.id === x.e.reemplazaA);
-  const deParte = (id: string) => items.filter(x => x.e.parte === id && !esReemplazo(x));
-  const cambiarItem = (id: string, cambio: Partial<EvaluacionBorrador>) => setItems(items.map(x => (x.e.id === id ? { ...x, ...cambio } : x)));
-  const cambiarParte = (id: string, cambio: Partial<ParteBorrador>) => setPartes(partes.map(p => (p.id === id ? { ...p, ...cambio } : p)));
-
-  /** Saca ítems de su parte: los vacíos se borran, los que tienen nota quedan «sin parte». */
-  const soltar = (ids: Set<string>) =>
-    setItems(items.flatMap(x => (!ids.has(x.e.id) ? [x] : x.e.nota === null ? [] : [{ ...x, peso: '', e: { ...x.e, parte: undefined } as Evaluacion }])));
-
-  const guardar = (ev: Event) => {
-    ev.preventDefault();
-    if (!partes.length) return setError('Agregá al menos una parte');
-    for (const p of partes) {
-      if (!p.nombre.trim()) return setError('Todas las partes necesitan un nombre');
-      if (!(numero(p.peso) > 0)) return setError(`«${p.nombre}»: el peso tiene que ser mayor que cero`);
-      const suyos = deParte(p.id);
-      if (suyos.some(x => !x.nombre.trim())) return setError(`«${p.nombre}»: todas las evaluaciones necesitan un nombre`);
-      const conPeso = suyos.filter(x => x.peso.trim() !== '');
-      if (!conPeso.length) continue;
-      if (conPeso.length < suyos.length) return setError(`«${p.nombre}»: poné porcentaje en todas o en ninguna`);
-      if (conPeso.some(x => !(numero(x.peso) > 0 && numero(x.peso) <= 100))) return setError(`«${p.nombre}»: cada porcentaje va de 1 a 100`);
-      const suma = conPeso.reduce((s, x) => s + numero(x.peso), 0);
-      if (Math.abs(suma - 100) > 0.01) return setError(`«${p.nombre}»: los porcentajes suman ${formatearNota(suma)}, tienen que sumar 100`);
-    }
-    const min = minimo.trim() === '' ? undefined : numero(minimo);
-    if (min !== undefined && !(min >= 1 && min <= 10)) return setError('El mínimo por parte va de 1 a 10');
-    const ids = new Set(items.map(x => x.e.id));
-    const evaluaciones = items.map(x => {
-      const e: Evaluacion = { ...x.e, nombre: x.nombre.trim() || x.e.nombre };
-      delete e.peso;
-      if (!e.parte) delete e.parte;
-      else if (x.peso.trim() !== '') e.peso = numero(x.peso);
-      if (e.reemplazaA && !ids.has(e.reemplazaA)) delete e.reemplazaA;
-      return e;
-    });
-    const estructura = { partes: partes.map(p => ({ id: p.id, nombre: p.nombre.trim(), peso: numero(p.peso) })), ...(min !== undefined ? { minimoParte: min } : {}), ...(referencias ? { referencias } : {}) };
-    actualizar(d => A.guardarEstructura(d, materiaId, cursada.id, estructura, evaluaciones));
-    onListo();
-  };
-
-  return (
-    <form class="formulario editor" onSubmit={guardar} noValidate>
-      {partes.map(p => (
-        <fieldset key={p.id} class="editor__parte">
-          <legend class="oculto">Parte {p.nombre}</legend>
-          <div class="editor__fila">
-            <Campo etiqueta="Parte"><input type="text" value={p.nombre} onInput={e => cambiarParte(p.id, { nombre: e.currentTarget.value })} /></Campo>
-            {partes.length > 1 && <Campo etiqueta="Peso"><input type="text" inputMode="decimal" value={p.peso} onInput={e => cambiarParte(p.id, { peso: e.currentTarget.value })} /></Campo>}
-          </div>
-          {deParte(p.id).map(x => (
-            <div key={x.e.id} class="editor__item">
-              <input type="text" aria-label="Nombre de la evaluación" placeholder="Nombre" value={x.nombre} onInput={e => cambiarItem(x.e.id, { nombre: e.currentTarget.value })} />
-              <input type="text" inputMode="decimal" aria-label={`Porcentaje de ${x.nombre || 'la evaluación'}`} placeholder="%" value={x.peso} onInput={e => cambiarItem(x.e.id, { peso: e.currentTarget.value })} />
-              <button type="button" class="boton boton--icono" aria-label={`Sacar ${x.nombre || 'la evaluación'}`} onClick={() => soltar(new Set([x.e.id]))}><Icono nombre="cerrar" tam={16} /></button>
-            </div>
-          ))}
-          <div class="botonera">
-            <Boton chico onClick={() => setItems([...items, aBorrador({ id: idNuevo(), nombre: '', tipo: 'otra', nota: null, parte: p.id })])}><Icono nombre="agregar" tam={16} /> Evaluación</Boton>
-            {partes.length > 1 && (
-              <Boton chico variante="texto" onClick={() => { soltar(new Set(deParte(p.id).map(x => x.e.id))); setPartes(partes.filter(o => o.id !== p.id)); }}>Quitar parte</Boton>
-            )}
-          </div>
-        </fieldset>
-      ))}
-      <Boton onClick={() => setPartes([...partes, { id: idNuevo(), nombre: `Parte ${partes.length + 1}`, peso: '1' }])}><Icono nombre="agregar" tam={16} /> Agregar parte</Boton>
-      {partes.length > 1 && (
-        <Campo etiqueta="Nota para aprobar cada parte" ayuda={`Vacío: ${MINIMO_PARTE_GENERAL}, sin confirmar.`}>
-          <input type="text" inputMode="decimal" value={minimo} placeholder={String(MINIMO_PARTE_GENERAL)} onInput={e => setMinimo(e.currentTarget.value)} />
-        </Campo>
-      )}
-      {error && <Aviso tipo="error">{error}</Aviso>}
-      <Boton type="submit" variante="primario">Guardar estructura</Boton>
-      {inicial && (
-        <Boton variante="texto" onClick={() => {
-          if (!quitando) return setQuitando(true);
-          actualizar(d => A.guardarEstructura(d, materiaId, cursada.id, null, cursada.evaluaciones ?? []));
-          onListo();
-        }}>
-          {quitando ? 'Tocá otra vez: tus notas se conservan' : 'Volver a la lista simple'}
-        </Boton>
-      )}
-    </form>
   );
 }

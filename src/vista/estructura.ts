@@ -9,6 +9,24 @@ export const MINIMO_PARTE_GENERAL = 6;
 /** Tolerancia para que «exactamente 7» no quede en 6,999999… */
 const EPS = 1e-9;
 
+/**
+ * Para cargar una nota en una parte: si hay que pedirle el porcentaje (las otras lo usan, o es la de puntos) y cuánto
+ * suman las demás. `propia` es la que se está editando.
+ */
+export function porcentajeDeParte(evaluaciones: Evaluacion[], parte: string, propia?: string): { pide: boolean; otras: number } {
+  if (!parte) return { pide: false, otras: 0 };
+  // Un recuperatorio que reemplaza a otra usa su lugar: no suma
+  const suyas = evaluaciones.filter(e => e.parte === parte && !(e.tipo === 'recuperatorio' && e.reemplazaA));
+  const otras = suyas.reduce((s, e) => s + (e.id === propia ? 0 : (e.peso ?? 0)), 0);
+  return { pide: parte === PARTE_PUNTOS || suyas.some(e => e.peso !== undefined), otras };
+}
+
+/** Un porcentaje escrito, con coma o punto. null si no es un número entre 0 y 100 (sin el cero). */
+export function leerPorcentaje(texto: string): number | null {
+  const n = Number(texto.replace(',', '.'));
+  return n > 0 && n <= 100 ? n : null;
+}
+
 export interface ItemParte {
   evaluacion: Evaluacion;
   /** El recuperatorio que la reemplaza, si lo hay. */
