@@ -21,7 +21,12 @@
 
 <script type="module">
   // Dónde está la app (la fija el runner); termina siempre en /
-  const BASE = new URLSearchParams(location.search).get('base') ?? '/';
+  // Solo la ruta y en este mismo servidor: una dirección de otro sitio o «javascript:» no se carga
+  const BASE = (() => {
+    const url = new URL(new URLSearchParams(location.search).get('base') ?? '/', location.origin);
+    if (url.origin !== location.origin) throw new Error(`Base de otro sitio: ${url.origin}`);
+    return url.pathname;
+  })();
   const marco = document.getElementById('app');
   const registro = document.getElementById('log');
   const resultados = [];

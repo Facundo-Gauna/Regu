@@ -81,7 +81,7 @@ const servidor = http.createServer((req, res) => {
   if (ruta === '/__feedback') return void res.end(JSON.stringify(feedback));
   if (ruta === '/__feedbackmodo') {
     feedbackFalla = url.searchParams.get('falla') === '1';
-    feedbackDemora = Number(url.searchParams.get('demora') ?? 0);
+    feedbackDemora = Math.min(Math.max(Number(url.searchParams.get('demora')) || 0, 0), 10_000);
     feedbackEstado = Number(url.searchParams.get('estado') ?? 502);
     return void res.end('ok');
   }
