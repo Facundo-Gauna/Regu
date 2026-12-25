@@ -48,6 +48,11 @@ export function describirCriterio(c: CriterioAprobacion): string {
   return `Promoción: ${frase(c.promocion)} · Regular: ${frase(c.regular)}`;
 }
 
+/** Las opciones que son reglas (nunca el resultado). */
+function reglasDe({ conceptual, minimo, frena, opcional }: Pick<Evaluacion, 'conceptual' | 'minimo' | 'frena' | 'opcional'>): Pick<Evaluacion, 'conceptual' | 'minimo' | 'frena' | 'opcional'> {
+  return { ...(conceptual ? { conceptual } : {}), ...(minimo !== undefined ? { minimo } : {}), ...(frena ? { frena } : {}), ...(opcional ? { opcional } : {}) };
+}
+
 export type FormaNotas = Pick<SistemaNotas, 'evaluaciones' | 'partes'>;
 
 /** Qué evaluaciones y partes tiene una cursada, sin notas ni fechas. */
@@ -58,9 +63,9 @@ export function formaDeCursada(c: Cursada): FormaNotas {
     .filter(e => !e.reemplazaA)
     .map(e => {
       const i = partes.findIndex(p => p.id === e.parte);
-      return { nombre: e.nombre, tipo: e.tipo, ...(i >= 0 ? { parte: i } : {}), ...(e.peso !== undefined ? { peso: e.peso } : {}) };
+      return { nombre: e.nombre, tipo: e.tipo, ...(i >= 0 ? { parte: i } : {}), ...(e.peso !== undefined ? { peso: e.peso } : {}), ...reglasDe(e) };
     });
-  return { evaluaciones, ...(partes.length ? { partes: partes.map(p => ({ nombre: p.nombre, peso: p.peso })) } : {}) };
+  return { evaluaciones, ...(partes.length ? { partes: partes.map(p => ({ nombre: p.nombre, peso: p.peso, ...(p.mejores !== undefined ? { mejores: p.mejores } : {}) })) } : {}) };
 }
 
 /** Arma un sistema con lo que tiene la cursada (nombres, partes, porcentajes y cómo se aprueba). null si falta cómo se aprueba. */
@@ -74,7 +79,7 @@ export function sistemaDeCursada(c: Cursada, nombre: string, id: Id): SistemaNot
  * sistema, ocupan su lugar); las que faltan se agregan vacías.
  */
 export function aplicarSistema(c: Cursada, s: SistemaNotas, nuevoId: () => Id): { estructura: EstructuraCursada | null; evaluaciones: Evaluacion[]; criterio: CriterioAprobacion } {
-  const partes = (s.partes ?? []).map(p => ({ id: nuevoId(), nombre: p.nombre, peso: p.peso }));
+  const partes = (s.partes ?? []).map(p => ({ id: nuevoId(), nombre: p.nombre, peso: p.peso, ...(p.mejores !== undefined ? { mejores: p.mejores } : {}) }));
   const existentes = (c.evaluaciones ?? []).map(e => {
     const copia = { ...e };
     delete copia.parte;
@@ -83,10 +88,19 @@ export function aplicarSistema(c: Cursada, s: SistemaNotas, nuevoId: () => Id): 
   });
   const usadas = new Set<Id>();
   const delSistema: Evaluacion[] = s.evaluaciones.map(x => {
-    const igual = existentes.find(e => !usadas.has(e.id) && e.nombre.trim().toLowerCase() === x.nombre.trim().toLowerCase());
+    // Algo cargado nunca cambia de cómo se califica: si no coincide, queda aparte
+    const igual = existentes.find(e => !usadas.has(e.id) && e.nombre.trim().toLowerCase() === x.nombre.trim().toLowerCase()
+      && (!e.conceptual === !x.conceptual || (!e.conceptual && e.nota === null)));
     if (igual) usadas.add(igual.id);
     const parte = x.parte !== undefined ? partes[x.parte]?.id : undefined;
-    return { ...(igual ?? { id: nuevoId(), nombre: x.nombre, tipo: x.tipo, nota: null }), ...(parte ? { parte } : {}), ...(x.peso !== undefined ? { peso: x.peso } : {}) };
+    const e: Evaluacion = { ...(igual ?? { id: nuevoId(), nombre: x.nombre, tipo: x.tipo, nota: null }), ...(parte ? { parte } : {}), ...(x.peso !== undefined ? { peso: x.peso } : {}) };
+    // Valen las reglas del sistema; un mínimo que ya tenía se conserva si el sistema no dice otro
+    delete e.opcional;
+    Object.assign(e, reglasDe(x));
+    if (e.conceptual || e.opcional) delete e.minimo;
+    if (e.conceptual) delete e.peso;
+    if (e.minimo === undefined && !e.conceptual) delete e.frena;
+    return e;
   });
   // Las que no coinciden con ninguna quedan: con partes van a la primera para que sigan contando
   const resto = existentes.filter(e => !usadas.has(e.id)).map(e => (partes[0] && !e.reemplazaA ? { ...e, parte: partes[0].id } : e));

@@ -7,6 +7,7 @@ import { Boton, Icono, SinConfirmar } from './componentes.tsx';
 
 const ORIGEN: Record<Seguimiento['origenUmbrales'], { texto: string; explicacion?: string }> = {
   general: { texto: 'Regla general, sin confirmar', explicacion: 'Son las notas más comunes (8 y 6), no las de tu cátedra. Buscalas en la planificación y cambialas con «Ajustar».' },
+  basicas: { texto: 'Lo común en las materias básicas, sin confirmar', explicacion: 'Son el 7 y el 6 habituales en las materias básicas, no las notas de tu cátedra. Buscalas en la planificación y cambialas con «Ajustar».' },
   plantilla: { texto: 'De la plantilla, sin confirmar', explicacion: 'Salen de la plantilla que elegiste, transcripta de la planificación 2026. Confirmalas con tu cátedra.' },
   planificacion: { texto: 'De la planificación de tu cátedra' },
   usuario: { texto: 'Las fijaste vos' },

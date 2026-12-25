@@ -36,6 +36,14 @@ test('si se toman más notas que las cargadas, se reparte entre todas las que fa
   assert.deepEqual(de(c, 'b'), { promocion: 9, regular: 4.5 });
 });
 
+test('con todas las notas que se toman ya cargadas, una de más no dice qué falta: el veredicto ya está', () => {
+  const tres = { criterio: { ...criterio, instancias: 3 }, evaluaciones: [ev('a', 8), ev('b', 6), ev('c', 9), ev('d', null)] };
+  assert.equal(R.notasNecesarias(tres).size, 0);
+  assert.equal(R.resumenCursada(tres).veredicto?.promocion?.estado, 'no-cumple');
+  // sin saber cuántas se toman, sí se dice
+  assert.equal(de({ criterio, evaluaciones: tres.evaluaciones }, 'd')?.promocion, 9);
+});
+
 test('un recuperatorio cuenta en el lugar de la que reemplaza', () => {
   const c = { criterio, evaluaciones: [ev('a', 2), ev('r', 8, { tipo: 'recuperatorio' as const, reemplazaA: 'a' }), ev('b', null)] };
   assert.deepEqual(de(c, 'b'), { promocion: 8, regular: 2 });

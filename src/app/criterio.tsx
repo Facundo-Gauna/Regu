@@ -4,7 +4,7 @@
 import type { Ref } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Cursada, ReglaCursada } from '../motor/tipos.ts';
-import { camposCriterio, conCriterio, criterioPorDefecto, esLista, type BorradorNotas, type CamposNivel, type Modo } from '../vista/editor-notas.ts';
+import { camposCriterio, conCriterio, conEstructura, criterioPorDefecto, type BorradorNotas, type CamposNivel, type Modo } from '../vista/editor-notas.ts';
 import { MINIMO_PARTE_GENERAL } from '../vista/estructura.ts';
 import { Boton, Campo, Segmentado } from './componentes.tsx';
 
@@ -44,12 +44,12 @@ function Nivel({ nombre, titulo, campos, onCambio }: { nombre: string; titulo: s
   );
 }
 
-export function ComoSeAprueba({ b, cursada, regla, titulo, onCambio, onPorDefecto }: { b: BorradorNotas; cursada: Cursada; regla: ReglaCursada | undefined; titulo: Ref<HTMLHeadingElement>; onCambio: (b: BorradorNotas) => void; onPorDefecto: (b: BorradorNotas) => void }) {
-  const campos = camposCriterio(b, cursada, regla);
+export function ComoSeAprueba({ b, cursada, regla, materiaId, titulo, onCambio, onPorDefecto }: { b: BorradorNotas; cursada: Cursada; regla: ReglaCursada | undefined; materiaId: string; titulo: Ref<HTMLHeadingElement>; onCambio: (b: BorradorNotas) => void; onPorDefecto: (b: BorradorNotas) => void }) {
+  const campos = camposCriterio(b, cursada, regla, materiaId);
   // Vacío es el general sin confirmar; mientras no lo toque se muestra ese valor
   const [tocoMinimo, setTocoMinimo] = useState(false);
   const minimo = b.minimo === '' && !tocoMinimo ? String(MINIMO_PARTE_GENERAL) : b.minimo;
-  const sinEstructura = esLista(b) && b.items.every(x => x.peso.trim() === '');
+  const sinEstructura = !conEstructura(b);
   return (
     <section class="formulario">
       <h3 class="editor-notas__titulo" tabIndex={-1} ref={titulo}>Cómo se aprueba</h3>

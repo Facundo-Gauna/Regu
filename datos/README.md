@@ -135,7 +135,15 @@ La fuente de verdad de la forma de los datos es el código: `DatosUsuario` en `s
 - `horasPaquetes`: horas exigidas por paquete cargadas por el usuario cuando el plan no las trae.
 - `correccionesPlan`: arreglos del usuario sobre datos de referencia (ej. un régimen mal transcripto). Se aplican encima del plan sin modificarlo.
 - `calendario`: fechas que el usuario cargó y que todavía no están en el calendario de referencia (ej. el cursado del año siguiente). Un ítem con el mismo `id` reemplaza al de referencia; el resto se agrega.
-- `evaluaciones` (por cursada): `nota` es de 1 a 10 o `null` (todavía sin nota); `tipo` es `parcial`, `tp`, `recuperatorio` u `otra`; `reemplazaA` apunta a la evaluación cuya nota reemplaza un recuperatorio. `umbrales` son las referencias del usuario; si faltan se usa la regla general 8 / 6 marcada como sin confirmar. Al volver a guardar una cursada se conservan sus notas.
+- `evaluaciones` (por cursada): `nota` es de 1 a 10 o `null` (todavía sin nota, o de aprobado o desaprobado); `tipo` es `parcial`, `tp`, `recuperatorio` u `otra`; `reemplazaA` apunta a la evaluación cuya nota reemplaza un recuperatorio. `umbrales` son las referencias del usuario; si faltan y no hay otra fuente se usa 8 / 6 (7 / 6 en las materias básicas), marcado como sin confirmar. Al volver a guardar una cursada se conservan sus notas.
+- **Formato 3** (`schemaVersion: 3`): solo campos opcionales, y el backup se escribe así únicamente si se usa alguno; si no, sigue en 1 o 2. Los formatos 1 y 2 se leen igual. Una app sin actualizar rechaza el 3 y no toca lo suyo.
+  - `conceptual: true` (evaluación): se aprueba o no, sin número. Lleva `nota: null`, sin `peso` ni `minimo`. No entra en promedios.
+  - `resultado` (solo en una conceptual): `aprobado` o `desaprobado`; si no está, falta cargarlo.
+  - `minimo` (1 a 10): nota mínima propia; reemplaza a «cada nota» para esa evaluación.
+  - `frena: "promocion"`: el `minimo` o la conceptual frenan solo la promoción; si no está, también la regularidad.
+  - `opcional: true`: sin cargar no falta, cargada cuenta solo si sube el promedio y nunca frena. No lleva `minimo`.
+  - `mejores` (parte de la estructura, entero de 1 a 60): cuentan las mejores N entre las obligatorias con número. No va con porcentajes ni en la parte de puntos.
+  - Los sistemas de notas guardan lo mismo, menos `resultado`.
 - `enEspera` (por cursada, opcional): fecha en que la persona contestó «Todavía no sé» a «¿Cómo te fue?». Solo vale en una cursada `cursando`; no cambia el estado, solo evita volver a preguntar arriba de todo en Inicio.
 - `sistemasNotas` (opcional): sistemas de notas propios para reutilizar en otras materias. Cada uno tiene `id`, `nombre`, `evaluaciones` (`nombre`, `tipo`, y opcionalmente `parte` como índice en `partes` y `peso`), `partes` opcionales (`nombre`, `peso`) y `criterio` (como el de una cursada). No guarda notas. Al importar, un sistema que no se entiende se descarta sin hacer fallar la importación. Si hay alguno, el backup se escribe con `schemaVersion: 2`.
 - **Cuatro estados en la interfaz** (cursando, regular, libre, aprobada por promoción, final o equivalencia): se traducen a cursadas, finales y aprobación con `fijarEstado` (`src/datos/acciones.ts`). El formato guardado no cambió, así que los datos anteriores se leen igual.
@@ -160,7 +168,7 @@ La fuente de verdad de la forma de los datos es el código: `DatosUsuario` en `s
 - Lo calculado nunca promete un resultado: dice qué pasa con lo cargado «según la planificación», y una regla de puntos o partes siempre lleva dudas en `verificar` hasta que la cátedra la confirme.
 - `tambien`: lo que las notas no deciden (asistencia, laboratorios). La app lo muestra como «depende de vos».
 - `fuente` (archivo, sección, cita literal) y `verificar` (dudas): una regla con dudas se muestra «A confirmar».
-- Las referencias de color de una cursada salen, en este orden, de lo que fijó el usuario, de la regla de la cátedra o de la regla general 8 / 6 sin confirmar.
+- Las referencias de color de una cursada salen, en este orden, de lo que fijó el usuario, de la regla de la cátedra o del valor por defecto sin confirmar (8 / 6; 7 / 6 en las materias básicas).
 - En las reglas de notas y de puntos, las notas no se vinculan a una instancia concreta: cuentan todas las notas vigentes (un recuperatorio con nota reemplaza a la que indica y ocupa su lugar).
 
 ## 4 ter. Oferta de otras carreras

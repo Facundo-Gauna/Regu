@@ -468,7 +468,7 @@
     await escribir(await cuadro(), 'Estaría bueno ver los finales en el calendario', 'el mensaje');
     await clic(doc().querySelector('.contanos summary'), 'ver qué se manda');
     afirmar(texto(doc().querySelector('.contanos details')).match(/\d{1,4}\.\d{1,4}\.\d{1,4}/), 'la vista previa no muestra la versión');
-    await fetch('/__feedbackmodo?demora=800');
+    await fetch('/__feedbackmodo?demora=1');
     await clic(botonEnviar(), 'Enviar');
     await esperar(() => botonEnviar()?.disabled, 'el botón deshabilitado mientras envía');
     botonEnviar().click(); // doble toque
@@ -1311,6 +1311,149 @@
     await esperar(() => texto(doc().querySelector('.encabezado-materia')).includes('Aprobada · 8'), 'Álgebra aprobada con 8');
     await recargar();
     await esperar(() => texto(doc().querySelector('.encabezado-materia')).includes('Aprobada · 8'), 'sigue aprobada al recargar');
+  });
+
+  await prueba('Notas completas: aprobado o desaprobado, mejores 2 de 3, mínimo propio y opcional; cargar, recargar y editor a 320 y 390 px', async () => {
+    await cargar(`${BASE}#/ajustes`);
+    await escribir(await esperar(() => doc().querySelector('input[type=date]'), 'el campo de fecha simulada'), '2026-03-20');
+    await abrirMateria('legislacion', 'Legislación');
+    // con datos reales y sin mirar correlativas, desde el historial
+    await pestania('Historial');
+    await clic(await esperar(() => seccion('Cursadas')?.querySelector('button'), 'Cargar cursada'), 'Cargar cursada');
+    await clic(await esperar(() => hallarExacto('dialog[open] label.segmentado__opcion', 'Cursando'), 'Cursando'), 'Cursando');
+    // tras borrar todo faltan las correlativas: se guarda igual
+    await clic(hallarExacto('dialog[open] button[type=submit]', 'Guardar'), 'Guardar');
+    const igual = hallarExacto('dialog[open] button', 'Guardar igual');
+    if (igual) await clic(igual, 'Guardar igual');
+    // sin regla, al empezarla se abre sola «Personalizar mis notas» en los puntos de partida
+    await clic(await esperar(() => hallar('dialog[open] button', 'Armarlo a mano'), 'Armarlo a mano'));
+    const boton = etiqueta => doc().querySelector(`dialog[open] button[aria-label="${etiqueta}"]`);
+    const fila = nombre => boton(`Más opciones de ${nombre}`)?.closest('.editor__item');
+    const opcion = (nombre, t) => hallarExacto('label.segmentado__opcion', t, fila(nombre));
+    const elegida = (nombre, t) => opcion(nombre, t)?.querySelector('input').checked;
+    const abrirOpciones = async nombre => {
+      if (boton(`Más opciones de ${nombre}`).getAttribute('aria-expanded') !== 'true') await clic(boton(`Más opciones de ${nombre}`), `Más opciones de ${nombre}`);
+    };
+    for (const nombre of ['P1', 'P2', 'P3', 'TP', 'Extra']) {
+      await clic(await esperar(() => hallar('dialog[open] button', 'Evaluación'), 'Agregar'));
+      await escribir(todos('dialog[open] input[aria-label="Nombre de la evaluación"]').at(-1), nombre, 'el nombre');
+    }
+    await abrirOpciones('TP');
+    await clic(opcion('TP', 'Aprobado o desaprobado'), 'aprobado o desaprobado');
+    await esperar(() => !fila('TP').querySelector('input[inputmode=decimal]'), 'que la de aprobado o desaprobado no pida porcentaje ni mínimo');
+    afirmar(texto(fila('TP')).includes('aprobado o desaprobado'), 'falta la marca en la fila');
+    await abrirOpciones('Extra');
+    await clic(opcion('Extra', 'Opcional'), 'Opcional');
+    afirmar(!hallar('.campo', 'Nota mínima propia', fila('Extra')), 'una opcional no lleva mínimo');
+    await abrirOpciones('P1');
+    await escribir(hallar('.campo', 'Nota mínima propia', fila('P1')).querySelector('input'), '8', 'el mínimo');
+    await clic(await esperar(() => opcion('P1', 'Solo no promociono'), 'Si no llega'), 'Solo no promociono');
+    afirmar(texto(fila('P1')).includes('mínimo 8 para promocionar'), `la fila: ${texto(fila('P1')).slice(0, 80)}`);
+    afirmar(!fila('P2').querySelector('.editor__detalle'), 'una fila sin opciones queda como antes');
+    const cuentan = () => hallar('dialog[open] .campo', 'Cuentan').querySelector('[role=combobox]');
+    await clic(await esperar(cuentan, '«Cuentan»'), '«Cuentan»');
+    await clic(await esperar(() => hallarExacto('dialog[open] [role=option]', 'Las mejores 2 de 3'), 'las mejores 2 de 3'), 'las mejores 2 de 3');
+    await esperar(() => !doc().querySelector('dialog[open] input[aria-label^="Porcentaje"]'), 'que no queden porcentajes');
+    afirmar(!hallar('dialog[open] button', 'Repartir en partes iguales'), 'no va «Repartir»');
+    // a 320 y 390 px, con las opciones de cada una abiertas
+    for (const ancho of [320, 390]) {
+      marco.style.width = `${ancho}px`;
+      try {
+        for (const nombre of ['P1', 'P2', 'P3', 'TP', 'Extra']) {
+          await abrirOpciones(nombre);
+          const contenido = hoja().querySelector('.hoja__contenido');
+          afirmar(contenido.scrollWidth <= contenido.clientWidth, `a ${ancho} px con ${nombre} abierta la hoja se desplaza: ${contenido.scrollWidth} > ${contenido.clientWidth}`);
+          const chicos = todos('.editor__item button, .editor__item input:not([type=radio]), .editor__item label.segmentado__opcion, .editor-notas [role=combobox]', contenido).filter(e => e.getBoundingClientRect().height < 43.5);
+          afirmar(chicos.length === 0, `a ${ancho} px, controles de menos de 44 px en ${nombre}: ${chicos.map(e => texto(e) || e.type).join(', ')}`);
+        }
+      } finally {
+        marco.style.width = '';
+      }
+    }
+    await clic(hallar('dialog[open] button[type=submit]', 'Guardar'), 'Guardar');
+    await esperarHojaCerrada();
+
+    // cargar desde Cargar, con los mismos toques
+    irA('#/cargar?m=legislacion');
+    const casilla = (nombre, tipo = 'Nota') => doc().querySelector(`button[aria-label^="${tipo} de ${nombre}:"]`);
+    for (const [nombre, nota] of [['P1', '7'], ['P2', '9'], ['P3', '5'], ['Extra', '4']]) {
+      await clic(await esperar(() => casilla(nombre), `la casilla de ${nombre}`), nombre);
+      await clic(await esperar(() => hallarExacto('dialog[open] .teclado__tecla', nota), 'la tecla'), nota);
+      await esperarHojaCerrada();
+    }
+    await clic(await esperar(() => casilla('TP', 'Resultado'), 'la casilla del TP'), 'TP');
+    await esperar(() => hallarExacto('dialog[open] .teclado__tecla', 'Sin resultado')?.getAttribute('aria-pressed') === 'true', '«Sin resultado» marcado');
+    afirmar(!hallarExacto('dialog[open] .teclado__tecla', '10'), 'una de aprobado o desaprobado no muestra el teclado');
+    await clic(hallarExacto('dialog[open] .teclado__tecla', 'Aprobado'), 'Aprobado');
+    await esperarHojaCerrada();
+    await esperar(() => texto(doc().querySelector('.cargar__aviso')) === 'TP: Aprobado guardado', 'el aviso');
+    const item = nombre => todos('.parte .item').find(li => texto(li.querySelector('.item__texto strong')) === nombre);
+    const comprobar = () => {
+      afirmar(texto(casilla('TP', 'Resultado')) === 'Aprobado', 'el TP no quedó aprobado');
+      afirmar(texto(item('P3')).includes('No cuenta: están las mejores 2'), `P3: ${texto(item('P3'))}`);
+      afirmar(texto(item('Extra')).includes('No cuenta: bajaría el promedio'), `Extra: ${texto(item('Extra'))}`);
+      afirmar(texto(item('P1')).includes('mínimo 8 para promocionar') && !texto(item('P1')).includes('No cuenta'), `P1: ${texto(item('P1'))}`);
+      afirmar(texto(doc().querySelector('.parte')).includes('cuentan las mejores 2 de 3'), 'falta cuántas cuentan');
+    };
+    await esperar(() => casilla('TP', 'Resultado') && texto(casilla('TP', 'Resultado')) === 'Aprobado', 'el TP aprobado');
+    comprobar();
+    marco.style.width = '320px';
+    try {
+      await pausa(200);
+      afirmar(doc().documentElement.scrollWidth <= doc().documentElement.clientWidth, 'Cargar se desplaza a lo ancho a 320 px');
+    } finally {
+      marco.style.width = '';
+    }
+
+    await recargar();
+    await esperar(() => casilla('TP', 'Resultado'), 'Cargar tras recargar');
+    comprobar();
+    await abrirMateria('legislacion', 'Legislación');
+    await pestania('Notas');
+    await esperar(() => casilla('TP', 'Resultado'), 'las notas en la materia');
+    comprobar();
+    afirmar(texto(doc().querySelector('.marcador')).includes('Con lo cargado: 8'), `el total: ${texto(doc().querySelector('.marcador__titulo'))}`);
+    // el mínimo propio frena solo la promoción
+    const nivel = titulo => texto(todos('.marcador .condicion').find(c => texto(c.querySelector('strong')) === titulo));
+    afirmar(nivel('Para promocionar').includes('no alcanza') && nivel('Para promocionar').includes('«P1» (7) no llega a 8'), nivel('Para promocionar'));
+    afirmar(nivel('Para regularizar').includes('cumplís'), nivel('Para regularizar'));
+    // cambiar un resultado se puede deshacer, igual que una nota
+    await clic(casilla('TP', 'Resultado'), 'TP');
+    await clic(await esperar(() => hallarExacto('dialog[open] .teclado__tecla', 'Desaprobado'), 'Desaprobado'), 'Desaprobado');
+    await esperarHojaCerrada();
+    await esperar(() => nivel('Para regularizar').includes('quedó desaprobada'), 'que frene regularizar');
+    await clic(await esperar(() => hallar('.franja-deshacer button', 'Deshacer'), 'Deshacer'), 'Deshacer');
+    await esperar(() => texto(casilla('TP', 'Resultado')) === 'Aprobado', 'el TP aprobado de nuevo');
+    // el formulario muestra el resultado y guardar sin cambios no cambia nada
+    await clic(doc().querySelector('button[aria-label="Editar TP"]'), 'Editar TP');
+    await esperar(() => hallar('dialog[open] legend', 'Resultado'), '«Resultado»');
+    afirmar(!hallar('dialog[open] .campo', 'De 1 a 10') && !hallar('dialog[open] .campo', 'Porcentaje'), 'pide nota o porcentaje');
+    await clic(hallar('dialog[open] button[type=submit]', 'Guardar cambios'), 'guardar');
+    await esperarHojaCerrada();
+    afirmar(!hallar('.franja-deshacer', 'Cambiaste'), 'avisó un cambio sin haber cambiado nada');
+    afirmar(texto(casilla('TP', 'Resultado')) === 'Aprobado', 'se perdió el resultado al editar');
+    // cambiar cómo se califica con algo cargado pide confirmar y, sin eso, la opción vuelve atrás
+    await clic(hallar('button', 'Personalizar mis notas'), 'Personalizar');
+    await esperar(() => boton('Más opciones de TP'), 'el editor');
+    await abrirOpciones('TP');
+    opcion('TP', 'Con nota').querySelector('input').focus();
+    await clic(opcion('TP', 'Con nota'), 'Con nota');
+    await esperar(() => hallar('dialog[open] button', 'Borrar y cambiar'), 'el pedido de confirmación');
+    afirmar(elegida('TP', 'Aprobado o desaprobado') && !elegida('TP', 'Con nota'), 'la opción cambió sin confirmar');
+    await clic(hallarExacto('dialog[open] button', 'Cancelar'), 'Cancelar');
+    afirmar(!hallar('dialog[open] button', 'Borrar y cambiar') && doc().activeElement?.value === 'conceptual', 'el foco no volvió a la opción elegida');
+    await clic(hoja().querySelector('button[aria-label=Cerrar]'));
+    await esperarHojaCerrada();
+    irA('#/');
+    await esperar(() => hallar('.notas-mini li', 'TP'), 'las notas en Inicio');
+    afirmar(texto(hallar('.notas-mini li', 'TP')).includes('Aprobado'), texto(hallar('.notas-mini li', 'TP')));
+    marco.style.width = '320px';
+    try {
+      await pausa(200);
+      afirmar(doc().documentElement.scrollWidth <= doc().documentElement.clientWidth, 'Inicio se desplaza a lo ancho a 320 px');
+    } finally {
+      marco.style.width = '';
+    }
   });
 
   await prueba('Sin errores de JavaScript durante todos los flujos', async () => {

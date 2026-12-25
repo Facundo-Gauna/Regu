@@ -5,6 +5,7 @@ import type { Evaluacion, Id, Umbrales } from '../motor/tipos.ts';
 import { formatearContra, formatearTotal, type CalculoEstructura, type ItemParte, type ParteCalculada } from '../vista/estructura.ts';
 import { textoNecesarias, type Necesarias } from '../vista/resumen-cursada.ts';
 import { formatearNota, type ResultadoNivel } from '../vista/seguimiento.ts';
+import { marcas, textoEstado, textoNoCuenta, textoSinTotal, textoValor, tonoValor } from '../vista/opciones.ts';
 import { Aviso, Boton, Icono } from './componentes.tsx';
 import { Selector } from './selector.tsx';
 import { Medidor } from './medidor.tsx';
@@ -40,6 +41,22 @@ export function TecladoNota({ actual, onElegir }: { actual: number | null; onEle
   );
 }
 
+const RESULTADOS = [['aprobado', 'Aprobado'], ['desaprobado', 'Desaprobado'], [undefined, 'Sin resultado']] as const;
+
+/** Cargar el valor de una evaluación con un toque: el teclado de notas o, si es conceptual, aprobado o desaprobado. */
+export function CargarValor({ e, onElegir }: { e: Evaluacion; onElegir: (nueva: Evaluacion) => void }) {
+  if (!e.conceptual) return <TecladoNota actual={e.nota} onElegir={nota => onElegir({ ...e, nota })} />;
+  return (
+    <div class="teclado__resultados" role="group" aria-label="Elegir resultado">
+      {RESULTADOS.map(([resultado, texto]) => {
+        const activo = e.resultado === resultado;
+        const { resultado: _, ...sin } = e;
+        return <button key={texto} type="button" class={`teclado__tecla${activo ? ' teclado__tecla--activa' : ''}`} aria-pressed={activo} onClick={() => onElegir(resultado ? { ...sin, resultado } : sin)}>{texto}</button>;
+      })}
+    </div>
+  );
+}
+
 // ---------- Vista por partes ----------
 
 /** A qué evaluación va la nota al tocar un ítem: al recuperatorio si hay uno. */
@@ -63,11 +80,23 @@ function Nivel({ titulo, r }: { titulo: string; r: ResultadoNivel }) {
   );
 }
 
-export function FilaItem({ item, minimo, onNota, onEditar, onEditarRecu, necesarias }: { item: ItemParte; necesarias?: Necesarias | undefined; minimo: number; onNota: () => void; onEditar?: () => void; onEditarRecu?: (e: Evaluacion) => void }) {
+export function FilaItem({ item, original = item.evaluacion, minimo, onNota, onEditar, onEditarRecu, necesarias }: { item: ItemParte; /** La que pone el mínimo propio, si la fila es de su recuperatorio. */ original?: Evaluacion; necesarias?: Necesarias | undefined; minimo: number; onNota: () => void; onEditar?: () => void; onEditarRecu?: (e: Evaluacion) => void }) {
   const e = item.evaluacion;
-  const tono = item.nota === null ? 'bloqueada' : item.nota >= minimo ? 'aprobada' : 'recursar';
+  /** La que tiene el valor: el recuperatorio si la reemplazó. */
+  const de = item.reemplazo ?? e;
+  const conValor = e.conceptual ? de.resultado !== undefined : item.nota !== null;
+  const valor = e.conceptual ? textoValor(de) : item.nota === null ? '' : formatearNota(item.nota);
+  const noCuenta = textoNoCuenta(item.noCuenta, de);
+  // Lo que no cuenta va sin color de nivel: no suma ni resta
+  const tono = tonoValor(original, e.conceptual ? de : { ...de, nota: item.nota }) ?? (item.nota === null || noCuenta ? 'bloqueada' : item.nota >= minimo ? 'aprobada' : 'recursar');
   const recu = item.reemplazo ?? item.pendiente;
-  const detalle = [e.peso !== undefined ? `${formatearNota(e.peso)} %` : '', item.reemplazo ? `con «${item.reemplazo.nombre}»` : '', item.pendiente ? `«${item.pendiente.nombre}» sin nota` : ''].filter(Boolean).join(' · ');
+  const detalle = [
+    e.peso !== undefined ? `${formatearNota(e.peso)} %` : '',
+    item.reemplazo ? `con «${item.reemplazo.nombre}»` : '',
+    item.pendiente ? `«${item.pendiente.nombre}» ${item.pendiente.conceptual ? 'sin cargar' : 'sin nota'}` : '',
+    ...marcas(e),
+    noCuenta ?? '',
+  ].filter(Boolean).join(' · ');
   const texto = (
     <>
       <strong>{e.nombre}</strong>
@@ -81,8 +110,8 @@ export function FilaItem({ item, minimo, onNota, onEditar, onEditarRecu, necesar
         ? <button type="button" class="item__texto" aria-label={`Editar ${e.nombre}`} onClick={onEditar}>{texto}</button>
         : <span class="item__texto">{texto}</span>}
       {onEditar && recu && onEditarRecu && <Boton chico variante="texto" aria-label={`Editar ${recu.nombre}`} onClick={() => onEditarRecu(recu)}><Icono nombre="repetir" tam={16} /></Boton>}
-      <button type="button" class={`item__nota t-${tono}${item.nota === null ? ' item__nota--vacia' : ''}`} aria-label={`Nota de ${e.nombre}: ${item.nota === null ? 'sin cargar' : formatearNota(item.nota)}`} onClick={onNota}>
-        {item.nota === null ? 'Cargar' : formatearNota(item.nota)}
+      <button type="button" class={`item__nota t-${tono}${conValor ? (e.conceptual ? ' item__nota--texto' : '') : ' item__nota--vacia'}`} aria-label={`${e.conceptual ? 'Resultado' : 'Nota'} de ${e.nombre}: ${conValor ? valor : 'sin cargar'}`} onClick={onNota}>
+        {conValor ? valor : 'Cargar'}
       </button>
       {falta && <p class="fila__detalle item__necesaria">{falta}</p>}
     </li>
@@ -91,17 +120,23 @@ export function FilaItem({ item, minimo, onNota, onEditar, onEditarRecu, necesar
 
 export function TarjetaParte({ p, minimo, unica, onNota, onEditar, accion, necesarias }: { necesarias?: Map<Id, Necesarias>; p: ParteCalculada; minimo: number; unica: boolean; onNota: (e: ItemParte) => void; onEditar?: (e: Evaluacion) => void; accion?: preact.ComponentChildren }) {
   const estado = ESTADO_PARTE[p.estado];
+  const obligatorias = p.items.filter(i => !i.evaluacion.conceptual && !i.evaluacion.opcional).length;
+  const mejores = p.parte.mejores !== undefined && p.parte.mejores < obligatorias ? p.parte.mejores : null;
+  // Con todo cargado y nada con número (solo aprobado o desaprobado) no hay nota que aprobar ni nada que falte
+  const sinNumero = p.completa && p.nota === null && !p.aviso;
   return (
     <section class="parte" aria-label={p.parte.nombre}>
       <header class="parte__cab">
         <div>
           <h3>{p.parte.nombre}</h3>
-          {!unica && <span class="fila__detalle">pesa {formatearNota(Math.round(p.fraccion * 100))} %</span>}
+          <span class="fila__detalle">
+            {[unica ? '' : `pesa ${formatearNota(Math.round(p.fraccion * 100))} %`, mejores === null ? '' : `cuentan las mejores ${mejores} de ${obligatorias}`].filter(Boolean).join(' · ')}
+          </span>
         </div>
         {p.nota !== null && <strong class="parte__nota">{formatearContra(p.nota, minimo)}</strong>}
       </header>
       {p.nota !== null && minimo > 0 && <Medidor valor={p.nota} marcas={[minimo]} tono={p.nota < minimo ? 'recursar' : 'aprobada'} />}
-      {!unica && minimo > 0 && <span class={`etiqueta t-${estado.tono}`}>{estado.texto}</span>}
+      {!unica && minimo > 0 && !sinNumero && <span class={`etiqueta t-${estado.tono}`}>{estado.texto}</span>}
       {p.aviso && <Aviso tipo="alerta">{p.aviso}</Aviso>}
       {p.items.length ? (
         <ul class="items">
@@ -118,10 +153,11 @@ export function TarjetaParte({ p, minimo, unica, onNota, onEditar, accion, neces
 export function VistaEstructura({ calculo, umbrales, onNota, onEditar, onAsignar, necesarias }: { necesarias: Map<Id, Necesarias>; calculo: CalculoEstructura; umbrales: Umbrales; onNota: (e: Evaluacion) => void; onEditar: (e: Evaluacion) => void; onAsignar: (e: Evaluacion, parte: string) => void }) {
   const unica = calculo.partes.length === 1;
   const notaDe = (i: ItemParte) => onNota(notaVigente(i));
+  const evaluaciones = [...calculo.partes.flatMap(p => p.items.map(i => i.reemplazo ?? i.evaluacion)), ...calculo.sinParte];
   return (
     <>
       <div class="marcador">
-        <strong class="marcador__titulo total">{calculo.total === null ? 'Todavía no hay notas cargadas' : <>Con lo cargado: <span class="marcador__nota">{formatearTotal(calculo.total, umbrales)}</span></>}</strong>
+        <strong class="marcador__titulo total">{calculo.total === null ? textoSinTotal(evaluaciones) : <>Con lo cargado: <span class="marcador__nota">{formatearTotal(calculo.total, umbrales)}</span></>}</strong>
         {calculo.total !== null && <Medidor valor={calculo.total} marcas={[umbrales.regular, umbrales.promocion]} tono={calculo.total >= umbrales.promocion ? 'aprobada' : calculo.total >= umbrales.regular ? 'regular' : 'recursar'} />}
         <Nivel titulo="Para promocionar" r={calculo.promocion} />
         <Nivel titulo="Para regularizar" r={calculo.regular} />
@@ -133,7 +169,7 @@ export function VistaEstructura({ calculo, umbrales, onNota, onEditar, onAsignar
           <ul class="items">
             {calculo.sinParte.map(e => (
               <li key={e.id} class="item">
-                <span class="item__texto"><strong>{e.nombre}</strong><span class="fila__detalle">{e.nota === null ? 'sin nota' : formatearNota(e.nota)}</span></span>
+                <span class="item__texto"><strong>{e.nombre}</strong><span class="fila__detalle">{[textoEstado(e), ...marcas(e)].join(' · ')}</span></span>
                 <Selector class="item__asignar" etiqueta={`Asignar ${e.nombre} a una parte`} valor="" onCambio={v => v && onAsignar(e, v)} opciones={[{ valor: '', etiqueta: 'Asignar a…' }, ...calculo.partes.map(p => ({ valor: p.parte.id, etiqueta: p.parte.nombre }))]} />
               </li>
             ))}

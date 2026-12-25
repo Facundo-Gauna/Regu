@@ -26,7 +26,7 @@ function contextoActual(m: Modelo, b: Borrador): ContextoFeedback | undefined {
   if (!b.aviso) return b.contexto;
   const id = b.aviso.materiaId;
   const cursada = m.items.find(i => i.id === id)?.resumen.estado.cursadaVigente;
-  const notas = id && cursada ? notasQueMuestra(cursada, reglaDe(id, cursada.ciclo)) : undefined;
+  const notas = id && cursada ? notasQueMuestra(cursada, reglaDe(id, cursada.ciclo), id) : undefined;
   return armarContexto(m.plan, b.aviso, b, notas);
 }
 

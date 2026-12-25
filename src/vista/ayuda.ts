@@ -31,7 +31,7 @@ export const AYUDAS: Record<Ruta['nombre'], Ayuda | null> = {
     pasos: [
       { titulo: 'Las pestañas', texto: 'Estado: qué te falta. Notas: tu cursada. Correlativas: qué necesita y qué desbloquea. Historial: cursadas y finales.' },
       { titulo: 'Cargar una nota', texto: 'Tocá «Cargar nota». Si todavía no te la dieron, dejala vacía.' },
-      { titulo: 'Si tu cátedra pondera', texto: 'En «Personalizar mis notas» armás partes (por ejemplo, RA) y porcentajes. Después tocás la casilla y elegís el número.' },
+      { titulo: 'Si tu cátedra pondera', texto: 'En «Personalizar mis notas» armás partes (por ejemplo, RA) y porcentajes. Después tocás la casilla y elegís el número. En «Más opciones» una nota puede ser de aprobado o desaprobado, opcional o con mínimo propio; y una parte puede contar solo las mejores.' },
       { titulo: 'Sistema de notas', texto: 'Con «Empezar de otra forma» elegís uno común, uno tuyo o el de otra materia, y lo ves antes de guardar. Cómo se aprueba se cambia con «Ajustar».' },
       { titulo: 'Cuando sepas el resultado', texto: 'Tocá «Regularicé», «Promocioné» (aprobás sin final), «Quedé libre» o «Todavía no sé».' },
     ],
@@ -58,7 +58,7 @@ export const AYUDAS: Record<Ruta['nombre'], Ayuda | null> = {
     titulo: 'Cómo cargar rápido',
     pasos: [
       { titulo: 'Elegí la materia', texto: 'Solo aparecen las que estás cursando.' },
-      { titulo: 'Tocá la casilla', texto: 'Elegí un número de 1 a 10, o escribí un decimal. Con «Nueva nota» agregás una.' },
+      { titulo: 'Tocá la casilla', texto: 'Elegí un número de 1 a 10, o escribí un decimal; en una de aprobado o desaprobado, el resultado. Con «Nueva nota» agregás una.' },
       { titulo: 'Dejalo a mano', texto: 'Con «Fijar en Inicio» queda como acceso. En Android también puede aparecer «Cargar nota» al mantener apretado el ícono de la app.' },
     ],
   },

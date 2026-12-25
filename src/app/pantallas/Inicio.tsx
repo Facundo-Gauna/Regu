@@ -1,13 +1,16 @@
 import { useMemo } from 'preact/hooks';
 import { fechaLocal } from '../../datos/hoy.ts';
 import { estadoEnCurso, fraseCarrera, modeloInicio, type MateriaEnCurso } from '../../vista/inicio.ts';
-import { formatearNota, seguimientoCursada, type NivelNota } from '../../vista/seguimiento.ts';
+import { seguimientoCursada, type NivelNota } from '../../vista/seguimiento.ts';
+import { originalDe, textoNoCuenta, textoValor, tonoValor } from '../../vista/opciones.ts';
+import { resumenCursada } from '../../vista/resumen-cursada.ts';
 import { diasEntre, fechaLarga, fechaLista, rangoLista, relativo } from '../../vista/formato.ts';
 import { enlaces } from '../../vista/rutas.ts';
 import { Anillo, Aviso, Boton, FilaMateria, Icono, Seccion } from '../componentes.tsx';
 import { AccesosRapidos } from './Cargar.tsx';
 import { FormComoTeFue } from '../formularios.tsx';
 import type { Modelo } from '../modelo.ts';
+import { reglaDe } from '../seguimiento-cursada.tsx';
 import { guardarPrefs, useStore } from '../store.ts';
 import { useInstalacion } from '../instalacion.ts';
 import { MensajeDelDia } from '../mensajes.tsx';
@@ -158,9 +161,12 @@ const TONO_NIVEL: Record<NivelNota, string> = { promocion: 'aprobada', regular: 
 
 /** Una materia en curso: sus notas a la vista y, si terminó, «¿cómo te fue?». */
 function TarjetaCursada({ m, c }: { m: Modelo; c: MateriaEnCurso }) {
-  const s = seguimientoCursada(c.cursada);
+  const regla = reglaDe(c.id, c.cursada.ciclo);
+  const s = seguimientoCursada(c.cursada, regla, c.id);
   const cerrar = c.porCerrar && !c.porCerrar.enEspera;
-  const estado = estadoEnCurso(c);
+  const estado = estadoEnCurso(c, regla);
+  const { conteo } = resumenCursada(c.cursada, regla, c.id);
+  const evaluaciones = c.cursada.evaluaciones ?? [];
   return (
     <li class="cursada-inicio">
       <div class="cursada-inicio__cab">
@@ -170,12 +176,17 @@ function TarjetaCursada({ m, c }: { m: Modelo; c: MateriaEnCurso }) {
       <div class="cursada-inicio__cuerpo">
         {s.filas.length > 0 && (
           <ul class="notas-mini" aria-label="Notas">
-            {s.filas.filter(f => f.vigente).slice(0, 8).map(f => (
-              <li key={f.evaluacion.id} class={`t-${TONO_NIVEL[f.nivel]}`}>
-                <span>{f.evaluacion.nombre}</span>
-                <strong>{f.evaluacion.nota !== null ? formatearNota(f.evaluacion.nota) : '–'}</strong>
-              </li>
-            ))}
+            {s.filas.filter(f => f.vigente).slice(0, 8).map(f => {
+              const e = f.evaluacion;
+              const original = originalDe(e, evaluaciones);
+              const noCuenta = textoNoCuenta(conteo.get(e.id), e);
+              return (
+                <li key={e.id} class={`t-${tonoValor(original, e) ?? (noCuenta ? 'bloqueada' : TONO_NIVEL[f.nivel])}`}>
+                  <span>{e.nombre}{noCuenta && <small>no cuenta</small>}</span>
+                  <strong class={e.conceptual ? 'notas-mini__texto' : undefined}>{textoValor(e)}</strong>
+                </li>
+              );
+            })}
           </ul>
         )}
         {/* Si terminó, la pregunta de abajo ya lo dice: la insignia sobraría */}

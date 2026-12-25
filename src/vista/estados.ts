@@ -65,7 +65,7 @@ export function detalleCorto(m: ResumenMateria, hoy: Fecha): string {
       return partes.join(' · ');
     }
     case 'cursando':
-      return e.cursadaVigente ? [`Ciclo ${e.cursadaVigente.ciclo}`, resumenCorto(e.cursadaVigente)].filter(Boolean).join(' · ') : 'En curso';
+      return e.cursadaVigente ? [`Ciclo ${e.cursadaVigente.ciclo}`, resumenCorto(e.cursadaVigente, m.id)].filter(Boolean).join(' · ') : 'En curso';
     case 'recursar':
       return e.razones.at(-1) ?? 'Hay que recursarla';
     case 'no-cursada':

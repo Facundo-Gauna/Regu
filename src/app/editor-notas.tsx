@@ -7,11 +7,13 @@ import * as A from '../datos/acciones.ts';
 import * as E from '../vista/editor-notas.ts';
 import { formatearTotal } from '../vista/estructura.ts';
 import { resumenCursada } from '../vista/resumen-cursada.ts';
-import { formatearNota, type ResultadoNivel } from '../vista/seguimiento.ts';
+import { NO_SE_PUDO } from '../vista/evaluacion.ts';
+import { marcas, textoEstado, textoSinTotal, textoValor } from '../vista/opciones.ts';
+import { formatearNota, reglaEnCursada, type ResultadoNivel } from '../vista/seguimiento.ts';
 import { sistemaDeCursada } from '../vista/sistemas.ts';
 import { BotonBorrar } from './boton-borrar.tsx';
 import { ComoSeAprueba } from './criterio.tsx';
-import { Aviso, Boton, Campo, Icono } from './componentes.tsx';
+import { Aviso, Boton, Campo, Icono, Segmentado } from './componentes.tsx';
 import { TEXTO_NIVEL } from './estructura.tsx';
 import { idNuevo, TIPOS } from './formulario-evaluacion.tsx';
 import type { Modelo } from './modelo.ts';
@@ -26,13 +28,13 @@ interface Deshacible { previo: E.BorradorNotas; texto: string; arriba: boolean }
 const comoSeLlama = (x: E.ItemBorrador) => x.nombre.trim() || 'la evaluación';
 
 /** Total y estado del borrador, con las mismas cuentas que la materia. */
-function Resumen({ armado, regla }: { armado: E.Armado; regla: ReglaCursada | undefined }) {
+function Resumen({ armado, regla, materiaId }: { armado: E.Armado; regla: ReglaCursada | undefined; materiaId: Id }) {
   if (!armado.ok) return <p class="tarjeta editor-notas__resumen">Para ver cómo quedaría: {armado.error}.</p>;
-  const r = resumenCursada(armado.previa, regla);
+  const r = resumenCursada(armado.previa, regla, materiaId);
   const niveles: [string, ResultadoNivel | undefined][] = [['Para promocionar', r.veredicto?.promocion], ['Para regularizar', r.veredicto?.regular]];
   return (
     <div class="tarjeta editor-notas__resumen">
-      <strong>{r.total === null ? 'Todavía no hay notas cargadas' : `Con lo cargado: ${r.calculo ? formatearTotal(r.total, r.s.umbrales) : formatearNota(r.total)}`}</strong>
+      <strong>{r.total === null ? textoSinTotal(armado.previa.evaluaciones ?? []) : `Con lo cargado: ${r.calculo ? formatearTotal(r.total, r.s.umbrales) : formatearNota(r.total)}`}</strong>
       {r.veredicto ? niveles.map(([titulo, n]) => n && (
         <span key={titulo} class="editor-notas__nivel">{titulo}: <span class={`etiqueta t-${TEXTO_NIVEL[n.estado][0]}`}>{TEXTO_NIVEL[n.estado][1]}</span></span>
       )) : <span class="fila__detalle">Elegí cómo se aprueba para ver si llegás.</span>}
@@ -44,10 +46,12 @@ function Resumen({ armado, regla }: { armado: E.Armado; regla: ReglaCursada | un
 function GuardarSistema({ previa, nombreMateria }: { previa: Cursada; nombreMateria: string }) {
   const [nombre, setNombre] = useState(`Como ${nombreMateria}`);
   const [guardado, setGuardado] = useState('');
+  const [error, setError] = useState('');
   const guardar = () => {
     const s = sistemaDeCursada(previa, nombre.trim() || nombreMateria, idNuevo());
     if (!s) return;
-    actualizar(d => A.guardarSistemaNotas(d, s));
+    if (!actualizar(d => A.guardarSistemaNotas(d, s))) return setError(NO_SE_PUDO);
+    setError('');
     setGuardado(s.nombre);
   };
   return (
@@ -56,6 +60,7 @@ function GuardarSistema({ previa, nombreMateria }: { previa: Cursada; nombreMate
       <Campo etiqueta="Nombre" ayuda="Queda en «Tus sistemas» para usarlo en otras materias.">
         <input type="text" value={nombre} onInput={e => setNombre(e.currentTarget.value)} maxLength={80} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); guardar(); } }} />
       </Campo>
+      {error && <Aviso tipo="error">{error}</Aviso>}
       {guardado ? <Aviso tipo="ok">Guardado: «{guardado}».</Aviso> : <Boton onClick={guardar}>Guardar sistema</Boton>}
     </div>
   );
@@ -97,6 +102,8 @@ export function EditorNotas({ m, materiaId, cursada, regla, inicio, onListo }: {
   const [anuncio, setAnuncio] = useState('');
   const [deshacible, setDeshacible] = useState<Deshacible | null>(null);
   const [error, setError] = useState('');
+  /** Cambiar cómo se califica borraría algo cargado: se espera el sí. */
+  const [confirmar, setConfirmar] = useState<{ id: Id; texto: string } | null>(null);
   const raiz = useRef<HTMLDivElement>(null);
   const tituloCriterio = useRef<HTMLHeadingElement>(null);
   // A dónde va el foco después del próximo dibujo: el primero que exista y se pueda usar
@@ -108,7 +115,9 @@ export function EditorNotas({ m, materiaId, cursada, regla, inicio, onListo }: {
     if (!marcas) return;
     foco.current = null;
     for (const marca of marcas) {
-      const el = raiz.current?.querySelector<HTMLButtonElement>(`[data-foco="${CSS.escape(marca)}"]`);
+      const marcado = raiz.current?.querySelector<HTMLElement>(`[data-foco="${CSS.escape(marca)}"]`);
+      // En un grupo de opciones, el foco va a la elegida
+      const el = marcado?.matches('fieldset, div[data-grupo]') ? marcado.querySelector<HTMLInputElement>('input:checked') : (marcado as HTMLButtonElement | null | undefined);
       if (el && !el.disabled) return el.focus();
     }
   });
@@ -132,6 +141,7 @@ export function EditorNotas({ m, materiaId, cursada, regla, inicio, onListo }: {
   const cambiar = (nuevo: E.BorradorNotas, texto = '') => {
     poner(nuevo);
     setDeshacible(null);
+    setConfirmar(null);
     setAnuncio(texto);
   };
   /** Un cambio grande, que queda a mano para deshacer. */
@@ -158,16 +168,29 @@ export function EditorNotas({ m, materiaId, cursada, regla, inicio, onListo }: {
     enfocar('aviso');
   };
 
-  const armado = E.armar(b, cursada, regla, idNuevo);
+  const armado = E.armar(b, cursada, regla, idNuevo, materiaId);
   const guardar = (ev: Event) => {
     ev.preventDefault();
     if (!armado.ok) return setError(armado.error);
+    if (!E.mismosDatos(armado.previa, cursada) && !actualizarConDeshacer('Guardaste tus notas', d => A.guardarNotas(d, materiaId, cursada.id, armado.guardado))) return setError(NO_SE_PUDO);
     E.olvidarBorrador(clave);
-    if (!E.mismosDatos(armado.previa, cursada)) actualizarConDeshacer('Guardaste tus notas', d => A.guardarNotas(d, materiaId, cursada.id, armado.guardado));
     onListo();
   };
 
   const lista = E.esLista(b);
+  const decideLaRegla = !!regla && reglaEnCursada(armado.ok ? armado.previa : cursada, regla).modo === 'calcula';
+  const desfase = E.instanciasDesfasadas(b, cursada, regla, materiaId);
+
+  const calificar = (x: E.ItemBorrador, conceptual: boolean, confirmado = false) => {
+    const r = E.ponerConceptual(b, x.e.id, conceptual, { confirmado });
+    if (r.aviso) return setConfirmar({ id: x.e.id, texto: r.aviso });
+    cambiar(r.borrador);
+    if (confirmado) enfocar(`califica-${x.e.id}`);
+  };
+  const usarTotal = (correcto: number) => {
+    cambiar(E.conCriterio(b, { ...E.camposCriterio(b, cursada, regla, materiaId), instancias: String(correcto) }), `Ahora son ${correcto} notas en total. Falta guardar.`);
+    enfocar('evaluaciones');
+  };
 
   const agregar = (parte: Id) => {
     const id = idNuevo();
@@ -200,17 +223,55 @@ export function EditorNotas({ m, materiaId, cursada, regla, inicio, onListo }: {
     enfocar('agregar-parte');
   };
 
+  /** Cómo cuenta una evaluación: con nota o no, siempre o no, y con qué mínimo. */
+  const reglasDe = (x: E.ItemBorrador) => {
+    const id = x.e.id;
+    const conceptual = !!x.e.conceptual;
+    const frena = !x.e.opcional && (conceptual || x.minimo !== undefined);
+    return (
+      <>
+        <div data-grupo data-foco={`califica-${id}`}>
+          <Segmentado nombre={`califica-${id}`} etiqueta="Cómo se califica" valor={conceptual ? 'conceptual' : 'nota'} onCambio={v => calificar(x, v === 'conceptual')}
+            opciones={[{ valor: 'nota', etiqueta: 'Con nota' }, { valor: 'conceptual', etiqueta: 'Aprobado o desaprobado' }]} />
+        </div>
+        {confirmar?.id === id && (
+          <Aviso tipo="alerta">
+            {confirmar.texto}
+            <div class="botonera">
+              <Boton chico variante="primario" onClick={() => calificar(x, !conceptual, true)}>Borrar y cambiar</Boton>
+              <Boton chico onClick={() => { setConfirmar(null); enfocar(`califica-${id}`); }}>Cancelar</Boton>
+            </div>
+          </Aviso>
+        )}
+        <Segmentado nombre={`siempre-${id}`} etiqueta="¿Cuenta siempre?" valor={x.e.opcional ? 'opcional' : 'obligatoria'} onCambio={v => cambiar(E.ponerOpcional(b, id, v === 'opcional'))}
+          opciones={[{ valor: 'obligatoria', etiqueta: 'Obligatoria' }, { valor: 'opcional', etiqueta: 'Opcional' }]} />
+        {!conceptual && !x.e.opcional && (
+          <Campo etiqueta="Nota mínima propia (opcional)">
+            <input type="text" inputMode="decimal" value={x.minimo ?? ''} onInput={e => cambiar(E.ponerMinimo(b, id, e.currentTarget.value))} />
+          </Campo>
+        )}
+        {frena && (
+          <Segmentado nombre={`frena-${id}`} etiqueta={conceptual ? 'Si queda desaprobada' : 'Si no llega'} valor={x.e.frena === 'promocion' ? 'promocion' : 'todo'} onCambio={v => cambiar(E.ponerFrena(b, id, v === 'promocion' ? 'promocion' : undefined))}
+            opciones={[{ valor: 'todo', etiqueta: 'No promociono ni regularizo' }, { valor: 'promocion', etiqueta: 'Solo no promociono' }]} />
+        )}
+      </>
+    );
+  };
+
   const fila = (x: E.ItemBorrador, i: number, total: number) => {
     const id = x.e.id;
     const n = comoSeLlama(x);
     const abierto = abierta === id;
     const recu = E.recuperatorioDe(b, id);
-    const detalle = [x.e.nota === null ? '' : `Nota cargada: ${formatearNota(x.e.nota)}`, recu ? `con «${recu.nombre}»` : ''].filter(Boolean).join(' · ');
+    // Con «cuentan las mejores» no hay porcentajes; las de aprobado o desaprobado no los llevan nunca
+    const conPeso = !x.e.conceptual && !b.partes.find(p => p.id === x.parte)?.mejores;
+    const cargado = x.e.conceptual ? (x.e.resultado ? `Resultado cargado: ${textoValor(x.e)}` : '') : x.e.nota === null ? '' : `Nota cargada: ${formatearNota(x.e.nota)}`;
+    const detalle = [cargado, recu ? `con «${recu.nombre}»` : '', ...marcas(x.e, x.minimo)].filter(Boolean).join(' · ');
     return (
-      <div key={id} class="editor__item">
+      <div key={id} class={`editor__item${conPeso ? '' : ' editor__item--sin-peso'}`}>
         <input type="text" data-foco={`nombre-${id}`} aria-label="Nombre de la evaluación" placeholder="Nombre" value={x.nombre} onInput={e => cambiar(E.editarItem(b, id, { nombre: e.currentTarget.value }))} />
-        <input type="text" inputMode="decimal" aria-label={`Porcentaje de ${n}`} placeholder="%" value={x.peso} onInput={e => cambiar(E.editarItem(b, id, { peso: e.currentTarget.value }))} />
-        <button type="button" class="boton boton--icono" data-foco={`mas-${id}`} aria-label={`Más opciones de ${n}`} aria-expanded={abierto} onClick={() => setAbierta(abierto ? null : id)}>
+        {conPeso && <input type="text" inputMode="decimal" aria-label={`Porcentaje de ${n}`} placeholder="%" value={x.peso} onInput={e => cambiar(E.editarItem(b, id, { peso: e.currentTarget.value }))} />}
+        <button type="button" class="boton boton--icono" data-foco={`mas-${id}`} aria-label={`Más opciones de ${n}`} aria-expanded={abierto} onClick={() => { setAbierta(abierto ? null : id); setConfirmar(null); }}>
           <Icono nombre="mas" />
         </button>
         {detalle && <span class="fila__detalle editor__detalle">{detalle}</span>}
@@ -230,6 +291,7 @@ export function EditorNotas({ m, materiaId, cursada, regla, inicio, onListo }: {
                 <Selector valor={x.parte} onCambio={parte => { cambiar(E.cambiarDeParte(b, id, parte), `${n} cambió de parte.`); enfocar(`mas-${id}`); }} opciones={b.partes.map(p => ({ valor: p.id, etiqueta: p.nombre || 'Parte' }))} />
               </Campo>
             )}
+            {reglasDe(x)}
           </div>
         )}
       </div>
@@ -239,13 +301,19 @@ export function EditorNotas({ m, materiaId, cursada, regla, inicio, onListo }: {
   const evaluacionesDe = (p: E.ParteBorrador) => {
     const items = E.itemsDe(b, p.id);
     const suma = E.sumaDeParte(b, p.id);
+    const cuentan = E.cuentanDe(b, p.id, decideLaRegla);
     return (
       <>
         {items.map((x, i) => fila(x, i, items.length))}
-        {suma && <p class="editor__suma">{suma}</p>}
+        {cuentan && (
+          <Campo etiqueta="Cuentan">
+            <Selector valor={cuentan.valor} onCambio={v => cambiar(E.ponerMejores(b, p.id, v))} opciones={cuentan.opciones} />
+          </Campo>
+        )}
+        {suma && !p.mejores && <p class="editor__suma">{suma}</p>}
         <div class="botonera">
           <Boton chico data-foco={`agregar-${p.id}`} aria-label={lista ? 'Agregar evaluación' : `Agregar evaluación a ${p.nombre}`} onClick={() => agregar(p.id)}><Icono nombre="agregar" tam={16} /> Evaluación</Boton>
-          {items.length > 0 && <Boton chico aria-label={lista ? undefined : `Repartir en partes iguales en ${p.nombre}`} onClick={() => cambiar(E.repartir(b, p.id), 'Porcentajes repartidos.')}>Repartir en partes iguales</Boton>}
+          {items.length > 0 && !p.mejores && <Boton chico aria-label={lista ? undefined : `Repartir en partes iguales en ${p.nombre}`} onClick={() => cambiar(E.repartir(b, p.id), 'Porcentajes repartidos.')}>Repartir en partes iguales</Boton>}
           {!lista && b.partes.length > 1 && <Boton chico variante="texto" aria-label={`Quitar parte ${p.nombre}`} onClick={() => quitarParte(p)}>Quitar parte</Boton>}
         </div>
       </>
@@ -274,7 +342,7 @@ export function EditorNotas({ m, materiaId, cursada, regla, inicio, onListo }: {
               </div>
             </div>
           )}
-          <Resumen armado={armado} regla={regla} />
+          <Resumen armado={armado} regla={regla} materiaId={materiaId} />
           <Boton data-foco="partidas" onClick={() => { irA('partidas'); enfocar('volver'); }}><Icono nombre="plan" tam={16} /> Empezar de otra forma</Boton>
 
           <section class="formulario">
@@ -294,11 +362,17 @@ export function EditorNotas({ m, materiaId, cursada, regla, inicio, onListo }: {
                 <h4>Sin parte: no cuentan</h4>
                 {sueltas.map(x => (
                   <div key={x.e.id} class="editor__suelta">
-                    <span><strong>{x.nombre}</strong> <span class="fila__detalle">{x.e.nota === null ? 'sin nota' : formatearNota(x.e.nota)}</span></span>
+                    <span><strong>{x.nombre}</strong> <span class="fila__detalle">{[textoEstado(x.e), ...marcas(x.e, x.minimo)].join(' · ')}</span></span>
                     <Selector etiqueta={`Asignar ${x.nombre} a una parte`} valor="" onCambio={v => v && cambiar(E.cambiarDeParte(b, x.e.id, v), `${comoSeLlama(x)} cambió de parte.`)} opciones={[{ valor: '', etiqueta: 'Asignar a…' }, ...b.partes.map(p => ({ valor: p.id, etiqueta: p.nombre || 'Parte' }))]} />
                   </div>
                 ))}
               </div>
+            )}
+            {desfase && (
+              <Aviso tipo="alerta">
+                Dijiste {desfase.dicho} notas en total, pero solo {desfase.correcto} {desfase.correcto === 1 ? 'es obligatoria y con número' : 'son obligatorias y con número'}.
+                <div class="botonera"><Boton chico onClick={() => usarTotal(desfase.correcto)}>Poner {desfase.correcto}</Boton></div>
+              </Aviso>
             )}
             <div class="botonera">
               <Boton chico data-foco="agregar-parte" onClick={() => cambiar(E.agregarParte(b, idNuevo))}><Icono nombre="agregar" tam={16} /> Agregar parte</Boton>
@@ -306,7 +380,7 @@ export function EditorNotas({ m, materiaId, cursada, regla, inicio, onListo }: {
             </div>
           </section>
 
-          <ComoSeAprueba b={b} cursada={cursada} regla={regla} titulo={tituloCriterio} onCambio={nuevo => cambiar(nuevo)}
+          <ComoSeAprueba b={b} cursada={cursada} regla={regla} materiaId={materiaId} titulo={tituloCriterio} onCambio={nuevo => cambiar(nuevo)}
             onPorDefecto={nuevo => { cambiar(nuevo, 'Volviste a lo que traía por defecto. Falta guardar.'); tituloCriterio.current?.focus(); }} />
 
           {armado.ok && armado.previa.criterio && <GuardarSistema previa={armado.previa} nombreMateria={nombreDe(materiaId)} />}

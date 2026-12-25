@@ -143,7 +143,19 @@ export interface Evaluacion {
   parte?: Id;
   /** Porcentaje dentro de su parte. Si ninguna de la parte lo tiene, valen todas igual. */
   peso?: number;
+  /** Se aprueba o no, sin número: `nota` es null y no lleva porcentaje ni nota mínima. */
+  conceptual?: true;
+  /** Solo en una conceptual. Ausente = todavía sin cargar. */
+  resultado?: ResultadoConceptual;
+  /** Nota mínima propia, de 1 a 10. */
+  minimo?: number;
+  /** Qué frena no llegar (mínimo o conceptual). Ausente = promocionar y regularizar. */
+  frena?: 'promocion';
+  /** Cuenta solo si sube el promedio; nunca frena. */
+  opcional?: true;
 }
+
+export type ResultadoConceptual = 'aprobado' | 'desaprobado';
 
 /** Una parte de la cursada según el alumno: un resultado de aprendizaje, un bloque, o la lista entera. */
 export interface ParteCursada {
@@ -151,6 +163,8 @@ export interface ParteCursada {
   nombre: string;
   /** Relativo a las demás partes: 1, 1 y 1 son tercios. */
   peso: number;
+  /** «Cuentan las mejores N» entre las obligatorias con nota numérica. No va con porcentajes. */
+  mejores?: number;
 }
 
 /** Cómo se aprueba esta cursada, según el alumno: nota mínima en cada instancia, en el promedio, o en las dos. */
@@ -341,8 +355,8 @@ export interface CalendarioUsuario {
 export interface SistemaNotas {
   id: Id;
   nombre: string;
-  evaluaciones: { nombre: string; tipo: TipoEvaluacion; /** Índice en `partes`. */ parte?: number; peso?: number }[];
-  partes?: { nombre: string; peso: number }[];
+  evaluaciones: ({ nombre: string; tipo: TipoEvaluacion; /** Índice en `partes`. */ parte?: number; peso?: number } & Pick<Evaluacion, 'conceptual' | 'minimo' | 'frena' | 'opcional'>)[];
+  partes?: { nombre: string; peso: number; mejores?: number }[];
   criterio: CriterioAprobacion;
 }
 

@@ -2,14 +2,17 @@
 
 import { useState } from 'preact/hooks';
 import type { Evaluacion } from '../../motor/index.ts';
-import { calcular, leerPorcentaje, porcentajeDeParte } from '../../vista/estructura.ts';
-import { formatearNota, seguimientoCursada } from '../../vista/seguimiento.ts';
+import { leerPorcentaje, porcentajeDeParte } from '../../vista/estructura.ts';
+import { NO_SE_PUDO } from '../../vista/evaluacion.ts';
+import { cargada, originalDe, textoValor } from '../../vista/opciones.ts';
+import { resumenCursada } from '../../vista/resumen-cursada.ts';
 import { enlaces } from '../../vista/rutas.ts';
 import { enCurso } from '../../vista/materias.ts';
 import { Aviso, Boton, Campo, Hoja, Icono, Vacio } from '../componentes.tsx';
-import { TarjetaParte, TecladoNota, FilaItem, notaVigente } from '../estructura.tsx';
+import { CargarValor, TarjetaParte, TecladoNota, FilaItem, notaVigente } from '../estructura.tsx';
 import { CampoPorcentaje, FALTA_PORCENTAJE, guardarEvaluacion, idNuevo } from '../formulario-evaluacion.tsx';
 import type { Modelo } from '../modelo.ts';
+import { reglaDe } from '../seguimiento-cursada.tsx';
 import { guardarPrefs, useStore } from '../store.ts';
 
 export function Cargar({ m, materiaId, parte }: { m: Modelo; materiaId?: string; parte?: string }) {
@@ -17,6 +20,7 @@ export function Cargar({ m, materiaId, parte }: { m: Modelo; materiaId?: string;
   const [elegida, setElegida] = useState<Evaluacion | null>(null);
   const [nueva, setNueva] = useState<{ nombre: string; parte?: string; peso: string; error?: string } | null>(null);
   const [aviso, setAviso] = useState('');
+  const [error, setError] = useState('');
   const materias = enCurso(m.items);
   const actual = materias.find(x => x.item.id === materiaId);
 
@@ -45,8 +49,8 @@ export function Cargar({ m, materiaId, parte }: { m: Modelo; materiaId?: string;
   }
 
   const { item, cursada } = actual;
-  const s = seguimientoCursada(cursada);
-  const calculo = cursada.estructura ? calcular(cursada, s.umbrales) : null;
+  // Las mismas cuentas que la materia
+  const { s, calculo, conteo } = resumenCursada(cursada, reglaDe(item.id, cursada.ciclo), item.id);
   const partes = calculo?.partes.filter(p => !parte || p.parte.id === parte) ?? [];
   // Un acceso a una parte que ya no existe muestra la materia entera
   const visibles = calculo && !partes.length ? calculo.partes : partes;
@@ -58,11 +62,20 @@ export function Cargar({ m, materiaId, parte }: { m: Modelo; materiaId?: string;
 
   const porcentaje = porcentajeDeParte(cursada.evaluaciones ?? [], nueva?.parte ?? '');
 
+  const elegir = (e: Evaluacion) => {
+    setError('');
+    setElegida(e);
+  };
+
   const guardar = (ev: Evaluacion) => {
     // Poner la nota en una casilla vacía no necesita «Deshacer»; cambiar una ya cargada, sí
     const anterior = cursada.evaluaciones?.find(x => x.id === ev.id);
-    guardarEvaluacion(item.id, cursada.id, ev, anterior?.nota == null ? undefined : anterior);
-    setAviso(ev.nota === null ? `${ev.nombre}: sin nota` : `${ev.nombre}: ${formatearNota(ev.nota)} guardado`);
+    if (!guardarEvaluacion(item.id, cursada.id, ev, anterior && cargada(anterior) ? anterior : undefined)) {
+      if (nueva) setNueva({ ...nueva, error: NO_SE_PUDO });
+      else setError(NO_SE_PUDO);
+      return;
+    }
+    setAviso(cargada(ev) ? `${ev.nombre}: ${textoValor(ev)} guardado` : `${ev.nombre}: ${ev.conceptual ? 'sin resultado' : 'sin nota'}`);
     setElegida(null);
     setNueva(null);
   };
@@ -89,7 +102,7 @@ export function Cargar({ m, materiaId, parte }: { m: Modelo; materiaId?: string;
       {calculo ? (
         <>
           {visibles.map(p => (
-            <TarjetaParte key={p.parte.id} p={p} minimo={calculo.minimoParte} unica={calculo.partes.length === 1} onNota={i => setElegida(notaVigente(i))} accion={agregar(p.parte.id)} />
+            <TarjetaParte key={p.parte.id} p={p} minimo={calculo.minimoParte} unica={calculo.partes.length === 1} onNota={i => elegir(notaVigente(i))} accion={agregar(p.parte.id)} />
           ))}
           {clave && calculo.partes.length > 1 && <a class="enlace-seccion" href={enlaces.cargar(item.id)}>Ver todas las partes</a>}
           {!clave && calculo.partes.length > 1 && (
@@ -102,7 +115,7 @@ export function Cargar({ m, materiaId, parte }: { m: Modelo; materiaId?: string;
         <div class="parte">
           <ul class="items">
             {s.filas.map(f => (
-              <FilaItem key={f.evaluacion.id} item={{ evaluacion: f.evaluacion, nota: f.evaluacion.nota, fraccion: 0 }} minimo={s.umbrales.regular} onNota={() => setElegida(f.evaluacion)} />
+              <FilaItem key={f.evaluacion.id} item={{ evaluacion: f.evaluacion, nota: f.evaluacion.nota, fraccion: 0, ...(conteo.get(f.evaluacion.id)?.cuenta === false ? { noCuenta: conteo.get(f.evaluacion.id)! } : {}) }} original={originalDe(f.evaluacion, cursada.evaluaciones ?? [])} minimo={s.umbrales.regular} onNota={() => elegir(f.evaluacion)} />
             ))}
           </ul>
           {agregar()}
@@ -115,7 +128,8 @@ export function Cargar({ m, materiaId, parte }: { m: Modelo; materiaId?: string;
       </div>
 
       <Hoja abierta={elegida !== null} titulo={elegida?.nombre ?? ''} onCerrar={() => setElegida(null)}>
-        {elegida && <TecladoNota actual={elegida.nota} onElegir={nota => guardar({ ...elegida, nota })} />}
+        {error && <Aviso tipo="error">{error}</Aviso>}
+        {elegida && <CargarValor e={elegida} onElegir={guardar} />}
       </Hoja>
       <Hoja abierta={nueva !== null} titulo="Nueva nota" onCerrar={() => setNueva(null)}>
         {nueva && (

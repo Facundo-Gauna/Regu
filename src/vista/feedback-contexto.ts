@@ -57,11 +57,12 @@ export function valorActual(dato: DatoAviso | undefined, plan: Plan, materiaId: 
 }
 
 /** Las notas para aprobar que Regu está mostrando en esa cursada; si las fijó la persona, no se mandan. */
-export function notasQueMuestra(cursada: Cursada | undefined, regla: ReglaCursada | undefined): string | undefined {
+export function notasQueMuestra(cursada: Cursada | undefined, regla: ReglaCursada | undefined, materiaId?: string): string | undefined {
   if (!cursada) return regla?.resumen;
-  const s = seguimientoCursada(cursada, regla);
-  if (s.origenUmbrales === 'general' || s.origenUmbrales === 'plantilla') {
-    const origen = s.origenUmbrales === 'general' ? 'regla general' : 'de la plantilla';
+  const s = seguimientoCursada(cursada, regla, materiaId);
+  const porDefecto = { general: 'regla general', basicas: 'lo común en las básicas', plantilla: 'de la plantilla' } as const;
+  if (s.origenUmbrales !== 'usuario' && s.origenUmbrales !== 'planificacion') {
+    const origen = porDefecto[s.origenUmbrales];
     return `Promocionar ${formatearNota(s.umbrales.promocion)} · Regularizar ${formatearNota(s.umbrales.regular)} (${origen})`;
   }
   if (regla) return regla.resumen;
