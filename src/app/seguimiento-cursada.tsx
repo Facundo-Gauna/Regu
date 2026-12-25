@@ -5,6 +5,7 @@ import { fechaLista } from '../vista/formato.ts';
 import { formatearNota, type EstadoCondicion, type NivelNota, type ReglaEnCursada, type ResultadoNivel } from '../vista/seguimiento.ts';
 import { notasNecesarias, resumenCursada, textoNecesarias } from '../vista/resumen-cursada.ts';
 import { porcentajeDeParte } from '../vista/estructura.ts';
+import { marcas, reemplazaA, textoNoCuenta, textoSinTotal, textoValor, tonoValor } from '../vista/opciones.ts';
 import type { InicioEditor } from './editor-notas.tsx';
 import { Boton, Icono, Seccion, SinConfirmar } from './componentes.tsx';
 import { BotonBorrar } from './boton-borrar.tsx';
@@ -96,7 +97,7 @@ function ReglaCatedra({ regla, cursada, rc, onUsar }: { regla: ReglaCursada; cur
  * no afirma que vaya a promocionar ni a regularizar, porque eso lo define la planificación de cada cátedra.
  */
 export function SeguimientoCursada({ hoy, cursada, regla, materiaId, abrirNota, editarNota, ponerNota, personalizar }: { hoy: Fecha; cursada: Cursada; regla?: ReglaCursada; materiaId: string; abrirNota: () => void; editarNota: (e: Evaluacion) => void; ponerNota: (e: Evaluacion) => void; personalizar: (inicio: InicioEditor) => void }) {
-  const { s, rc, calculo, veredicto } = resumenCursada(cursada, regla, materiaId);
+  const { s, rc, calculo, veredicto, conteo } = resumenCursada(cursada, regla, materiaId);
   const necesarias = notasNecesarias(cursada, regla, materiaId);
   const hay = s.filas.length > 0;
   const { promocion, regular } = s.umbrales;
@@ -136,8 +137,12 @@ export function SeguimientoCursada({ hoy, cursada, regla, materiaId, abrirNota, 
           <ul class="notas">
             {s.filas.map(f => {
               const e = f.evaluacion;
+              // El mínimo y el «opcional» de un recuperatorio son los de la que reemplaza
+              const otra = reemplazaA(e, cursada.evaluaciones ?? []);
+              const original = (otra && s.filas.find(x => x.evaluacion.id === otra)?.evaluacion) || e;
+              const aparte = [...marcas(e), textoNoCuenta(conteo.get(e.id), e)].filter(Boolean).join(' · ');
               return (
-                <li key={e.id} class={`nota t-${TONO_NIVEL[f.nivel]}${f.vigente ? '' : ' nota--reemplazada'}`}>
+                <li key={e.id} class={`nota t-${tonoValor(original, e) ?? TONO_NIVEL[f.nivel]}${f.vigente ? '' : ' nota--reemplazada'}`}>
                   <div class="nota__texto">
                     <strong>{e.nombre}</strong>
                     <span class="fila__detalle">
@@ -146,11 +151,13 @@ export function SeguimientoCursada({ hoy, cursada, regla, materiaId, abrirNota, 
                       {!f.reemplazadaPor && e.tipo === 'recuperatorio' && e.reemplazaA ? ' · reemplaza otra nota' : ''}
                       {f.vigente && f.nivel !== 'pendiente' ? ` · ${nombreNivel[f.nivel]} (${nivelTexto[f.nivel]})` : ''}
                     </span>
+                    {aparte && <span class="fila__detalle">{aparte}</span>}
                     {necesarias.has(e.id) && <span class="fila__detalle">{textoNecesarias(necesarias.get(e.id))}</span>}
                   </div>
-                  <span class="nota__valor">
-                    {e.nota !== null ? formatearNota(e.nota) : '–'}
-                    <span class="oculto"> ({f.vigente ? nivelTexto[f.nivel] : 'reemplazada'})</span>
+                  <span class={`nota__valor${e.conceptual ? ' nota__valor--texto' : ''}`}>
+                    {textoValor(e)}
+                    {/* Un resultado ya se lee solo; el nivel de una nota, no */}
+                    {(!f.vigente || !e.resultado) && <span class="oculto"> ({!f.vigente ? 'reemplazada' : e.conceptual ? 'sin cargar' : nivelTexto[f.nivel]})</span>}
                   </span>
                   <Boton chico variante="texto" aria-label={`Editar ${e.nombre}`} onClick={() => editarNota(e)}><Icono nombre="editar" tam={16} /></Boton>
                   <BotonBorrar etiqueta={`Borrar ${e.nombre}`} onBorrar={() => actualizarConDeshacer(`Borraste «${e.nombre}»`, d => A.quitarEvaluacion(d, materiaId, cursada.id, e.id))} />
@@ -167,7 +174,7 @@ export function SeguimientoCursada({ hoy, cursada, regla, materiaId, abrirNota, 
                 <Medidor valor={s.promedio} marcas={[regular, promocion]} tono={TONO_NIVEL[s.promedio >= promocion ? 'promocion' : s.promedio >= regular ? 'regular' : 'debajo']} />
               </>
             ) : (
-              <strong>Todavía no hay notas cargadas</strong>
+              <strong>{textoSinTotal(cursada.evaluaciones ?? [])}</strong>
             )}
             {s.conNota > 0 && (
               <span class="marcador__detalle">
@@ -175,14 +182,15 @@ export function SeguimientoCursada({ hoy, cursada, regla, materiaId, abrirNota, 
                 {s.debajo.length > 0 ? ` · por debajo de ${formatearNota(regular)}: ${s.debajo.map(e => `${e.nombre} (${formatearNota(e.nota!)})`).join(', ')}` : ''}
               </span>
             )}
-            {s.pendientes.length > 0 && <span class="marcador__detalle">Sin nota todavía: {s.pendientes.map(e => e.nombre).join(', ')}</span>}
+            {s.pendientes.length > 0 && <span class="marcador__detalle">{s.pendientes.some(e => e.conceptual) ? 'Sin cargar todavía' : 'Sin nota todavía'}: {s.pendientes.map(e => e.nombre).join(', ')}</span>}
           </div>
         </>
       )}
-      {!cursada.estructura && cursada.criterio && veredicto?.promocion && veredicto.regular && (
+      {/* Sin criterio propio también se ve lo que ya no alcanza; con la regla de la cátedra, va en su tarjeta */}
+      {!cursada.estructura && veredicto && (cursada.criterio || rc?.modo !== 'calcula') && (
         <div class="tarjeta regla veredicto-propio">
-          <Condicion titulo="Para promocionar" r={veredicto.promocion} />
-          <Condicion titulo="Para regularizar" r={veredicto.regular} />
+          {veredicto.promocion && <Condicion titulo="Para promocionar" r={veredicto.promocion} />}
+          {veredicto.regular && <Condicion titulo="Para regularizar" r={veredicto.regular} />}
         </div>
       )}
       <Boton class="boton--organizar" onClick={() => personalizar('evaluaciones')}>

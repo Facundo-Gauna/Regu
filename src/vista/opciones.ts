@@ -164,11 +164,12 @@ type Resultado = { estado: 'cumple' | 'no-cumple' | 'pendiente'; detalles: strin
  * Solo con las opciones nuevas: no hay «cumple» sin ninguna obligatoria cargada, ni «no alcanza» mientras una opcional
  * vacía todavía pueda salvarlo (`conDiez` repite la cuenta con 10 en ellas).
  */
-export function ajustar<T extends Resultado>(r: T | undefined, evaluaciones: Evaluacion[], hayObligatoria: boolean, conDiez: (llenas: Evaluacion[]) => Resultado | undefined): T | Resultado | undefined {
+export function ajustar<T extends Resultado>(r: T | undefined, evaluaciones: Evaluacion[], hayObligatoria: boolean, conDiez: (llenas: Evaluacion[]) => Resultado | undefined, puedeSumar: (e: Evaluacion) => boolean = () => true): T | Resultado | undefined {
   if (!r || !usaOpciones({ evaluaciones })) return r;
   if (r.estado === 'cumple' && !hayObligatoria) return { ...r, estado: 'pendiente', detalles: [...r.detalles, 'Todavía no cargaste ninguna obligatoria.'] };
   if (r.estado !== 'no-cumple') return r;
-  const vacias = opcionalesVacias(evaluaciones);
+  // Una sin parte válida no puede mover nada: no se la nombra
+  const vacias = opcionalesVacias(evaluaciones).filter(puedeSumar);
   if (!vacias.length || conDiez(conOpcionalesEn(evaluaciones, 10))?.estado === 'no-cumple') return r;
   const nombres = vacias.map(e => `«${e.nombre}»`).join(', ');
   return { ...r, estado: 'pendiente', detalles: [`Con lo cargado no alcanza, pero todavía puede sumar ${nombres} (opcional).`] };
@@ -210,4 +211,51 @@ export function textoConteo(c: Conteo | undefined): string | null {
     case 'sin-parte': return 'Sin parte: no cuenta';
     default: return null;
   }
+}
+
+// ---------- Cómo se muestra ----------
+
+type ConValor = Pick<Evaluacion, 'conceptual' | 'resultado' | 'nota'>;
+
+/** «Aprobado», «Desaprobado», el número o «–». */
+export function textoValor(e: ConValor): string {
+  if (e.conceptual) return e.resultado === 'aprobado' ? 'Aprobado' : e.resultado === 'desaprobado' ? 'Desaprobado' : '–';
+  return e.nota === null ? '–' : escribir(e.nota);
+}
+
+/** Como textoValor, pero lo vacío se dice con palabras. */
+export function textoEstado(e: ConValor): string {
+  if (e.conceptual) return e.resultado ? textoValor(e) : 'sin cargar';
+  return e.nota === null ? 'sin nota' : textoValor(e);
+}
+
+/** Las opciones que usa una evaluación, en pocas palabras. `minimoEscrito` es el del borrador del editor. */
+export function marcas(e: Pick<Evaluacion, 'conceptual' | 'minimo' | 'frena' | 'opcional'>, minimoEscrito?: string): string[] {
+  const hasta = e.frena === 'promocion' && !e.opcional ? ' para promocionar' : '';
+  const minimo = minimoEscrito?.trim() || (e.minimo === undefined ? '' : escribir(e.minimo));
+  return [
+    ...(e.conceptual ? [`aprobado o desaprobado${hasta}`] : []),
+    ...(minimo && !e.conceptual && !e.opcional ? [`mínimo ${minimo}${hasta}`] : []),
+    ...(e.opcional ? ['opcional'] : []),
+  ];
+}
+
+/** El color que sale del resultado o del mínimo propio de `e`; null si vale el de siempre. `de` es la que tiene el valor. */
+export function tonoValor(e: Evaluacion, de: Evaluacion = e): 'aprobada' | 'recursar' | 'bloqueada' | null {
+  if (e.conceptual) {
+    if (e.opcional || de.resultado === undefined) return 'bloqueada';
+    return de.resultado === 'aprobado' ? 'aprobada' : 'recursar';
+  }
+  if (e.minimo === undefined || de.nota === null) return null;
+  return de.nota >= e.minimo - EPS ? 'aprobada' : 'recursar';
+}
+
+/** Por qué algo ya cargado no cuenta. De una conceptual no se dice: ya lo dice su marca. */
+export function textoNoCuenta(c: Conteo | undefined, de: Evaluacion): string | null {
+  return c && !c.cuenta && c.motivo !== 'conceptual' && cargada(de) ? textoConteo(c) : null;
+}
+
+/** Cuando no hay total: un resultado cargado no es «no hay notas». */
+export function textoSinTotal(evaluaciones: Evaluacion[]): string {
+  return evaluaciones.some(e => e.resultado !== undefined) ? 'Sin promedio: todavía no hay notas con número' : 'Todavía no hay notas cargadas';
 }

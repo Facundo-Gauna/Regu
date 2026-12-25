@@ -347,7 +347,8 @@ export function calcular(c: Pick<Cursada, 'evaluaciones' | 'estructura'>, umbral
       if (mal) estado = 'no-cumple';
     }
     return ajustar(exigir({ estado, detalles }, evaluaciones, cual), evaluaciones, obligatoria,
-      llenas => calcular({ ...c, evaluaciones: llenas }, umbrales, criterio, opciones)[cual])!;
+      llenas => calcular({ ...c, evaluaciones: llenas }, umbrales, criterio, opciones)[cual],
+      e => !!e.parte && idsPartes.has(e.parte))!;
   };
 
   return {

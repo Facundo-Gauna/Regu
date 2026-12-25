@@ -15,7 +15,9 @@ import type { Modelo } from '../modelo.ts';
 import { EditorNotas, type InicioEditor } from '../editor-notas.tsx';
 import { NOMBRE_PERIODO, periodosInvalidos } from '../../vista/periodo.ts';
 import { GLOSARIO } from '../../vista/resultados.ts';
-import { TecladoNota } from '../estructura.tsx';
+import { CargarValor } from '../estructura.tsx';
+import { NO_SE_PUDO } from '../../vista/evaluacion.ts';
+import { cargada } from '../../vista/opciones.ts';
 import { actualizar } from '../store.ts';
 import { Celebracion } from '../celebracion.tsx';
 import { BotonBorrar } from '../boton-borrar.tsx';
@@ -146,6 +148,7 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
     setInicioEditor(inicio);
     setPanel('personalizar');
   };
+  const [errorPoner, setErrorPoner] = useState('');
   const [horarioDe, setHorarioDe] = useState<string | null>(null);
   const recienEmpezada = useRef(false);
   const item = m.items.find(i => i.id === id);
@@ -174,6 +177,7 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
     setPanel(null);
     setEvaluacionEditada(undefined);
     setHorarioDe(null);
+    setErrorPoner('');
   };
   const abrirHorario = (cursadaId: string) => {
     setHorarioDe(cursadaId);
@@ -448,7 +452,13 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
           <FormEvaluacion m={m} materiaId={id} cursadaId={cursadaVigente.id} existentes={cursadaVigente.evaluaciones ?? []} inicial={evaluacionEditada} {...(cursadaVigente.estructura ? { partes: cursadaVigente.estructura.partes } : {})} onListo={cerrar} />
         )}
         {panel === 'poner' && cursadaVigente && evaluacionEditada && (
-          <TecladoNota actual={evaluacionEditada.nota} onElegir={nota => { guardarEvaluacion(id, cursadaVigente.id, { ...evaluacionEditada, nota }, evaluacionEditada.nota === null ? undefined : evaluacionEditada); cerrar(); }} />
+          <>
+            {errorPoner && <Aviso tipo="error">{errorPoner}</Aviso>}
+            <CargarValor e={evaluacionEditada} onElegir={nueva => {
+              if (guardarEvaluacion(id, cursadaVigente.id, nueva, cargada(evaluacionEditada) ? evaluacionEditada : undefined)) cerrar();
+              else setErrorPoner(NO_SE_PUDO);
+            }} />
+          </>
         )}
         {panel === 'personalizar' && cursadaVigente && (
           // Si la cursada cambia por otro lado, se vuelve a armar y el borrador viejo se tira

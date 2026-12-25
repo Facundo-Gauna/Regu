@@ -167,7 +167,7 @@ export function resumenCorto(c: Pick<Cursada, 'evaluaciones' | 'umbrales' | 'est
     return total === null ? null : `Con lo cargado ${formatearTotal(total, umbrales)}`;
   }
   const s = seguimientoCursada(c, undefined, materiaId);
-  if (s.promedio === null) return s.pendientes.length ? `${s.pendientes.length} sin nota` : null;
+  if (s.promedio === null) return s.pendientes.length ? `${s.pendientes.length} ${s.pendientes.some(e => e.conceptual) ? 'sin cargar' : 'sin nota'}` : null;
   return `Promedio ${formatearNota(s.promedio)} (${s.conNota} ${s.conNota === 1 ? 'nota' : 'notas'})`;
 }
 
@@ -476,8 +476,10 @@ export function queFalta(s: Seguimiento, regla: ReglaCursada): QueFalta {
   if (!q.calculable) return q;
   // Las conceptuales y las notas mínimas propias se suman a la regla: nunca la aflojan
   const evaluaciones = s.filas.map(f => f.evaluacion);
+  // Una opcional solo puede sumar en una parte de la regla o, por puntos, si dice cuánto vale
+  const puedeSumar = (e: Evaluacion) => (regla.tipo === 'partes' ? !!regla.partes?.some(p => p.id === e.parte) : regla.tipo !== 'puntos' || e.peso !== undefined);
   const de = (nivel: Nivel) => ajustar(exigir(q[nivel], evaluaciones, nivel), evaluaciones, hayObligatoriaCargada(evaluaciones),
-    llenas => queFalta(conEvaluaciones(s, llenas), regla)[nivel]);
+    llenas => queFalta(conEvaluaciones(s, llenas), regla)[nivel], puedeSumar);
   const promocion = de('promocion');
   const regular = de('regular');
   return { ...q, ...(promocion ? { promocion } : {}), ...(regular ? { regular } : {}) };

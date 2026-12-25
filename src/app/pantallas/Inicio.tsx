@@ -1,7 +1,9 @@
 import { useMemo } from 'preact/hooks';
 import { fechaLocal } from '../../datos/hoy.ts';
 import { estadoEnCurso, fraseCarrera, modeloInicio, type MateriaEnCurso } from '../../vista/inicio.ts';
-import { formatearNota, seguimientoCursada, type NivelNota } from '../../vista/seguimiento.ts';
+import { seguimientoCursada, type NivelNota } from '../../vista/seguimiento.ts';
+import { marcas, reemplazaA, textoNoCuenta, textoValor, tonoValor } from '../../vista/opciones.ts';
+import { resumenCursada } from '../../vista/resumen-cursada.ts';
 import { diasEntre, fechaLarga, fechaLista, rangoLista, relativo } from '../../vista/formato.ts';
 import { enlaces } from '../../vista/rutas.ts';
 import { Anillo, Aviso, Boton, FilaMateria, Icono, Seccion } from '../componentes.tsx';
@@ -163,6 +165,8 @@ function TarjetaCursada({ m, c }: { m: Modelo; c: MateriaEnCurso }) {
   const s = seguimientoCursada(c.cursada, regla, c.id);
   const cerrar = c.porCerrar && !c.porCerrar.enEspera;
   const estado = estadoEnCurso(c, regla);
+  const { conteo } = resumenCursada(c.cursada, regla, c.id);
+  const evaluaciones = c.cursada.evaluaciones ?? [];
   return (
     <li class="cursada-inicio">
       <div class="cursada-inicio__cab">
@@ -172,12 +176,17 @@ function TarjetaCursada({ m, c }: { m: Modelo; c: MateriaEnCurso }) {
       <div class="cursada-inicio__cuerpo">
         {s.filas.length > 0 && (
           <ul class="notas-mini" aria-label="Notas">
-            {s.filas.filter(f => f.vigente).slice(0, 8).map(f => (
-              <li key={f.evaluacion.id} class={`t-${TONO_NIVEL[f.nivel]}`}>
-                <span>{f.evaluacion.nombre}</span>
-                <strong>{f.evaluacion.nota !== null ? formatearNota(f.evaluacion.nota) : '–'}</strong>
-              </li>
-            ))}
+            {s.filas.filter(f => f.vigente).slice(0, 8).map(f => {
+              const e = f.evaluacion;
+              const original = evaluaciones.find(x => x.id === reemplazaA(e, evaluaciones)) ?? e;
+              const aparte = [...marcas(e), textoNoCuenta(conteo.get(e.id), e)].filter(Boolean).join(' · ');
+              return (
+                <li key={e.id} class={`t-${tonoValor(original, e) ?? TONO_NIVEL[f.nivel]}`}>
+                  <span>{e.nombre}{aparte && <small>{aparte}</small>}</span>
+                  <strong class={e.conceptual ? 'notas-mini__texto' : undefined}>{textoValor(e)}</strong>
+                </li>
+              );
+            })}
           </ul>
         )}
         {/* Si terminó, la pregunta de abajo ya lo dice: la insignia sobraría */}

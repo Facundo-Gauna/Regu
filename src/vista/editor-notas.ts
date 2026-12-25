@@ -77,7 +77,8 @@ export const esLista = (b: BorradorNotas) => !b.conPartes && b.partes.length ===
 const obligatoria = (x: ItemBorrador) => !x.e.conceptual && !x.e.opcional;
 const conMejores = (p: ParteBorrador) => !!p.mejores?.trim();
 
-const conEstructura = (b: BorradorNotas) => !esLista(b) || b.partes.some(conMejores) || b.items.some(x => x.peso.trim() !== '' && !esReemplazo(b, x));
+/** Si al guardar lleva estructura: partes, porcentajes o «cuentan las mejores». */
+export const conEstructura = (b: BorradorNotas) => !esLista(b) || b.partes.some(conMejores) || b.items.some(x => x.peso.trim() !== '' && !esReemplazo(b, x));
 
 /** «Suman 100 %», «Faltan 20 %»… o null si la parte no usa porcentajes. */
 export function sumaDeParte(b: BorradorNotas, parte: Id): string | null {
@@ -153,6 +154,41 @@ export function editarParte(b: BorradorNotas, id: Id, cambio: Partial<Omit<Parte
   return { ...b, partes: b.partes.map(p => (p.id === id ? { ...p, ...cambio } : p)) };
 }
 
+/** Vacío es «Todas»: el campo no queda, así un borrador sin cambios es igual al de la cursada. */
+export function ponerMejores(b: BorradorNotas, id: Id, mejores: string): BorradorNotas {
+  return { ...b, partes: b.partes.map(({ mejores: previo, ...p }) => {
+    const nuevo = p.id === id ? mejores : previo;
+    return { ...p, ...(nuevo ? { mejores: nuevo } : {}) };
+  }) };
+}
+
+/**
+ * El selector «Cuentan» de una parte, o null si no va: hacen falta dos obligatorias con número, sin porcentajes, y que
+ * no decida la regla de la cátedra. Si ya está puesto se ve igual, para poder sacarlo.
+ */
+export function cuentanDe(b: BorradorNotas, parte: Id, decideLaRegla: boolean): { valor: string; opciones: { valor: string; etiqueta: string }[] } | null {
+  const valor = b.partes.find(p => p.id === parte)?.mejores ?? '';
+  const obligatorias = itemsDe(b, parte).filter(obligatoria);
+  const m = obligatorias.length;
+  const sePuede = parte !== PARTE_PUNTOS && !decideLaRegla && m >= 2 && obligatorias.every(x => x.peso.trim() === '');
+  if (!valor && !sePuede) return null;
+  const cuantas = Array.from({ length: Math.max(0, m - 1) }, (_, i) => String(i + 1));
+  if (valor && !cuantas.includes(valor)) cuantas.push(valor);
+  return { valor, opciones: [{ valor: '', etiqueta: 'Todas' }, ...cuantas.map(n => ({ valor: n, etiqueta: `Las mejores ${n} de ${m}` }))] };
+}
+
+/**
+ * El total de notas que pide el criterio cuenta alguna de aprobado o desaprobado u opcional: ese total es de obligatorias
+ * con número. Devuelve el que sería; no cambia nada.
+ */
+export function instanciasDesfasadas(b: BorradorNotas, c: Cursada, regla: ReglaCursada | undefined, materiaId?: Id): { dicho: number; correcto: number } | null {
+  if (conEstructura(b)) return null;
+  const dicho = Number(camposCriterio(b, c, regla, materiaId).instancias);
+  const todas = b.items.filter(x => !esReemplazo(b, x));
+  const correcto = todas.filter(obligatoria).length;
+  return correcto > 0 && dicho > correcto && dicho <= todas.length ? { dicho, correcto } : null;
+}
+
 export function agregarItem(b: BorradorNotas, parte: Id, nuevoId: () => Id): BorradorNotas {
   const e: Evaluacion = { id: nuevoId(), nombre: '', tipo: 'otra', nota: null, ...(parte === PARTE_LISTA ? {} : { parte }) };
   return { ...b, items: [...b.items, { e, nombre: '', peso: '', parte }] };
@@ -223,8 +259,9 @@ export function sacar(b: BorradorNotas, id: Id): { borrador: BorradorNotas; avis
   if (!x) return { borrador: b };
   if (!cargada(x.e)) return { borrador: soltar(b, new Set([id])) };
   const nombre = x.nombre.trim() || x.e.nombre;
-  if (esLista(b) || !x.parte) return { borrador: b, aviso: `«${nombre}» tiene nota: no se saca desde acá. Si querés borrarla, hacelo desde tus notas.` };
-  return { borrador: soltar(b, new Set([id])), aviso: `«${nombre}» tiene nota: quedó «sin parte» y no cuenta.` };
+  const que = x.e.conceptual ? 'resultado' : 'nota';
+  if (esLista(b) || !x.parte) return { borrador: b, aviso: `«${nombre}» tiene ${que}: no se saca desde acá. Si querés borrarla, hacelo desde tus notas.` };
+  return { borrador: soltar(b, new Set([id])), aviso: `«${nombre}» tiene ${que}: quedó «sin parte» y no cuenta.` };
 }
 
 export function quitarParte(b: BorradorNotas, id: Id): { borrador: BorradorNotas; conNota: number } {

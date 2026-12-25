@@ -231,22 +231,25 @@ function guardar(datos: DatosUsuario): void {
     .catch(e => emitir({ errorGuardado: e instanceof Error ? e.message : 'No se pudieron guardar los datos' }));
 }
 
-/** Aplica un cambio puro sobre los datos y lo guarda. */
-export function actualizar(cambio: (d: DatosUsuario) => DatosUsuario): void {
-  if (!estado.datos) return;
+/** Aplica un cambio puro sobre los datos y lo guarda. Devuelve false si no cambió nada (o se rechazó). */
+export function actualizar(cambio: (d: DatosUsuario) => DatosUsuario): boolean {
+  if (!estado.datos) return false;
   const nuevos = cambio(estado.datos);
+  if (nuevos === estado.datos) return false;
   emitir({ datos: nuevos });
   guardar(nuevos);
+  return true;
 }
 
 /** Como actualizar, pero deja a mano «{texto} · Deshacer». */
-export function actualizarConDeshacer(texto: string, cambio: (d: DatosUsuario) => DatosUsuario): void {
+export function actualizarConDeshacer(texto: string, cambio: (d: DatosUsuario) => DatosUsuario): boolean {
   const anterior = estado.datos;
-  if (!anterior) return;
+  if (!anterior) return false;
   const despues = cambio(anterior);
-  if (despues === anterior) return;
+  if (despues === anterior) return false;
   emitir({ datos: despues, deshacer: { texto, anterior, despues } });
   guardar(despues);
+  return true;
 }
 
 export function deshacer(): void {

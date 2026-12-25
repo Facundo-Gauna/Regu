@@ -184,7 +184,8 @@ export function estadoEnCurso(c: Pick<MateriaEnCurso, 'cursada' | 'porCerrar'> &
   const evaluaciones = c.cursada.evaluaciones ?? [];
   const sinAprobar = exigencias(evaluaciones, 'regular').fallan.length;
   if (sinAprobar) return { etiqueta: `${sinAprobar} sin aprobar`, icono: 'alerta', tono: 'recursar' };
-  if (s.conNota === 0) return { etiqueta: 'Sin notas', icono: 'play', tono: 'cursando' };
+  // Un aprobado o desaprobado cargado no es «sin notas», aunque no haya número
+  if (s.conNota === 0) return { etiqueta: evaluaciones.some(e => e.resultado !== undefined) ? 'Sin promedio' : 'Sin notas', icono: 'play', tono: 'cursando' };
   // Una opcional sola no dice cómo venís
   if (!efectivas(evaluaciones).some(x => !x.e.opcional && x.nota !== null)) return { etiqueta: 'Solo opcionales', icono: 'play', tono: 'cursando' };
   if (s.debajo.length) return { etiqueta: s.debajo.length === 1 ? '1 nota baja' : `${s.debajo.length} notas bajas`, icono: 'alerta', tono: 'recursar' };
