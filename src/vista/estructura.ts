@@ -4,7 +4,7 @@
 
 import type { CriterioAprobacion, CondicionNotas, Cursada, EstructuraCursada, Evaluacion, ParteCursada, ReglaCursada, SistemaNotas, Umbrales } from '../motor/tipos.ts';
 import { formatearNota, type EstadoCondicion, type ResultadoNivel } from './seguimiento.ts';
-import { aplica, cargada, efectivas, exigir, faltaCargar, mejorPromedio, PARTE_PUNTOS, reemplazaA, usaOpciones, type Conteo, type Nivel } from './opciones.ts';
+import { ajustar, aplica, cargada, conOpcionalesEn, efectivas, exigir, faltaCargar, hayObligatoriaCargada, opcionalesVacias, mejorPromedio, PARTE_PUNTOS, reemplazaA, usaOpciones, type Conteo, type Nivel } from './opciones.ts';
 
 export const MINIMO_PARTE_GENERAL = 6;
 /** Tolerancia para que «exactamente 7» no quede en 6,999999… */
@@ -227,6 +227,17 @@ function armarPartes(evaluaciones: Evaluacion[], partes: ParteCursada[], minimoP
   return armadas;
 }
 
+/** Las partes armadas, sin veredicto: para saber qué cuenta. */
+export function partesDe(c: Pick<Cursada, 'evaluaciones' | 'estructura'>): Pick<CalculoEstructura, 'partes' | 'sinParte'> {
+  const evaluaciones = c.evaluaciones ?? [];
+  const partes = c.estructura?.partes ?? [];
+  const ids = new Set(partes.map(p => p.id));
+  return {
+    partes: armarPartes(evaluaciones, partes, 0, false),
+    sinParte: evaluaciones.filter(e => !reemplazaA(e, evaluaciones) && (!e.parte || !ids.has(e.parte))),
+  };
+}
+
 /** Suma ponderada de lo que cuenta y cuánto pesa. */
 function sumaDe(partes: ParteCalculada[]): { suma: number; peso: number } {
   let suma = 0;
@@ -254,7 +265,15 @@ export function calcular(c: Pick<Cursada, 'evaluaciones' | 'estructura'>, umbral
   const minimoParte = c.estructura?.sinMinimo ? 0 : (c.estructura?.minimoParte ?? MINIMO_PARTE_GENERAL);
   const nuevas = usaOpciones(c);
   const armar = (lista: Evaluacion[]) => armarPartes(lista, partes, minimoParte, !!opciones.catedra);
-  const calculadas = armar(evaluaciones);
+  let calculadas = armar(evaluaciones);
+  // Una parte que una opcional vacía todavía puede salvar no está desaprobada
+  if (nuevas && opcionalesVacias(evaluaciones).length) {
+    const conDiez = armar(conOpcionalesEn(evaluaciones, 10));
+    calculadas = calculadas.map((p, i) => (p.estado === 'desaprobada' && conDiez[i]!.estado !== 'desaprobada' ? { ...p, estado: 'pendiente' } : p));
+  }
+  // Lo que está sin parte no entra en la cuenta, así que no sirve para decir que ya cumple
+  const obligatoria = nuevas && (calculadas.some(p => p.items.some(i => !i.evaluacion.opcional && !i.evaluacion.conceptual && i.nota !== null))
+    || hayObligatoriaCargada(evaluaciones.filter(e => e.conceptual)));
   const idsPartes = new Set(partes.map(p => p.id));
 
   const { suma, peso: pesoCargado } = sumaDe(calculadas);
@@ -327,7 +346,8 @@ export function calcular(c: Pick<Cursada, 'evaluaciones' | 'estructura'>, umbral
       }
       if (mal) estado = 'no-cumple';
     }
-    return exigir({ estado, detalles }, evaluaciones, cual)!;
+    return ajustar(exigir({ estado, detalles }, evaluaciones, cual), evaluaciones, obligatoria,
+      llenas => calcular({ ...c, evaluaciones: llenas }, umbrales, criterio, opciones)[cual])!;
   };
 
   return {

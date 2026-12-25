@@ -13,7 +13,7 @@ import type {
 } from '../motor/tipos.ts';
 import { esFechaValida } from '../motor/fechas.ts';
 import { validarFranja } from '../vista/horarios.ts';
-import { errorDeEvaluacion, errorDeMejores, sistemaUsaOpciones, usaOpciones } from '../vista/opciones.ts';
+import { errorDeEvaluacion, errorDeMejores, errorDeValorMejores, sistemaUsaOpciones, usaOpciones } from '../vista/opciones.ts';
 
 export const APP = 'regu';
 /** La versión más nueva que sabe leer esta app. Se escribe solo si los datos usan algo de ella. */
@@ -81,7 +81,6 @@ const FORMAS = ['directa', 'final', 'equivalencia'] as const;
 const TIPOS_EVALUACION = ['parcial', 'tp', 'recuperatorio', 'otra'] as const;
 const ESTADOS_FORZADOS = ['no-cursada', 'cursando', 'regular', 'aprobada', 'recursar'] as const;
 const ESTADOS_REQUISITO = ['pendiente', 'en-curso', 'cumplido'] as const;
-const RESULTADOS_CONCEPTUAL = ['aprobado', 'desaprobado'] as const;
 
 type Obj = Record<string, unknown>;
 const esObj = (x: unknown): x is Obj => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -167,17 +166,10 @@ class Lector {
 /** Las opciones de la versión 3 de una evaluación (guardada o de un sistema), con cada valor validado. */
 function leerOpciones(l: Lector, o: Obj, ruta: string): Pick<Evaluacion, 'conceptual' | 'resultado' | 'minimo' | 'frena' | 'opcional'> {
   if (!l.opciones) return {};
-  const r: Pick<Evaluacion, 'conceptual' | 'resultado' | 'minimo' | 'frena' | 'opcional'> = {};
-  for (const k of ['conceptual', 'opcional'] as const) {
-    if (o[k] === true) r[k] = true;
-    else if (o[k] != null) l.errores.push(`${ruta}.${k}: debe ser true o no estar`);
-  }
-  if (o['resultado'] != null) r.resultado = l.opcion(o, 'resultado', ruta, RESULTADOS_CONCEPTUAL);
-  if (o['minimo'] != null) r.minimo = l.numero(o, 'minimo', ruta, 1, 10);
-  if (o['frena'] != null) r.frena = l.opcion(o, 'frena', ruta, ['promocion'] as const);
+  const r = Object.fromEntries((['conceptual', 'resultado', 'minimo', 'frena', 'opcional'] as const).flatMap(k => (o[k] != null ? [[k, o[k]]] : []))) as Partial<Evaluacion>;
   const error = errorDeEvaluacion({ ...r, nota: o['nota'] as number | null, ...(o['peso'] != null ? { peso: o['peso'] as number } : {}) });
   if (error) l.errores.push(`${ruta}: ${error}`);
-  return r;
+  return r as Pick<Evaluacion, 'conceptual' | 'resultado' | 'minimo' | 'frena' | 'opcional'>;
 }
 
 function leerCursada(l: Lector, x: unknown, ruta: string): Cursada | undefined {
@@ -276,8 +268,9 @@ function leerCriterio(x: unknown): CriterioAprobacion | undefined {
 /** Tolerante a propósito: una estructura a medias no puede dejar al usuario sin sus datos. Lo estricto está en el editor. */
 function leerMejores(l: Lector, p: Obj, ruta: string): { mejores?: number } {
   if (!l.opciones || p['mejores'] == null) return {};
-  const mejores = l.entero(p, 'mejores', ruta, 1, 60);
-  return mejores === undefined ? {} : { mejores };
+  const error = errorDeValorMejores(p['mejores']);
+  if (error) l.errores.push(`${ruta}.${error}`);
+  return error ? {} : { mejores: p['mejores'] as number };
 }
 
 function leerEstructura(l: Lector, x: unknown, ruta: string): EstructuraCursada | undefined {

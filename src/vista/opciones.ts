@@ -60,8 +60,18 @@ export const faltaCargar = (x: Efectiva) => (x.e.conceptual ? x.resultado === un
 
 // ---------- Invariantes ----------
 
-/** Por qué esa combinación de opciones no vale, o null. */
+/** Por qué un valor de las opciones no vale. Ausente (`undefined`) siempre vale. */
+function errorDeValor(e: Partial<Evaluacion>): string | null {
+  for (const k of ['conceptual', 'opcional'] as const) if (e[k] !== undefined && e[k] !== true) return `${k}: debe ser true o no estar`;
+  if (e.resultado !== undefined && e.resultado !== 'aprobado' && e.resultado !== 'desaprobado') return 'resultado: debe ser uno de aprobado, desaprobado';
+  if (e.minimo !== undefined && !(Number.isFinite(e.minimo) && e.minimo >= 1 && e.minimo <= 10)) return 'minimo: debe ser un número entre 1 y 10';
+  return e.frena !== undefined && e.frena !== 'promocion' ? 'frena: debe ser uno de promocion' : null;
+}
+
+/** Por qué esas opciones no valen, o null. La usan igual el lector del backup y las escrituras. */
 export function errorDeEvaluacion(e: Partial<Evaluacion>): string | null {
+  const valor = errorDeValor(e);
+  if (valor) return valor;
   if (e.conceptual) {
     if (e.nota != null) return 'una evaluación de aprobado o desaprobado no lleva nota';
     if (e.peso !== undefined) return 'una evaluación de aprobado o desaprobado no lleva porcentaje';
@@ -72,10 +82,14 @@ export function errorDeEvaluacion(e: Partial<Evaluacion>): string | null {
   return null;
 }
 
+export const errorDeValorMejores = (n: unknown): string | null =>
+  Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 60 ? null : 'mejores: debe ser un entero entre 1 y 60';
+
 /** «Cuentan las mejores» no va con porcentajes, ni en la parte de puntos (ahí el porcentaje son los puntos). */
 export function errorDeMejores(parte: Pick<ParteCursada, 'id' | 'nombre' | 'mejores'>, pesos: (number | undefined)[]): string | null {
   if (parte.mejores === undefined) return null;
-  if (!Number.isInteger(parte.mejores) || parte.mejores < 1 || parte.mejores > 60) return 'mejores: debe ser un entero entre 1 y 60';
+  const valor = errorDeValorMejores(parte.mejores);
+  if (valor) return valor;
   if (parte.id === PARTE_PUNTOS) return `«${parte.nombre}»: la parte de puntos no admite «cuentan las mejores»`;
   return pesos.some(p => p !== undefined) ? `«${parte.nombre}»: «cuentan las mejores» no va con porcentajes` : null;
 }
@@ -130,6 +144,34 @@ export function exigir<T extends { estado: 'cumple' | 'no-cumple' | 'pendiente';
   if (fallan.length) return { ...r, estado: 'no-cumple', detalles: [...(r?.detalles ?? []), ...fallan] };
   if (!r || !faltan.length) return r;
   return { ...r, estado: r.estado === 'cumple' ? 'pendiente' : r.estado, detalles: [...r.detalles, ...faltan] };
+}
+
+// ---------- Lo que un veredicto todavía no puede decir ----------
+
+/** Las opcionales con número que están sin cargar. */
+export const opcionalesVacias = (evaluaciones: Evaluacion[]) => efectivas(evaluaciones).filter(x => x.e.opcional && !x.e.conceptual && x.nota === null).map(x => x.e);
+
+export const conOpcionalesEn = (evaluaciones: Evaluacion[], nota: number): Evaluacion[] => {
+  const vacias = new Set(opcionalesVacias(evaluaciones).map(e => e.id));
+  return evaluaciones.map(e => (vacias.has(e.id) ? { ...e, nota } : e));
+};
+
+export const hayObligatoriaCargada = (evaluaciones: Evaluacion[]) => efectivas(evaluaciones).some(x => !x.e.opcional && !faltaCargar(x));
+
+type Resultado = { estado: 'cumple' | 'no-cumple' | 'pendiente'; detalles: string[] };
+
+/**
+ * Solo con las opciones nuevas: no hay «cumple» sin ninguna obligatoria cargada, ni «no alcanza» mientras una opcional
+ * vacía todavía pueda salvarlo (`conDiez` repite la cuenta con 10 en ellas).
+ */
+export function ajustar<T extends Resultado>(r: T | undefined, evaluaciones: Evaluacion[], hayObligatoria: boolean, conDiez: (llenas: Evaluacion[]) => Resultado | undefined): T | Resultado | undefined {
+  if (!r || !usaOpciones({ evaluaciones })) return r;
+  if (r.estado === 'cumple' && !hayObligatoria) return { ...r, estado: 'pendiente', detalles: [...r.detalles, 'Todavía no cargaste ninguna obligatoria.'] };
+  if (r.estado !== 'no-cumple') return r;
+  const vacias = opcionalesVacias(evaluaciones);
+  if (!vacias.length || conDiez(conOpcionalesEn(evaluaciones, 10))?.estado === 'no-cumple') return r;
+  const nombres = vacias.map(e => `«${e.nombre}»`).join(', ');
+  return { ...r, estado: 'pendiente', detalles: [`Con lo cargado no alcanza, pero todavía puede sumar ${nombres} (opcional).`] };
 }
 
 // ---------- Qué cuenta ----------

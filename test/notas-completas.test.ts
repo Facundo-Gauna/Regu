@@ -229,7 +229,8 @@ test('opcional con porcentajes: las obligatorias suman 100 y la opcional suma ap
   assert.equal(R.resumenCursada(de(3)).total, 6);
   assert.equal(R.resumenCursada(de(null)).total, 6);
   assert.deepEqual(estados(de(10)), ['cumple', 'cumple']);
-  assert.deepEqual(estados(de(null)), ['no-cumple', 'cumple']);
+  // vacía todavía puede salvar la promoción
+  assert.deepEqual(estados(de(null)), ['pendiente', 'cumple']);
   assert.deepEqual(S.porcentajeDeParte(de(1).evaluaciones, 'p'), { pide: true, otras: 100 });
 });
 
@@ -333,8 +334,8 @@ function cursadaAlAzar(semilla: number): Cursada {
 const usaNuevo = (c: Cursada) => c.evaluaciones!.some(e => e.conceptual || e.opcional || e.minimo !== undefined) || !!c.estructura?.partes.some(p => p.mejores);
 
 /** Lo que se obtiene al poner `x` en todo lo pendiente (y aprobado en las conceptuales). */
-function conEnTodo(c: Cursada, x: number): Cursada {
-  const evaluaciones = c.evaluaciones!.map(e => (e.conceptual ? { ...e, resultado: e.resultado ?? ('aprobado' as const) } : e.nota === null && !e.opcional ? { ...e, nota: x } : { ...e }));
+function conEnTodo(c: Cursada, x: number, opcionales = false): Cursada {
+  const evaluaciones = c.evaluaciones!.map(e => (e.conceptual ? { ...e, resultado: e.resultado ?? ('aprobado' as const) } : e.nota === null && (opcionales || !e.opcional) ? { ...e, nota: x } : { ...e }));
   const obligatorias = evaluaciones.filter(e => !e.conceptual && !e.opcional).length;
   for (let i = obligatorias; i < (c.criterio!.instancias ?? 0); i++) evaluaciones.push(ev(`extra${i}`, x));
   for (const p of c.estructura?.partes ?? []) if (!evaluaciones.some(e => e.parte === p.id)) evaluaciones.push(ev(`vacia-${p.id}`, x, { parte: p.id }));
@@ -345,19 +346,28 @@ test('qué nota necesito: propiedad sobre cursadas al azar con las opciones nuev
   let cursadas = 0;
   let casos = 0;
   const vistos = { numero: 0, alcanza: 0, 'no-alcanza': 0 };
-  for (let semilla = 1; cursadas < 600; semilla++) {
+  let conOpcional = 0;
+  const vacia = (e: Evaluacion) => !!e.opcional && !e.conceptual && e.nota === null;
+  for (let semilla = 1; cursadas < 900; semilla++) {
     const c = cursadaAlAzar(semilla);
     if (!usaNuevo(c)) continue;
     cursadas++;
     const necesarias = R.notasNecesarias(c);
-    for (const e of c.evaluaciones!.filter(x => !x.conceptual && !x.opcional && x.nota === null)) {
+    for (const e of c.evaluaciones!.filter(x => !x.conceptual && x.nota === null)) {
       for (const nivel of ['promocion', 'regular'] as const) {
         const v = necesarias.get(e.id)?.[nivel];
         if (v === undefined) continue;
         casos++;
-        const estado = (x: number) => R.resumenCursada(conEnTodo(c, x)).veredicto![nivel]!.estado;
+        // Si la nota vale también para una opcional, «en todo lo que falta» la incluye
+        const opcionales = c.evaluaciones!.some(o => vacia(o) && necesarias.get(o.id)?.[nivel] !== undefined);
+        const estado = (x: number, con = opcionales) => R.resumenCursada(conEnTodo(c, x, con)).veredicto![nivel]!.estado;
         const donde = `semilla ${semilla}, ${e.id}, ${nivel}: ${String(v)}`;
-        if (v === 'no-alcanza') assert.notEqual(estado(10), 'cumple', donde);
+        // Una opcional solo se pide cuando sin ella ni con 10 alcanza
+        if (opcionales) {
+          conOpcional++;
+          assert.notEqual(estado(10, false), 'cumple', donde);
+        }
+        if (v === 'no-alcanza') assert.notEqual(estado(10, true), 'cumple', donde);
         else if (v === 'alcanza') assert.equal(estado(1), 'cumple', donde);
         else {
           assert.equal(typeof v, 'number', donde);
@@ -372,11 +382,11 @@ test('qué nota necesito: propiedad sobre cursadas al azar con las opciones nuev
     for (const nivel of ['promocion', 'regular'] as const) {
       const estado = veredicto[nivel]!.estado;
       if (estado === 'cumple') assert.equal(R.resumenCursada(conEnTodo(c, 10)).veredicto![nivel]!.estado, 'cumple', `semilla ${semilla} ${nivel}`);
-      if (estado === 'no-cumple') assert.notEqual(R.resumenCursada(conEnTodo(c, 10)).veredicto![nivel]!.estado, 'cumple', `semilla ${semilla} ${nivel}`);
+      if (estado === 'no-cumple') assert.notEqual(R.resumenCursada(conEnTodo(c, 10, true)).veredicto![nivel]!.estado, 'cumple', `semilla ${semilla} ${nivel}`);
     }
   }
-  t.diagnostic(`${cursadas} cursadas, ${casos} casos: ${JSON.stringify(vistos)}`);
-  assert.ok(vistos.numero > 50 && vistos['no-alcanza'] > 50 && vistos.alcanza > 20, JSON.stringify(vistos));
+  t.diagnostic(`${cursadas} cursadas, ${casos} casos (${conOpcional} con opcional): ${JSON.stringify(vistos)}`);
+  assert.ok(vistos.numero > 50 && vistos['no-alcanza'] > 50 && vistos.alcanza > 20 && conOpcional > 20, `${conOpcional} ${JSON.stringify(vistos)}`);
 });
 
 // ---------- Editor, sistemas e Inicio ----------

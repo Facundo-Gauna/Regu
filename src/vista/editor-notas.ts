@@ -371,14 +371,16 @@ function errorDeReglas(items: ItemBorrador[], p: ParteBorrador, prefijo: string)
   const usaPorcentaje = p.id === PARTE_PUNTOS || obligatorias.some(x => x.peso.trim() !== '');
   const opcionales = items.filter(x => x.e.opcional && !x.e.conceptual);
   if (usaPorcentaje && opcionales.some(x => leerPorcentaje(x.peso) === null)) return `${prefijo}poné el porcentaje de cada opcional`;
-  for (const x of items) {
-    if (x.minimo === undefined) continue;
-    const nombre = `«${x.nombre.trim() || x.e.nombre}»`;
-    if (x.e.opcional) return `${nombre} es opcional: no lleva nota mínima`;
-    if (x.e.conceptual) return `${nombre} es de aprobado o desaprobado: no lleva nota mínima`;
-    if (!enRango(numero(x.minimo))) return `La nota mínima de ${nombre} va de 1 a 10`;
-  }
   return errorDePesos(obligatorias, p.id, prefijo);
+}
+
+/** En cualquier evaluación, también en un recuperatorio o una «sin parte». */
+function errorDeMinimo(x: ItemBorrador): string | null {
+  if (x.minimo === undefined) return null;
+  const nombre = `«${x.nombre.trim() || x.e.nombre}»`;
+  if (x.e.opcional) return `${nombre} es opcional: no lleva nota mínima`;
+  if (x.e.conceptual) return `${nombre} es de aprobado o desaprobado: no lleva nota mínima`;
+  return enRango(numero(x.minimo)) ? null : `La nota mínima de ${nombre} va de 1 a 10`;
 }
 
 /** Con mayúscula si no lleva el nombre de la parte adelante. */
@@ -395,6 +397,10 @@ function errorDeParte(b: BorradorNotas, p: ParteBorrador): string | null {
 }
 
 function errorDe(b: BorradorNotas): string | null {
+  for (const x of b.items) {
+    const error = errorDeMinimo(x);
+    if (error) return error;
+  }
   for (const p of b.partes) {
     const error = errorDeParte(b, p);
     if (error) return error;
@@ -455,7 +461,10 @@ export function armar(b: BorradorNotas, c: Cursada, regla: ReglaCursada | undefi
   const invalido = errorDeCursada({ estructura: estructura ?? undefined, evaluaciones });
   if (invalido) return { ok: false, error: invalido };
   const guardado = { estructura, evaluaciones, ...(criterio === undefined ? {} : { criterio }) };
-  return { ok: true, guardado, previa: cursadaDe(A.guardarNotas(datosDe(c), '', c.id, guardado)) };
+  const antes = datosDe(c);
+  const despues = A.guardarNotas(antes, '', c.id, guardado);
+  if (despues === antes) return { ok: false, error: 'No se puede guardar así: revisá lo que cargaste' };
+  return { ok: true, guardado, previa: cursadaDe(despues) };
 }
 
 // ---------- Puntos de partida ----------

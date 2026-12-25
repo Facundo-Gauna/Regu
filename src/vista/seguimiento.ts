@@ -5,8 +5,8 @@
 // el valor por defecto (8 / 6, o 7 / 6 en las materias
 // básicas) se muestra siempre como "sin confirmar" hasta que el usuario lo ajusta.
 
-import { calcular, formatearContra, formatearTotal, menorNota } from './estructura.ts';
-import { aplica, cargada, efectivas, exigir, mejorPromedio, PARTE_PUNTOS, reemplazaA, usaOpciones, type Conteo, type Nivel } from './opciones.ts';
+import { calcular, formatearContra, formatearTotal, menorNota, partesDe } from './estructura.ts';
+import { ajustar, aplica, cargada, efectivas, exigir, hayObligatoriaCargada, mejorPromedio, PARTE_PUNTOS, reemplazaA, usaOpciones, type Conteo, type Nivel } from './opciones.ts';
 import type { CriterioAprobacion, CondicionNotas, CondicionRegla, Cursada, Evaluacion, Id, ReglaCursada, Umbrales } from '../motor/tipos.ts';
 
 export const UMBRALES_GENERALES: Umbrales = { promocion: 8, regular: 6 };
@@ -61,7 +61,7 @@ export function conteoDe(c: Pick<Cursada, 'evaluaciones' | 'estructura'>): Map<I
     r.set(original.id, { cuenta: false, motivo: 'reemplazada' });
   };
   if (c.estructura) {
-    const calculo = calcular(c, UMBRALES_GENERALES);
+    const calculo = partesDe(c);
     for (const p of calculo.partes) {
       for (const i of p.items) {
         const conteo: Conteo = i.noCuenta ?? (!p.fraccion && i.nota !== null ? { cuenta: false, motivo: 'opcional' } : { cuenta: true });
@@ -314,11 +314,17 @@ function condicionDe(c: CondicionNotas, s: Seguimiento, total: number | null, pr
   return usaOpciones({ evaluaciones: s.filas.map(f => f.evaluacion) }) ? evaluarConOpciones(c, s, total, propio) : evaluarCondicion(c, s, total);
 }
 
+/** El mismo seguimiento con otras notas en las mismas evaluaciones. */
+function conEvaluaciones(s: Seguimiento, evaluaciones: Evaluacion[]): Seguimiento {
+  return { ...s, filas: s.filas.map((f, i) => ({ ...f, evaluacion: evaluaciones[i]! })) };
+}
+
 /** Lo mismo que «qué te falta», pero contra lo que definió el alumno. */
 export function veredictoCriterio(s: Seguimiento, criterio: CriterioAprobacion): { promocion: ResultadoNivel; regular: ResultadoNivel } {
   const total = criterio.instancias ?? null;
   const evaluaciones = s.filas.map(f => f.evaluacion);
-  const de = (nivel: Nivel) => exigir(condicionDe(criterio[nivel], s, total, nivel), evaluaciones, nivel)!;
+  const de = (nivel: Nivel): ResultadoNivel => ajustar(exigir(condicionDe(criterio[nivel], s, total, nivel), evaluaciones, nivel), evaluaciones, hayObligatoriaCargada(evaluaciones),
+    llenas => veredictoCriterio(conEvaluaciones(s, llenas), criterio)[nivel])!;
   return { promocion: de('promocion'), regular: de('regular') };
 }
 
@@ -470,8 +476,10 @@ export function queFalta(s: Seguimiento, regla: ReglaCursada): QueFalta {
   if (!q.calculable) return q;
   // Las conceptuales y las notas mínimas propias se suman a la regla: nunca la aflojan
   const evaluaciones = s.filas.map(f => f.evaluacion);
-  const promocion = exigir(q.promocion, evaluaciones, 'promocion');
-  const regular = exigir(q.regular, evaluaciones, 'regular');
+  const de = (nivel: Nivel) => ajustar(exigir(q[nivel], evaluaciones, nivel), evaluaciones, hayObligatoriaCargada(evaluaciones),
+    llenas => queFalta(conEvaluaciones(s, llenas), regla)[nivel]);
+  const promocion = de('promocion');
+  const regular = de('regular');
   return { ...q, ...(promocion ? { promocion } : {}), ...(regular ? { regular } : {}) };
 }
 

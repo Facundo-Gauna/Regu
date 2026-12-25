@@ -8,7 +8,7 @@ import { aItem, cumpleFiltro, enCurso, listarItems, type ItemLista } from './mat
 import type { Icono, Tono } from './estados.ts';
 import type { ReglaCursada } from '../motor/tipos.ts';
 import { resumenCorto, seguimientoCursada } from './seguimiento.ts';
-import { exigencias } from './opciones.ts';
+import { efectivas, exigencias } from './opciones.ts';
 import { superposicionesVigentes, type Superposicion } from './horarios.ts';
 
 export interface ProximoCuatrimestre {
@@ -185,6 +185,8 @@ export function estadoEnCurso(c: Pick<MateriaEnCurso, 'cursada' | 'porCerrar'> &
   const sinAprobar = exigencias(evaluaciones, 'regular').fallan.length;
   if (sinAprobar) return { etiqueta: `${sinAprobar} sin aprobar`, icono: 'alerta', tono: 'recursar' };
   if (s.conNota === 0) return { etiqueta: 'Sin notas', icono: 'play', tono: 'cursando' };
+  // Una opcional sola no dice cómo venís
+  if (!efectivas(evaluaciones).some(x => !x.e.opcional && x.nota !== null)) return { etiqueta: 'Solo opcionales', icono: 'play', tono: 'cursando' };
   if (s.debajo.length) return { etiqueta: s.debajo.length === 1 ? '1 nota baja' : `${s.debajo.length} notas bajas`, icono: 'alerta', tono: 'recursar' };
   if (s.enPromocion === s.conNota && !exigencias(evaluaciones, 'promocion').fallan.length) return { etiqueta: s.conNota === 1 ? 'Nota de promoción' : 'Notas de promoción', icono: 'check', tono: 'aprobada' };
   return { etiqueta: s.conNota === 1 ? 'Nota de regular' : 'Notas de regular o más', icono: 'mitad', tono: 'regular' };

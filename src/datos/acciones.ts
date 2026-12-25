@@ -8,9 +8,26 @@ import type {
 import { ordenarFranjas } from '../vista/horarios.ts';
 import { aplicarSistema } from '../vista/sistemas.ts';
 import { estructuraDeCatedra } from '../vista/estructura.ts';
+import { crearBackup, leerBackup } from './backup.ts';
 import { errorDeCursada } from '../vista/opciones.ts';
 
 const ORDEN_CUATRIMESTRE = { '1C': 0, anual: 1, '2C': 2 } as const;
+
+const erroresDeLectura = (d: DatosUsuario): string[] => {
+  const r = leerBackup(crearBackup(d));
+  return r.ok ? [] : r.errores;
+};
+
+/**
+ * El cambio, o los datos sin tocar si después no se podrían leer. La validez la decide el mismo lector que carga lo
+ * guardado, así escribir y leer no se pueden separar.
+ */
+function legible(antes: DatosUsuario, despues: DatosUsuario): DatosUsuario {
+  const errores = erroresDeLectura(despues);
+  if (!errores.length) return despues;
+  const previos = new Set(erroresDeLectura(antes));
+  return errores.every(e => previos.has(e)) ? despues : antes;
+}
 
 function editarMateria(datos: DatosUsuario, materiaId: Id, cambio: (m: DatosMateriaUsuario) => void): DatosUsuario {
   const copia = structuredClone(datos);
@@ -24,7 +41,7 @@ function editarMateria(datos: DatosUsuario, materiaId: Id, cambio: (m: DatosMate
   if (!m.cursadas.length && !m.finales.length && !m.aprobacion && !m.correccion) {
     copia.materias = copia.materias.filter(x => x !== m);
   }
-  return copia;
+  return legible(datos, copia);
 }
 
 export function idCursada(ciclo: number, cuatrimestre: Cursada['cuatrimestre']): string {
@@ -289,7 +306,7 @@ function editarCursada(datos: DatosUsuario, materiaId: Id, cursadaId: string, ca
   if (!c) return datos;
   cambio(c);
   // Una combinación inválida no se guarda: después no se podría leer nada de lo guardado
-  return errorDeCursada(c) ? datos : copia;
+  return errorDeCursada(c) ? datos : legible(datos, copia);
 }
 
 /** Reemplaza el horario semanal de la cursada (ordenado por día y hora). Con una lista vacía lo saca. Validar antes con `validarFranja`. */
@@ -424,7 +441,7 @@ export function usarEstructuraDeRegla(datos: DatosUsuario, materiaId: Id, cursad
 export function guardarSistemaNotas(datos: DatosUsuario, sistema: SistemaNotas): DatosUsuario {
   const copia = structuredClone(datos);
   copia.sistemasNotas = [...(copia.sistemasNotas ?? []).filter(x => x.id !== sistema.id), structuredClone(sistema)];
-  return copia;
+  return legible(datos, copia);
 }
 
 export function quitarSistemaNotas(datos: DatosUsuario, id: Id): DatosUsuario {
