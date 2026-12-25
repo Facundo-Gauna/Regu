@@ -6,6 +6,7 @@ import { diasEntre, fechaLista } from './formato.ts';
 import { cursadasPorCerrar, type CursadaPorCerrar } from './cierres.ts';
 import { aItem, cumpleFiltro, enCurso, listarItems, type ItemLista } from './materias.ts';
 import type { Icono, Tono } from './estados.ts';
+import type { ReglaCursada } from '../motor/tipos.ts';
 import { resumenCorto, seguimientoCursada } from './seguimiento.ts';
 import { superposicionesVigentes, type Superposicion } from './horarios.ts';
 
@@ -175,10 +176,10 @@ export interface EstadoEnCurso {
   tono: Tono;
 }
 
-export function estadoEnCurso(c: Pick<MateriaEnCurso, 'cursada' | 'porCerrar'>): EstadoEnCurso {
+export function estadoEnCurso(c: Pick<MateriaEnCurso, 'cursada' | 'porCerrar'> & { id?: string }, regla?: ReglaCursada): EstadoEnCurso {
   if (c.porCerrar?.enEspera) return { etiqueta: 'Esperando el resultado', icono: 'info', tono: 'bloqueada' };
   if (c.porCerrar) return { etiqueta: 'Terminó', icono: 'info', tono: 'cursando' };
-  const s = seguimientoCursada(c.cursada);
+  const s = seguimientoCursada(c.cursada, regla, c.id);
   if (s.conNota === 0) return { etiqueta: 'Sin notas', icono: 'play', tono: 'cursando' };
   if (s.debajo.length) return { etiqueta: s.debajo.length === 1 ? '1 nota baja' : `${s.debajo.length} notas bajas`, icono: 'alerta', tono: 'recursar' };
   if (s.enPromocion === s.conNota) return { etiqueta: s.conNota === 1 ? 'Nota de promoción' : 'Notas de promoción', icono: 'check', tono: 'aprobada' };
@@ -252,7 +253,7 @@ export function modeloInicio(resumen: Resumen, datos: DatosUsuario, plan: Plan, 
     ciclo: resumen.ciclo,
     // Primero las que hay que cerrar (sin las que quedaron en espera), después el resto
     enCurso: enCurso(items)
-      .map(({ item, cursada }) => ({ id: item.id, nombre: item.nombre, cursada, resumen: resumenCorto(cursada), porCerrar: porCerrar.find(c => c.materiaId === item.id) ?? null }))
+      .map(({ item, cursada }) => ({ id: item.id, nombre: item.nombre, cursada, resumen: resumenCorto(cursada, item.id), porCerrar: porCerrar.find(c => c.materiaId === item.id) ?? null }))
       .sort((a, b) => Number(!!b.porCerrar && !b.porCerrar.enEspera) - Number(!!a.porCerrar && !a.porCerrar.enEspera)),
     turnos: [...cal.cal.periodosExamen]
       .filter(p => p.hasta >= hoy)

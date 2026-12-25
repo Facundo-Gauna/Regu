@@ -44,8 +44,8 @@ function Nivel({ nombre, titulo, campos, onCambio }: { nombre: string; titulo: s
   );
 }
 
-export function ComoSeAprueba({ b, cursada, regla, titulo, onCambio, onPorDefecto }: { b: BorradorNotas; cursada: Cursada; regla: ReglaCursada | undefined; titulo: Ref<HTMLHeadingElement>; onCambio: (b: BorradorNotas) => void; onPorDefecto: (b: BorradorNotas) => void }) {
-  const campos = camposCriterio(b, cursada, regla);
+export function ComoSeAprueba({ b, cursada, regla, materiaId, titulo, onCambio, onPorDefecto }: { b: BorradorNotas; cursada: Cursada; regla: ReglaCursada | undefined; materiaId: string; titulo: Ref<HTMLHeadingElement>; onCambio: (b: BorradorNotas) => void; onPorDefecto: (b: BorradorNotas) => void }) {
+  const campos = camposCriterio(b, cursada, regla, materiaId);
   // Vacío es el general sin confirmar; mientras no lo toque se muestra ese valor
   const [tocoMinimo, setTocoMinimo] = useState(false);
   const minimo = b.minimo === '' && !tocoMinimo ? String(MINIMO_PARTE_GENERAL) : b.minimo;

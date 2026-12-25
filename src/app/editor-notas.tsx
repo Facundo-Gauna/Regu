@@ -26,9 +26,9 @@ interface Deshacible { previo: E.BorradorNotas; texto: string; arriba: boolean }
 const comoSeLlama = (x: E.ItemBorrador) => x.nombre.trim() || 'la evaluación';
 
 /** Total y estado del borrador, con las mismas cuentas que la materia. */
-function Resumen({ armado, regla }: { armado: E.Armado; regla: ReglaCursada | undefined }) {
+function Resumen({ armado, regla, materiaId }: { armado: E.Armado; regla: ReglaCursada | undefined; materiaId: Id }) {
   if (!armado.ok) return <p class="tarjeta editor-notas__resumen">Para ver cómo quedaría: {armado.error}.</p>;
-  const r = resumenCursada(armado.previa, regla);
+  const r = resumenCursada(armado.previa, regla, materiaId);
   const niveles: [string, ResultadoNivel | undefined][] = [['Para promocionar', r.veredicto?.promocion], ['Para regularizar', r.veredicto?.regular]];
   return (
     <div class="tarjeta editor-notas__resumen">
@@ -158,7 +158,7 @@ export function EditorNotas({ m, materiaId, cursada, regla, inicio, onListo }: {
     enfocar('aviso');
   };
 
-  const armado = E.armar(b, cursada, regla, idNuevo);
+  const armado = E.armar(b, cursada, regla, idNuevo, materiaId);
   const guardar = (ev: Event) => {
     ev.preventDefault();
     if (!armado.ok) return setError(armado.error);
@@ -274,7 +274,7 @@ export function EditorNotas({ m, materiaId, cursada, regla, inicio, onListo }: {
               </div>
             </div>
           )}
-          <Resumen armado={armado} regla={regla} />
+          <Resumen armado={armado} regla={regla} materiaId={materiaId} />
           <Boton data-foco="partidas" onClick={() => { irA('partidas'); enfocar('volver'); }}><Icono nombre="plan" tam={16} /> Empezar de otra forma</Boton>
 
           <section class="formulario">
@@ -306,7 +306,7 @@ export function EditorNotas({ m, materiaId, cursada, regla, inicio, onListo }: {
             </div>
           </section>
 
-          <ComoSeAprueba b={b} cursada={cursada} regla={regla} titulo={tituloCriterio} onCambio={nuevo => cambiar(nuevo)}
+          <ComoSeAprueba b={b} cursada={cursada} regla={regla} materiaId={materiaId} titulo={tituloCriterio} onCambio={nuevo => cambiar(nuevo)}
             onPorDefecto={nuevo => { cambiar(nuevo, 'Volviste a lo que traía por defecto. Falta guardar.'); tituloCriterio.current?.focus(); }} />
 
           {armado.ok && armado.previa.criterio && <GuardarSistema previa={armado.previa} nombreMateria={nombreDe(materiaId)} />}

@@ -10,6 +10,7 @@ import { Aviso, Boton, Campo, Hoja, Icono, Vacio } from '../componentes.tsx';
 import { TarjetaParte, TecladoNota, FilaItem, notaVigente } from '../estructura.tsx';
 import { CampoPorcentaje, FALTA_PORCENTAJE, guardarEvaluacion, idNuevo } from '../formulario-evaluacion.tsx';
 import type { Modelo } from '../modelo.ts';
+import { reglaDe } from '../seguimiento-cursada.tsx';
 import { guardarPrefs, useStore } from '../store.ts';
 
 export function Cargar({ m, materiaId, parte }: { m: Modelo; materiaId?: string; parte?: string }) {
@@ -45,7 +46,7 @@ export function Cargar({ m, materiaId, parte }: { m: Modelo; materiaId?: string;
   }
 
   const { item, cursada } = actual;
-  const s = seguimientoCursada(cursada);
+  const s = seguimientoCursada(cursada, reglaDe(item.id, cursada.ciclo), item.id);
   const calculo = cursada.estructura ? calcular(cursada, s.umbrales) : null;
   const partes = calculo?.partes.filter(p => !parte || p.parte.id === parte) ?? [];
   // Un acceso a una parte que ya no existe muestra la materia entera

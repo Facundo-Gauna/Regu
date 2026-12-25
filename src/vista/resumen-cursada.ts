@@ -16,8 +16,8 @@ export interface ResumenCursada {
   veredicto: { promocion?: ResultadoNivel; regular?: ResultadoNivel } | null;
 }
 
-export function resumenCursada(cursada: CursadaNotas, regla?: ReglaCursada): ResumenCursada {
-  const s = seguimientoCursada(cursada, regla);
+export function resumenCursada(cursada: CursadaNotas, regla?: ReglaCursada, materiaId?: Id): ResumenCursada {
+  const s = seguimientoCursada(cursada, regla, materiaId);
   const rc = regla ? reglaEnCursada(cursada, regla) : null;
   const deRegla = rc?.modo === 'calcula' ? { promocion: rc.promocion, regular: rc.regular } : null;
   if (cursada.estructura) {
@@ -117,8 +117,8 @@ function enLista(s: Seguimiento, condiciones: Partial<Record<keyof Necesarias, C
 }
 
 /** Por evaluación sin nota: qué hace falta en cada nivel. Vacío si no se puede decir sin suponer. */
-export function notasNecesarias(cursada: CursadaNotas, regla?: ReglaCursada): Map<Id, Necesarias> {
-  const { s, rc, calculo } = resumenCursada(cursada, regla);
+export function notasNecesarias(cursada: CursadaNotas, regla?: ReglaCursada, materiaId?: Id): Map<Id, Necesarias> {
+  const { s, rc, calculo } = resumenCursada(cursada, regla, materiaId);
   const porCatedra = rc?.modo === 'calcula' && (regla?.tipo === 'puntos' || regla?.tipo === 'partes');
   if (!s.criterio || porCatedra) return new Map();
   return calculo ? conPartes(calculo, s.criterio) : enLista(s, s.criterio, s.criterio.instancias ?? 0);

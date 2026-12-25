@@ -96,8 +96,8 @@ function ReglaCatedra({ regla, cursada, rc, onUsar }: { regla: ReglaCursada; cur
  * no afirma que vaya a promocionar ni a regularizar, porque eso lo define la planificación de cada cátedra.
  */
 export function SeguimientoCursada({ hoy, cursada, regla, materiaId, abrirNota, editarNota, ponerNota, personalizar }: { hoy: Fecha; cursada: Cursada; regla?: ReglaCursada; materiaId: string; abrirNota: () => void; editarNota: (e: Evaluacion) => void; ponerNota: (e: Evaluacion) => void; personalizar: (inicio: InicioEditor) => void }) {
-  const { s, rc, calculo, veredicto } = resumenCursada(cursada, regla);
-  const necesarias = notasNecesarias(cursada, regla);
+  const { s, rc, calculo, veredicto } = resumenCursada(cursada, regla, materiaId);
+  const necesarias = notasNecesarias(cursada, regla, materiaId);
   const hay = s.filas.length > 0;
   const { promocion, regular } = s.umbrales;
   /** En una parte que usa porcentajes, asignar pasa por el formulario: sin el suyo no se guarda. */

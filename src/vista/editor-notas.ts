@@ -235,8 +235,8 @@ function estructuraDe(b: BorradorNotas): EstructuraCursada | null {
   };
 }
 
-function camposBase(b: BorradorNotas, c: Cursada, regla: ReglaCursada | undefined): CamposCriterio {
-  const s = seguimientoCursada({ evaluaciones: [], estructura: estructuraDe(b) ?? undefined, ...criterioDePartida(b, c) }, regla);
+function camposBase(b: BorradorNotas, c: Cursada, regla: ReglaCursada | undefined, materiaId?: Id): CamposCriterio {
+  const s = seguimientoCursada({ evaluaciones: [], estructura: estructuraDe(b) ?? undefined, ...criterioDePartida(b, c) }, regla, materiaId);
   return {
     promocion: camposNivel(s.criterio?.promocion, s.umbrales.promocion),
     regular: camposNivel(s.criterio?.regular, s.umbrales.regular),
@@ -245,11 +245,11 @@ function camposBase(b: BorradorNotas, c: Cursada, regla: ReglaCursada | undefine
 }
 
 /** Lo que muestran los campos de «Cómo se aprueba». */
-export const camposCriterio = (b: BorradorNotas, c: Cursada, regla: ReglaCursada | undefined): CamposCriterio => b.criterio.campos ?? camposBase(b, c, regla);
+export const camposCriterio = (b: BorradorNotas, c: Cursada, regla: ReglaCursada | undefined, materiaId?: Id): CamposCriterio => b.criterio.campos ?? camposBase(b, c, regla, materiaId);
 
 export const conCriterio = (b: BorradorNotas, campos: CamposCriterio): BorradorNotas => ({ ...b, criterio: { ...b.criterio, campos } });
 
-/** Volver a lo que traía por defecto (la regla de la cátedra o la general). */
+/** Volver a lo que traía por defecto (la regla de la cátedra o el valor por defecto). */
 export const criterioPorDefecto = (b: BorradorNotas): BorradorNotas => ({ ...b, criterio: { origen: 'defecto', campos: null } });
 
 const enRango = (n: number) => n >= 1 && n <= 10;
@@ -288,9 +288,9 @@ export function mismosDatos(a: unknown, b: unknown): boolean {
 }
 
 /** El criterio a guardar: undefined no toca nada (lo «sin confirmar» no pasa a ser propio). */
-function criterioAGuardar(b: BorradorNotas, c: Cursada, regla: ReglaCursada | undefined, sinEstructura: boolean): CriterioAprobacion | null | undefined | string {
+function criterioAGuardar(b: BorradorNotas, c: Cursada, regla: ReglaCursada | undefined, sinEstructura: boolean, materiaId?: Id): CriterioAprobacion | null | undefined | string {
   const campos = b.criterio.campos;
-  if (campos && JSON.stringify(campos) !== JSON.stringify(camposBase(b, c, regla))) return leerCriterio(campos, sinEstructura);
+  if (campos && JSON.stringify(campos) !== JSON.stringify(camposBase(b, c, regla, materiaId))) return leerCriterio(campos, sinEstructura);
   if (b.criterio.origen === 'elegido') return b.criterio.elegido;
   return b.criterio.origen === 'defecto' ? null : undefined;
 }
@@ -354,11 +354,11 @@ const cursadaDe = (d: DatosUsuario) => d.materias[0]!.cursadas[0]!;
 export type Armado = { ok: true; guardado: A.NotasGuardadas; previa: Cursada } | { ok: false; error: string };
 
 /** Valida y arma lo que se guarda, y cómo quedaría la cursada. */
-export function armar(b: BorradorNotas, c: Cursada, regla: ReglaCursada | undefined, nuevoId: () => Id): Armado {
+export function armar(b: BorradorNotas, c: Cursada, regla: ReglaCursada | undefined, nuevoId: () => Id, materiaId?: Id): Armado {
   const error = errorDe(b);
   if (error) return { ok: false, error };
   const base = estructuraDe(b);
-  const criterio = criterioAGuardar(b, c, regla, !base);
+  const criterio = criterioAGuardar(b, c, regla, !base, materiaId);
   if (typeof criterio === 'string') return { ok: false, error: criterio };
   const idLista = base && b.partes.some(p => p.id === PARTE_LISTA) ? nuevoId() : PARTE_LISTA;
   const idDe = (parte: Id) => (parte === PARTE_LISTA ? idLista : parte);

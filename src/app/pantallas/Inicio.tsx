@@ -8,6 +8,7 @@ import { Anillo, Aviso, Boton, FilaMateria, Icono, Seccion } from '../componente
 import { AccesosRapidos } from './Cargar.tsx';
 import { FormComoTeFue } from '../formularios.tsx';
 import type { Modelo } from '../modelo.ts';
+import { reglaDe } from '../seguimiento-cursada.tsx';
 import { guardarPrefs, useStore } from '../store.ts';
 import { useInstalacion } from '../instalacion.ts';
 import { MensajeDelDia } from '../mensajes.tsx';
@@ -158,9 +159,10 @@ const TONO_NIVEL: Record<NivelNota, string> = { promocion: 'aprobada', regular: 
 
 /** Una materia en curso: sus notas a la vista y, si terminó, «¿cómo te fue?». */
 function TarjetaCursada({ m, c }: { m: Modelo; c: MateriaEnCurso }) {
-  const s = seguimientoCursada(c.cursada);
+  const regla = reglaDe(c.id, c.cursada.ciclo);
+  const s = seguimientoCursada(c.cursada, regla, c.id);
   const cerrar = c.porCerrar && !c.porCerrar.enEspera;
-  const estado = estadoEnCurso(c);
+  const estado = estadoEnCurso(c, regla);
   return (
     <li class="cursada-inicio">
       <div class="cursada-inicio__cab">

@@ -2,12 +2,22 @@
 //
 // Es un resumen de hechos, NO una promesa: no dice "vas a promocionar". Las reglas de cada cátedra son muy distintas
 // (hay promedios, mínimos por instancia, porcentajes, recuperatorios que mantienen o hacen perder la promoción), así que
-// la regla general 8 / 6 se muestra siempre como "sin confirmar" hasta que el usuario la ajusta.
+// el valor por defecto (8 / 6, o 7 / 6 en las materias
+// básicas) se muestra siempre como "sin confirmar" hasta que el usuario lo ajusta.
 
 import { calcular, formatearContra, formatearTotal } from './estructura.ts';
-import type { CriterioAprobacion, CondicionNotas, CondicionRegla, Cursada, Evaluacion, ReglaCursada, Umbrales } from '../motor/tipos.ts';
+import type { CriterioAprobacion, CondicionNotas, CondicionRegla, Cursada, Evaluacion, Id, ReglaCursada, Umbrales } from '../motor/tipos.ts';
 
 export const UMBRALES_GENERALES: Umbrales = { promocion: 8, regular: 6 };
+export const UMBRALES_BASICAS: Umbrales = { promocion: 7, regular: 6 };
+
+/** Las materias comunes a todas las ingenierías, con los ids de cada plan. Va una por una: un prefijo tomaría de más. */
+const BASICAS = new Set<Id>([
+  'analisis-matematico-1', 'analisis-matematico-2', 'analisis-matematico-i', 'analisis-matematico-ii',
+  'algebra-geometria-analitica', 'algebra-y-geometria-analitica', 'algebra-general-y-geometria-analitica',
+  'fisica-1', 'fisica-2', 'fisica-i', 'fisica-ii',
+  'quimica', 'quimica-general',
+]);
 
 export type NivelNota = 'promocion' | 'regular' | 'debajo' | 'pendiente';
 
@@ -32,10 +42,10 @@ export interface Seguimiento {
   umbrales: Umbrales;
   /** Qué se pide exactamente, o null si todavía no se sabe. */
   criterio: CriterioAprobacion | null;
-  /** true si el usuario fijó los umbrales; si no, son los de la planificación o la regla general sin confirmar. */
+  /** true si el usuario fijó los umbrales; si no, son los de la planificación o el valor por defecto sin confirmar. */
   umbralesPropios: boolean;
-  /** De dónde salen las referencias: el usuario, la planificación de la cátedra o la regla general (sin confirmar). */
-  origenUmbrales: 'usuario' | 'plantilla' | 'planificacion' | 'general';
+  /** De dónde salen las referencias: el usuario, la planificación de la cátedra o el valor por defecto de las básicas o del resto (sin confirmar). */
+  origenUmbrales: 'usuario' | 'plantilla' | 'planificacion' | 'basicas' | 'general';
   enPromocion: number;
   enRegular: number;
   debajo: Evaluacion[];
@@ -54,11 +64,13 @@ export function umbralesDeRegla(regla: ReglaCursada | undefined): Umbrales | nul
   return promocion !== undefined && regular !== undefined ? { promocion, regular } : null;
 }
 
-export function seguimientoCursada(c: Pick<Cursada, 'evaluaciones' | 'umbrales' | 'estructura' | 'criterio'>, regla?: ReglaCursada): Seguimiento {
+/** `materiaId` decide el valor por defecto cuando no hay nada más: sin él, vale el general. */
+export function seguimientoCursada(c: Pick<Cursada, 'evaluaciones' | 'umbrales' | 'estructura' | 'criterio'>, regla?: ReglaCursada, materiaId: Id | undefined = regla?.materiaId): Seguimiento {
   const evaluaciones = c.evaluaciones ?? [];
   const deRegla = umbralesDeRegla(regla);
   const dePlantilla = c.estructura?.referencias;
-  const umbrales = c.umbrales ?? dePlantilla ?? deRegla ?? UMBRALES_GENERALES;
+  const basica = materiaId !== undefined && BASICAS.has(materiaId);
+  const umbrales = c.umbrales ?? dePlantilla ?? deRegla ?? (basica ? UMBRALES_BASICAS : UMBRALES_GENERALES);
   // De dónde salen las condiciones; sin ninguna fuente, la app pregunta en lugar de suponer
   const porPromedio = (u: Umbrales): CriterioAprobacion => ({ promocion: { promedioMin: u.promocion }, regular: { promedioMin: u.regular } });
   const criterio: CriterioAprobacion | null = c.criterio
@@ -99,7 +111,7 @@ export function seguimientoCursada(c: Pick<Cursada, 'evaluaciones' | 'umbrales' 
     umbrales,
     criterio,
     umbralesPropios: c.umbrales !== undefined,
-    origenUmbrales: c.umbrales !== undefined ? 'usuario' : dePlantilla ? 'plantilla' : deRegla ? 'planificacion' : 'general',
+    origenUmbrales: c.umbrales !== undefined ? 'usuario' : dePlantilla ? 'plantilla' : deRegla ? 'planificacion' : basica ? 'basicas' : 'general',
     enPromocion: conNota.filter(e => e.nota! >= umbrales.promocion).length,
     enRegular: conNota.filter(e => e.nota! >= umbrales.regular).length,
     debajo: conNota.filter(e => e.nota! < umbrales.regular),
@@ -112,15 +124,15 @@ export function formatearNota(n: number): string {
 }
 
 /** Una frase para la lista de materias: "Promedio 7,5 (2 notas)". null si no hay notas. */
-export function resumenCorto(c: Pick<Cursada, 'evaluaciones' | 'umbrales' | 'estructura' | 'criterio'> | undefined): string | null {
+export function resumenCorto(c: Pick<Cursada, 'evaluaciones' | 'umbrales' | 'estructura' | 'criterio'> | undefined, materiaId?: Id): string | null {
   if (!c?.evaluaciones?.length) return null;
   // Con estructura propia vale su promedio ponderado: no se muestra además el simple
   if (c.estructura) {
-    const { umbrales } = seguimientoCursada(c);
+    const { umbrales } = seguimientoCursada(c, undefined, materiaId);
     const { total } = calcular(c, umbrales);
     return total === null ? null : `Con lo cargado ${formatearTotal(total, umbrales)}`;
   }
-  const s = seguimientoCursada(c);
+  const s = seguimientoCursada(c, undefined, materiaId);
   if (s.promedio === null) return `${s.pendientes.length} sin nota`;
   return `Promedio ${formatearNota(s.promedio)} (${s.conNota} ${s.conNota === 1 ? 'nota' : 'notas'})`;
 }
