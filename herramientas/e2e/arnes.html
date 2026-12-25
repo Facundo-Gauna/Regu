@@ -468,7 +468,7 @@
     await escribir(await cuadro(), 'Estaría bueno ver los finales en el calendario', 'el mensaje');
     await clic(doc().querySelector('.contanos summary'), 'ver qué se manda');
     afirmar(texto(doc().querySelector('.contanos details')).match(/\d{1,4}\.\d{1,4}\.\d{1,4}/), 'la vista previa no muestra la versión');
-    await fetch('/__feedbackmodo?demora=800');
+    await fetch('/__feedbackmodo?demora=1');
     await clic(botonEnviar(), 'Enviar');
     await esperar(() => botonEnviar()?.disabled, 'el botón deshabilitado mientras envía');
     botonEnviar().click(); // doble toque
