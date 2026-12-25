@@ -37,6 +37,8 @@ export interface EstadoApp {
   /** "Hoy" real (cambia a medianoche). La fecha efectiva puede estar simulada en las preferencias. */
   hoyReal: Fecha;
   actualizacionDisponible: boolean;
+  /** El último cambio grande, que se puede deshacer mientras nada más cambie los datos. No se guarda. */
+  deshacer?: { texto: string; anterior: DatosUsuario; despues: DatosUsuario };
 }
 
 let estado: EstadoApp = {
@@ -61,6 +63,8 @@ let version = 0;
 
 function emitir(parcial: Partial<EstadoApp>): void {
   estado = { ...estado, ...parcial };
+  // Cualquier otro cambio de datos deja viejo el «Deshacer»
+  if (estado.deshacer && estado.datos !== estado.deshacer.despues) estado.deshacer = undefined;
   version++;
   for (const o of oyentes) o();
 }
@@ -233,6 +237,24 @@ export function actualizar(cambio: (d: DatosUsuario) => DatosUsuario): void {
   const nuevos = cambio(estado.datos);
   emitir({ datos: nuevos });
   guardar(nuevos);
+}
+
+/** Como actualizar, pero deja a mano «{texto} · Deshacer». */
+export function actualizarConDeshacer(texto: string, cambio: (d: DatosUsuario) => DatosUsuario): void {
+  const anterior = estado.datos;
+  if (!anterior) return;
+  const despues = cambio(anterior);
+  if (despues === anterior) return;
+  emitir({ datos: despues, deshacer: { texto, anterior, despues } });
+  guardar(despues);
+}
+
+export function deshacer(): void {
+  if (estado.deshacer) reemplazarDatos(estado.deshacer.anterior);
+}
+
+export function cerrarDeshacer(): void {
+  emitir({ deshacer: undefined });
 }
 
 export function reemplazarDatos(datos: DatosUsuario): void {
