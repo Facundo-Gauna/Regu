@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { crearBackup, leerBackup, leerBackupTexto, serializarBackup, usuarioVacio } from '../src/datos/backup.ts';
+import { crearBackup, leerBackup, leerBackupTexto, serializarBackup, usuarioVacio, VERSION_ESQUEMA } from '../src/datos/backup.ts';
 import { AlmacenMemoria } from '../src/datos/almacen.ts';
 import { fechaLocal } from '../src/datos/hoy.ts';
 import { datosEjemplo } from '../src/datos/ejemplo.ts';
@@ -60,7 +60,7 @@ test('importar: una materia sin cursadas ni finales también se normaliza', () =
 });
 
 test('importar: rechaza versiones desconocidas y archivos ajenos', () => {
-  const nueva = leerBackup({ app: 'regu', schemaVersion: 3, datos: {} });
+  const nueva = leerBackup({ app: 'regu', schemaVersion: VERSION_ESQUEMA + 1, datos: {} });
   assert.ok(!nueva.ok);
   assert.match(nueva.errores[0]!, /más nueva/);
   assert.ok(!leerBackup({ app: 'regu', schemaVersion: 0, datos: {} }).ok);

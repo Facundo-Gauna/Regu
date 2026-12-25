@@ -13,13 +13,18 @@ import type {
 } from '../motor/tipos.ts';
 import { esFechaValida } from '../motor/fechas.ts';
 import { validarFranja } from '../vista/horarios.ts';
+import { errorDeEvaluacion, errorDeMejores, sistemaUsaOpciones, usaOpciones } from '../vista/opciones.ts';
 
 export const APP = 'regu';
 /** La versión más nueva que sabe leer esta app. Se escribe solo si los datos usan algo de ella. */
-export const VERSION_ESQUEMA = 2;
+export const VERSION_ESQUEMA = 3;
 
-/** 2 si hay estructura de cursada u horarios: una app de la versión 1 los descartaría sin avisar, así que mejor que rechace. */
+/**
+ * 3 si se usa «aprobado/desaprobado», nota mínima propia, «opcional» o «cuentan las mejores»; 2 si hay estructura de
+ * cursada u horarios. Una app anterior los descartaría sin avisar, así que mejor que rechace.
+ */
 function versionDe(datos: DatosUsuario): number {
+  if (datos.sistemasNotas?.some(sistemaUsaOpciones) || datos.materias.some(m => m.cursadas.some(usaOpciones))) return 3;
   const usaEstructura = !!datos.sistemasNotas?.length || datos.materias.some(m => m.cursadas.some(c => c.estructura || c.criterio || c.horarios?.length || c.evaluaciones?.some(e => e.parte !== undefined || e.peso !== undefined)));
   return usaEstructura ? 2 : 1;
 }
@@ -76,6 +81,7 @@ const FORMAS = ['directa', 'final', 'equivalencia'] as const;
 const TIPOS_EVALUACION = ['parcial', 'tp', 'recuperatorio', 'otra'] as const;
 const ESTADOS_FORZADOS = ['no-cursada', 'cursando', 'regular', 'aprobada', 'recursar'] as const;
 const ESTADOS_REQUISITO = ['pendiente', 'en-curso', 'cumplido'] as const;
+const RESULTADOS_CONCEPTUAL = ['aprobado', 'desaprobado'] as const;
 
 type Obj = Record<string, unknown>;
 const esObj = (x: unknown): x is Obj => typeof x === 'object' && x !== null && !Array.isArray(x);
@@ -83,6 +89,8 @@ const esObj = (x: unknown): x is Obj => typeof x === 'object' && x !== null && !
 class Lector {
   errores: string[] = [];
   avisos: string[] = [];
+  /** El sobre es de la versión 3 o más: antes de eso las opciones nuevas no existían y se ignoran, como siempre. */
+  opciones = false;
 
   texto(o: Obj, k: string, ruta: string, opcional = false): string | undefined {
     const v = o[k];
@@ -156,6 +164,22 @@ class Lector {
   }
 }
 
+/** Las opciones de la versión 3 de una evaluación (guardada o de un sistema), con cada valor validado. */
+function leerOpciones(l: Lector, o: Obj, ruta: string): Pick<Evaluacion, 'conceptual' | 'resultado' | 'minimo' | 'frena' | 'opcional'> {
+  if (!l.opciones) return {};
+  const r: Pick<Evaluacion, 'conceptual' | 'resultado' | 'minimo' | 'frena' | 'opcional'> = {};
+  for (const k of ['conceptual', 'opcional'] as const) {
+    if (o[k] === true) r[k] = true;
+    else if (o[k] != null) l.errores.push(`${ruta}.${k}: debe ser true o no estar`);
+  }
+  if (o['resultado'] != null) r.resultado = l.opcion(o, 'resultado', ruta, RESULTADOS_CONCEPTUAL);
+  if (o['minimo'] != null) r.minimo = l.numero(o, 'minimo', ruta, 1, 10);
+  if (o['frena'] != null) r.frena = l.opcion(o, 'frena', ruta, ['promocion'] as const);
+  const error = errorDeEvaluacion({ ...r, nota: o['nota'] as number | null, ...(o['peso'] != null ? { peso: o['peso'] as number } : {}) });
+  if (error) l.errores.push(`${ruta}: ${error}`);
+  return r;
+}
+
 function leerCursada(l: Lector, x: unknown, ruta: string): Cursada | undefined {
   const o = l.objeto(x, ruta);
   if (!o) return undefined;
@@ -184,7 +208,11 @@ function leerCursada(l: Lector, x: unknown, ruta: string): Cursada | undefined {
     return [{ dia: x.dia, inicio: x.inicio, fin: x.fin }];
   });
   if (ciclo === undefined || !cuatrimestre || !resultado) return undefined;
-  const estructura = leerEstructura(o['estructura']);
+  const estructura = leerEstructura(l, o['estructura'], `${ruta}.estructura`);
+  for (const p of estructura?.partes ?? []) {
+    const error = errorDeMejores(p, evaluaciones.filter(e => e.parte === p.id).map(e => e.peso));
+    if (error) l.errores.push(`${ruta}.estructura: ${error}`);
+  }
   const criterio = leerCriterio(o['criterio']);
   return {
     id: typeof o['id'] === 'string' && o['id'] ? o['id'] : `${ciclo}-${cuatrimestre}`,
@@ -202,19 +230,26 @@ function leerCursada(l: Lector, x: unknown, ruta: string): Cursada | undefined {
 }
 
 /** Tolerante como la estructura: un sistema que no se entiende se descarta (no hace fallar la importación). */
-function leerSistema(x: unknown): SistemaNotas | undefined {
+function leerSistema(l: Lector, x: unknown, ruta: string): SistemaNotas | undefined {
   if (!esObj(x) || typeof x['id'] !== 'string' || !x['id'] || typeof x['nombre'] !== 'string' || !x['nombre'].trim()) return undefined;
   const criterio = leerCriterio(x['criterio']);
   if (!criterio || !Array.isArray(x['evaluaciones'])) return undefined;
   const partes = Array.isArray(x['partes'])
-    ? x['partes'].flatMap(p => (esObj(p) && typeof p['nombre'] === 'string' && typeof p['peso'] === 'number' && p['peso'] > 0 ? [{ nombre: p['nombre'], peso: p['peso'] }] : []))
+    ? x['partes'].flatMap((p, i) => (esObj(p) && typeof p['nombre'] === 'string' && typeof p['peso'] === 'number' && p['peso'] > 0 ? [{ nombre: p['nombre'], peso: p['peso'], ...leerMejores(l, p, `${ruta}.partes[${i}]`) }] : []))
     : [];
-  const evaluaciones = x['evaluaciones'].flatMap(e => {
+  const evaluaciones = x['evaluaciones'].flatMap((e, i) => {
     if (!esObj(e) || typeof e['nombre'] !== 'string' || !e['nombre']) return [];
     const tipo = (TIPOS_EVALUACION as readonly unknown[]).includes(e['tipo']) ? (e['tipo'] as SistemaNotas['evaluaciones'][number]['tipo']) : 'otra';
     const parte = typeof e['parte'] === 'number' && Number.isInteger(e['parte']) && e['parte'] >= 0 && e['parte'] < partes.length ? e['parte'] : undefined;
     const peso = typeof e['peso'] === 'number' && e['peso'] >= 0 && e['peso'] <= 100 ? e['peso'] : undefined;
-    return [{ nombre: e['nombre'], tipo, ...(parte !== undefined ? { parte } : {}), ...(peso !== undefined ? { peso } : {}) }];
+    const r = `${ruta}.evaluaciones[${i}]`;
+    if (l.opciones && e['resultado'] != null) l.errores.push(`${r}.resultado: un sistema de notas no guarda resultados`);
+    const opciones = leerOpciones(l, { ...e, nota: null, resultado: undefined }, r);
+    return [{ nombre: e['nombre'], tipo, ...(parte !== undefined ? { parte } : {}), ...(peso !== undefined ? { peso } : {}), ...opciones }];
+  });
+  partes.forEach((p, i) => {
+    const error = errorDeMejores({ id: '', ...p }, evaluaciones.filter(e => e.parte === i).map(e => e.peso));
+    if (error) l.errores.push(`${ruta}: ${error}`);
   });
   return { id: x['id'], nombre: x['nombre'].trim(), evaluaciones, criterio, ...(partes.length ? { partes } : {}) };
 }
@@ -239,15 +274,21 @@ function leerCriterio(x: unknown): CriterioAprobacion | undefined {
 }
 
 /** Tolerante a propósito: una estructura a medias no puede dejar al usuario sin sus datos. Lo estricto está en el editor. */
-function leerEstructura(x: unknown): EstructuraCursada | undefined {
+function leerMejores(l: Lector, p: Obj, ruta: string): { mejores?: number } {
+  if (!l.opciones || p['mejores'] == null) return {};
+  const mejores = l.entero(p, 'mejores', ruta, 1, 60);
+  return mejores === undefined ? {} : { mejores };
+}
+
+function leerEstructura(l: Lector, x: unknown, ruta: string): EstructuraCursada | undefined {
   if (!esObj(x) || !Array.isArray(x['partes'])) return undefined;
   const vistas = new Set<string>();
-  const partes = x['partes'].flatMap((p: unknown) => {
+  const partes = x['partes'].flatMap((p: unknown, i) => {
     if (!esObj(p)) return [];
     const { id, nombre, peso } = p;
     if (typeof id !== 'string' || !id || vistas.has(id)) return [];
     vistas.add(id);
-    return [{ id, nombre: typeof nombre === 'string' && nombre ? nombre : 'Parte', peso: typeof peso === 'number' && Number.isFinite(peso) && peso > 0 ? peso : 1 }];
+    return [{ id, nombre: typeof nombre === 'string' && nombre ? nombre : 'Parte', peso: typeof peso === 'number' && Number.isFinite(peso) && peso > 0 ? peso : 1, ...leerMejores(l, p, `${ruta}.partes[${i}]`) }];
   });
   if (!partes.length) return undefined;
   const min = x['minimoParte'];
@@ -270,10 +311,11 @@ function leerEvaluacion(l: Lector, x: unknown, ruta: string): Evaluacion | undef
   const nota = o['nota'] == null ? null : l.numero(o, 'nota', ruta, 1, 10);
   const fecha = l.fecha(o, 'fecha', ruta, true);
   const reemplazaA = l.texto(o, 'reemplazaA', ruta, true);
+  const opciones = leerOpciones(l, o, ruta);
   if (!id || !nombre || !tipo || nota === undefined) return undefined;
   const parte = typeof o['parte'] === 'string' && o['parte'] ? o['parte'] : undefined;
   const peso = typeof o['peso'] === 'number' && o['peso'] > 0 && o['peso'] <= 100 ? o['peso'] : undefined;
-  return { id, nombre, tipo, nota, ...(fecha ? { fecha } : {}), ...(reemplazaA ? { reemplazaA } : {}), ...(parte ? { parte } : {}), ...(peso !== undefined ? { peso } : {}) };
+  return { id, nombre, tipo, nota, ...(fecha ? { fecha } : {}), ...(reemplazaA ? { reemplazaA } : {}), ...(parte ? { parte } : {}), ...(peso !== undefined ? { peso } : {}), ...opciones };
 }
 
 function leerFinal(l: Lector, x: unknown, ruta: string): IntentoFinal | undefined {
@@ -390,9 +432,10 @@ export function leerBackup(entrada: unknown, destino?: Plan | CatalogoPlanes): R
     return { ok: false, errores: [`El backup es de una versión más nueva (${version}) que la que entiende esta app (${VERSION_ESQUEMA}). Actualizá Regu y volvé a intentar.`] };
   }
   if (version < 1) return { ok: false, errores: [`Versión de backup no soportada (${version})`] };
-  // Cuando exista la versión 2, acá se migra: v1 → v2 → …
+  // Las versiones anteriores son un subconjunto de la actual: no hay nada que migrar
 
   const l = new Lector();
+  l.opciones = version >= 3;
   const d = l.objeto(entrada['datos'], 'datos');
   if (!d) return { ok: false, errores: l.errores };
 
@@ -458,7 +501,7 @@ export function leerBackup(entrada: unknown, destino?: Plan | CatalogoPlanes): R
   });
   if (correcciones.length) datos.correccionesPlan = correcciones;
 
-  const sistemas = l.lista(d, 'sistemasNotas', 'datos').flatMap(x => leerSistema(x) ?? []);
+  const sistemas = l.lista(d, 'sistemasNotas', 'datos').flatMap((x, i) => leerSistema(l, x, `datos.sistemasNotas[${i}]`) ?? []);
   if (sistemas.length) datos.sistemasNotas = sistemas;
 
   if (d['horasPaquetes'] != null) {

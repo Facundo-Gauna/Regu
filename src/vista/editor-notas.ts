@@ -6,14 +6,15 @@ import * as A from '../datos/acciones.ts';
 import { estructuraDeCatedra, leerPorcentaje } from './estructura.ts';
 import { aplicarPlantilla, plantillasPara, PLANTILLAS, type ClavePlantilla } from './plantillas.ts';
 import { formatearNota, PARTE_PUNTOS, seguimientoCursada } from './seguimiento.ts';
+import { cargada, errorDeCursada, reemplazaA } from './opciones.ts';
 import { aplicarSistema, describirCriterio, formaDeCursada, SISTEMAS_GENERICOS, type FormaNotas } from './sistemas.ts';
 
 /** La única «parte» de una lista sin estructura: existe solo en el borrador. */
 export const PARTE_LISTA = 'lista';
 
-export interface ParteBorrador { id: Id; nombre: string; peso: string }
-/** `parte` vacía: quedó «sin parte». El nombre y el porcentaje van como se escriben. */
-export interface ItemBorrador { e: Evaluacion; nombre: string; peso: string; parte: Id }
+export interface ParteBorrador { id: Id; nombre: string; peso: string; /** «Cuentan las mejores N»; vacío o ausente, todas. */ mejores?: string }
+/** `parte` vacía: quedó «sin parte». El nombre, el porcentaje y la nota mínima van como se escriben; el resto, en `e`. */
+export interface ItemBorrador { e: Evaluacion; nombre: string; peso: string; parte: Id; minimo?: string }
 
 export type Modo = 'cada' | 'promedio' | 'ambas';
 export interface CamposNivel { modo: Modo | null; cada: string; promedio: string }
@@ -43,7 +44,7 @@ const escribir = (n: number) => String(n).replace('.', ',');
 export function borradorDe(c: Pick<Cursada, 'evaluaciones' | 'estructura'>): BorradorNotas {
   const estructura = c.estructura?.partes.length ? c.estructura : undefined;
   const partes = estructura
-    ? estructura.partes.map(p => ({ id: p.id, nombre: p.nombre, peso: escribir(p.peso) }))
+    ? estructura.partes.map(p => ({ id: p.id, nombre: p.nombre, peso: escribir(p.peso), ...(p.mejores === undefined ? {} : { mejores: String(p.mejores) }) }))
     : [{ id: PARTE_LISTA, nombre: 'Cursada', peso: '1' }];
   const ids = new Set(partes.map(p => p.id));
   const parteDe = (e: Evaluacion) => {
@@ -52,7 +53,7 @@ export function borradorDe(c: Pick<Cursada, 'evaluaciones' | 'estructura'>): Bor
   };
   return {
     partes,
-    items: (c.evaluaciones ?? []).map(e => ({ e: { ...e }, nombre: e.nombre, peso: estructura && e.peso !== undefined ? escribir(e.peso) : '', parte: parteDe(e) })),
+    items: (c.evaluaciones ?? []).map(e => ({ e: { ...e }, nombre: e.nombre, peso: estructura && e.peso !== undefined ? escribir(e.peso) : '', parte: parteDe(e), ...(e.minimo === undefined ? {} : { minimo: escribir(e.minimo) }) })),
     conPartes: !!estructura,
     minimo: estructura?.minimoParte === undefined ? '' : escribir(estructura.minimoParte),
     sinMinimo: !!estructura?.sinMinimo,
@@ -64,8 +65,7 @@ export function borradorDe(c: Pick<Cursada, 'evaluaciones' | 'estructura'>): Bor
 // ---------- Lectura ----------
 
 /** Un recuperatorio que reemplaza a otra no es un ítem: va en el lugar de la que reemplaza. */
-export const esReemplazo = (b: BorradorNotas, x: ItemBorrador) =>
-  x.e.tipo === 'recuperatorio' && !!x.e.reemplazaA && x.e.reemplazaA !== x.e.id && b.items.some(o => o.e.id === x.e.reemplazaA);
+export const esReemplazo = (b: BorradorNotas, x: ItemBorrador) => reemplazaA(x.e, b.items.map(o => o.e)) !== null;
 
 export const itemsDe = (b: BorradorNotas, parte: Id) => b.items.filter(x => x.parte === parte && !esReemplazo(b, x));
 export const sueltas = (b: BorradorNotas) => itemsDe(b, '');
@@ -73,11 +73,15 @@ export const recuperatorioDe = (b: BorradorNotas, id: Id) => b.items.find(x => e
 /** Una sola lista, sin partes a la vista. */
 export const esLista = (b: BorradorNotas) => !b.conPartes && b.partes.length === 1 && b.items.every(x => x.parte !== '');
 
-const conEstructura = (b: BorradorNotas) => !esLista(b) || b.items.some(x => x.peso.trim() !== '' && !esReemplazo(b, x));
+/** Lleva nota numérica y es obligatoria: la que suma los porcentajes. */
+const obligatoria = (x: ItemBorrador) => !x.e.conceptual && !x.e.opcional;
+const conMejores = (p: ParteBorrador) => !!p.mejores?.trim();
+
+const conEstructura = (b: BorradorNotas) => !esLista(b) || b.partes.some(conMejores) || b.items.some(x => x.peso.trim() !== '' && !esReemplazo(b, x));
 
 /** «Suman 100 %», «Faltan 20 %»… o null si la parte no usa porcentajes. */
 export function sumaDeParte(b: BorradorNotas, parte: Id): string | null {
-  const items = itemsDe(b, parte);
+  const items = itemsDe(b, parte).filter(obligatoria);
   if (items.every(x => x.peso.trim() === '')) return null;
   const sinPeso = items.find(x => x.peso.trim() === '');
   if (sinPeso) return `Falta el porcentaje de ${sinPeso.nombre.trim() || 'una evaluación'}`;
@@ -95,6 +99,54 @@ const cambiarItems = (b: BorradorNotas, cambio: (x: ItemBorrador) => ItemBorrado
 export function editarItem(b: BorradorNotas, id: Id, cambio: { nombre?: string; peso?: string; tipo?: TipoEvaluacion }): BorradorNotas {
   const { tipo, ...resto } = cambio;
   return cambiarItems(b, x => (x.e.id === id ? { ...x, ...resto, e: tipo ? { ...x.e, tipo } : x.e } : x));
+}
+
+const enItem = (b: BorradorNotas, id: Id, cambio: (x: ItemBorrador) => ItemBorrador) => cambiarItems(b, x => (x.e.id === id ? cambio(x) : x));
+
+/** Sin la opción: el campo no queda en `undefined`, así un borrador sin cambios es igual al de la cursada. */
+function sin(x: ItemBorrador, ...claves: ('conceptual' | 'resultado' | 'frena' | 'opcional')[]): ItemBorrador {
+  const e = { ...x.e };
+  for (const k of claves) delete e[k];
+  return { ...x, e };
+}
+
+const sinMinimoPropio = ({ minimo: _, e: { minimo: __, ...e }, ...x }: ItemBorrador): ItemBorrador => ({ ...x, e });
+
+/** «Si no llega» solo existe con un mínimo propio o en una de aprobado o desaprobado. */
+const conFrenaValida = (x: ItemBorrador) => (x.e.conceptual || x.minimo !== undefined ? x : sin(x, 'frena'));
+
+/** Vacío saca el mínimo propio. */
+export function ponerMinimo(b: BorradorNotas, id: Id, texto: string): BorradorNotas {
+  return enItem(b, id, x => (texto.trim() === '' ? conFrenaValida(sinMinimoPropio(x)) : { ...x, minimo: texto }));
+}
+
+export function ponerFrena(b: BorradorNotas, id: Id, frena: 'promocion' | undefined): BorradorNotas {
+  return enItem(b, id, x => (frena ? { ...x, e: { ...x.e, frena } } : sin(x, 'frena')));
+}
+
+/** Una opcional no lleva nota mínima: se saca. */
+export function ponerOpcional(b: BorradorNotas, id: Id, opcional: boolean): BorradorNotas {
+  return enItem(b, id, x => (opcional ? conFrenaValida(sinMinimoPropio({ ...x, e: { ...x.e, opcional: true } })) : sin(x, 'opcional')));
+}
+
+/**
+ * Cómo se califica: con nota o aprobado/desaprobado, junto con su recuperatorio. Si hay algo cargado no cambia nada y
+ * avisa; con `confirmado`, lo cargado se borra.
+ */
+export function ponerConceptual(b: BorradorNotas, id: Id, conceptual: boolean, { confirmado = false } = {}): { borrador: BorradorNotas; aviso?: string } {
+  const x = buscar(b, id);
+  if (!x || !!x.e.conceptual === conceptual) return { borrador: b };
+  const juntas = new Set([x, ...b.items.filter(o => esReemplazo(b, o) && o.e.reemplazaA === id)]);
+  if (!confirmado && [...juntas].some(o => cargada(o.e))) {
+    return { borrador: b, aviso: `«${x.nombre.trim() || x.e.nombre}» tiene ${x.e.conceptual ? 'resultado' : 'nota'} cargada: si cambiás cómo se califica, se borra. Confirmalo para seguir.` };
+  }
+  const cambiar = (o: ItemBorrador): ItemBorrador => {
+    const base = sinMinimoPropio(sin(o, 'conceptual', 'resultado'));
+    const nuevo = { ...base, peso: '', e: { ...base.e, nota: null, ...(conceptual ? { conceptual: true as const } : {}) } };
+    delete nuevo.e.peso;
+    return conFrenaValida(nuevo);
+  };
+  return { borrador: cambiarItems(b, o => (juntas.has(o) ? cambiar(o) : o)) };
 }
 
 export function editarParte(b: BorradorNotas, id: Id, cambio: Partial<Omit<ParteBorrador, 'id'>>): BorradorNotas {
@@ -138,6 +190,7 @@ export function duplicar(b: BorradorNotas, id: Id, nuevoId: () => Id): BorradorN
   const e: Evaluacion = { ...x.e, id: nuevoId(), nombre, nota: null };
   delete e.fecha;
   delete e.reemplazaA;
+  delete e.resultado;
   return { ...b, items: b.items.toSpliced(i + 1, 0, { ...x, e, nombre }) };
 }
 
@@ -155,7 +208,7 @@ function soltar(b: BorradorNotas, ids: Set<Id>): BorradorNotas {
   const items = b.items.flatMap(x => {
     const tocado = ids.has(x.e.id) || (esReemplazo(b, x) && ids.has(x.e.reemplazaA!));
     if (!tocado) return [x];
-    if (x.e.nota === null) return [];
+    if (!cargada(x.e)) return [];
     if (lista) return [x];
     const e = { ...x.e };
     delete e.parte;
@@ -168,7 +221,7 @@ function soltar(b: BorradorNotas, ids: Set<Id>): BorradorNotas {
 export function sacar(b: BorradorNotas, id: Id): { borrador: BorradorNotas; aviso?: string } {
   const x = buscar(b, id);
   if (!x) return { borrador: b };
-  if (x.e.nota === null) return { borrador: soltar(b, new Set([id])) };
+  if (!cargada(x.e)) return { borrador: soltar(b, new Set([id])) };
   const nombre = x.nombre.trim() || x.e.nombre;
   if (esLista(b) || !x.parte) return { borrador: b, aviso: `«${nombre}» tiene nota: no se saca desde acá. Si querés borrarla, hacelo desde tus notas.` };
   return { borrador: soltar(b, new Set([id])), aviso: `«${nombre}» tiene nota: quedó «sin parte» y no cuenta.` };
@@ -177,7 +230,7 @@ export function sacar(b: BorradorNotas, id: Id): { borrador: BorradorNotas; avis
 export function quitarParte(b: BorradorNotas, id: Id): { borrador: BorradorNotas; conNota: number } {
   const suyas = itemsDe(b, id);
   const borrador = soltar(b, new Set(suyas.map(x => x.e.id)));
-  return { borrador: { ...borrador, partes: borrador.partes.filter(p => p.id !== id) }, conNota: suyas.filter(x => x.e.nota !== null).length };
+  return { borrador: { ...borrador, partes: borrador.partes.filter(p => p.id !== id) }, conNota: suyas.filter(x => cargada(x.e)).length };
 }
 
 /** Una sola lista sin porcentajes. Las notas quedan todas. */
@@ -194,7 +247,7 @@ export function aListaSimple(b: BorradorNotas): BorradorNotas {
 
 /** Partes iguales con dos decimales; el resto va a la última para que sume 100 exacto. */
 export function repartir(b: BorradorNotas, parte: Id): BorradorNotas {
-  const items = itemsDe(b, parte);
+  const items = itemsDe(b, parte).filter(obligatoria);
   if (!items.length) return b;
   const cada = Math.floor(10000 / items.length);
   const ultima = 10000 - cada * (items.length - 1);
@@ -228,7 +281,7 @@ function estructuraDe(b: BorradorNotas): EstructuraCursada | null {
   // Una lista con porcentajes no inventa un mínimo por parte que antes no tenía
   const sinMinimo = b.sinMinimo || (b.partes.length === 1 && b.partes[0]!.id === PARTE_LISTA);
   return {
-    partes: b.partes.map(p => ({ id: p.id, nombre: p.nombre.trim(), peso: numero(p.peso) })),
+    partes: b.partes.map(p => ({ id: p.id, nombre: p.nombre.trim(), peso: numero(p.peso), ...(conMejores(p) ? { mejores: numero(p.mejores!) } : {}) })),
     ...(b.minimo.trim() === '' ? {} : { minimoParte: numero(b.minimo) }),
     ...(sinMinimo ? { sinMinimo: true } : {}),
     ...(b.referencias ? { referencias: b.referencias } : {}),
@@ -305,6 +358,32 @@ function errorDePesos(items: ItemBorrador[], parte: Id, prefijo: string): string
   return falta || suma > 100 + 0.01 ? `${prefijo}los porcentajes suman ${formatearNota(suma)}, tienen que sumar 100` : null;
 }
 
+/** Los porcentajes, «cuentan las mejores» y las opcionales de una parte. */
+function errorDeReglas(items: ItemBorrador[], p: ParteBorrador, prefijo: string): string | null {
+  const obligatorias = items.filter(obligatoria);
+  const conPeso = items.some(x => !x.e.conceptual && x.peso.trim() !== '');
+  if (conMejores(p)) {
+    const n = numero(p.mejores!);
+    if (!(Number.isInteger(n) && n >= 1 && n <= 60)) return `${prefijo}«Cuentan las mejores» es un número entero de 1 a 60`;
+    if (p.id === PARTE_PUNTOS) return `${prefijo}los puntos no admiten «cuentan las mejores»`;
+    if (conPeso) return `${prefijo}«Cuentan las mejores» no va con porcentajes`;
+  }
+  const usaPorcentaje = p.id === PARTE_PUNTOS || obligatorias.some(x => x.peso.trim() !== '');
+  const opcionales = items.filter(x => x.e.opcional && !x.e.conceptual);
+  if (usaPorcentaje && opcionales.some(x => leerPorcentaje(x.peso) === null)) return `${prefijo}poné el porcentaje de cada opcional`;
+  for (const x of items) {
+    if (x.minimo === undefined) continue;
+    const nombre = `«${x.nombre.trim() || x.e.nombre}»`;
+    if (x.e.opcional) return `${nombre} es opcional: no lleva nota mínima`;
+    if (x.e.conceptual) return `${nombre} es de aprobado o desaprobado: no lleva nota mínima`;
+    if (!enRango(numero(x.minimo))) return `La nota mínima de ${nombre} va de 1 a 10`;
+  }
+  return errorDePesos(obligatorias, p.id, prefijo);
+}
+
+/** Con mayúscula si no lleva el nombre de la parte adelante. */
+const oracion = (error: string | null) => error && error.charAt(0).toUpperCase() + error.slice(1);
+
 function errorDeParte(b: BorradorNotas, p: ParteBorrador): string | null {
   const lista = esLista(b);
   if (!lista && !p.nombre.trim()) return 'Todas las partes necesitan un nombre';
@@ -312,9 +391,7 @@ function errorDeParte(b: BorradorNotas, p: ParteBorrador): string | null {
   const prefijo = lista ? '' : `«${p.nombre}»: `;
   const items = itemsDe(b, p.id);
   if (items.some(x => !x.nombre.trim())) return prefijo ? `${prefijo}todas las evaluaciones necesitan un nombre` : 'Todas las evaluaciones necesitan un nombre';
-  const error = errorDePesos(items, p.id, prefijo);
-  if (!error || prefijo) return error;
-  return error.charAt(0).toUpperCase() + error.slice(1);
+  return oracion(errorDeReglas(items, p, prefijo));
 }
 
 function errorDe(b: BorradorNotas): string | null {
@@ -325,8 +402,16 @@ function errorDe(b: BorradorNotas): string | null {
   return b.minimo.trim() === '' || enRango(numero(b.minimo)) ? null : 'El mínimo por parte va de 1 a 10';
 }
 
-function evaluacionGuardada(b: BorradorNotas, x: ItemBorrador, idDe: (parte: Id) => Id, ids: Set<Id>): Evaluacion {
+/** La evaluación con el nombre y la nota mínima como quedaron escritos. */
+function conMinimo(x: ItemBorrador): Evaluacion {
   const e: Evaluacion = { ...x.e, nombre: x.nombre.trim() || x.e.nombre };
+  if (x.minimo !== undefined) e.minimo = numero(x.minimo);
+  else delete e.minimo;
+  return e;
+}
+
+function evaluacionGuardada(b: BorradorNotas, x: ItemBorrador, idDe: (parte: Id) => Id, ids: Set<Id>): Evaluacion {
+  const e = conMinimo(x);
   if (e.reemplazaA && !ids.has(e.reemplazaA)) delete e.reemplazaA;
   if (esReemplazo(b, x)) {
     // El recuperatorio cargado sin parte sigue sin ella; el que la tenía, acompaña a la suya
@@ -364,9 +449,11 @@ export function armar(b: BorradorNotas, c: Cursada, regla: ReglaCursada | undefi
   const idDe = (parte: Id) => (parte === PARTE_LISTA ? idLista : parte);
   const ids = new Set(b.items.map(x => x.e.id));
   // Sin estructura, las partes y los porcentajes los saca guardarEstructura
-  const evaluaciones = b.items.map(x => (base ? evaluacionGuardada(b, x, idDe, ids) : { ...x.e, nombre: x.nombre.trim() || x.e.nombre }));
+  const evaluaciones = b.items.map(x => (base ? evaluacionGuardada(b, x, idDe, ids) : conMinimo(x)));
   for (const e of evaluaciones) if (e.reemplazaA && !ids.has(e.reemplazaA)) delete e.reemplazaA;
   const estructura = base && { ...base, partes: base.partes.map(p => ({ ...p, id: idDe(p.id) })) };
+  const invalido = errorDeCursada({ estructura: estructura ?? undefined, evaluaciones });
+  if (invalido) return { ok: false, error: invalido };
   const guardado = { estructura, evaluaciones, ...(criterio === undefined ? {} : { criterio }) };
   return { ok: true, guardado, previa: cursadaDe(A.guardarNotas(datosDe(c), '', c.id, guardado)) };
 }
@@ -442,7 +529,7 @@ function cursadaCon(actual: Cursada, p: Exclude<Partida, { tipo: 'plantilla' }>,
 /** Carga el borrador con un punto de partida, sin guardar. Las notas cargadas se conservan. */
 export function aplicarPartida(b: BorradorNotas, c: Cursada, p: Partida, nuevoId: () => Id): BorradorNotas {
   if (p.tipo === 'plantilla' && p.plantilla === 'lista') return aListaSimple(b);
-  const evaluaciones = b.items.map(x => ({ ...x.e, nombre: x.nombre.trim() || x.e.nombre }));
+  const evaluaciones = b.items.map(conMinimo);
   const actual: Cursada = { ...c, ...criterioDePartida(b, c), evaluaciones, estructura: estructuraDe(b) ?? undefined };
   if (p.tipo === 'plantilla') {
     const r = aplicarPlantilla(p.plantilla, evaluaciones, nuevoId);

@@ -126,7 +126,8 @@ export function revisarMateria(m: MateriaImportada, d: Decision, datos: DatosUsu
   const cursada = m.ciclo === null ? null : { ciclo: m.ciclo, cuatrimestre: existente?.cuatrimestre ?? d.cuatrimestre, existente: !!existente };
   const evaluaciones = m.evaluaciones.map(item => {
     const mia = existente?.evaluaciones?.find(e => mismoNombre(e.nombre, item.nombre));
-    const estado: EstadoFila = !mia ? 'nueva' : mia.nota === item.nota ? 'igual' : 'choque';
+    // A una de aprobado o desaprobado no se le puede poner un número: queda como está
+    const estado: EstadoFila = !mia ? 'nueva' : mia.conceptual || mia.nota === item.nota ? 'igual' : 'choque';
     return { item, estado, ...(mia ? { mia } : {}) };
   });
   const finales = m.finales.map(item => {

@@ -3,11 +3,12 @@
 
 import type {
   Aprobacion, CicloLectivo, Cursada, DatosMateriaUsuario, DatosUsuario, EleccionElectiva, EstadoRequisitoUsuario, IntentoFinal,
-  CuatrimestreCalendario, PeriodoExamen, Id, Evaluacion, Umbrales, EstructuraCursada, CriterioAprobacion, CondicionNotas, SistemaNotas, ReglaCursada, FranjaHoraria,
+  CuatrimestreCalendario, PeriodoExamen, Id, Evaluacion, Umbrales, EstructuraCursada, CriterioAprobacion, CondicionNotas, SistemaNotas, ReglaCursada, FranjaHoraria, ResultadoConceptual,
 } from '../motor/tipos.ts';
 import { ordenarFranjas } from '../vista/horarios.ts';
 import { aplicarSistema } from '../vista/sistemas.ts';
 import { estructuraDeCatedra } from '../vista/estructura.ts';
+import { errorDeCursada } from '../vista/opciones.ts';
 
 const ORDEN_CUATRIMESTRE = { '1C': 0, anual: 1, '2C': 2 } as const;
 
@@ -287,7 +288,8 @@ function editarCursada(datos: DatosUsuario, materiaId: Id, cursadaId: string, ca
   const c = copia.materias.find(m => m.materiaId === materiaId)?.cursadas.find(x => x.id === cursadaId);
   if (!c) return datos;
   cambio(c);
-  return copia;
+  // Una combinación inválida no se guarda: después no se podría leer nada de lo guardado
+  return errorDeCursada(c) ? datos : copia;
 }
 
 /** Reemplaza el horario semanal de la cursada (ordenado por día y hora). Con una lista vacía lo saca. Validar antes con `validarFranja`. */
@@ -298,14 +300,32 @@ export function fijarHorarios(datos: DatosUsuario, materiaId: Id, cursadaId: str
   });
 }
 
-/** Agrega una evaluación a la cursada; si ya hay una con el mismo id, la reemplaza (editar). */
+/**
+ * Agrega una evaluación a la cursada; si ya hay una con el mismo id, la reemplaza (editar). Las opciones que no vienen
+ * (aprobado/desaprobado, mínimo, opcional) se conservan: para sacar el resultado, `cargarResultado`.
+ */
 export function guardarEvaluacion(datos: DatosUsuario, materiaId: Id, cursadaId: string, evaluacion: Evaluacion): DatosUsuario {
   return editarCursada(datos, materiaId, cursadaId, c => {
     const lista = [...(c.evaluaciones ?? [])];
     const i = lista.findIndex(e => e.id === evaluacion.id);
-    if (i >= 0) lista[i] = evaluacion;
+    if (i >= 0) lista[i] = { ...opcionesDe(lista[i]!), ...evaluacion };
     else lista.push(evaluacion);
     c.evaluaciones = lista;
+  });
+}
+
+function opcionesDe({ conceptual, resultado, minimo, frena, opcional }: Evaluacion): Partial<Evaluacion> {
+  return JSON.parse(JSON.stringify({ conceptual, resultado, minimo, frena, opcional })) as Partial<Evaluacion>;
+}
+
+/** Aprobado o desaprobado de una evaluación conceptual; con null queda sin cargar. En una con nota no hace nada. */
+export function cargarResultado(datos: DatosUsuario, materiaId: Id, cursadaId: string, evaluacionId: Id, resultado: ResultadoConceptual | null): DatosUsuario {
+  const conceptual = datos.materias.find(m => m.materiaId === materiaId)?.cursadas.find(x => x.id === cursadaId)?.evaluaciones?.some(e => e.id === evaluacionId && e.conceptual);
+  if (!conceptual) return datos;
+  return editarCursada(datos, materiaId, cursadaId, c => {
+    const e = c.evaluaciones!.find(x => x.id === evaluacionId)!;
+    if (resultado) e.resultado = resultado;
+    else delete e.resultado;
   });
 }
 
@@ -347,7 +367,7 @@ export interface NotasGuardadas {
 /** Guarda de una vez lo que arma «Personalizar mis notas». */
 export function guardarNotas(datos: DatosUsuario, materiaId: Id, cursadaId: string, n: NotasGuardadas): DatosUsuario {
   const nuevo = guardarEstructura(datos, materiaId, cursadaId, n.estructura, n.evaluaciones);
-  return n.criterio === undefined ? nuevo : fijarCriterio(nuevo, materiaId, cursadaId, n.criterio);
+  return n.criterio === undefined || nuevo === datos ? nuevo : fijarCriterio(nuevo, materiaId, cursadaId, n.criterio);
 }
 
 /** Guarda cómo se aprueba la cursada; las notas de color salen de ahí para que no se contradigan. */
@@ -378,7 +398,8 @@ export function usarSistemaNotas(datos: DatosUsuario, materiaId: Id, cursadaId: 
   const c = datos.materias.find(m => m.materiaId === materiaId)?.cursadas.find(x => x.id === cursadaId);
   if (!c) return datos;
   const r = aplicarSistema(c, sistema, nuevoId);
-  return fijarCriterio(guardarEstructura(datos, materiaId, cursadaId, r.estructura, r.evaluaciones), materiaId, cursadaId, r.criterio);
+  const nuevo = guardarEstructura(datos, materiaId, cursadaId, r.estructura, r.evaluaciones);
+  return nuevo === datos ? datos : fijarCriterio(nuevo, materiaId, cursadaId, r.criterio);
 }
 
 /**
@@ -395,7 +416,8 @@ export function usarEstructuraDeRegla(datos: DatosUsuario, materiaId: Id, cursad
   // aplicarSistema crea partes con ids nuevos, en el mismo orden: se vuelven a los de la regla
   const id = new Map((r.estructura?.partes ?? []).map((p, i) => [p.id, partes[i]!.id]));
   const evaluaciones = r.evaluaciones.map(e => (e.parte && id.has(e.parte) ? { ...e, parte: id.get(e.parte)! } : e));
-  return fijarCriterio(guardarEstructura(datos, materiaId, cursadaId, de.estructura, evaluaciones), materiaId, cursadaId, null);
+  const nuevo = guardarEstructura(datos, materiaId, cursadaId, de.estructura, evaluaciones);
+  return nuevo === datos ? datos : fijarCriterio(nuevo, materiaId, cursadaId, null);
 }
 
 /** Guarda (o reemplaza, con el mismo id) un sistema propio para reutilizarlo. */

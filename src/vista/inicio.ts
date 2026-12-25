@@ -8,6 +8,7 @@ import { aItem, cumpleFiltro, enCurso, listarItems, type ItemLista } from './mat
 import type { Icono, Tono } from './estados.ts';
 import type { ReglaCursada } from '../motor/tipos.ts';
 import { resumenCorto, seguimientoCursada } from './seguimiento.ts';
+import { exigencias } from './opciones.ts';
 import { superposicionesVigentes, type Superposicion } from './horarios.ts';
 
 export interface ProximoCuatrimestre {
@@ -180,9 +181,12 @@ export function estadoEnCurso(c: Pick<MateriaEnCurso, 'cursada' | 'porCerrar'> &
   if (c.porCerrar?.enEspera) return { etiqueta: 'Esperando el resultado', icono: 'info', tono: 'bloqueada' };
   if (c.porCerrar) return { etiqueta: 'Terminó', icono: 'info', tono: 'cursando' };
   const s = seguimientoCursada(c.cursada, regla, c.id);
+  const evaluaciones = c.cursada.evaluaciones ?? [];
+  const sinAprobar = exigencias(evaluaciones, 'regular').fallan.length;
+  if (sinAprobar) return { etiqueta: `${sinAprobar} sin aprobar`, icono: 'alerta', tono: 'recursar' };
   if (s.conNota === 0) return { etiqueta: 'Sin notas', icono: 'play', tono: 'cursando' };
   if (s.debajo.length) return { etiqueta: s.debajo.length === 1 ? '1 nota baja' : `${s.debajo.length} notas bajas`, icono: 'alerta', tono: 'recursar' };
-  if (s.enPromocion === s.conNota) return { etiqueta: s.conNota === 1 ? 'Nota de promoción' : 'Notas de promoción', icono: 'check', tono: 'aprobada' };
+  if (s.enPromocion === s.conNota && !exigencias(evaluaciones, 'promocion').fallan.length) return { etiqueta: s.conNota === 1 ? 'Nota de promoción' : 'Notas de promoción', icono: 'check', tono: 'aprobada' };
   return { etiqueta: s.conNota === 1 ? 'Nota de regular' : 'Notas de regular o más', icono: 'mitad', tono: 'regular' };
 }
 
