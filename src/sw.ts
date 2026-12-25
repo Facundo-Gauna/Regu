@@ -22,6 +22,8 @@ declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: Parameters<typeo
 // ---------- Uso sin conexión (igual que antes) ----------
 
 self.addEventListener('message', e => {
+  // Solo le hace caso a páginas de este mismo sitio
+  if (e.origin !== self.location.origin) return;
   if ((e.data as { type?: string } | null)?.type === 'SKIP_WAITING') void self.skipWaiting();
 });
 

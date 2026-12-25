@@ -2,21 +2,20 @@
 
 import { useState } from 'preact/hooks';
 import type { Evaluacion } from '../../motor/index.ts';
-import * as A from '../../datos/acciones.ts';
-import { calcular } from '../../vista/estructura.ts';
+import { calcular, leerPorcentaje, porcentajeDeParte } from '../../vista/estructura.ts';
 import { formatearNota, seguimientoCursada } from '../../vista/seguimiento.ts';
 import { enlaces } from '../../vista/rutas.ts';
 import { enCurso } from '../../vista/materias.ts';
-import { Boton, Campo, Hoja, Icono, Vacio } from '../componentes.tsx';
+import { Aviso, Boton, Campo, Hoja, Icono, Vacio } from '../componentes.tsx';
 import { TarjetaParte, TecladoNota, FilaItem, notaVigente } from '../estructura.tsx';
-import { idNuevo } from '../formulario-evaluacion.tsx';
+import { CampoPorcentaje, FALTA_PORCENTAJE, guardarEvaluacion, idNuevo } from '../formulario-evaluacion.tsx';
 import type { Modelo } from '../modelo.ts';
-import { actualizar, guardarPrefs, useStore } from '../store.ts';
+import { guardarPrefs, useStore } from '../store.ts';
 
 export function Cargar({ m, materiaId, parte }: { m: Modelo; materiaId?: string; parte?: string }) {
   const { prefs } = useStore();
   const [elegida, setElegida] = useState<Evaluacion | null>(null);
-  const [nueva, setNueva] = useState<{ nombre: string; parte?: string } | null>(null);
+  const [nueva, setNueva] = useState<{ nombre: string; parte?: string; peso: string; error?: string } | null>(null);
   const [aviso, setAviso] = useState('');
   const materias = enCurso(m.items);
   const actual = materias.find(x => x.item.id === materiaId);
@@ -57,15 +56,26 @@ export function Cargar({ m, materiaId, parte }: { m: Modelo; materiaId?: string;
   const fijar = () =>
     guardarPrefs({ accesos: fijado ? accesos.filter(a => !(a.materiaId === item.id && a.parte === clave)) : [...accesos, { materiaId: item.id, ...(clave ? { parte: clave } : {}) }] });
 
+  const porcentaje = porcentajeDeParte(cursada.evaluaciones ?? [], nueva?.parte ?? '');
+
   const guardar = (ev: Evaluacion) => {
-    actualizar(d => A.guardarEvaluacion(d, item.id, cursada.id, ev));
+    // Poner la nota en una casilla vacía no necesita «Deshacer»; cambiar una ya cargada, sí
+    const anterior = cursada.evaluaciones?.find(x => x.id === ev.id);
+    guardarEvaluacion(item.id, cursada.id, ev, anterior?.nota == null ? undefined : anterior);
     setAviso(ev.nota === null ? `${ev.nombre}: sin nota` : `${ev.nombre}: ${formatearNota(ev.nota)} guardado`);
     setElegida(null);
     setNueva(null);
   };
 
+  const guardarNueva = (nota: number | null) => {
+    if (!nueva) return;
+    const peso = porcentaje.pide ? leerPorcentaje(nueva.peso) : null;
+    if (porcentaje.pide && peso === null) return setNueva({ ...nueva, error: FALTA_PORCENTAJE });
+    guardar({ id: idNuevo(), nombre: nueva.nombre.trim() || 'Nota', tipo: 'otra', nota, ...(nueva.parte ? { parte: nueva.parte } : {}), ...(peso !== null ? { peso } : {}) });
+  };
+
   const agregar = (idParte?: string) => (
-    <Boton chico onClick={() => setNueva({ nombre: `Nota ${(cursada.evaluaciones?.length ?? 0) + 1}`, ...(idParte ? { parte: idParte } : {}) })}>
+    <Boton chico onClick={() => setNueva({ nombre: `Nota ${(cursada.evaluaciones?.length ?? 0) + 1}`, peso: '', ...(idParte ? { parte: idParte } : {}) })}>
       <Icono nombre="agregar" tam={16} /> Nueva nota
     </Boton>
   );
@@ -111,7 +121,9 @@ export function Cargar({ m, materiaId, parte }: { m: Modelo; materiaId?: string;
         {nueva && (
           <>
             <Campo etiqueta="Nombre"><input type="text" value={nueva.nombre} onInput={e => setNueva({ ...nueva, nombre: e.currentTarget.value })} /></Campo>
-            <TecladoNota actual={null} onElegir={nota => guardar({ id: idNuevo(), nombre: nueva.nombre.trim() || 'Nota', tipo: 'otra', nota, ...(nueva.parte ? { parte: nueva.parte } : {}) })} />
+            {porcentaje.pide && <CampoPorcentaje valor={nueva.peso} otras={porcentaje.otras} onCambio={peso => setNueva({ nombre: nueva.nombre, peso, ...(nueva.parte ? { parte: nueva.parte } : {}) })} />}
+            {nueva.error && <Aviso tipo="error">{nueva.error}</Aviso>}
+            <TecladoNota actual={null} onElegir={guardarNueva} />
           </>
         )}
       </Hoja>

@@ -48,9 +48,10 @@ export function describirCriterio(c: CriterioAprobacion): string {
   return `Promoción: ${frase(c.promocion)} · Regular: ${frase(c.regular)}`;
 }
 
-/** Arma un sistema con lo que tiene la cursada (nombres, partes, porcentajes y cómo se aprueba). null si falta cómo se aprueba. */
-export function sistemaDeCursada(c: Cursada, nombre: string, id: Id): SistemaNotas | null {
-  if (!c.criterio) return null;
+export type FormaNotas = Pick<SistemaNotas, 'evaluaciones' | 'partes'>;
+
+/** Qué evaluaciones y partes tiene una cursada, sin notas ni fechas. */
+export function formaDeCursada(c: Cursada): FormaNotas {
   const partes = c.estructura?.partes ?? [];
   // Un recuperatorio que reemplaza a otra nota no es parte del sistema: se agrega cuando hace falta
   const evaluaciones = (c.evaluaciones ?? [])
@@ -59,10 +60,13 @@ export function sistemaDeCursada(c: Cursada, nombre: string, id: Id): SistemaNot
       const i = partes.findIndex(p => p.id === e.parte);
       return { nombre: e.nombre, tipo: e.tipo, ...(i >= 0 ? { parte: i } : {}), ...(e.peso !== undefined ? { peso: e.peso } : {}) };
     });
-  return {
-    id, nombre: nombre.trim(), evaluaciones, criterio: structuredClone(c.criterio),
-    ...(partes.length ? { partes: partes.map(p => ({ nombre: p.nombre, peso: p.peso })) } : {}),
-  };
+  return { evaluaciones, ...(partes.length ? { partes: partes.map(p => ({ nombre: p.nombre, peso: p.peso })) } : {}) };
+}
+
+/** Arma un sistema con lo que tiene la cursada (nombres, partes, porcentajes y cómo se aprueba). null si falta cómo se aprueba. */
+export function sistemaDeCursada(c: Cursada, nombre: string, id: Id): SistemaNotas | null {
+  if (!c.criterio) return null;
+  return { id, nombre: nombre.trim(), ...formaDeCursada(c), criterio: structuredClone(c.criterio) };
 }
 
 /**

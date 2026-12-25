@@ -13,7 +13,7 @@ test('cada pantalla con ayuda tiene título y entre 3 y 5 pasos', () => {
 
 test('la ayuda de la materia explica cómo cargar y organizar las notas con los nombres de los botones', () => {
   const t = AYUDAS.materia!.pasos.map(p => p.texto).join(' ');
-  for (const boton of ['Cargar nota', 'Organizar mis notas por partes', 'Ajustar', 'Promocioné']) assert.ok(t.includes(boton), boton);
+  for (const boton of ['Cargar nota', 'Personalizar mis notas', 'Empezar de otra forma', 'Ajustar', 'Promocioné']) assert.ok(t.includes(boton), boton);
 });
 
 test('el recorrido de bienvenida es corto: 3 a 6 pasos de una o dos frases', async () => {

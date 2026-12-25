@@ -10,13 +10,12 @@ import { caminoMateria, GLOSA, type Camino } from '../../vista/camino.ts';
 import { veredictoCursar, veredictoRendir, type Veredicto } from '../../vista/veredicto.ts';
 import { Aviso, Boton, Hoja, Icono, Insignia, Seccion, SinConfirmar, Vacio } from '../componentes.tsx';
 import { FormComoTeFue, FormCorreccion, FormEstado, FormFinal } from '../formularios.tsx';
-import { FormEvaluacion } from '../formulario-evaluacion.tsx';
+import { FormEvaluacion, guardarEvaluacion } from '../formulario-evaluacion.tsx';
 import type { Modelo } from '../modelo.ts';
-import { FormCriterio } from '../criterio.tsx';
-import { FormSistema } from '../sistemas.tsx';
+import { EditorNotas, type InicioEditor } from '../editor-notas.tsx';
 import { NOMBRE_PERIODO, periodosInvalidos } from '../../vista/periodo.ts';
 import { GLOSARIO } from '../../vista/resultados.ts';
-import { EditorEstructura, TecladoNota } from '../estructura.tsx';
+import { TecladoNota } from '../estructura.tsx';
 import { actualizar } from '../store.ts';
 import { Celebracion } from '../celebracion.tsx';
 import { BotonBorrar } from '../boton-borrar.tsx';
@@ -92,7 +91,7 @@ function FilaVeredicto({ etiqueta, v, faltan, m }: { etiqueta: string; v: Veredi
   );
 }
 
-type Panel = 'sistema' | 'estructura' | 'poner' | 'cursada' | 'empezar' | 'final' | 'aprobada' | 'correccion' | 'promocion' | 'regularidad' | 'libre' | 'nota' | 'umbrales' | 'horario' | null;
+type Panel = 'personalizar' | 'poner' | 'cursada' | 'empezar' | 'final' | 'aprobada' | 'correccion' | 'promocion' | 'regularidad' | 'libre' | 'nota' | 'horario' | null;
 
 /** Los tres pasos del camino: cursada, final y aprobada, con el actual marcado. */
 function Pasos({ c }: { c: Camino }) {
@@ -142,6 +141,11 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
   const [pestania, setPestania] = useState<Pestania>(estadoInicial === 'cursando' ? 'notas' : 'resumen');
   useEffect(() => setPestania(m.items.find(i => i.id === id)?.resumen.estado.estado === 'cursando' ? 'notas' : 'resumen'), [id]);
   const [evaluacionEditada, setEvaluacionEditada] = useState<Evaluacion | undefined>(undefined);
+  const [inicioEditor, setInicioEditor] = useState<InicioEditor>('evaluaciones');
+  const personalizar = (inicio: InicioEditor) => {
+    setInicioEditor(inicio);
+    setPanel('personalizar');
+  };
   const [horarioDe, setHorarioDe] = useState<string | null>(null);
   const recienEmpezada = useRef(false);
   const item = m.items.find(i => i.id === id);
@@ -153,7 +157,7 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
     const regla = reglaDe(id, vigente.ciclo);
     // Si la cátedra cuenta por puntos o por partes, se ofrece su estructura en Notas en lugar de los sistemas genéricos
     if (regla && reglaEnCursada(vigente, regla).modo === 'ofrecer') return;
-    if (!seguimientoCursada(vigente, regla).criterio && !vigente.estructura) setPanel('sistema');
+    if (!seguimientoCursada(vigente, regla).criterio && !vigente.estructura) personalizar('partidas');
   }, [vigente?.id, item?.resumen.estado.estado]);
   if (!item) {
     return (
@@ -178,8 +182,8 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
   const titulos: Record<Exclude<Panel, null>, string> = {
     cursada: 'Cambiar estado', empezar: 'Empezar a cursarla', final: 'Cargar final', aprobada: 'Marcar como aprobada', correccion: 'Corregir el estado',
     promocion: 'Promocioné', regularidad: 'Regularicé', libre: 'Quedé libre',
-    nota: evaluacionEditada ? 'Editar nota' : 'Cargar nota', umbrales: 'Cómo se aprueba',
-    estructura: 'Estructura de la cursada', sistema: 'Sistema de notas', poner: evaluacionEditada?.nombre ?? 'Cargar nota',
+    nota: evaluacionEditada ? 'Editar nota' : 'Cargar nota',
+    personalizar: 'Personalizar mis notas', poner: evaluacionEditada?.nombre ?? 'Cargar nota',
     horario: 'Horario de cursada',
   };
   const cursadaVigente = r.estado.cursadaVigente;
@@ -288,10 +292,8 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
           materiaId={id}
           abrirNota={() => { setEvaluacionEditada(undefined); setPanel('nota'); }}
           editarNota={e => { setEvaluacionEditada(e); setPanel('nota'); }}
-          abrirUmbrales={() => setPanel('umbrales')}
           ponerNota={e => { setEvaluacionEditada(e); setPanel('poner'); }}
-          abrirEstructura={() => setPanel('estructura')}
-          abrirSistema={() => setPanel('sistema')}
+          personalizar={personalizar}
         />
       )}
 
@@ -446,12 +448,11 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
           <FormEvaluacion m={m} materiaId={id} cursadaId={cursadaVigente.id} existentes={cursadaVigente.evaluaciones ?? []} inicial={evaluacionEditada} {...(cursadaVigente.estructura ? { partes: cursadaVigente.estructura.partes } : {})} onListo={cerrar} />
         )}
         {panel === 'poner' && cursadaVigente && evaluacionEditada && (
-          <TecladoNota actual={evaluacionEditada.nota} onElegir={nota => { actualizar(d => A.guardarEvaluacion(d, id, cursadaVigente.id, { ...evaluacionEditada, nota })); cerrar(); }} />
+          <TecladoNota actual={evaluacionEditada.nota} onElegir={nota => { guardarEvaluacion(id, cursadaVigente.id, { ...evaluacionEditada, nota }, evaluacionEditada.nota === null ? undefined : evaluacionEditada); cerrar(); }} />
         )}
-        {panel === 'sistema' && cursadaVigente && <FormSistema m={m} materiaId={id} cursada={cursadaVigente} onListo={cerrar} onAMano={() => setPanel('umbrales')} />}
-        {panel === 'estructura' && cursadaVigente && <EditorEstructura materiaId={id} cursada={cursadaVigente} onListo={cerrar} />}
-        {panel === 'umbrales' && cursadaVigente && (
-          <FormCriterio materiaId={id} cursada={cursadaVigente} s={seguimientoCursada(cursadaVigente, reglaDe(id, cursadaVigente.ciclo))} onListo={cerrar} />
+        {panel === 'personalizar' && cursadaVigente && (
+          // Si la cursada cambia por otro lado, se vuelve a armar y el borrador viejo se tira
+          <EditorNotas key={JSON.stringify(cursadaVigente)} m={m} materiaId={id} cursada={cursadaVigente} regla={reglaDe(id, cursadaVigente.ciclo)} inicio={inicioEditor} onListo={cerrar} />
         )}
         {panel === 'final' && <FormFinal m={m} materiaId={id} onListo={cerrar} />}
         {panel === 'aprobada' && <FormEstado m={m} materiaId={id} inicial="aprobada" onListo={cerrar} />}

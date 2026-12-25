@@ -19,4 +19,4 @@ permissions:
 
 jobs:
   validaciones:
-    uses: Facundo-Gauna/validaciones/.github/workflows/validaciones-reutilizable.yml@v1
+    uses: Facundo-Gauna/validaciones/.github/workflows/validaciones-reutilizable.yml@1b47c2dc4446a7f8d51b365b83bda2709f95407e # v1

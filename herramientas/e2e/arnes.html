@@ -21,7 +21,13 @@
 
 <script type="module">
   // Dónde está la app (la fija el runner); termina siempre en /
-  const BASE = new URLSearchParams(location.search).get('base') ?? '/';
+  // Solo la ruta y en este mismo servidor: una dirección de otro sitio o «javascript:» no se carga
+  const BASE = (() => {
+    const url = new URL(new URLSearchParams(location.search).get('base') ?? '/', location.origin);
+    // Una ruta que empieza con «//» se leería como otro sitio
+    if (url.origin !== location.origin || url.pathname.startsWith('//')) throw new Error(`Base de otro sitio: ${url.href}`);
+    return url.pathname;
+  })();
   const marco = document.getElementById('app');
   const registro = document.getElementById('log');
   const resultados = [];
@@ -344,19 +350,18 @@
     afirmar(resumen().includes('Promedio 8,5'), `tras recargar: ${resumen().slice(0, 200)}`);
     // guardar sin tocar nada no las da por confirmadas
     await clic(hallar('.referencias button', 'Ajustar', seccion('Cómo viene la cursada')), 'Ajustar');
-    await esperar(hoja, 'la hoja de referencias');
-    await clic(hallar('dialog[open] button[type=submit]', 'Guardar referencias'));
-    await esperar(() => hallar('dialog[open] .aviso--error', 'Elegí qué se pide'), 'sin elegir no se guarda nada');
-    await clic(hoja().querySelector('button[aria-label=Cerrar]'));
+    await esperar(hoja, 'la hoja de personalizar');
+    await esperar(() => doc().activeElement?.textContent === 'Cómo se aprueba', '«Ajustar» abre en «Cómo se aprueba»');
+    await clic(hallar('dialog[open] button[type=submit]', 'Guardar'), 'Guardar');
     await esperarHojaCerrada();
     afirmar(texto(doc().querySelector('.referencias')).includes('De la planificación de tu cátedra'), `referencias: ${texto(doc().querySelector('.referencias'))}`);
     // referencias propias: ya no dicen «sin confirmar»
     await clic(hallar('.referencias button', 'Ajustar', seccion('Cómo viene la cursada')), 'Ajustar');
-    await esperar(hoja, 'la hoja de referencias');
+    await esperar(hoja, 'la hoja de personalizar');
     for (const grupo of todos('dialog[open] .criterio__nivel')) await clic(hallar('label.segmentado__opcion', 'El promedio', grupo), 'El promedio');
-    const [promo, regu] = todos('dialog[open] input[type=number]');
+    const [promo, regu] = todos('dialog[open] .criterio__nivel input[type=number]');
     await escribir(promo, '7'); await escribir(regu, '5');
-    await clic(hallar('dialog[open] button[type=submit]', 'Guardar referencias'));
+    await clic(hallar('dialog[open] button[type=submit]', 'Guardar'));
     await esperarHojaCerrada();
     const dd = () => todos('.referencias__valores dd').map(texto).join(' / ');
     afirmar(dd() === '7 / 5', `referencias: ${dd()}`);
@@ -866,15 +871,16 @@
   await prueba('Notas por partes: organizar, validar porcentajes, cargar con el teclado y volver a la lista sin perder notas', async () => {
     await cargar(`${BASE}?ejemplo=1#/materia/fisica-2`);
     const cursadaSec = () => seccion('Cómo viene la cursada');
-    await clic(await esperar(() => hallar('button', 'Organizar mis notas'), 'el botón Organizar'));
-    await clic(await esperar(() => hallar('dialog[open] .plantilla', 'Una sola lista'), 'la plantilla'));
+    await clic(await esperar(() => hallar('button', 'Personalizar mis notas'), 'el botón Personalizar'));
+    await clic(await esperar(() => hallar('dialog[open] button', 'Empezar de otra forma'), 'Empezar de otra forma'));
+    await clic(await esperar(() => hallar('dialog[open] .sistema__usar', 'Una sola lista'), 'la lista'));
     const porcentajes = () => todos('dialog[open] .editor__item input[inputmode=decimal]');
     await esperar(() => porcentajes().length === 4, 'las 4 notas adoptadas');
     await escribir(porcentajes()[0], '50', 'el porcentaje');
-    await clic(hallar('dialog[open] button[type=submit]', 'Guardar estructura'));
+    await clic(hallar('dialog[open] button[type=submit]', 'Guardar'));
     await esperar(() => hallar('dialog[open] .aviso--error', 'en todas o en ninguna'), 'el error de porcentajes');
     for (const [i, v] of ['40', '30', '20', '10'].entries()) await escribir(porcentajes()[i], v, 'el porcentaje');
-    await clic(hallar('dialog[open] button[type=submit]', 'Guardar estructura'));
+    await clic(hallar('dialog[open] button[type=submit]', 'Guardar'));
     await esperarHojaCerrada();
     // 8·40 + 6·30 + 9·20 sobre 90 cargados = 7,56
     await esperar(() => texto(cursadaSec()).includes('Con lo cargado: 7,56'), `el total (${texto(cursadaSec()).slice(0, 200)})`);
@@ -887,9 +893,13 @@
     await clic(await esperar(() => hallar('dialog[open] button[type=submit]', 'Guardar cambios'), 'guardar'));
     await esperarHojaCerrada();
     afirmar(texto(cursadaSec()).includes('Con lo cargado: 7,8') && !hallar('.parte--suelta', 'Parcial 1'), 'al editar se perdió la parte');
-    await clic(hallar('button', 'Editar estructura'));
+    await clic(hallar('button', 'Personalizar mis notas'));
     await clic(await esperar(() => hallar('dialog[open] button', 'Volver a la lista simple'), 'volver'));
-    await clic(hallar('dialog[open] button', 'Tocá otra vez'));
+    await esperar(() => hallar('dialog[open] .editor-notas__anuncio', 'Tus notas quedan'), 'el aviso con «Deshacer»');
+    afirmar(hallar('dialog[open] .editor-notas__anuncio button', 'Deshacer'), 'falta «Deshacer»');
+    afirmar(todos('.nota').length === 0, 'la lista simple se guardó sin tocar «Guardar»');
+    await clic(hallar('dialog[open] button[type=submit]', 'Guardar'), 'Guardar');
+    await esperarHojaCerrada();
     await esperar(() => todos('.nota').length === 4, 'las 4 notas en la lista simple');
   });
 
@@ -900,19 +910,23 @@
     irA('#/materia/legislacion');
     await clic(await esperar(() => hallar('.siguiente button', 'Empezar a cursarla'), 'Empezar'));
     await clic(await esperar(() => hallar('dialog[open] button[type=submit]', 'Guardar'), 'confirmar'));
-    await esperar(() => hoja() && texto(hoja()).includes('Sistema de notas'), 'que se ofrezcan los sistemas de notas');
-    await clic(hoja().querySelector('button[aria-label=Cerrar]'), 'cerrar la hoja de sistemas');
+    await esperar(() => hoja() && texto(hoja()).includes('Armarlo a mano'), 'que se ofrezcan los puntos de partida');
+    await clic(hoja().querySelector('button[aria-label=Cerrar]'), 'cerrar la hoja');
     await esperarHojaCerrada();
     await pestania('Notas');
-    await clic(await esperar(() => hallar('button', 'Organizar mis notas'), 'Organizar'));
-    await clic(await esperar(() => hallar('dialog[open] .plantilla', 'Tres partes'), 'Tres partes'));
-    await clic(await esperar(() => hallar('dialog[open] button[type=submit]', 'Guardar estructura'), 'guardar'));
+    await clic(await esperar(() => hallar('button', 'Personalizar mis notas'), 'Personalizar'));
+    await clic(await esperar(() => hallar('dialog[open] button', 'Empezar de otra forma'), 'Empezar de otra forma'));
+    await clic(await esperar(() => hallar('dialog[open] .sistema__usar', 'Tres partes'), 'Tres partes'));
+    await clic(await esperar(() => hallar('dialog[open] button[type=submit]', 'Guardar'), 'guardar'));
     await esperarHojaCerrada();
     const dd = () => todos('.referencias__valores dd').map(texto).join(' / ');
     await esperar(() => dd() === '8 / 6 / 6', `valores iniciales (${dd()})`);
     await clic(hallar('.referencias button', 'Ajustar'), 'Ajustar');
+    await esperar(() => doc().activeElement && texto(doc().activeElement) === 'Cómo se aprueba', 'el foco en «Cómo se aprueba»');
+    const corrida = hoja().querySelector('.hoja__cab').getBoundingClientRect().top - hoja().getBoundingClientRect().top;
+    afirmar(corrida >= -1, `el encabezado de la hoja (con Cerrar) se fue ${-corrida} px hacia arriba`);
     await clic(await esperar(() => doc().querySelector('dialog[open] button[aria-label="Subir: Para aprobar cada parte"]'), 'el botón +'));
-    await clic(hallar('dialog[open] button[type=submit]', 'Guardar referencias'));
+    await clic(hallar('dialog[open] button[type=submit]', 'Guardar'));
     await esperarHojaCerrada();
     await esperar(() => dd() === '8 / 6 / 7', `tras subir (${dd()})`);
     afirmar(texto(doc().querySelector('.referencias')).includes('Regla general, sin confirmar'), 'las otras notas siguen sin confirmar');
@@ -924,12 +938,12 @@
     irA('#/materia/analisis-numerico');
     await clic(await esperar(() => hallar('.siguiente button', 'Empezar a cursarla'), 'Empezar'));
     await clic(await esperar(() => hallar('dialog[open] button[type=submit]', 'Guardar'), 'confirmar'));
-    await esperar(() => hoja() && texto(hoja()).includes('Sistema de notas'), 'que se ofrezcan los sistemas de notas');
-    await clic(hallar('dialog[open] button', 'armarlo a mano'), 'armarlo a mano');
+    await esperar(() => hoja() && texto(hoja()).includes('Armarlo a mano'), 'que se ofrezcan los puntos de partida');
+    await clic(hallar('dialog[open] button', 'Armarlo a mano'), 'Armarlo a mano');
     await esperar(() => hoja() && texto(hoja()).includes('Cómo se aprueba'), 'que se abra «Cómo se aprueba»');
     const grupos = () => todos('dialog[open] .criterio__nivel');
     for (const g of grupos()) await clic(hallar('label.segmentado__opcion', 'Cada nota', g), 'Cada nota');
-    await clic(hallar('dialog[open] button[type=submit]', 'Guardar referencias'));
+    await clic(hallar('dialog[open] button[type=submit]', 'Guardar'));
     await esperarHojaCerrada();
     await pestania('Notas');
     const sec = () => seccion('Cómo viene la cursada');
@@ -947,7 +961,7 @@
     await clic(hallar('.referencias button', 'Ajustar'), 'Ajustar');
     await esperar(hoja, 'la hoja');
     for (const g of grupos()) await clic(hallar('label.segmentado__opcion', 'El promedio', g), 'El promedio');
-    await clic(hallar('dialog[open] button[type=submit]', 'Guardar referencias'));
+    await clic(hallar('dialog[open] button[type=submit]', 'Guardar'));
     await esperarHojaCerrada();
     await esperar(() => !texto(sec().querySelector('.veredicto-propio')).includes('no llega'), 'con promedio ya no se exige cada nota');
   });
@@ -989,11 +1003,12 @@
     await clic(seccion('Cursadas').querySelector('button'), 'Cargar cursada');
     await elegirEstado('Cursando');
     await pausa(300);
-    if (hoja()) { await clic(hoja().querySelector('button[aria-label=Cerrar]'), 'cerrar la hoja de sistemas'); await esperarHojaCerrada(); }
+    if (hoja()) { await clic(hoja().querySelector('button[aria-label=Cerrar]'), 'cerrar la hoja'); await esperarHojaCerrada(); }
     await pestania('Notas');
-    await clic(await esperar(() => hallar('button', 'Organizar mis notas'), 'Organizar'));
-    await clic(await esperar(() => hallar('dialog[open] .plantilla', 'Tres partes'), 'Tres partes'));
-    await clic(await esperar(() => hallar('dialog[open] button[type=submit]', 'Guardar estructura'), 'guardar'));
+    await clic(await esperar(() => hallar('button', 'Personalizar mis notas'), 'Personalizar'));
+    await clic(await esperar(() => hallar('dialog[open] button', 'Empezar de otra forma'), 'Empezar de otra forma'));
+    await clic(await esperar(() => hallar('dialog[open] .sistema__usar', 'Tres partes'), 'Tres partes'));
+    await clic(await esperar(() => hallar('dialog[open] button[type=submit]', 'Guardar'), 'guardar'));
     await esperarHojaCerrada();
     irA('#/cargar?m=ingles-1');
     await clic(await esperar(() => hallar('button', 'Fijar en Inicio'), 'fijar'));
@@ -1035,8 +1050,8 @@
       await abrirMateria(id, nombre);
       await clic(await esperar(() => hallar('.siguiente button', 'Empezar a cursarla'), 'Empezar'));
       await clic(await esperar(() => hallar('dialog[open] button[type=submit]', 'Guardar'), 'confirmar'));
-      await esperar(() => hoja() && texto(hoja()).includes('Sistema de notas'), 'que se ofrezcan los sistemas de notas');
-      await clic(hoja().querySelector('button[aria-label=Cerrar]'), 'cerrar la hoja de sistemas');
+      await esperar(() => hoja() && texto(hoja()).includes('Armarlo a mano'), 'que se ofrezcan los puntos de partida');
+      await clic(hoja().querySelector('button[aria-label=Cerrar]'), 'cerrar la hoja');
       await esperarHojaCerrada();
       await pestania('Notas');
     };
@@ -1044,19 +1059,113 @@
     await empezarSinRegla('2026-03-20', 'legislacion', 'Legislación');
     await clic(await esperar(() => hallar('button', 'Elegir un sistema de notas'), 'Elegir un sistema'));
     await clic(await esperar(() => hallar('dialog[open] .sistema__usar', '2 parciales: promoción con 8, regular con 6'), 'el sistema común'));
+    await clic(await esperar(() => hallar('dialog[open] button[type=submit]', 'Guardar'), 'Guardar'));
     await esperarHojaCerrada();
     await esperar(() => todos('.nota').length === 2 && texto(seccion('Cómo viene la cursada')).includes('Parcial 2'), 'las 2 notas armadas');
-    await clic(hallar('button', 'Sistemas de notas'), 'Sistemas de notas');
-    await escribir(await esperar(() => hoja().querySelector('.sistemas__guardar input[type=text]'), 'el nombre'), 'Mis parciales', 'el nombre');
-    await clic(hallar('dialog[open] .sistemas__guardar button[type=submit]', 'Guardar sistema'), 'Guardar sistema');
+    await clic(hallar('button', 'Personalizar mis notas'), 'Personalizar');
+    await escribir(await esperar(() => hoja()?.querySelector('.sistemas__guardar input[type=text]'), 'el nombre'), 'Mis parciales', 'el nombre');
+    await clic(hallar('dialog[open] .sistemas__guardar button', 'Guardar sistema'), 'Guardar sistema');
     await esperar(() => hallar('dialog[open] .aviso--ok', 'Mis parciales'), 'el aviso de guardado');
     await clic(hoja().querySelector('button[aria-label=Cerrar]'));
     await esperarHojaCerrada();
     await empezarSinRegla('2026-08-10', 'programacion-avanzada', 'Programación Avanzada');
     await clic(await esperar(() => hallar('button', 'Elegir un sistema de notas'), 'Elegir un sistema'));
     await clic(await esperar(() => hallar('dialog[open] .sistema__usar', 'Mis parciales'), 'el sistema propio'));
+    await clic(await esperar(() => hallar('dialog[open] button[type=submit]', 'Guardar'), 'Guardar'));
     await esperarHojaCerrada();
     await esperar(() => todos('.nota').length === 2, 'las notas del sistema propio');
+  });
+
+  await prueba('Personalizar mis notas: un punto de partida no se guarda solo, se deshace y el borrador sobrevive; mover y duplicar conservan el foco; repartir y porcentaje obligatorio; «Deshacer» devuelve los datos', async () => {
+    await cargar(`${BASE}?ejemplo=1#/ajustes`);
+    await escribir(await esperar(() => doc().querySelector('input[type=date]'), 'el campo de fecha simulada'), '2026-03-20');
+    irA('#/materia/legislacion');
+    await clic(await esperar(() => hallar('.siguiente button', 'Empezar a cursarla'), 'Empezar'));
+    await clic(await esperar(() => hallar('dialog[open] button[type=submit]', 'Guardar'), 'confirmar'));
+    const COMUN = '2 parciales: promoción con 8, regular con 6';
+    const nombres = () => todos('dialog[open] input[aria-label="Nombre de la evaluación"]').map(e => e.value).join(' | ');
+    const boton = etiqueta => doc().querySelector(`dialog[open] button[aria-label="${etiqueta}"]`);
+    const conFoco = () => doc().activeElement?.getAttribute('aria-label') ?? texto(doc().activeElement);
+    await clic(await esperar(() => hallar('dialog[open] .sistema__usar', COMUN), 'el sistema común'));
+    await esperar(() => nombres() === 'Parcial 1 | Parcial 2', `el borrador (${nombres()})`);
+    afirmar(texto(doc().activeElement).includes('Así quedaría con'), `el foco quedó en «${conFoco()}»`);
+    // cerrar no guarda, y el borrador se recupera
+    await clic(hoja().querySelector('button[aria-label=Cerrar]'));
+    await esperarHojaCerrada();
+    await pestania('Notas');
+    afirmar(todos('.nota').length === 0, 'el punto de partida se guardó sin tocar «Guardar»');
+    await clic(hallar('button', 'Personalizar mis notas'), 'Personalizar');
+    await esperar(() => hallar('dialog[open] .aviso', 'Recuperamos lo que no habías guardado') && nombres() === 'Parcial 1 | Parcial 2', 'el borrador recuperado');
+    // otro punto de partida se deshace
+    await clic(hallar('dialog[open] button', 'Empezar de otra forma'), 'Empezar de otra forma');
+    await clic(await esperar(() => hallar('dialog[open] .sistema__usar', 'Tres partes'), 'Tres partes'));
+    await esperar(() => todos('dialog[open] fieldset.editor__parte').length === 3, 'las 3 partes');
+    await clic(hallar('dialog[open] .editor-notas__partida button', 'Deshacer'), 'Deshacer');
+    await esperar(() => !doc().querySelector('dialog[open] fieldset.editor__parte') && nombres() === 'Parcial 1 | Parcial 2', `volver a como estaba (${nombres()})`);
+    // mover: el foco sigue en la evaluación movida
+    await clic(boton('Más opciones de Parcial 2'), 'Más opciones');
+    afirmar(boton('Más opciones de Parcial 2').getAttribute('aria-expanded') === 'true', 'falta aria-expanded');
+    boton('Subir Parcial 2').focus();
+    await clic(boton('Subir Parcial 2'), 'Subir');
+    await esperar(() => nombres() === 'Parcial 2 | Parcial 1' && conFoco() === 'Bajar Parcial 2', `tras subir: ${nombres()}, foco en «${conFoco()}»`);
+    afirmar(texto(doc().querySelector('dialog[open] .editor-notas__anuncio [role=status]')).includes('Parcial 2 subió'), 'no se anuncia el movimiento');
+    await clic(boton('Bajar Parcial 2'), 'Bajar');
+    await esperar(() => nombres() === 'Parcial 1 | Parcial 2' && conFoco() === 'Subir Parcial 2', `tras bajar: ${nombres()}, foco en «${conFoco()}»`);
+    await clic(boton('Duplicar Parcial 2'), 'Duplicar');
+    await esperar(() => nombres() === 'Parcial 1 | Parcial 2 | Parcial 3', `tras duplicar (${nombres()})`);
+    afirmar(doc().activeElement?.value === 'Parcial 3', `el foco quedó en «${conFoco()}»`);
+    // repartir y suma a la vista
+    const pesos = () => todos('dialog[open] .editor__item input[inputmode=decimal]');
+    const suma = () => texto(doc().querySelector('dialog[open] .editor__suma'));
+    await clic(hallar('dialog[open] button', 'Repartir en partes iguales'), 'Repartir');
+    await esperar(() => pesos().map(e => e.value).join(' | ') === '33,33 | 33,33 | 33,34' && suma() === 'Suman 100 %', `repartido (${suma()})`);
+    await escribir(pesos()[0], '10', 'un porcentaje');
+    await esperar(() => suma() === 'Faltan 23,33 %' && texto(doc().querySelector('.editor-notas__resumen')).includes('tienen que sumar 100'), `la suma en vivo (${suma()})`);
+    await clic(hallar('dialog[open] button', 'Repartir en partes iguales'), 'Repartir');
+    // a 320 px entra sin desplazar a lo ancho y los botones se pueden tocar
+    marco.style.width = '320px';
+    try {
+      await clic(boton('Más opciones de Parcial 1'), 'Más opciones');
+      const contenido = hoja().querySelector('.hoja__contenido');
+      afirmar(contenido.scrollWidth <= contenido.clientWidth, `a 320 px la hoja se desplaza a lo ancho: ${contenido.scrollWidth} > ${contenido.clientWidth}`);
+      const chicos = todos('.editor__item button', contenido).filter(e => e.getBoundingClientRect().height < 43.5);
+      afirmar(chicos.length === 0, `botones de menos de 44 px: ${chicos.map(texto).join(', ')}`);
+    } finally {
+      marco.style.width = '';
+    }
+    await clic(hallar('dialog[open] button[type=submit]', 'Guardar'), 'Guardar');
+    await esperarHojaCerrada();
+    await esperar(() => todos('.parte .item').length === 3, 'las 3 evaluaciones guardadas');
+    afirmar(hallar('.franja-deshacer', 'Guardaste tus notas'), 'falta la franja para deshacer');
+    afirmar(hallar('.item__necesaria', 'Para promocionar, 8 o más · para regularizar, 6 o más'), `qué nota necesito: ${texto(doc().querySelector('.item__necesaria'))}`);
+    // en una parte con porcentajes, agregar pide el suyo
+    await clic(seccion('Cómo viene la cursada').querySelector('button'), 'Cargar nota');
+    await esperar(hoja, 'la hoja de la nota');
+    await escribir(hoja().querySelector('input[type=text]'), 'TP', 'el nombre');
+    afirmar(hallar('dialog[open] .campo', 'Las demás de esta parte suman 100 %'), 'falta el porcentaje y cuánto suman las demás');
+    await clic(hallar('dialog[open] button[type=submit]', 'Cargar nota'));
+    await esperar(() => hallar('dialog[open] .aviso--error', 'un porcentaje de 1 a 100'), 'sin porcentaje no se guarda');
+    await clic(hoja().querySelector('button[aria-label=Cerrar]'));
+    await esperarHojaCerrada();
+    afirmar(todos('.parte .item').length === 3, 'se guardó una nota sin porcentaje');
+    irA('#/cargar?m=legislacion');
+    await clic(await esperar(() => hallar('button', 'Nueva nota'), 'Nueva nota'));
+    await clic(await esperar(() => hallarExacto('dialog[open] .teclado__tecla', '9'), 'la tecla 9'));
+    await esperar(() => hallar('dialog[open] .aviso--error', 'un porcentaje de 1 a 100'), 'la carga rápida también lo pide');
+    await clic(hoja().querySelector('button[aria-label=Cerrar]'));
+    await esperarHojaCerrada();
+    // borrar una evaluación y deshacer
+    await abrirMateria('legislacion', 'Legislación');
+    await pestania('Notas');
+    await clic(await esperar(() => doc().querySelector('button[aria-label="Editar Parcial 3"]'), 'Editar'));
+    await clic(await esperar(() => hallar('dialog[open] button', 'Borrar esta evaluación'), 'Borrar'));
+    await clic(hallar('dialog[open] button', 'Tocá otra vez'), 'confirmar');
+    await esperar(() => todos('.parte .item').length === 2 && hallar('.franja-deshacer', 'Borraste «Parcial 3»'), 'borrada, con franja');
+    const franja = doc().querySelector('.franja-deshacer__caja').getBoundingClientRect();
+    afirmar(franja.bottom <= doc().querySelector('.nav').getBoundingClientRect().top && franja.top >= 0, 'la franja tapa la barra o quedó fuera de la vista');
+    await clic(hallar('.franja-deshacer button', 'Deshacer'), 'Deshacer');
+    await esperar(() => todos('.parte .item').length === 3, 'la evaluación de vuelta');
+    afirmar(!doc().querySelector('.franja-deshacer__caja'), 'la franja quedó después de deshacer');
   });
 
   await prueba('Mapa: zoom con topes, «Ver completo» y correlativas que dicen si piden regular o aprobada', async () => {

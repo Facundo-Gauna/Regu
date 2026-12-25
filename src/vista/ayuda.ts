@@ -31,8 +31,8 @@ export const AYUDAS: Record<Ruta['nombre'], Ayuda | null> = {
     pasos: [
       { titulo: 'Las pestañas', texto: 'Estado: qué te falta. Notas: tu cursada. Correlativas: qué necesita y qué desbloquea. Historial: cursadas y finales.' },
       { titulo: 'Cargar una nota', texto: 'Tocá «Cargar nota». Si todavía no te la dieron, dejala vacía.' },
-      { titulo: 'Si tu cátedra pondera', texto: 'Con «Organizar mis notas por partes» armás partes (por ejemplo, RA) y porcentajes. Después tocás la casilla y elegís el número.' },
-      { titulo: 'Sistema de notas', texto: 'Elegí uno común (por ejemplo, 2 parciales con promoción en 8) o uno tuyo. Lo podés guardar para otras materias y cambiar con «Ajustar».' },
+      { titulo: 'Si tu cátedra pondera', texto: 'En «Personalizar mis notas» armás partes (por ejemplo, RA) y porcentajes. Después tocás la casilla y elegís el número.' },
+      { titulo: 'Sistema de notas', texto: 'Con «Empezar de otra forma» elegís uno común, uno tuyo o el de otra materia, y lo ves antes de guardar. Cómo se aprueba se cambia con «Ajustar».' },
       { titulo: 'Cuando sepas el resultado', texto: 'Tocá «Regularicé», «Promocioné» (aprobás sin final), «Quedé libre» o «Todavía no sé».' },
     ],
   },

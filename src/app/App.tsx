@@ -21,7 +21,7 @@ import { Mas } from './pantallas/Mas.tsx';
 import { Plan } from './pantallas/Plan.tsx';
 import { Progreso } from './pantallas/Progreso.tsx';
 import { Tramites } from './pantallas/Tramites.tsx';
-import { aplicarActualizacionApp, descartarActualizacion, guardarPrefs, registrarVisita, salirModoEjemplo, useStore } from './store.ts';
+import { aplicarActualizacionApp, cerrarDeshacer, descartarActualizacion, deshacer, guardarPrefs, registrarVisita, salirModoEjemplo, useStore } from './store.ts';
 
 let primeraPantallaPintada = false;
 
@@ -197,6 +197,16 @@ export function App() {
           {ruta.nombre === 'cargar' && <Cargar key={`${ruta.materiaId}-${ruta.parte}`} m={m} materiaId={ruta.materiaId} parte={ruta.parte} />}
         </Transicion>
       </main>
+      {/* Siempre montada, para que se anuncie */}
+      <div class="franja-deshacer" role="status">
+        {s.deshacer && (
+          <div class="franja-deshacer__caja">
+            <span>{s.deshacer.texto}</span>
+            <Boton chico variante="primario" onClick={deshacer}>Deshacer</Boton>
+            <Boton chico variante="texto" onClick={cerrarDeshacer}>Cerrar</Boton>
+          </div>
+        )}
+      </div>
       {enRecorrido && pideRecorrido && <Recorrido materiaId={m.plan.materias[0]?.id ?? ''} ruta={ruta} />}
     </div>
   );
