@@ -80,20 +80,22 @@ function Nivel({ titulo, r }: { titulo: string; r: ResultadoNivel }) {
   );
 }
 
-export function FilaItem({ item, minimo, onNota, onEditar, onEditarRecu, necesarias }: { item: ItemParte; necesarias?: Necesarias | undefined; minimo: number; onNota: () => void; onEditar?: () => void; onEditarRecu?: (e: Evaluacion) => void }) {
+export function FilaItem({ item, original = item.evaluacion, minimo, onNota, onEditar, onEditarRecu, necesarias }: { item: ItemParte; /** La que pone el mínimo propio, si la fila es de su recuperatorio. */ original?: Evaluacion; necesarias?: Necesarias | undefined; minimo: number; onNota: () => void; onEditar?: () => void; onEditarRecu?: (e: Evaluacion) => void }) {
   const e = item.evaluacion;
   /** La que tiene el valor: el recuperatorio si la reemplazó. */
   const de = item.reemplazo ?? e;
   const conValor = e.conceptual ? de.resultado !== undefined : item.nota !== null;
   const valor = e.conceptual ? textoValor(de) : item.nota === null ? '' : formatearNota(item.nota);
-  const tono = tonoValor(e, e.conceptual ? de : { ...de, nota: item.nota }) ?? (item.nota === null ? 'bloqueada' : item.nota >= minimo ? 'aprobada' : 'recursar');
+  const noCuenta = textoNoCuenta(item.noCuenta, de);
+  // Lo que no cuenta va sin color de nivel: no suma ni resta
+  const tono = tonoValor(original, e.conceptual ? de : { ...de, nota: item.nota }) ?? (item.nota === null || noCuenta ? 'bloqueada' : item.nota >= minimo ? 'aprobada' : 'recursar');
   const recu = item.reemplazo ?? item.pendiente;
   const detalle = [
     e.peso !== undefined ? `${formatearNota(e.peso)} %` : '',
     item.reemplazo ? `con «${item.reemplazo.nombre}»` : '',
     item.pendiente ? `«${item.pendiente.nombre}» ${item.pendiente.conceptual ? 'sin cargar' : 'sin nota'}` : '',
     ...marcas(e),
-    textoNoCuenta(item.noCuenta, de) ?? '',
+    noCuenta ?? '',
   ].filter(Boolean).join(' · ');
   const texto = (
     <>
@@ -127,8 +129,9 @@ export function TarjetaParte({ p, minimo, unica, onNota, onEditar, accion, neces
       <header class="parte__cab">
         <div>
           <h3>{p.parte.nombre}</h3>
-          {!unica && <span class="fila__detalle">pesa {formatearNota(Math.round(p.fraccion * 100))} %</span>}
-          {mejores !== null && <span class="fila__detalle parte__mejores">cuentan las mejores {mejores} de {obligatorias}</span>}
+          <span class="fila__detalle">
+            {[unica ? '' : `pesa ${formatearNota(Math.round(p.fraccion * 100))} %`, mejores === null ? '' : `cuentan las mejores ${mejores} de ${obligatorias}`].filter(Boolean).join(' · ')}
+          </span>
         </div>
         {p.nota !== null && <strong class="parte__nota">{formatearContra(p.nota, minimo)}</strong>}
       </header>

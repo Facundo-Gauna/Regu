@@ -5,7 +5,7 @@ import { fechaLista } from '../vista/formato.ts';
 import { formatearNota, type EstadoCondicion, type NivelNota, type ReglaEnCursada, type ResultadoNivel } from '../vista/seguimiento.ts';
 import { notasNecesarias, resumenCursada, textoNecesarias } from '../vista/resumen-cursada.ts';
 import { porcentajeDeParte } from '../vista/estructura.ts';
-import { marcas, reemplazaA, textoNoCuenta, textoSinTotal, textoValor, tonoValor } from '../vista/opciones.ts';
+import { marcas, originalDe, textoNoCuenta, textoSinTotal, textoValor, tonoValor } from '../vista/opciones.ts';
 import type { InicioEditor } from './editor-notas.tsx';
 import { Boton, Icono, Seccion, SinConfirmar } from './componentes.tsx';
 import { BotonBorrar } from './boton-borrar.tsx';
@@ -138,11 +138,11 @@ export function SeguimientoCursada({ hoy, cursada, regla, materiaId, abrirNota, 
             {s.filas.map(f => {
               const e = f.evaluacion;
               // El mínimo y el «opcional» de un recuperatorio son los de la que reemplaza
-              const otra = reemplazaA(e, cursada.evaluaciones ?? []);
-              const original = (otra && s.filas.find(x => x.evaluacion.id === otra)?.evaluacion) || e;
-              const aparte = [...marcas(e), textoNoCuenta(conteo.get(e.id), e)].filter(Boolean).join(' · ');
+              const original = originalDe(e, cursada.evaluaciones ?? []);
+              const noCuenta = textoNoCuenta(conteo.get(e.id), e);
+              const aparte = [...marcas(e), noCuenta].filter(Boolean).join(' · ');
               return (
-                <li key={e.id} class={`nota t-${tonoValor(original, e) ?? TONO_NIVEL[f.nivel]}${f.vigente ? '' : ' nota--reemplazada'}`}>
+                <li key={e.id} class={`nota t-${tonoValor(original, e) ?? (noCuenta ? 'bloqueada' : TONO_NIVEL[f.nivel])}${f.vigente ? '' : ' nota--reemplazada'}`}>
                   <div class="nota__texto">
                     <strong>{e.nombre}</strong>
                     <span class="fila__detalle">

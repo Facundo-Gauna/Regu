@@ -44,6 +44,8 @@ test('marcas: solo lo que la evaluación usa', () => {
   assert.deepEqual(O.marcas(conceptual('a')), ['aprobado o desaprobado']);
   assert.deepEqual(O.marcas(conceptual('a', undefined, { frena: 'promocion' })), ['aprobado o desaprobado para promocionar']);
   assert.deepEqual(O.marcas(conceptual('a', undefined, { frena: 'promocion', opcional: true })), ['aprobado o desaprobado', 'opcional']);
+  assert.deepEqual(O.marcas(conceptual('a', 'aprobado')), []);
+  assert.deepEqual(O.marcas(conceptual('a', 'aprobado', { frena: 'promocion' })), ['solo para promocionar']);
   assert.deepEqual(O.marcas(ev('a', 7, { minimo: 6 })), ['mínimo 6']);
   assert.deepEqual(O.marcas(ev('a', 7, { minimo: 6.5, frena: 'promocion' })), ['mínimo 6,5 para promocionar']);
   assert.deepEqual(O.marcas(ev('a', 7), '7,5'), ['mínimo 7,5']);
@@ -193,4 +195,12 @@ test('sacar una con resultado dice «resultado»', () => {
   assert.match(E.sacar(b, 'tp').aviso!, /«tp» tiene resultado/);
   const armado = E.armar(b, cursada({ evaluaciones: [conceptual('tp', 'aprobado')] }), undefined, ids());
   assert.ok(armado.ok);
+});
+
+test('un recuperatorio toma el mínimo propio de la que reemplaza: el mismo color en todas las pantallas', () => {
+  const p1: Evaluacion = { id: 'p1', nombre: 'P1', tipo: 'parcial', nota: 4, minimo: 8 };
+  const recu: Evaluacion = { id: 'r', nombre: 'R', tipo: 'recuperatorio', nota: 7, reemplazaA: 'p1' };
+  assert.equal(O.originalDe(recu, [p1, recu]), p1);
+  assert.equal(O.originalDe(p1, [p1, recu]), p1);
+  assert.equal(O.tonoValor(O.originalDe(recu, [p1, recu]), recu), 'recursar');
 });

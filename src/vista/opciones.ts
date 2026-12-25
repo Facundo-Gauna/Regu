@@ -32,6 +32,9 @@ export function reemplazaA(e: Evaluacion, evaluaciones: Evaluacion[]): Id | null
   return evaluaciones.some(o => o.id === e.reemplazaA && !o.conceptual === !e.conceptual) ? e.reemplazaA : null;
 }
 
+/** La que reemplaza un recuperatorio, o ella misma: de ahí salen las opciones que valen. */
+export const originalDe = (e: Evaluacion, evaluaciones: Evaluacion[]): Evaluacion => evaluaciones.find(o => o.id === reemplazaA(e, evaluaciones)) ?? e;
+
 /** Cada evaluación con el recuperatorio que la reemplaza. Las opciones son las de la original. */
 export interface Efectiva {
   e: Evaluacion;
@@ -229,12 +232,13 @@ export function textoEstado(e: ConValor): string {
   return e.nota === null ? 'sin nota' : textoValor(e);
 }
 
-/** Las opciones que usa una evaluación, en pocas palabras. `minimoEscrito` es el del borrador del editor. */
-export function marcas(e: Pick<Evaluacion, 'conceptual' | 'minimo' | 'frena' | 'opcional'>, minimoEscrito?: string): string[] {
+/** Las opciones que usa una evaluación, en pocas palabras. Con el resultado a la vista no se repite cómo se califica. `minimoEscrito` es el del borrador del editor. */
+export function marcas(e: Pick<Evaluacion, 'conceptual' | 'resultado' | 'minimo' | 'frena' | 'opcional'>, minimoEscrito?: string): string[] {
   const hasta = e.frena === 'promocion' && !e.opcional ? ' para promocionar' : '';
   const minimo = minimoEscrito?.trim() || (e.minimo === undefined ? '' : escribir(e.minimo));
   return [
-    ...(e.conceptual ? [`aprobado o desaprobado${hasta}`] : []),
+    ...(e.conceptual && !e.resultado ? [`aprobado o desaprobado${hasta}`] : []),
+    ...(e.conceptual && e.resultado && hasta ? ['solo para promocionar'] : []),
     ...(minimo && !e.conceptual && !e.opcional ? [`mínimo ${minimo}${hasta}`] : []),
     ...(e.opcional ? ['opcional'] : []),
   ];

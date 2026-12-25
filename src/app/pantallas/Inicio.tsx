@@ -2,7 +2,7 @@ import { useMemo } from 'preact/hooks';
 import { fechaLocal } from '../../datos/hoy.ts';
 import { estadoEnCurso, fraseCarrera, modeloInicio, type MateriaEnCurso } from '../../vista/inicio.ts';
 import { seguimientoCursada, type NivelNota } from '../../vista/seguimiento.ts';
-import { marcas, reemplazaA, textoNoCuenta, textoValor, tonoValor } from '../../vista/opciones.ts';
+import { originalDe, textoNoCuenta, textoValor, tonoValor } from '../../vista/opciones.ts';
 import { resumenCursada } from '../../vista/resumen-cursada.ts';
 import { diasEntre, fechaLarga, fechaLista, rangoLista, relativo } from '../../vista/formato.ts';
 import { enlaces } from '../../vista/rutas.ts';
@@ -178,11 +178,11 @@ function TarjetaCursada({ m, c }: { m: Modelo; c: MateriaEnCurso }) {
           <ul class="notas-mini" aria-label="Notas">
             {s.filas.filter(f => f.vigente).slice(0, 8).map(f => {
               const e = f.evaluacion;
-              const original = evaluaciones.find(x => x.id === reemplazaA(e, evaluaciones)) ?? e;
-              const aparte = [...marcas(e), textoNoCuenta(conteo.get(e.id), e)].filter(Boolean).join(' · ');
+              const original = originalDe(e, evaluaciones);
+              const noCuenta = textoNoCuenta(conteo.get(e.id), e);
               return (
-                <li key={e.id} class={`t-${tonoValor(original, e) ?? TONO_NIVEL[f.nivel]}`}>
-                  <span>{e.nombre}{aparte && <small>{aparte}</small>}</span>
+                <li key={e.id} class={`t-${tonoValor(original, e) ?? (noCuenta ? 'bloqueada' : TONO_NIVEL[f.nivel])}`}>
+                  <span>{e.nombre}{noCuenta && <small>no cuenta</small>}</span>
                   <strong class={e.conceptual ? 'notas-mini__texto' : undefined}>{textoValor(e)}</strong>
                 </li>
               );

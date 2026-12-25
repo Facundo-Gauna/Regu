@@ -4,7 +4,7 @@ import { useState } from 'preact/hooks';
 import type { Evaluacion } from '../../motor/index.ts';
 import { leerPorcentaje, porcentajeDeParte } from '../../vista/estructura.ts';
 import { NO_SE_PUDO } from '../../vista/evaluacion.ts';
-import { cargada, textoValor } from '../../vista/opciones.ts';
+import { cargada, originalDe, textoValor } from '../../vista/opciones.ts';
 import { resumenCursada } from '../../vista/resumen-cursada.ts';
 import { enlaces } from '../../vista/rutas.ts';
 import { enCurso } from '../../vista/materias.ts';
@@ -115,7 +115,7 @@ export function Cargar({ m, materiaId, parte }: { m: Modelo; materiaId?: string;
         <div class="parte">
           <ul class="items">
             {s.filas.map(f => (
-              <FilaItem key={f.evaluacion.id} item={{ evaluacion: f.evaluacion, nota: f.evaluacion.nota, fraccion: 0, ...(conteo.get(f.evaluacion.id)?.cuenta === false ? { noCuenta: conteo.get(f.evaluacion.id)! } : {}) }} minimo={s.umbrales.regular} onNota={() => elegir(f.evaluacion)} />
+              <FilaItem key={f.evaluacion.id} item={{ evaluacion: f.evaluacion, nota: f.evaluacion.nota, fraccion: 0, ...(conteo.get(f.evaluacion.id)?.cuenta === false ? { noCuenta: conteo.get(f.evaluacion.id)! } : {}) }} original={originalDe(f.evaluacion, cursada.evaluaciones ?? [])} minimo={s.umbrales.regular} onNota={() => elegir(f.evaluacion)} />
             ))}
           </ul>
           {agregar()}
