@@ -291,6 +291,9 @@ export function EditorNotas({ m, materiaId, cursada, regla, inicio, onListo }: {
                 <Selector valor={x.parte} onCambio={parte => { cambiar(E.cambiarDeParte(b, id, parte), `${n} cambió de parte.`); enfocar(`mas-${id}`); }} opciones={b.partes.map(p => ({ valor: p.id, etiqueta: p.nombre || 'Parte' }))} />
               </Campo>
             )}
+            <Campo etiqueta="Fecha">
+              <input type="date" value={x.e.fecha ?? ''} onInput={e => cambiar(E.editarItem(b, id, { fecha: e.currentTarget.value }))} />
+            </Campo>
             {reglasDe(x)}
           </div>
         )}

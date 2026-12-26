@@ -10,6 +10,7 @@ import { AlmacenMemoria, type Almacen, type Preferencias } from '../datos/almace
 import { usuarioVacio } from '../datos/backup.ts';
 import { datosEjemplo } from '../datos/ejemplo.ts';
 import { fechaLocal } from '../datos/hoy.ts';
+import { callar } from '../vista/evaluaciones-agenda.ts';
 import { crearAlmacen } from './almacen-idb.ts';
 import { borrarBorrador } from './borrador.ts';
 import { borrarCuestionario } from './cuestionario-guardado.ts';
@@ -292,6 +293,11 @@ export function registrarVisita(): void {
   if (anterior === estado.hoyReal) return;
   emitir({ visitaAnterior: anterior });
   guardarPrefs({ ultimaVisita: estado.hoyReal });
+}
+
+/** «Todavía no» sobre una nota: no se vuelve a preguntar por unos días. */
+export function callarNota(clave: string, hoy: Fecha): void {
+  guardarPrefs({ notasCalladas: callar(estado.prefs.notasCalladas, clave, hoy) });
 }
 
 /** Cierra un mensaje de Inicio: no vuelve a aparecer. */

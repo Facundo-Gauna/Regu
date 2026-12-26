@@ -1,7 +1,8 @@
 // Carga rápida: materia en curso → evaluación → nota. Es adonde llevan el atajo del ícono y los accesos de Inicio.
 
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Evaluacion } from '../../motor/index.ts';
+import { evaluacionPedida } from '../../vista/evaluaciones-agenda.ts';
 import { leerPorcentaje, porcentajeDeParte } from '../../vista/estructura.ts';
 import { NO_SE_PUDO } from '../../vista/evaluacion.ts';
 import { cargada, originalDe, textoValor } from '../../vista/opciones.ts';
@@ -15,7 +16,7 @@ import type { Modelo } from '../modelo.ts';
 import { reglaDe } from '../seguimiento-cursada.tsx';
 import { guardarPrefs, useStore } from '../store.ts';
 
-export function Cargar({ m, materiaId, parte }: { m: Modelo; materiaId?: string; parte?: string }) {
+export function Cargar({ m, materiaId, parte, evaluacionId }: { m: Modelo; materiaId?: string; parte?: string; evaluacionId?: string }) {
   const { prefs } = useStore();
   const [elegida, setElegida] = useState<Evaluacion | null>(null);
   const [nueva, setNueva] = useState<{ nombre: string; parte?: string; peso: string; error?: string } | null>(null);
@@ -23,6 +24,15 @@ export function Cargar({ m, materiaId, parte }: { m: Modelo; materiaId?: string;
   const [error, setError] = useState('');
   const materias = enCurso(m.items);
   const actual = materias.find(x => x.item.id === materiaId);
+  const titulo = useRef<HTMLHeadingElement>(null);
+
+  // Llegando desde «Cargar» de una evaluación, se abre su hoja. El foco va antes al título: ahí vuelve al cerrarla
+  useEffect(() => {
+    const pedida = actual && evaluacionPedida(actual.cursada, evaluacionId);
+    if (!pedida) return;
+    titulo.current?.focus({ preventScroll: true });
+    setElegida(pedida);
+  }, []);
 
   if (!actual) {
     return (
@@ -96,7 +106,7 @@ export function Cargar({ m, materiaId, parte }: { m: Modelo; materiaId?: string;
   return (
     <div class="pagina">
       <a class="volver" href={enlaces.cargar()}><Icono nombre="izq" tam={16} /> Otra materia</a>
-      <h1 class="pagina__titulo">{item.nombre}</h1>
+      <h1 class="pagina__titulo" ref={titulo} tabIndex={-1}>{item.nombre}</h1>
       <p class="cargar__aviso" role="status">{aviso}</p>
 
       {calculo ? (

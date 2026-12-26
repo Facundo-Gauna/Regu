@@ -72,3 +72,10 @@ export function plural(n: number, uno: string, varios: string): string {
 export function nombreCuatrimestre(c: '1C' | '2C' | 'anual'): string {
   return c === 'anual' ? 'Anual' : c === '1C' ? '1.er cuatrimestre' : '2.º cuatrimestre';
 }
+
+const diaYMes = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+
+/** «3 de octubre», para decirlo en una frase; con el año solo si no es el actual. */
+export function fechaDicha(f: Fecha, hoy: Fecha): string {
+  return `${diaYMes.format(aDate(f))}${f.slice(0, 4) === hoy.slice(0, 4) ? '' : ` de ${f.slice(0, 4)}`}`;
+}

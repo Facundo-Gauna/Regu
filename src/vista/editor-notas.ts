@@ -97,9 +97,15 @@ export function sumaDeParte(b: BorradorNotas, parte: Id): string | null {
 const buscar = (b: BorradorNotas, id: Id) => b.items.find(x => x.e.id === id);
 const cambiarItems = (b: BorradorNotas, cambio: (x: ItemBorrador) => ItemBorrador): BorradorNotas => ({ ...b, items: b.items.map(cambio) });
 
-export function editarItem(b: BorradorNotas, id: Id, cambio: { nombre?: string; peso?: string; tipo?: TipoEvaluacion }): BorradorNotas {
-  const { tipo, ...resto } = cambio;
-  return cambiarItems(b, x => (x.e.id === id ? { ...x, ...resto, e: tipo ? { ...x.e, tipo } : x.e } : x));
+export function editarItem(b: BorradorNotas, id: Id, cambio: { nombre?: string; peso?: string; tipo?: TipoEvaluacion; fecha?: string }): BorradorNotas {
+  const { tipo, fecha, ...resto } = cambio;
+  return cambiarItems(b, x => {
+    if (x.e.id !== id) return x;
+    const e: Evaluacion = { ...x.e, ...(tipo ? { tipo } : {}), ...(fecha ? { fecha } : {}) };
+    // Vacía la saca: el campo no queda en `undefined`
+    if (fecha === '') delete e.fecha;
+    return { ...x, ...resto, e };
+  });
 }
 
 const enItem = (b: BorradorNotas, id: Id, cambio: (x: ItemBorrador) => ItemBorrador) => cambiarItems(b, x => (x.e.id === id ? cambio(x) : x));

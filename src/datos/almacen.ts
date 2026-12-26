@@ -3,6 +3,7 @@
 
 import type { DatosUsuario, Fecha } from '../motor/tipos.ts';
 import type { Tema } from '../vista/temas.ts';
+import type { Callada } from '../vista/evaluaciones-agenda.ts';
 import { crearBackup, leerBackup, type BackupUsuario } from './backup.ts';
 import type { RegistroDrive } from './drive.ts';
 
@@ -37,6 +38,8 @@ export interface Preferencias {
    * guardó otro dispositivo. Ausente en las preferencias viejas.
    */
   copiaDrive?: RegistroDrive;
+  /** Preguntas por una nota que se contestaron «Todavía no»: se callan unos días en este dispositivo. */
+  notasCalladas?: Callada[];
 }
 
 export interface Almacen {

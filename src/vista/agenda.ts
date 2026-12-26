@@ -3,7 +3,7 @@
 import type { ConsultaCalendario, Fecha } from '../motor/index.ts';
 import { MESES } from '../motor/fechas.ts';
 
-export type TipoAgenda = 'cursado' | 'receso' | 'turno' | 'mesas-moviles' | 'inscripcion-final' | 'inscripcion-cursado' | 'evento';
+export type TipoAgenda = 'cursado' | 'receso' | 'turno' | 'mesas-moviles' | 'inscripcion-final' | 'inscripcion-cursado' | 'evento' | 'evaluacion';
 
 export interface ItemAgenda {
   clave: string;
@@ -16,6 +16,8 @@ export interface ItemAgenda {
   estimado?: boolean;
   /** Id del ítem de calendario que lo originó, para poder editarlo. */
   origenId?: string;
+  /** En un parcial o entrega: cuál es, para abrirlo. */
+  evaluacion?: { materiaId: string; cursadaId: string; evaluacionId: string };
 }
 
 export interface MesAgenda {
@@ -29,8 +31,8 @@ export function nombreMes(clave: string): string {
   return `${MESES[Number(m) - 1]} ${a}`;
 }
 
-/** Todos los eventos que se superponen con [desde, hasta], ordenados por fecha. */
-export function construirAgenda(cal: ConsultaCalendario, desde: Fecha, hasta: Fecha): ItemAgenda[] {
+/** Todos los eventos que se superponen con [desde, hasta], ordenados por fecha. `evaluaciones`: los parciales y entregas propios. */
+export function construirAgenda(cal: ConsultaCalendario, desde: Fecha, hasta: Fecha, evaluaciones: ItemAgenda[] = []): ItemAgenda[] {
   const c = cal.cal;
   const items: ItemAgenda[] = [];
 
@@ -75,6 +77,8 @@ export function construirAgenda(cal: ConsultaCalendario, desde: Fecha, hasta: Fe
     }
   }
   for (const e of c.eventos ?? []) items.push({ clave: `evento-${e.nombre}-${e.desde}`, tipo: 'evento', titulo: e.nombre, desde: e.desde, hasta: e.hasta });
+
+  items.push(...evaluaciones);
 
   return items.filter(i => i.hasta >= desde && i.desde <= hasta).sort((a, b) => a.desde.localeCompare(b.desde) || a.hasta.localeCompare(b.hasta));
 }

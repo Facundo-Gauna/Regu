@@ -4,7 +4,7 @@ import type { ConsultaCalendario, Fecha } from '../motor/index.ts';
 import { diaSemana, sumarDias } from '../motor/fechas.ts';
 import { construirAgenda, nombreMes, type ItemAgenda } from './agenda.ts';
 
-export type MarcaDia = 'examen' | 'mesas-moviles' | 'inscripcion' | 'feriado' | 'clases' | 'receso' | 'inscripcion-cursado' | 'evento';
+export type MarcaDia = 'examen' | 'mesas-moviles' | 'inscripcion' | 'feriado' | 'clases' | 'receso' | 'inscripcion-cursado' | 'evento' | 'evaluacion';
 
 /** Qué muestra la grilla: solo los finales, o todo el calendario académico. */
 export type VistaMes = 'finales' | 'academico';
@@ -30,9 +30,9 @@ export interface Mes {
 }
 
 const FINALES: Record<string, MarcaDia> = { turno: 'examen', 'mesas-moviles': 'mesas-moviles', 'inscripcion-final': 'inscripcion' };
-const ACADEMICO: Record<string, MarcaDia> = { ...FINALES, cursado: 'clases', receso: 'receso', 'inscripcion-cursado': 'inscripcion-cursado', evento: 'evento' };
+const ACADEMICO: Record<string, MarcaDia> = { ...FINALES, cursado: 'clases', receso: 'receso', 'inscripcion-cursado': 'inscripcion-cursado', evento: 'evento', evaluacion: 'evaluacion' };
 /** Marcas que también van el fin de semana (las inscripciones y los avisos corren todos los días). */
-const TODOS_LOS_DIAS: ReadonlySet<string> = new Set(['inscripcion-final', 'inscripcion-cursado', 'evento', 'receso']);
+const TODOS_LOS_DIAS: ReadonlySet<string> = new Set(['inscripcion-final', 'inscripcion-cursado', 'evento', 'receso', 'evaluacion']);
 
 /** "2026-12" más o menos n meses. */
 export function moverMes(clave: string, n: number): string {
@@ -41,15 +41,15 @@ export function moverMes(clave: string, n: number): string {
   return `${Math.floor(total / 12)}-${String((total % 12) + 1).padStart(2, '0')}`;
 }
 
-/** El mes con semanas de lunes a domingo, con los finales, las inscripciones y los feriados marcados (y las clases y recesos en la vista académica). */
-export function armarMes(cal: ConsultaCalendario, clave: string, hoy: Fecha, vista: VistaMes = 'finales'): Mes {
+/** El mes con semanas de lunes a domingo, con los finales, las inscripciones y los feriados marcados (y las clases, los recesos y los parciales y entregas en la vista académica). */
+export function armarMes(cal: ConsultaCalendario, clave: string, hoy: Fecha, vista: VistaMes = 'finales', evaluaciones: ItemAgenda[] = []): Mes {
   const TIPOS = vista === 'academico' ? ACADEMICO : FINALES;
   const primero = `${clave}-01`;
   const ultimo = sumarDias(`${moverMes(clave, 1)}-01`, -1);
   // diaSemana: 0 = domingo. La grilla arranca el lunes
   const inicio = sumarDias(primero, -((diaSemana(primero) + 6) % 7));
   const fin = sumarDias(ultimo, (7 - diaSemana(ultimo)) % 7);
-  const eventos = construirAgenda(cal, inicio, fin).filter(i => i.tipo in TIPOS);
+  const eventos = construirAgenda(cal, inicio, fin, evaluaciones).filter(i => i.tipo in TIPOS);
   const feriados = new Map(cal.cal.feriados.map(f => [f.fecha, f.nombre]));
 
   const semanas: Dia[][] = [];
