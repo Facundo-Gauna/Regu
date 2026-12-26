@@ -75,14 +75,19 @@ export function Selector({ valor, onCambio, opciones, placeholder = 'Elegir…',
     setPos({ izquierda: r.left, ancho: r.width, alto, ...(haciaAbajo ? { arriba: r.bottom + 4 } : { abajo: window.innerHeight - r.top + 4 }) });
   }, [abierto]);
 
-  // Cierra al tocar afuera, al cambiar el tamaño o al desplazar otra cosa
+  // Cierra al tocar afuera, al cambiar el tamaño o si un desplazamiento mueve el botón
   useEffect(() => {
     if (!abierto) return;
     const afuera = (e: Event) => {
       const t = e.target as Node;
       if (!boton.current?.contains(t) && !lista.current?.contains(t)) cerrar();
     };
-    const desplazo = (e: Event) => { if (!lista.current?.contains(e.target as Node)) cerrar(); };
+    // En una hoja solo cuenta lo que se desplaza adentro: la página de atrás no mueve el botón
+    const hoja = boton.current?.closest('dialog');
+    const desplazo = (e: Event) => {
+      const t = e.target as Node;
+      if (t.contains(boton.current) && (!hoja || hoja.contains(t))) cerrar();
+    };
     const cambio = () => cerrar();
     document.addEventListener('pointerdown', afuera, true);
     document.addEventListener('scroll', desplazo, true);
@@ -94,9 +99,13 @@ export function Selector({ valor, onCambio, opciones, placeholder = 'Elegir…',
     };
   }, [abierto]);
 
-  // La opción activa siempre a la vista
+  // La opción activa siempre a la vista. Mueve solo la lista: scrollIntoView movía también la hoja mientras se abre, y eso la cerraba
   useEffect(() => {
-    if (abierto && activa >= 0) document.getElementById(`${id}-o${activa}`)?.scrollIntoView?.({ block: 'nearest' });
+    const l = lista.current;
+    const o = abierto && activa >= 0 ? document.getElementById(`${id}-o${activa}`) : null;
+    if (!l || !o) return;
+    if (o.offsetTop < l.scrollTop) l.scrollTop = o.offsetTop;
+    else if (o.offsetTop + o.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = o.offsetTop + o.offsetHeight - l.clientHeight;
   }, [abierto, activa, pos]);
 
   const buscar = (letra: string) => {
