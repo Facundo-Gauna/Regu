@@ -8,6 +8,7 @@ import '../estilos-drive.css';
 import { Aviso, Boton, Campo, Icono, Logo } from '../componentes.tsx';
 import { Selector } from '../selector.tsx';
 import { PLAN_POR_DEFECTO, catalogoPlanes, registro } from '../registro-planes.ts';
+import { enlaces } from '../../vista/rutas.ts';
 import { argumentosPerfil, nombreDePlan, planDeBienvenida } from '../../vista/planes.ts';
 import { crearPerfil, entrarModoEjemplo } from '../store.ts';
 import { ImportarBackup, ResultadoImportacion, useEnLinea, type LecturaBackup } from './Ajustes.tsx';
@@ -129,7 +130,7 @@ function CargarDesdeDrive() {
   );
 }
 
-export function Bienvenida() {
+export function Bienvenida({ compartido = null }: { /** Un enlace que espera a que haya perfil. */ compartido?: string | null }) {
   const [anio, setAnio] = useState(String(new Date().getFullYear()));
   const [error, setError] = useState('');
   const [planId, setPlanId] = useState(PLAN_POR_DEFECTO);
@@ -145,7 +146,7 @@ export function Bienvenida() {
     const args = argumentosPerfil(registro.planes, planId, PLAN_POR_DEFECTO, calendario.id, n);
     if (!args) return;
     crearPerfil(...args);
-    location.hash = '#/plan';
+    location.hash = compartido ? enlaces.usar(compartido) : '#/plan';
   };
 
   return (
@@ -160,6 +161,8 @@ export function Bienvenida() {
         <li><Icono nombre="calendario" /> Turnos de final, inscripciones y cierres con las 48 h hábiles</li>
         <li><Icono nombre="descargar" /> Tus datos quedan en tu celular: sin cuentas de Regu y sin conexión</li>
       </ul>
+
+      {compartido && <Aviso tipo="info" titulo="Te pasaron cómo se califica una materia">Se abre cuando termines de empezar.</Aviso>}
 
       <form class="tarjeta formulario" onSubmit={empezar}>
         {registro.planes.length > 1 ? (

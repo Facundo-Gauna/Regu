@@ -1335,3 +1335,14 @@ a.fila:hover, .acceso:hover { border-color: var(--borde-campo); }
 .tu-anio__dato { display: flex; align-items: center; gap: 12px; min-height: var(--toque); cursor: pointer; }
 .tu-anio__dato input { width: 20px; height: 20px; flex: none; }
 .tu-anio__acciones { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ---------- Compartir cómo se califica ---------- */
+.compartido { overflow-wrap: anywhere; }
+.compartido .fila__detalle { display: block; }
+.enlace-compartido { width: 100%; resize: none; overflow-wrap: anywhere; font-size: 0.8rem; }
+.qr { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.qr__dibujo { width: 100%; max-width: 360px; height: auto; aspect-ratio: 1; }
+/* Un nombre largo y sin cortes (puede llegar en un enlace) no desarma el marcador */
+.marcador__titulo, .marcador small, .marcador strong { overflow-wrap: anywhere; min-width: 0; }
+.sistema__usar .fila__detalle, .editor-notas__partida { overflow-wrap: anywhere; }
+.editor-notas__partida .aviso__texto { min-width: 0; }

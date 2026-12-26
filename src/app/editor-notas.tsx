@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Cursada, Id, ReglaCursada, TipoEvaluacion } from '../motor/tipos.ts';
 import * as A from '../datos/acciones.ts';
 import * as E from '../vista/editor-notas.ts';
+import { enlaceEn, ENLACE_INVALIDO, leerEnlace, partidaDeEnlace, type Compartido } from '../vista/enlace-notas.ts';
 import { formatearTotal } from '../vista/estructura.ts';
 import { resumenCursada } from '../vista/resumen-cursada.ts';
 import { NO_SE_PUDO } from '../vista/evaluacion.ts';
@@ -66,7 +67,29 @@ function GuardarSistema({ previa, nombreMateria }: { previa: Cursada; nombreMate
   );
 }
 
-function Partidas({ grupos, onElegir, onVolver }: { grupos: E.GrupoPartida[]; onElegir: (p: E.Partida) => void; onVolver: () => void }) {
+/** En el iPhone el enlace abre Safari, que tiene sus propios datos: acá se pega y se usa en la app. */
+function PegarEnlace({ onLeido }: { onLeido: (x: Compartido) => void }) {
+  const [pegado, setPegado] = useState('');
+  const [error, setError] = useState('');
+  const ver = () => {
+    const s = enlaceEn(pegado);
+    const leido = s ? leerEnlace(s) : null;
+    if (!leido?.ok) return setError(leido?.error ?? ENLACE_INVALIDO);
+    onLeido(leido.compartido);
+  };
+  return (
+    <div class="formulario sistemas__guardar">
+      <h3 class="sistemas__titulo">Usar un enlace que te pasaron</h3>
+      <Campo etiqueta="Pegá el enlace">
+        <input type="text" value={pegado} autocomplete="off" onInput={e => { setPegado(e.currentTarget.value); setError(''); }} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); ver(); } }} />
+      </Campo>
+      {error && <Aviso tipo="error">{error}.</Aviso>}
+      <Boton onClick={ver}>Ver cómo queda</Boton>
+    </div>
+  );
+}
+
+function Partidas({ grupos, onElegir, onPegado, onVolver }: { grupos: E.GrupoPartida[]; onElegir: (p: E.Partida) => void; onPegado: (x: Compartido) => void; onVolver: () => void }) {
   return (
     <div class="formulario">
       <Boton variante="texto" data-foco="volver" onClick={onVolver}><Icono nombre="editar" tam={16} /> Armarlo a mano</Boton>
@@ -88,19 +111,38 @@ function Partidas({ grupos, onElegir, onVolver }: { grupos: E.GrupoPartida[]; on
           </ul>
         </section>
       ))}
+      <PegarEnlace onLeido={onPegado} />
     </div>
   );
 }
 
-export function EditorNotas({ m, materiaId, cursada, regla, inicio, onListo }: { m: Modelo; materiaId: string; cursada: Cursada; regla?: ReglaCursada | undefined; inicio: InicioEditor; onListo: () => void }) {
+/** Qué dice el aviso al usar lo que llegó por un enlace, con lo que ya había y el enlace no nombra. */
+function textoLlegada(b: E.BorradorNotas, x: Compartido, deOtra: string): string {
+  const resto = b.items.slice(x.evaluaciones.length).filter(i => !E.esReemplazo(b, i)).map(i => `«${i.nombre}»`).join(', ');
+  return [
+    `Así quedaría con lo que te pasaron${deOtra ? ` (es de ${deOtra})` : ''}. Lo armó otra persona: confirmalo con tu cátedra. Falta guardar.`,
+    resto && (E.esLista(b) ? `Lo que ya tenías sigue y cuenta: ${resto}.` : `Lo que ya tenías y no está en el enlace queda «sin parte» y no cuenta: ${resto}.`),
+  ].filter(Boolean).join(' ');
+}
+
+export function EditorNotas({ m, materiaId, cursada, regla, inicio, llegada, onListo }: { m: Modelo; materiaId: string; cursada: Cursada; regla?: ReglaCursada | undefined; inicio: InicioEditor; /** Lo que llegó por un enlace: se abre ya aplicado, sin guardar. */ llegada?: E.Partida; onListo: () => void }) {
   const clave = `${materiaId}/${cursada.id}`;
   const [recuperable] = useState(() => E.recuperarBorrador(clave, cursada));
-  const [b, setB] = useState(() => recuperable ?? E.borradorDe(cursada));
-  const [recuperado, setRecuperado] = useState(recuperable !== null);
+  const nombreDe = (id: Id) => m.items.find(i => i.id === id)?.nombre ?? id;
+  const avisoDe = (nuevo: E.BorradorNotas, p: E.Partida) => (p.tipo === 'enlace'
+    ? textoLlegada(nuevo, p.enlace, p.enlace.materiaId === materiaId ? '' : p.enlace.nombre)
+    : `Así quedaría con «${p.nombre}». Falta guardar.`);
+  const [deEnlace] = useState(() => {
+    if (!llegada) return null;
+    const previo = recuperable ?? E.borradorDe(cursada);
+    return { previo, nuevo: E.aplicarPartida(previo, cursada, llegada, idNuevo) };
+  });
+  const [b, setB] = useState(() => deEnlace?.nuevo ?? recuperable ?? E.borradorDe(cursada));
+  const [recuperado, setRecuperado] = useState(!deEnlace && recuperable !== null);
   const [vista, setVista] = useState<'editor' | 'partidas'>(inicio === 'partidas' ? 'partidas' : 'editor');
   const [abierta, setAbierta] = useState<Id | null>(null);
   const [anuncio, setAnuncio] = useState('');
-  const [deshacible, setDeshacible] = useState<Deshacible | null>(null);
+  const [deshacible, setDeshacible] = useState<Deshacible | null>(() => (deEnlace ? { previo: deEnlace.previo, texto: avisoDe(deEnlace.nuevo, llegada!), arriba: true } : null));
   const [error, setError] = useState('');
   /** Cambiar cómo se califica borraría algo cargado: se espera el sí. */
   const [confirmar, setConfirmar] = useState<{ id: Id; texto: string } | null>(null);
@@ -121,6 +163,13 @@ export function EditorNotas({ m, materiaId, cursada, regla, inicio, onListo }: {
       if (el && !el.disabled) return el.focus();
     }
   });
+
+  // Lo que llegó por un enlace: el foco va al aviso cuando la hoja ya está a la vista
+  useEffect(() => {
+    if (!deEnlace) return;
+    const t = setTimeout(() => raiz.current?.querySelector<HTMLElement>('[data-foco="aviso"]')?.focus(), 0);
+    return () => clearTimeout(t);
+  }, []);
 
   // La hoja se abre después de dibujar esto: el salto a «Cómo se aprueba» espera a que esté a la vista
   useEffect(() => {
@@ -161,9 +210,9 @@ export function EditorNotas({ m, materiaId, cursada, regla, inicio, onListo }: {
     if (hoja) hoja.scrollTop = 0;
   };
 
-  const nombreDe = (id: Id) => m.items.find(i => i.id === id)?.nombre ?? id;
   const usar = (p: E.Partida) => {
-    cambiarMucho(E.aplicarPartida(b, cursada, p, idNuevo), `Así quedaría con «${p.nombre}». Falta guardar.`, true);
+    const nuevo = E.aplicarPartida(b, cursada, p, idNuevo);
+    cambiarMucho(nuevo, avisoDe(nuevo, p), true);
     irA('editor');
     enfocar('aviso');
   };
@@ -328,7 +377,7 @@ export function EditorNotas({ m, materiaId, cursada, regla, inicio, onListo }: {
   return (
     <div class="editor-notas" ref={raiz}>
       {vista === 'partidas' ? (
-        <Partidas grupos={E.puntosDePartida(m.datos, materiaId, regla, nombreDe)} onElegir={usar} onVolver={() => { irA('editor'); enfocar('partidas'); }} />
+        <Partidas grupos={E.puntosDePartida(m.datos, materiaId, regla, nombreDe)} onElegir={usar} onPegado={x => usar(partidaDeEnlace(x, x.materiaId === materiaId ? regla : undefined))} onVolver={() => { irA('editor'); enfocar('partidas'); }} />
       ) : (
         <form class="formulario" onSubmit={guardar} noValidate>
           {recuperado && (

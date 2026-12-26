@@ -1,5 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { dejarPendiente, pendiente } from '../vista/enlace-notas.ts';
 import { fechaCorta } from '../vista/formato.ts';
 import { enlaces, parseRuta, pestaña, type Ruta } from '../vista/rutas.ts';
 import { Aviso, Boton, Icono, Logo, type NombreIconoUi } from './componentes.tsx';
@@ -21,6 +22,7 @@ import { Mas } from './pantallas/Mas.tsx';
 import { Plan } from './pantallas/Plan.tsx';
 import { Progreso } from './pantallas/Progreso.tsx';
 import { Tramites } from './pantallas/Tramites.tsx';
+import { Usar } from './pantallas/Usar.tsx';
 import { aplicarActualizacionApp, cerrarDeshacer, descartarActualizacion, deshacer, guardarPrefs, registrarVisita, salirModoEjemplo, useStore } from './store.ts';
 
 let primeraPantallaPintada = false;
@@ -51,7 +53,7 @@ const PESTAÑAS: { clave: ReturnType<typeof pestaña>; href: string; icono: Nomb
 ];
 
 const TITULOS: Record<Ruta['nombre'], string> = {
-  inicio: 'Inicio', materias: 'Materias', materia: 'Materia', plan: 'Plan', finales: 'Finales', calendario: 'Calendario', progreso: 'Progreso', planificar: 'Planificar', ajustes: 'Ajustes', mas: 'Más', cargar: 'Cargar nota', contanos: 'Contanos',
+  inicio: 'Inicio', materias: 'Materias', materia: 'Materia', plan: 'Plan', finales: 'Finales', calendario: 'Calendario', progreso: 'Progreso', planificar: 'Planificar', ajustes: 'Ajustes', usar: 'Te pasaron', mas: 'Más', cargar: 'Cargar nota', contanos: 'Contanos',
 };
 
 /** Cambia cuando cambia la pantalla: así entra con el fundido. */
@@ -102,6 +104,12 @@ export function App() {
     else if (ruta.nombre === 'inicio' && parseRuta(location.hash).nombre === 'inicio') setEnRecorrido(true); // no al irse de Inicio
   }, [pideRecorrido, ruta]);
 
+  // Sin perfil, lo que llegó por un enlace espera (lo que dure la pestaña) a que termine la bienvenida
+  const sinPerfil = !s.cargando && !s.datos;
+  useEffect(() => {
+    if (sinPerfil && ruta.nombre === 'usar' && ruta.s) dejarPendiente(ruta.s);
+  }, [sinPerfil, ruta]);
+
   if (!referencia.ok) {
     return (
       <main class="pantalla-error">
@@ -131,7 +139,7 @@ export function App() {
       </main>
     );
   }
-  if (!s.datos || !m) return <Bienvenida />;
+  if (!s.datos || !m) return <Bienvenida compartido={ruta.nombre === 'usar' && ruta.s ? ruta.s : pendiente()} />;
 
   const activa = pestaña(ruta);
 
@@ -190,6 +198,7 @@ export function App() {
           {ruta.nombre === 'progreso' && <Progreso m={m} />}
           {ruta.nombre === 'planificar' && <Planificar m={m} />}
           {ruta.nombre === 'ajustes' && <Ajustes m={m} />}
+          {ruta.nombre === 'usar' && <Usar key={ruta.s} m={m} s={ruta.s} />}
           {ruta.nombre === 'mas' && !ruta.tramites && <Mas />}
           {ruta.nombre === 'mas' && ruta.tramites && <Tramites />}
           {ruta.nombre === 'contanos' && ruta.preguntas && <Cuestionario key={m.plan.id} m={m} />}
@@ -207,7 +216,7 @@ export function App() {
           </div>
         )}
       </div>
-      {enRecorrido && pideRecorrido && <Recorrido materiaId={m.plan.materias[0]?.id ?? ''} ruta={ruta} />}
+      {enRecorrido && pideRecorrido && ruta.nombre !== 'usar' && <Recorrido materiaId={m.plan.materias[0]?.id ?? ''} ruta={ruta} />}
     </div>
   );
 }

@@ -1562,6 +1562,165 @@
     await fecharHoy('2026-03-20');
   });
 
+  await prueba('Compartir cómo se califica: sin las notas, con enlace y QR (también sin conexión); en otra materia se ve antes de guardar y no pierde notas; enlace roto, pegado y sin perfil', async () => {
+    const cerrar = async () => { await clic(hoja().querySelector('button[aria-label=Cerrar]'), 'cerrar la hoja'); await esperarHojaCerrada(); };
+    const boton = (t, raiz) => hallarExacto('button', t, raiz);
+    const notas = () => todos('.nota .nota__texto strong').map(texto).join(' | ');
+    const comprobarAnchos = async donde => {
+      for (const ancho of [320, 390]) {
+        marco.style.width = `${ancho}px`;
+        try {
+          await pausa(250);
+          const raiz = hoja()?.querySelector('.hoja__contenido') ?? doc().documentElement;
+          afirmar(raiz.scrollWidth <= raiz.clientWidth, `${donde} se desplaza a lo ancho a ${ancho} px: ${raiz.scrollWidth} > ${raiz.clientWidth}`);
+          const W = doc().documentElement.clientWidth;
+          afirmar(doc().documentElement.scrollWidth <= W, `${donde}: la página se desplaza a lo ancho a ${ancho} px (${doc().documentElement.scrollWidth} > ${W}, body ${doc().body.scrollWidth}): ${todos('body *').filter(e => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0).slice(-8).map(e => `${e.tagName}.${e.getAttribute('class')} «${texto(e).slice(0, 30)}» ${e.scrollWidth}/${e.clientWidth} x${Math.round(e.getBoundingClientRect().left)}`).join('; ')}`);
+          const controles = todos('.pagina button, .pagina [role=combobox], .editor-notas__partida button, .enlace-compartido, dialog[open] .botonera .boton:not(.boton--chico), .sistemas__guardar button, .sistemas__guardar input');
+          const chicos = controles.filter(e => e.getClientRects().length && !e.closest('.cabecera, .encabezado-materia, .pestanias') && e.getBoundingClientRect().height < 43.5);
+          afirmar(chicos.length === 0, `${donde} a ${ancho} px, controles de menos de 44 px: ${chicos.map(e => `${texto(e) || e.className} (${e.getBoundingClientRect().height})`).join(', ')}`);
+        } finally {
+          marco.style.width = '';
+        }
+      }
+    };
+    const cursando = async (id, nombre) => {
+      await abrirMateria(id, nombre);
+      await pestania('Historial');
+      await clic(await esperar(() => seccion('Cursadas')?.querySelector('button'), 'Cargar cursada'), 'Cargar cursada');
+      await clic(await esperar(() => hallarExacto('dialog[open] label.segmentado__opcion', 'Cursando'), 'Cursando'), 'Cursando');
+      await clic(hallarExacto('dialog[open] button[type=submit]', 'Guardar'), 'Guardar');
+      const igual = hallarExacto('dialog[open] button', 'Guardar igual');
+      if (igual) await clic(igual, 'Guardar igual');
+      await pausa(300);
+      if (hoja()) await cerrar();
+      await pestania('Notas');
+    };
+
+    // Quien comparte: un sistema de dos parciales y una nota cargada de antes
+    await abrirMateria('ingenieria-sociedad', 'Ingeniería y Sociedad');
+    await pestania('Notas');
+    await clic(await esperar(() => hallar('button', 'Personalizar mis notas'), 'Personalizar'), 'Personalizar');
+    await clic(await esperar(() => hallar('dialog[open] button', 'Empezar de otra forma'), 'Empezar de otra forma'), 'Empezar de otra forma');
+    await clic(await esperar(() => hallar('dialog[open] .sistema__usar', '2 parciales: promoción con 8'), 'el sistema'), 'el sistema');
+    await clic(await esperar(() => hallar('dialog[open] button[type=submit]', 'Guardar'), 'Guardar'), 'Guardar');
+    await esperarHojaCerrada();
+
+    let enlace = '';
+    const abrirCompartir = async () => {
+      const b = await esperar(() => boton('Compartir cómo se califica'), 'el botón de compartir');
+      b.focus();
+      await clic(b, 'Compartir cómo se califica');
+      await esperar(() => doc().querySelector('dialog[open] .qr__dibujo'), 'el QR', 10000);
+      return b;
+    };
+    // Sin conexión: el QR llega del precacheo
+    await recargar();
+    await fetch('/__sinred?on=1');
+    try {
+      await recargar();
+      await pestania('Notas');
+      const b = await abrirCompartir();
+      const campo = doc().querySelector('dialog[open] .enlace-compartido');
+      enlace = campo.value;
+      afirmar(campo.readOnly && enlace.startsWith(`${location.origin}${BASE}#/usar?s=`), enlace);
+      const s = enlace.split('s=')[1];
+      const viaja = new TextDecoder().decode(Uint8Array.from(atob(s.replaceAll('-', '+').replaceAll('_', '/')), c => c.charCodeAt(0)));
+      afirmar(viaja.includes('Parcial 2') && !/nota|2026|utn-frvm/.test(viaja), viaja);
+      const h = texto(hoja());
+      afirmar(h.includes('Sin tus notas') && h.includes('Parcial 1') && h.includes('8 en cada nota'), h);
+      // El QR: texto alternativo, negro sobre blanco, margen de 4 y los tres cuadros de las esquinas (no se escanea)
+      const svg = doc().querySelector('.qr__dibujo');
+      const lado = Number(svg.getAttribute('viewBox').split(' ')[2]);
+      afirmar(svg.getAttribute('role') === 'img' && svg.getAttribute('aria-label').includes('QR'), 'sin texto alternativo');
+      afirmar(svg.querySelector('rect').getAttribute('fill') === '#fff' && svg.querySelector('path').getAttribute('fill') === '#000', 'colores');
+      const trazo = svg.querySelector('path').getAttribute('d');
+      for (const esquina of ['M4 4h7v', `M${lado - 11} 4h7v`, `M4 ${lado - 11}h7v`]) afirmar(trazo.includes(esquina), `falta ${esquina}`);
+      await clic(boton('Copiar enlace', hoja()), 'Copiar enlace');
+      await esperar(() => /Enlace copiado|seleccioná y copiá/.test(texto(hoja().querySelector('[role=status]'))), 'el aviso de copiado', 4000);
+      await comprobarAnchos('Compartir');
+      await cerrar();
+      afirmar(doc().activeElement === b, `el foco quedó en ${doc().activeElement?.tagName}`);
+    } finally {
+      await fetch('/__sinred?on=0');
+    }
+    const hash = enlace.slice(enlace.indexOf('#'));
+
+    // Quien recibe, en otra materia y con una nota ya cargada
+    await cursando('fisica-1', 'Física I');
+    await clic(seccion('Cómo viene la cursada').querySelector('button'), 'Cargar nota');
+    await esperar(hoja, 'la hoja de la nota');
+    await escribir(hoja().querySelector('input[type=text]'), 'Parcial 1', 'el nombre');
+    await escribir(hoja().querySelector('input[type=number]'), '9', 'la nota');
+    await clic(hallar('dialog[open] button[type=submit]', 'Cargar nota'));
+    await esperarHojaCerrada();
+
+    const verComoQueda = async () => {
+      irA(hash);
+      await esperar(() => texto(doc().querySelector('h1')) === 'Cómo se califica Ingeniería y Sociedad', 'la pantalla de lo recibido');
+      await clic(doc().querySelector('.pagina [role=combobox]'), 'la lista de materias');
+      await clic(await esperar(() => hallarExacto('[role=option]', 'Física I'), 'Física I'), 'Física I');
+      await clic(boton('Ver cómo queda'), 'Ver cómo queda');
+      await esperar(() => hallar('dialog[open] .editor-notas__partida', 'Lo armó otra persona'), 'el aviso en el editor');
+    };
+    await verComoQueda();
+    afirmar(texto(doc().querySelector('.pagina')).includes('confirmalo con tu cátedra'), 'falta la advertencia');
+    afirmar(hallar('dialog[open] .editor-notas__partida', 'Lo armó otra persona').contains(doc().activeElement) || doc().activeElement.dataset.foco === 'aviso', 'el foco no está en el aviso');
+    await comprobarAnchos('El editor con lo recibido');
+    await cerrar();
+    await comprobarAnchos('Lo recibido');
+    await abrirMateria('fisica-1', 'Física I');
+    await recargar();
+    await pestania('Notas');
+    await esperar(() => notas() === 'Parcial 1', `nada debería haberse guardado: ${notas()}`);
+
+    await verComoQueda();
+    await clic(hallar('dialog[open] button[type=submit]', 'Guardar'), 'Guardar');
+    await esperar(() => ventana().location.hash === '#/materia/fisica-1', 'ir a la materia');
+    await pestania('Notas');
+    await esperar(() => /^Parcial 1 \| Parcial 2 \| Entrega final/.test(notas()), 'las tres del enlace, con la que ya estaba');
+    await esperar(() => doc().querySelector('button[aria-label^="Nota de Parcial 1: 9"]') || texto(seccion('Cómo viene la cursada')).includes('9'), 'la nota de antes');
+    afirmar(todos('.referencias__valores dd').map(texto).join(' / ') === '8 / 6', texto(doc().querySelector('.referencias')));
+
+    irA(`${hash.slice(0, -6)}`);
+    await esperar(() => hallar('.pagina .vacio', 'Este enlace está incompleto o no es de Regu'), 'el mensaje de enlace roto');
+
+    // Guardar en Tus sistemas
+    irA(hash);
+    await clic(await esperar(() => boton('Guardar en Tus sistemas'), 'Guardar en Tus sistemas'), 'Guardar en Tus sistemas');
+    await esperar(() => hallar('.pagina .aviso', 'Guardado en «Tus sistemas»'), 'el aviso');
+
+    // Pegarlo desde «Empezar de otra forma»
+    await cursando('arquitectura-computadoras', 'Arquitectura de Computadoras');
+    await clic(await esperar(() => hallar('button', 'Personalizar mis notas'), 'Personalizar'), 'Personalizar');
+    const otra = hallar('dialog[open] button', 'Empezar de otra forma');
+    if (otra) await clic(otra, 'Empezar de otra forma');
+    const pegar = () => hallar('dialog[open] .campo', 'Pegá el enlace')?.querySelector('input');
+    await esperar(pegar, 'el campo para pegar');
+    await escribir(pegar(), 'cualquier cosa', 'el enlace');
+    await clic(boton('Ver cómo queda', hoja()), 'Ver cómo queda');
+    await esperar(() => hallar('dialog[open] .aviso--error', 'Este enlace está incompleto'), 'el error al pegar');
+    await comprobarAnchos('Pegar');
+    await escribir(pegar(), `Mirá esto: ${enlace}`, 'el enlace');
+    await clic(boton('Ver cómo queda', hoja()), 'Ver cómo queda');
+    await esperar(() => hallar('dialog[open] .editor-notas__partida', 'es de Ingeniería y Sociedad'), 'lo pegado, sin guardar');
+    await cerrar();
+
+    // Sin perfil: espera a que termine la bienvenida
+    await navegar(() => { marco.src = 'about:blank'; }, 'página en blanco');
+    await new Promise((ok, mal) => { const r = indexedDB.deleteDatabase('regu'); r.onsuccess = ok; r.onerror = mal; });
+    await cargar(enlace);
+    await esperar(() => hallar('.bienvenida .aviso', 'Te pasaron cómo se califica'), 'el aviso en la bienvenida');
+    irA('#/');
+    await pausa(200);
+    afirmar(hallar('.bienvenida .aviso', 'Te pasaron cómo se califica'), 'lo pendiente se perdió al cambiar la dirección');
+    await escribir(doc().querySelector('input[type=number]'), '2026', 'el año de ingreso');
+    await clic(hallar('button', 'Empezar'));
+    await esperar(() => texto(doc().querySelector('h1')) === 'Cómo se califica Ingeniería y Sociedad', 'que se abra lo que esperaba');
+    afirmar(!doc().querySelector('.recorrido__tarjeta'), 'el recorrido no tapa lo recibido');
+    afirmar(texto(doc().querySelector('.pagina')).includes('tenés que estar cursando'), 'sin materias en curso');
+    await comprobarAnchos('Lo recibido sin materias en curso');
+  });
+
   await prueba('Sin errores de JavaScript durante todos los flujos', async () => {
     afirmar(erroresApp.length === 0, erroresApp.join(' | '));
   });

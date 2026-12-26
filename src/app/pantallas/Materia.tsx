@@ -12,6 +12,7 @@ import { Aviso, Boton, Hoja, Icono, Insignia, Seccion, SinConfirmar, Vacio } fro
 import { FormComoTeFue, FormCorreccion, FormEstado, FormFinal } from '../formularios.tsx';
 import { FormEvaluacion, guardarEvaluacion } from '../formulario-evaluacion.tsx';
 import type { Modelo } from '../modelo.ts';
+import { Compartir } from '../compartido.tsx';
 import { EditorNotas, type InicioEditor } from '../editor-notas.tsx';
 import { NOMBRE_PERIODO, periodosInvalidos } from '../../vista/periodo.ts';
 import { GLOSARIO } from '../../vista/resultados.ts';
@@ -93,7 +94,7 @@ function FilaVeredicto({ etiqueta, v, faltan, m }: { etiqueta: string; v: Veredi
   );
 }
 
-type Panel = 'personalizar' | 'poner' | 'cursada' | 'empezar' | 'final' | 'aprobada' | 'correccion' | 'promocion' | 'regularidad' | 'libre' | 'nota' | 'horario' | null;
+type Panel = 'personalizar' | 'poner' | 'cursada' | 'empezar' | 'final' | 'aprobada' | 'correccion' | 'promocion' | 'regularidad' | 'libre' | 'nota' | 'horario' | 'compartir' | null;
 
 /** Los tres pasos del camino: cursada, final y aprobada, con el actual marcado. */
 function Pasos({ c }: { c: Camino }) {
@@ -189,6 +190,7 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
     nota: evaluacionEditada ? 'Editar nota' : 'Cargar nota',
     personalizar: 'Personalizar mis notas', poner: evaluacionEditada?.nombre ?? 'Cargar nota',
     horario: 'Horario de cursada',
+    compartir: 'Compartir cómo se califica',
   };
   const cursadaVigente = r.estado.cursadaVigente;
   const camino = caminoMateria(r, m.hoy);
@@ -299,6 +301,10 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
           ponerNota={e => { setEvaluacionEditada(e); setPanel('poner'); }}
           personalizar={personalizar}
         />
+      )}
+
+      {pestania === 'notas' && cursadaVigente && (cursadaVigente.evaluaciones?.length || cursadaVigente.estructura) && (
+        <Boton onClick={() => setPanel('compartir')}>Compartir cómo se califica</Boton>
       )}
 
       {pestania === 'notas' && cursadaVigente && (
@@ -463,6 +469,9 @@ export function Materia({ m, id }: { m: Modelo; id: string }) {
         {panel === 'personalizar' && cursadaVigente && (
           // Si la cursada cambia por otro lado, se vuelve a armar y el borrador viejo se tira
           <EditorNotas key={JSON.stringify(cursadaVigente)} m={m} materiaId={id} cursada={cursadaVigente} regla={reglaDe(id, cursadaVigente.ciclo)} inicio={inicioEditor} onListo={cerrar} />
+        )}
+        {panel === 'compartir' && cursadaVigente && (
+          <Compartir materiaId={id} nombre={item.nombre} cursada={cursadaVigente} regla={reglaDe(id, cursadaVigente.ciclo)} />
         )}
         {panel === 'final' && <FormFinal m={m} materiaId={id} onListo={cerrar} />}
         {panel === 'aprobada' && <FormEstado m={m} materiaId={id} inicial="aprobada" onListo={cerrar} />}

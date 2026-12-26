@@ -7,6 +7,7 @@ import { estructuraDeCatedra, leerPorcentaje } from './estructura.ts';
 import { aplicarPlantilla, plantillasPara, PLANTILLAS, type ClavePlantilla } from './plantillas.ts';
 import { formatearNota, PARTE_PUNTOS, seguimientoCursada } from './seguimiento.ts';
 import { cargada, errorDeCursada, reemplazaA } from './opciones.ts';
+import type { Compartido } from './enlace-notas.ts';
 import { aplicarSistema, describirCriterio, formaDeCursada, SISTEMAS_GENERICOS, type FormaNotas } from './sistemas.ts';
 
 /** La única «parte» de una lista sin estructura: existe solo en el borrador. */
@@ -359,7 +360,7 @@ function condicion(n: CamposNivel): CondicionNotas | null {
 
 const techo = (c: CondicionNotas) => c.promedioMin ?? c.cadaInstanciaMin!;
 
-function leerCriterio(campos: CamposCriterio, sinEstructura: boolean): CriterioAprobacion | string {
+export function leerCriterio(campos: CamposCriterio, sinEstructura: boolean): CriterioAprobacion | string {
   const { promocion, regular, instancias } = campos;
   if (!promocion.modo || !regular.modo) return 'Elegí qué se pide para promocionar y para regularizar';
   const p = condicion(promocion);
@@ -524,6 +525,7 @@ export type Partida = {
   | { tipo: 'plantilla'; plantilla: ClavePlantilla }
   | { tipo: 'sistema'; sistema: SistemaNotas }
   | { tipo: 'forma'; forma: FormaNotas; criterio?: CriterioAprobacion }
+  | { tipo: 'enlace'; enlace: Compartido; regla: ReglaCursada | undefined }
 );
 export interface GrupoPartida { titulo: string; opciones: Partida[] }
 
@@ -561,8 +563,63 @@ export function puntosDePartida(d: DatosUsuario, materiaId: Id, regla: ReglaCurs
   ].filter(g => g.opciones.length);
 }
 
+const mismoNombre = (nombre: string) => nombre.trim().toLowerCase();
+
+/**
+ * Lo que queda al usar un enlace, con la regla igual a la de quien lo compartió: lo cargado y lo que tiene fecha se
+ * conserva, las reglas propias de las que coinciden se reemplazan, y lo que no está en el enlace queda «sin parte».
+ */
+function cursadaDeEnlace(actual: Cursada, { enlace, regla }: Extract<Partida, { tipo: 'enlace' }>, nuevoId: () => Id): { cursada: Cursada; criterio: BorradorNotas['criterio'] } {
+  const nombres = new Set(enlace.evaluaciones.map(e => mismoNombre(e.nombre)));
+  const antes = actual.evaluaciones ?? [];
+  // Una vacía, sin fecha y que el enlace no nombra no guarda nada: sobra
+  const suyas = antes
+    .filter(e => cargada(e) || e.fecha || e.reemplazaA || nombres.has(mismoNombre(e.nombre)) || antes.some(o => o.reemplazaA === e.id))
+    .map(e => {
+      if (!nombres.has(mismoNombre(e.nombre))) return e;
+      const { minimo: _, frena: __, ...resto } = e;
+      return resto;
+    });
+  const sistema = { id: '', nombre: '', evaluaciones: enlace.evaluaciones, partes: enlace.partes, criterio: enlace.criterio ?? { promocion: {}, regular: {} } };
+  const r = aplicarSistema({ ...actual, evaluaciones: suyas }, sistema, nuevoId);
+  // Las partes de la regla llevan sus ids: así la regla se calcula igual. La de puntos no depende de la materia
+  const de = regla && estructuraDeCatedra(regla);
+  const puntos = enlace.partes.some(p => p.catedra === 'puntos');
+  const deRegla = puntos ? regla?.tipo === 'puntos' : !!de && regla!.tipo === 'partes' && de.estructura.partes.length === enlace.partes.length
+    && enlace.partes.every(p => typeof p.catedra === 'number' && !!de.estructura.partes[p.catedra]);
+  const ids = new Map((r.estructura?.partes ?? []).map((p, i) => {
+    const c = enlace.partes[i]!.catedra;
+    return [p.id, c === 'puntos' ? PARTE_PUNTOS : deRegla ? de!.estructura.partes[c!]!.id : p.id];
+  }));
+  const evaluaciones = r.evaluaciones.map((e, i) => {
+    const nueva = { ...e };
+    if (i < enlace.evaluaciones.length) {
+      if (nueva.parte) nueva.parte = ids.get(nueva.parte)!;
+    } else if (r.estructura) {
+      // Las de después son las que ya había. «Sin parte» no suma, pero una mínima o una conceptual frenan igual: como
+      // opcional conserva su nota o resultado y no cambia la regla
+      delete nueva.parte;
+      delete nueva.minimo;
+      delete nueva.frena;
+      if (!nueva.reemplazaA) nueva.opcional = true;
+    }
+    return nueva;
+  });
+  const referencias = deRegla ? de?.estructura.referencias : undefined;
+  const estructura = r.estructura && {
+    partes: r.estructura.partes.map(p => ({ ...p, id: ids.get(p.id)! })),
+    ...(enlace.minimoParte === undefined ? {} : { minimoParte: enlace.minimoParte }),
+    ...(enlace.sinMinimo ? { sinMinimo: true } : {}),
+    ...(referencias ? { referencias } : {}),
+  };
+  // Sin criterio en el enlace (o el de la cátedra, si acá se calcula con su regla) vale lo que viene por defecto
+  const porDefecto = !enlace.criterio || (deRegla && enlace.deCatedra);
+  const criterio = porDefecto ? { origen: 'defecto' as const, campos: null } : { origen: 'elegido' as const, elegido: r.criterio, campos: null };
+  return { cursada: { ...actual, evaluaciones, estructura: estructura ?? undefined }, criterio };
+}
+
 /** El borrador que queda al usar un punto de partida sobre la cursada armada, con las mismas acciones de siempre. */
-function cursadaCon(actual: Cursada, p: Exclude<Partida, { tipo: 'plantilla' }>, nuevoId: () => Id): { cursada: Cursada; criterio: BorradorNotas['criterio'] | null } {
+function cursadaCon(actual: Cursada, p: Exclude<Partida, { tipo: 'plantilla' | 'enlace' }>, nuevoId: () => Id): { cursada: Cursada; criterio: BorradorNotas['criterio'] | null } {
   const d = datosDe(actual);
   const elegido = (c: Cursada) => ({ cursada: c, criterio: { origen: 'elegido' as const, elegido: c.criterio, campos: null } });
   const porDefecto = (c: Cursada) => ({ cursada: c, criterio: { origen: 'defecto' as const, campos: null } });
@@ -587,7 +644,7 @@ export function aplicarPartida(b: BorradorNotas, c: Cursada, p: Partida, nuevoId
     const r = aplicarPlantilla(p.plantilla, evaluaciones, nuevoId);
     return { ...borradorDe(r), criterio: b.criterio };
   }
-  const { cursada, criterio } = cursadaCon(actual, p, nuevoId);
+  const { cursada, criterio } = p.tipo === 'enlace' ? cursadaDeEnlace(actual, p, nuevoId) : cursadaCon(actual, p, nuevoId);
   return { ...borradorDe(cursada), criterio: criterio ?? b.criterio };
 }
 
