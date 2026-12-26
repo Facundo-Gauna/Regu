@@ -54,7 +54,7 @@ export function CampoPorcentaje({ valor, otras, onCambio }: { valor: string; otr
 export const FALTA_PORCENTAJE = 'Poné cuánto vale: un porcentaje de 1 a 100';
 
 /** Carga o edita una evaluación de la cursada. La nota puede quedar vacía hasta que te la den. */
-export function FormEvaluacion({ m, materiaId, cursadaId, existentes, inicial, partes, onListo }: { m: Modelo; materiaId: string; cursadaId: string; existentes: Evaluacion[]; inicial?: Evaluacion; partes?: ParteCursada[]; onListo: () => void }) {
+export function FormEvaluacion({ m, materiaId, cursadaId, existentes, inicial, partes, pideFecha = false, onListo }: { m: Modelo; materiaId: string; cursadaId: string; existentes: Evaluacion[]; inicial?: Evaluacion; partes?: ParteCursada[]; /** Desde el calendario: sin fecha no se vería. */ pideFecha?: boolean; onListo: () => void }) {
   const [parte, setParte] = useState(inicial?.parte ?? partes?.[0]?.id ?? '');
   const [nombre, setNombre] = useState(inicial?.nombre ?? '');
   const [tipo, setTipo] = useState<TipoEvaluacion>(inicial?.tipo ?? 'parcial');
@@ -129,8 +129,8 @@ export function FormEvaluacion({ m, materiaId, cursadaId, existentes, inicial, p
           <input type="number" inputMode="decimal" min={1} max={10} step="any" value={nota} onInput={e => setNota(valor(e))} />
         </Campo>
       )}
-      <Campo etiqueta="Fecha (opcional)">
-        <input type="date" value={fecha} onInput={e => setFecha(valor(e))} max={m.hoy} />
+      <Campo etiqueta="Fecha" ayuda={pideFecha ? undefined : 'Puede ser más adelante. Si no la sabés, dejala vacía.'}>
+        <input type="date" value={fecha} onInput={e => setFecha(valor(e))} required={pideFecha} />
       </Campo>
       {tipo === 'recuperatorio' && (
         <Campo etiqueta="¿Qué evaluación reemplaza?" ayuda="Reemplaza a la nota elegida. Si tu cátedra calcula distinto, cargala como «Otra».">
@@ -138,7 +138,7 @@ export function FormEvaluacion({ m, materiaId, cursadaId, existentes, inicial, p
         </Campo>
       )}
       {error && <Aviso tipo="error">{error}</Aviso>}
-      <Boton type="submit" variante="primario">{inicial ? 'Guardar cambios' : 'Cargar nota'}</Boton>
+      <Boton type="submit" variante="primario">{inicial ? 'Guardar cambios' : !nota && !resultado && fecha >= m.hoy ? 'Guardar' : 'Cargar nota'}</Boton>
       {inicial && partes && (
         <Boton variante="texto" onClick={() => {
           if (!borrando) return setBorrando(true);

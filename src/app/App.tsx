@@ -194,7 +194,7 @@ export function App() {
           {ruta.nombre === 'mas' && ruta.tramites && <Tramites />}
           {ruta.nombre === 'contanos' && ruta.preguntas && <Cuestionario key={m.plan.id} m={m} />}
           {ruta.nombre === 'contanos' && !ruta.preguntas && <Contanos key={`${ruta.titulo}-${ruta.materiaId}-${ruta.dato}`} m={m} ruta={ruta} />}
-          {ruta.nombre === 'cargar' && <Cargar key={`${ruta.materiaId}-${ruta.parte}`} m={m} materiaId={ruta.materiaId} parte={ruta.parte} />}
+          {ruta.nombre === 'cargar' && <Cargar key={`${ruta.materiaId}-${ruta.parte}-${ruta.evaluacionId}`} m={m} materiaId={ruta.materiaId} parte={ruta.parte} evaluacionId={ruta.evaluacionId} />}
         </Transicion>
       </main>
       {/* Siempre montada, para que se anuncie */}

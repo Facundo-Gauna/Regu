@@ -1456,6 +1456,112 @@
     }
   });
 
+  await prueba('Parciales y entregas: agregar desde Calendario, verlo en Inicio y en el mes, pedir la nota al pasar, «Todavía no», cargarla y recargar', async () => {
+    await cargar(`${BASE}#/ajustes`);
+    const fecharHoy = async f => {
+      irA('#/ajustes');
+      await escribir(await esperar(() => doc().querySelector('input[type=date]'), 'el campo de fecha simulada'), f);
+    };
+    // Un nombre largo y sin cortes, para los anchos angostos
+    const NOMBRE = `Entrega final, parte 1 ${'integradora'.repeat(5)}`;
+    // Sin borrar nada de lo anterior: una materia en curso propia de esta prueba
+    await fecharHoy('2026-03-20');
+    await abrirMateria('ingenieria-sociedad', 'Ingeniería y Sociedad');
+    await pestania('Historial');
+    await clic(await esperar(() => seccion('Cursadas')?.querySelector('button'), 'Cargar cursada'), 'Cargar cursada');
+    await clic(await esperar(() => hallarExacto('dialog[open] label.segmentado__opcion', 'Cursando'), 'Cursando'), 'Cursando');
+    await clic(hallarExacto('dialog[open] button[type=submit]', 'Guardar'), 'Guardar');
+    const igual = hallarExacto('dialog[open] button', 'Guardar igual');
+    if (igual) await clic(igual, 'Guardar igual');
+    await pausa(300);
+    if (hoja()) { await clic(hoja().querySelector('button[aria-label=Cerrar]'), 'cerrar la hoja'); await esperarHojaCerrada(); }
+
+    irA('#/calendario');
+    const agregar = await esperar(() => hallar('.botonera button', 'Agregar parcial o entrega'), 'el botón de agregar');
+    agregar.focus();
+    await clic(agregar, 'Agregar parcial o entrega');
+    // Un solo toque: que la página de atrás se siga moviendo no cierra la lista
+    await clic(await esperar(() => hallar('dialog[open] .campo', 'Materia')?.querySelector('[role=combobox]'), 'el selector de materia'), 'Materia');
+    ventana().scrollBy(0, 40);
+    await pausa(300);
+    const opcion = hallarExacto('dialog[open] [role=option]', 'Ingeniería y Sociedad');
+    await clic(opcion, 'Ingeniería y Sociedad');
+    const campo = etiqueta => hallar('dialog[open] .campo', etiqueta)?.querySelector('input');
+    await escribir(await esperar(() => campo('Nombre'), 'el nombre'), NOMBRE, 'el nombre');
+    afirmar(!campo('Fecha').max && campo('Fecha').required, 'la fecha no debería tener tope y desde acá es obligatoria');
+    await escribir(campo('Fecha'), '2026-03-28', 'la fecha');
+    await clic(hallarExacto('dialog[open] button[type=submit]', 'Guardar'), 'Guardar');
+    await esperarHojaCerrada();
+    afirmar(doc().activeElement === agregar, `el foco quedó en ${doc().activeElement?.tagName}`);
+    const enLista = () => hallar('.agenda__item--evaluacion', `${NOMBRE} · Ingeniería y Sociedad`);
+    await esperar(enLista, 'la entrega en la lista');
+    await clic(hallarExacto('label.segmentado__opcion', 'Calendario'), 'Calendario');
+    const dia = await esperar(() => doc().querySelector('.mes__dia--evaluacion'), 'el día marcado');
+    afirmar(dia.getAttribute('aria-label').includes('Parcial o entrega'), dia.getAttribute('aria-label'));
+    await clic(dia, 'el día');
+    await clic(await esperar(() => hallar('.mes__detalle button', 'Entrega final, parte 1'), 'la entrega en el detalle'), 'abrirla');
+    await esperar(() => campo('Nombre')?.value === NOMBRE, 'el formulario de la evaluación');
+    await clic(hoja().querySelector('button[aria-label=Cerrar]'));
+    await esperarHojaCerrada();
+
+    const comprobarAnchos = async donde => {
+      for (const ancho of [320, 390]) {
+        marco.style.width = `${ancho}px`;
+        try {
+          await pausa(200);
+          const raiz = doc().documentElement;
+          afirmar(raiz.scrollWidth <= raiz.clientWidth, `${donde} se desplaza a lo ancho a ${ancho} px: ${raiz.scrollWidth} > ${raiz.clientWidth}`);
+          const chicos = todos('.evaluaciones button, .evaluaciones a, .lo-que-viene .botonera button, .agenda__item--evaluacion button').filter(e => e.getBoundingClientRect().height < 43.5);
+          afirmar(chicos.length === 0, `${donde} a ${ancho} px, controles de menos de 44 px: ${chicos.map(e => texto(e)).join(', ')}`);
+        } finally {
+          marco.style.width = '';
+        }
+      }
+    };
+    await clic(hallarExacto('label.segmentado__opcion', 'Lista'), 'Lista');
+    await esperar(enLista, 'la lista');
+    await comprobarAnchos('Calendario');
+    irA('#/');
+    const viene = () => hallar('.lo-que-viene li', 'Entrega final, parte 1');
+    await esperar(viene, '«Lo que viene»');
+    afirmar(texto(viene()).includes('Ingeniería y Sociedad') && texto(viene()).includes('en 8 días'), texto(viene()));
+    await clic(hallar('.lo-que-viene button', 'Agregar a mi calendario'), 'Agregar a mi calendario');
+    await esperar(() => /Se bajó regu-calendario_.*puede quedar repetido/.test(texto(doc().querySelector('.lo-que-viene'))), 'el aviso');
+    await comprobarAnchos('Inicio con lo que viene');
+
+    await fecharHoy('2026-04-02');
+    irA('#/');
+    const pregunta = () => hallar('.evaluaciones__pregunta', 'Entrega final, parte 1');
+    await esperar(pregunta, 'la pregunta por la nota');
+    afirmar(texto(pregunta()).includes('fue el 28 de marzo. ¿Ya tenés la nota?'), texto(pregunta()));
+    afirmar(!viene(), 'una pasada no debería seguir en «Lo que viene»');
+    await comprobarAnchos('Inicio con la pregunta');
+    await clic(hallarExacto('button', 'Todavía no', pregunta()), 'Todavía no');
+    await esperar(() => !pregunta(), 'que se calle');
+    await recargar();
+    await esperar(() => doc().querySelector('.carrera-mini'), 'Inicio');
+    afirmar(!pregunta(), '«Todavía no» no sobrevivió a la recarga');
+
+    await fecharHoy('2026-04-09');
+    irA('#/');
+    await clic(await esperar(() => pregunta()?.querySelector('a'), '«Cargar»'), 'Cargar');
+    await esperar(() => texto(hoja()?.querySelector('h2')) === NOMBRE, 'la hoja de carga de esa evaluación');
+    await clic(hallarExacto('dialog[open] .teclado__tecla', '8'), '8');
+    await esperarHojaCerrada();
+    afirmar(doc().activeElement === doc().querySelector('h1'), `el foco quedó en ${doc().activeElement?.tagName}`);
+    await recargar();
+    await esperar(() => texto(doc().querySelector('.cargar__aviso')) === '' && doc().querySelector('h1'), 'Cargar tras recargar');
+    await pausa(300);
+    afirmar(!hoja(), 'con la nota cargada no debería volver a abrirse la hoja');
+    irA('#/');
+    await esperar(() => hallar('.notas-mini li', 'Entrega final, parte 1'), 'la nota en Inicio');
+    afirmar(!pregunta() && texto(hallar('.notas-mini li', 'Entrega final, parte 1')).includes('8'), 'la nota no quedó');
+    irA('#/calendario');
+    await esperar(() => texto(enLista()).includes('Nota: 8') || !enLista(), 'la agenda');
+    // Se deja la fecha simulada como estaba
+    await fecharHoy('2026-03-20');
+  });
+
   await prueba('Sin errores de JavaScript durante todos los flujos', async () => {
     afirmar(erroresApp.length === 0, erroresApp.join(' | '));
   });

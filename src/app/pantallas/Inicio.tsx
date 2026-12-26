@@ -15,12 +15,13 @@ import { guardarPrefs, useStore } from '../store.ts';
 import { useInstalacion } from '../instalacion.ts';
 import { MensajeDelDia } from '../mensajes.tsx';
 import { AvisoSuperposicion } from '../horarios.tsx';
+import { LoQueViene, PreguntasNota } from '../evaluaciones.tsx';
 
 const DIAS_RECORDATORIO_BACKUP = 14;
 
 export function Inicio({ m }: { m: Modelo }) {
   const s = useStore();
-  const v = useMemo(() => modeloInicio(m.resumen, m.datos, m.plan, m.cal, m.hoy), [m]);
+  const v = useMemo(() => modeloInicio(m.resumen, m.datos, m.plan, m.cal, m.hoy, s.prefs.notasCalladas), [m, s.prefs.notasCalladas]);
   const instalacion = useInstalacion();
 
   // El recordatorio usa la fecha real, no la simulada: un backup viejo es viejo aunque se simule otro día.
@@ -50,6 +51,8 @@ export function Inicio({ m }: { m: Modelo }) {
       )}
 
       <Seccion titulo="Tu cursada" acciones={v.enCurso.length > 0 ? <a class="enlace-seccion" href={enlaces.cargar()}>Cargar nota <Icono nombre="der" tam={14} /></a> : undefined}>
+        <PreguntasNota m={m} preguntas={v.preguntas} />
+        <LoQueViene m={m} proximas={v.proximas} />
         {v.enCurso.length > 0 ? (
           <ul class="lista lista--simple cursada-lista">{v.enCurso.map(c => <TarjetaCursada key={c.id} m={m} c={c} />)}</ul>
         ) : (

@@ -12,7 +12,7 @@ export const AYUDAS: Record<Ruta['nombre'], Ayuda | null> = {
     titulo: 'Cómo usar Inicio',
     pasos: [
       { titulo: 'Mensaje del día', texto: 'Arriba puede aparecer uno (inscripciones, fin de cuatri). Cerralo y no vuelve. Con la app instalada en Chrome, Brave o Edge, en Ajustes → Avisos te llega como notificación.' },
-      { titulo: 'Tu cursada', texto: 'Arriba están las materias que cursás con sus notas. Con «Nota» cargás una nueva.' },
+      { titulo: 'Tu cursada', texto: 'Las materias que cursás, con sus notas. «Nota» carga una nueva. Con fecha, un parcial o entrega aparece en «Lo que viene» y al pasar te pide la nota.' },
       { titulo: 'Cuando termina la cursada', texto: 'Aparece «¿Cómo te fue?»: Promocioné, Regularicé, Quedé libre o Todavía no sé (te lo vuelve a ofrecer más chico).' },
       { titulo: 'Para rendir', texto: 'Los próximos turnos de final y las materias que ya podés rendir.' },
       { titulo: 'Tu carrera', texto: 'Al final, cuánto llevás. El detalle está en Progreso (menú Más).' },
@@ -30,7 +30,7 @@ export const AYUDAS: Record<Ruta['nombre'], Ayuda | null> = {
     titulo: 'Cómo cargar tus notas',
     pasos: [
       { titulo: 'Las pestañas', texto: 'Estado: qué te falta. Notas: tu cursada. Correlativas: qué necesita y qué desbloquea. Historial: cursadas y finales.' },
-      { titulo: 'Cargar una nota', texto: 'Tocá «Cargar nota». Si todavía no te la dieron, dejala vacía.' },
+      { titulo: 'Cargar una nota', texto: 'Tocá «Cargar nota». Si todavía no te la dieron, dejala vacía; la fecha puede ser más adelante.' },
       { titulo: 'Si tu cátedra pondera', texto: 'En «Personalizar mis notas» armás partes (por ejemplo, RA) y porcentajes. Después tocás la casilla y elegís el número. En «Más opciones» una nota puede ser de aprobado o desaprobado, opcional o con mínimo propio; y una parte puede contar solo las mejores.' },
       { titulo: 'Sistema de notas', texto: 'Con «Empezar de otra forma» elegís uno común, uno tuyo o el de otra materia, y lo ves antes de guardar. Cómo se aprueba se cambia con «Ajustar».' },
       { titulo: 'Cuando sepas el resultado', texto: 'Tocá «Regularicé», «Promocioné» (aprobás sin final), «Quedé libre» o «Todavía no sé».' },

@@ -51,6 +51,8 @@ function evento(i: ItemAgenda, dtstamp: string): string[] {
     `SUMMARY:${escapar(i.estimado ? `${i.titulo} (estimado)` : i.titulo)}`,
     ...(i.detalle ? [`DESCRIPTION:${escapar(i.detalle)}`] : []),
     'TRANSP:TRANSPARENT',
+    // Solo en parciales y entregas: un aviso a las 18 del día anterior (6 h antes de que empiece el día)
+    ...(i.tipo === 'evaluacion' ? ['BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escapar(i.titulo)}`, 'TRIGGER:-PT6H', 'END:VALARM'] : []),
     'END:VEVENT',
   ];
 }

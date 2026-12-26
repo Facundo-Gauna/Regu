@@ -13,7 +13,7 @@ export type Ruta =
   | { nombre: 'progreso' }
   | { nombre: 'planificar' }
   | { nombre: 'ajustes' }
-  | { nombre: 'cargar'; materiaId?: string; parte?: string }
+  | { nombre: 'cargar'; materiaId?: string; parte?: string; evaluacionId?: string }
   | { nombre: 'contanos'; preguntas?: true; desde?: 'regla'; titulo?: string; materiaId?: string; dato?: DatoAviso }
   | { nombre: 'mas'; tramites?: true };
 
@@ -40,7 +40,8 @@ export function parseRuta(hash: string): Ruta {
     case 'cargar': {
       const m = params.get('m');
       const p = params.get('p');
-      return { nombre: 'cargar', ...(m ? { materiaId: m } : {}), ...(m && p ? { parte: p } : {}) };
+      const e = params.get('e');
+      return { nombre: 'cargar', ...(m ? { materiaId: m } : {}), ...(m && p ? { parte: p } : {}), ...(m && e ? { evaluacionId: e } : {}) };
     }
     case 'calendario': return { nombre: 'calendario' };
     case 'progreso': return { nombre: 'progreso' };
@@ -78,8 +79,9 @@ export const enlaces = {
     ctx ? `#/contanos?d=regla&t=${encodeURIComponent(ctx.titulo)}${parametro('m', ctx.materiaId)}${parametro('k', ctx.dato)}` : '#/contanos',
   /** El cuestionario «¿Nos das una mano?». */
   preguntas: () => '#/contanos/preguntas',
-  cargar: (materiaId?: string, parte?: string) =>
-    materiaId ? `#/cargar?m=${encodeURIComponent(materiaId)}${parte ? `&p=${encodeURIComponent(parte)}` : ''}` : '#/cargar',
+  /** `evaluacion`: abre la carga de esa. */
+  cargar: (materiaId?: string, parte?: string, evaluacion?: string) =>
+    materiaId ? `#/cargar?m=${encodeURIComponent(materiaId)}${parametro('p', parte)}${parametro('e', evaluacion)}` : '#/cargar',
 };
 
 /** A qué pestaña de la navegación pertenece cada ruta. */

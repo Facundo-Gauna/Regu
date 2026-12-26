@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { CuatrimestreCalendario, Fecha, PeriodoExamen } from '../../motor/index.ts';
 import { sumarDias } from '../../motor/fechas.ts';
 import * as A from '../../datos/acciones.ts';
+import { evaluacionesAgenda, evaluacionesConFecha, itemsDeAgenda } from '../../vista/evaluaciones-agenda.ts';
 import { agruparPorMes, construirAgenda, type ItemAgenda } from '../../vista/agenda.ts';
 import { fechaCorta, rangoLista } from '../../vista/formato.ts';
 import { Aviso, Boton, Campo, Hoja, Icono, Segmentado } from '../componentes.tsx';
@@ -9,17 +10,24 @@ import type { Modelo } from '../modelo.ts';
 import { actualizar } from '../store.ts';
 import { registro } from '../registro-planes.ts';
 import { GrillaMes } from '../mes.tsx';
-import { descargarIcs } from '../ics-descarga.ts';
+import { descargarIcs, NOTA_ICS_EVALUACIONES } from '../ics-descarga.ts';
+import { HojaEvaluacion } from '../evaluaciones.tsx';
 
-type Edicion = { tipo: 'cuatrimestre'; inicial?: CuatrimestreCalendario } | { tipo: 'periodo'; inicial?: PeriodoExamen } | null;
+type Edicion = { tipo: 'cuatrimestre'; inicial?: CuatrimestreCalendario } | { tipo: 'periodo'; inicial?: PeriodoExamen } | { tipo: 'evaluacion'; materiaId?: string; evaluacionId?: string } | null;
 
 export function Calendario({ m }: { m: Modelo }) {
   const [edicion, setEdicion] = useState<Edicion>(null);
   const [vista, setVista] = useState<'lista' | 'mes'>('lista');
-  const [exportado, setExportado] = useState('');
+  const [exportado, setExportado] = useState<{ nombre: string; conEvaluaciones: boolean } | null>(null);
   const desde = `${m.hoy.slice(0, 7)}-01`;
   const hasta = sumarDias(m.hoy, 430);
-  const meses = useMemo(() => agruparPorMes(construirAgenda(m.cal, desde, hasta), desde), [m]);
+  const evaluaciones = useMemo(() => itemsDeAgenda(evaluacionesConFecha(m.items), m.items, m.hoy), [m]);
+  const meses = useMemo(() => agruparPorMes(construirAgenda(m.cal, desde, hasta, evaluaciones), desde), [m]);
+  // Al teléfono van las que faltan: a las ya tomadas no hay nada que recordar
+  const exportar = () => {
+    const proximas = itemsDeAgenda(evaluacionesAgenda(m.items, m.hoy).proximas, m.items, m.hoy);
+    setExportado({ nombre: descargarIcs(m.cal, desde, hasta, proximas), conEvaluaciones: proximas.length > 0 });
+  };
   const usuario = m.datos.calendario;
   const esMio = (id?: string) => !!id && !!(usuario?.cuatrimestres?.some(q => q.id === id) || usuario?.periodosExamen?.some(p => p.id === id));
 
@@ -31,6 +39,7 @@ export function Calendario({ m }: { m: Modelo }) {
   const primeroVigente = meses.flatMap(x => x.items).find(i => i.hasta >= m.hoy)?.clave;
 
   const editar = (i: ItemAgenda) => {
+    if (i.evaluacion) return setEdicion({ tipo: 'evaluacion', materiaId: i.evaluacion.materiaId, evaluacionId: i.evaluacion.evaluacionId });
     if (!i.origenId) return;
     if (i.tipo === 'cursado' || i.tipo === 'inscripcion-cursado') {
       setEdicion({ tipo: 'cuatrimestre', inicial: m.cal.cal.cuatrimestres.find(q => q.id === i.origenId) });
@@ -46,17 +55,18 @@ export function Calendario({ m }: { m: Modelo }) {
         Calendario académico {registro.calendario?.versionDatos ?? ''} de la FRVM. Si algo cambió o falta, cargalo vos.
       </p>
       <div class="botonera">
+        <Boton chico onClick={() => setEdicion({ tipo: 'evaluacion' })}><Icono nombre="agregar" tam={16} /> Agregar parcial o entrega</Boton>
         <Boton chico onClick={() => setEdicion({ tipo: 'cuatrimestre' })}><Icono nombre="agregar" tam={16} /> Cursado</Boton>
         <Boton chico onClick={() => setEdicion({ tipo: 'periodo' })}><Icono nombre="agregar" tam={16} /> Turno de finales</Boton>
-        <Boton chico onClick={() => setExportado(descargarIcs(m.cal, desde, hasta))}><Icono nombre="descargar" tam={16} /> Agregar a mi calendario</Boton>
+        <Boton chico onClick={exportar}><Icono nombre="descargar" tam={16} /> Agregar a mi calendario</Boton>
       </div>
       {exportado && (
-        <Aviso tipo="ok">Se bajó {exportado}. Abrilo o importalo en Google Calendar.</Aviso>
+        <Aviso tipo="ok">Se bajó {exportado.nombre}. Abrilo o importalo en Google Calendar.{exportado.conEvaluaciones && ` ${NOTA_ICS_EVALUACIONES}`}</Aviso>
       )}
       <Segmentado nombre="vista-calendario" etiqueta="Ver como" valor={vista} onCambio={setVista}
         opciones={[{ valor: 'lista', etiqueta: 'Lista' }, { valor: 'mes', etiqueta: 'Calendario' }]} />
 
-      {vista === 'mes' && <GrillaMes m={m} vista="academico" inicial={m.hoy.slice(0, 7)} />}
+      {vista === 'mes' && <GrillaMes m={m} vista="academico" inicial={m.hoy.slice(0, 7)} evaluaciones={evaluaciones} alAbrir={editar} />}
 
       {vista === 'lista' && meses.map(mes => (
         <section key={mes.clave} class="seccion">
@@ -65,8 +75,8 @@ export function Calendario({ m }: { m: Modelo }) {
             {mes.items.map(i => (
               <li key={i.clave} ref={i.clave === primeroVigente ? proximo : undefined} class={`agenda__item agenda__item--${i.tipo}${i.hasta < m.hoy ? ' agenda__item--pasado' : ''}`}>
                 <div class="agenda__fecha">{rangoLista(i.desde, i.hasta, m.hoy)}</div>
-                {i.origenId && (
-                  <Boton chico variante="texto" class="agenda__editar" aria-label={`Editar ${i.titulo}`} onClick={() => editar(i)}><Icono nombre="editar" tam={16} /> Editar</Boton>
+                {(i.origenId || i.evaluacion) && (
+                  <Boton chico variante="texto" class="agenda__editar" aria-label={`${i.evaluacion ? 'Abrir' : 'Editar'} ${i.titulo}`} onClick={() => editar(i)}><Icono nombre="editar" tam={16} /> {i.evaluacion ? 'Abrir' : 'Editar'}</Boton>
                 )}
                 <div class="agenda__cuerpo">
                   <strong class="agenda__titulo">{i.titulo}</strong>
@@ -80,7 +90,8 @@ export function Calendario({ m }: { m: Modelo }) {
         </section>
       ))}
 
-      <Hoja abierta={edicion !== null} titulo={edicion?.tipo === 'periodo' ? 'Turno de finales' : 'Cursado de un cuatrimestre'} onCerrar={() => setEdicion(null)}>
+      <Hoja abierta={edicion !== null} titulo={edicion?.tipo === 'evaluacion' ? 'Parcial o entrega' : edicion?.tipo === 'periodo' ? 'Turno de finales' : 'Cursado de un cuatrimestre'} onCerrar={() => setEdicion(null)}>
+        {edicion?.tipo === 'evaluacion' && <HojaEvaluacion m={m} materiaId={edicion.materiaId} evaluacionId={edicion.evaluacionId} onListo={() => setEdicion(null)} />}
         {edicion?.tipo === 'cuatrimestre' && <FormCuatrimestre m={m} inicial={edicion.inicial} onListo={() => setEdicion(null)} />}
         {edicion?.tipo === 'periodo' && <FormPeriodo m={m} inicial={edicion.inicial} onListo={() => setEdicion(null)} />}
       </Hoja>

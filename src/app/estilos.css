@@ -750,6 +750,10 @@ details[open] > summary { margin-bottom: 4px; }
 .agenda__item--mesas-moviles { --punto: var(--texto-suave); }
 .agenda__item--inscripcion-final { --punto: var(--aprobada-fuerte); }
 .agenda__item--inscripcion-cursado { --punto: var(--regular-fuerte); }
+.agenda__item--evaluacion { --punto: var(--cursando-fuerte); }
+/* Además del color, un rombo: lo propio se distingue de lo de la facultad */
+.agenda__item--evaluacion .agenda__titulo::before { border-radius: 2px; transform: rotate(45deg); }
+.agenda__item--evaluacion .agenda__titulo { max-width: 100%; overflow-wrap: anywhere; }
 .agenda__item--pasado { color: var(--texto-suave); }
 .agenda__fecha { grid-area: fecha; font-size: 0.82rem; font-weight: 700; color: var(--texto-suave); font-variant-numeric: tabular-nums; }
 .agenda__editar { grid-area: editar; }
@@ -1129,6 +1133,15 @@ a.fila:hover, .acceso:hover { border-color: var(--borde-campo); }
 .notas-mini small { display: block; font-weight: 500; }
 .notas-mini .notas-mini__texto { font-size: 1rem; line-height: 1.6; }
 .notas-mini strong { font-family: var(--fuente-serif); font-size: 1.6rem; font-weight: 700; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
+/* Parciales y entregas: primero lo que hay que contestar, después lo que viene */
+.evaluaciones { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.evaluaciones__titulo { margin-bottom: 6px; font-size: 0.9rem; font-weight: 700; }
+.evaluaciones li { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 10px 14px; border-radius: var(--radio-chico); background: var(--superficie-2); overflow-wrap: anywhere; }
+.evaluaciones li > * { max-width: 100%; }
+.evaluaciones .evaluaciones__proxima { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 6px 8px 14px; }
+.evaluaciones__proxima > div { display: flex; flex-direction: column; min-width: 0; font-size: 0.9rem; }
+.evaluaciones__proxima > button { flex: none; }
+.evaluaciones__pregunta { outline: 2px solid var(--cursando-fuerte); }
 .turnos-mini { display: flex; flex-direction: column; gap: 6px; }
 .turnos-mini li { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: var(--radio-chico); background: var(--superficie-2); }
 .turnos-mini strong { font-family: var(--fuente-serif); font-size: 1.15rem; font-weight: 600; line-height: 1.25; }
@@ -1172,6 +1185,10 @@ a.fila:hover, .acceso:hover { border-color: var(--borde-campo); }
 .mes__dia--mesas-moviles { background: var(--cursando-bg); color: var(--cursando-fg); }
 .mes__dia--inscripcion { border-color: var(--habilitada-fuerte); }
 .mes__dia--feriado { text-decoration: line-through; color: var(--recursar-fg); }
+.mes__dia--evaluacion { position: relative; }
+.mes__dia--evaluacion::after { content: ''; position: absolute; bottom: 3px; left: calc(50% - 3px); width: 6px; height: 6px; background: currentColor; transform: rotate(45deg); }
+.mes__punto.mes__dia--evaluacion { border-color: var(--borde-campo); }
+.mes__abrir { display: block; min-height: var(--toque); text-align: left; overflow-wrap: anywhere; }
 .mes__dia--hoy { box-shadow: inset 0 0 0 2px var(--texto); }
 .mes__dia--elegido { outline: 3px solid var(--foco); outline-offset: 1px; }
 .mes__leyenda { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.75rem; font-weight: 700; }

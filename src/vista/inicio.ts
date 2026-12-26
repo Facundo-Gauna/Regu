@@ -9,6 +9,7 @@ import type { Icono, Tono } from './estados.ts';
 import type { ReglaCursada } from '../motor/tipos.ts';
 import { resumenCorto, seguimientoCursada } from './seguimiento.ts';
 import { efectivas, exigencias } from './opciones.ts';
+import { evaluacionesAgenda, sinCalladas, type Callada, type EvaluacionFechada } from './evaluaciones-agenda.ts';
 import { superposicionesVigentes, type Superposicion } from './horarios.ts';
 
 export interface ProximoCuatrimestre {
@@ -232,9 +233,13 @@ export interface ModeloInicio {
   vacio: boolean;
   /** Cursadas vigentes cuyos horarios cargados se pisan. */
   superposiciones: Superposicion[];
+  /** Parciales y entregas sin cargar de hoy en adelante. */
+  proximas: EvaluacionFechada[];
+  /** Los que ya pasaron y hay que pedir la nota (sin los callados ni los de cursadas terminadas). */
+  preguntas: EvaluacionFechada[];
 }
 
-export function modeloInicio(resumen: Resumen, datos: DatosUsuario, plan: Plan, cal: ConsultaCalendario, hoy: Fecha): ModeloInicio {
+export function modeloInicio(resumen: Resumen, datos: DatosUsuario, plan: Plan, cal: ConsultaCalendario, hoy: Fecha, calladas?: Callada[]): ModeloInicio {
   const items = listarItems(resumen, plan);
   const obligatorias = items.filter(i => i.clase === 'materia');
   const nombre = (id: string) => items.find(i => i.id === id)?.nombre ?? id;
@@ -254,6 +259,10 @@ export function modeloInicio(resumen: Resumen, datos: DatosUsuario, plan: Plan, 
   }
 
   const porCerrar = cursadasPorCerrar(datos, cal, hoy).map(c => ({ ...c, nombre: nombre(c.materiaId) }));
+  const { proximas, pasadas } = evaluacionesAgenda(items, hoy);
+  // Si la cursada ya terminó manda «¿Cómo te fue?»: no se pregunta por cada nota
+  const terminadas = new Set(porCerrar.map(c => `${c.materiaId}/${c.cursadaId}`));
+  const preguntas = sinCalladas(pasadas.filter(x => !terminadas.has(`${x.materiaId}/${x.cursadaId}`)), calladas, hoy);
   const abiertas = new Map(resumen.calendario.inscripcionesFinalAbiertas.map(p => [p.id, p.cierre]));
   const modelo: Omit<ModeloInicio, 'proxima'> = {
     hoy,
@@ -286,6 +295,8 @@ export function modeloInicio(resumen: Resumen, datos: DatosUsuario, plan: Plan, 
     },
     vacio: datos.materias.length === 0,
     superposiciones: superposicionesVigentes(datos, nombre, resumen.ciclo),
+    proximas,
+    preguntas,
   };
   return { ...modelo, proxima: proximaAccion(modelo) };
 }

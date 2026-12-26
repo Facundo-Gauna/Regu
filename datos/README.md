@@ -135,7 +135,7 @@ La fuente de verdad de la forma de los datos es el código: `DatosUsuario` en `s
 - `horasPaquetes`: horas exigidas por paquete cargadas por el usuario cuando el plan no las trae.
 - `correccionesPlan`: arreglos del usuario sobre datos de referencia (ej. un régimen mal transcripto). Se aplican encima del plan sin modificarlo.
 - `calendario`: fechas que el usuario cargó y que todavía no están en el calendario de referencia (ej. el cursado del año siguiente). Un ítem con el mismo `id` reemplaza al de referencia; el resto se agrega.
-- `evaluaciones` (por cursada): `nota` es de 1 a 10 o `null` (todavía sin nota, o de aprobado o desaprobado); `tipo` es `parcial`, `tp`, `recuperatorio` u `otra`; `reemplazaA` apunta a la evaluación cuya nota reemplaza un recuperatorio. `umbrales` son las referencias del usuario; si faltan y no hay otra fuente se usa 8 / 6 (7 / 6 en las materias básicas), marcado como sin confirmar. Al volver a guardar una cursada se conservan sus notas.
+- `evaluaciones` (por cursada): `nota` es de 1 a 10 o `null` (todavía sin nota, o de aprobado o desaprobado); `tipo` es `parcial`, `tp`, `recuperatorio` u `otra`; `reemplazaA` apunta a la evaluación cuya nota reemplaza un recuperatorio. `umbrales` son las referencias del usuario; si faltan y no hay otra fuente se usa 8 / 6 (7 / 6 en las materias básicas), marcado como sin confirmar. Al volver a guardar una cursada se conservan sus notas. `fecha` (opcional) es el día del parcial o la entrega y **puede ser futura**: tenerla no quiere decir que ya se tomó.
 - **Formato 3** (`schemaVersion: 3`): solo campos opcionales, y el backup se escribe así únicamente si se usa alguno; si no, sigue en 1 o 2. Los formatos 1 y 2 se leen igual. Una app sin actualizar rechaza el 3 y no toca lo suyo.
   - `conceptual: true` (evaluación): se aprueba o no, sin número. Lleva `nota: null`, sin `peso` ni `minimo`. No entra en promedios.
   - `resultado` (solo en una conceptual): `aprobado` o `desaprobado`; si no está, falta cargarlo.
@@ -148,7 +148,7 @@ La fuente de verdad de la forma de los datos es el código: `DatosUsuario` en `s
 - `sistemasNotas` (opcional): sistemas de notas propios para reutilizar en otras materias. Cada uno tiene `id`, `nombre`, `evaluaciones` (`nombre`, `tipo`, y opcionalmente `parte` como índice en `partes` y `peso`), `partes` opcionales (`nombre`, `peso`) y `criterio` (como el de una cursada). No guarda notas. Al importar, un sistema que no se entiende se descarta sin hacer fallar la importación. Si hay alguno, el backup se escribe con `schemaVersion: 2`.
 - **Cuatro estados en la interfaz** (cursando, regular, libre, aprobada por promoción, final o equivalencia): se traducen a cursadas, finales y aprobación con `fijarEstado` (`src/datos/acciones.ts`). El formato guardado no cambió, así que los datos anteriores se leen igual.
 - Las **mesas de examen por materia** todavía no tienen lugar en el modelo (CAL-4).
-- Las preferencias de la app (tema, fecha simulada, último backup) **no** forman parte del backup.
+- Las preferencias de la app (tema, fecha simulada, último backup, los «Todavía no» sobre una nota) **no** forman parte del backup.
 
 **Importación** (`leerBackup`): rechaza archivos que no son de Regu, versiones de esquema desconocidas o más nuevas, y datos inválidos (fechas, notas fuera de rango, enums), con la ruta de cada error. Los ids que no están en el plan **no se borran**: se conservan y se avisan, porque un plan puede haberse actualizado.
 
