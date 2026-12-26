@@ -17,13 +17,13 @@ import { callarNota } from './store.ts';
 const EN_INICIO = 3;
 
 export function PreguntasNota({ m, preguntas }: { m: Modelo; preguntas: EvaluacionFechada[] }) {
-  const [callada, setCallada] = useState('');
+  const [callada, setCallada] = useState<EvaluacionFechada | null>(null);
   const aviso = useRef<HTMLParagraphElement>(null);
   // La pregunta contestada desaparece: el foco va a lo que la reemplaza
-  useLayoutEffect(() => { if (callada) aviso.current?.focus(); }, [callada]);
+  useLayoutEffect(() => { if (callada) aviso.current?.focus(); }, [callada?.clave]);
   return (
     <>
-      {callada && <p class="seccion__texto" role="status" tabIndex={-1} ref={aviso}>Te volvemos a preguntar por «{callada}» en unos días.</p>}
+      {callada && <p class="seccion__texto" role="status" tabIndex={-1} ref={aviso}>Te volvemos a preguntar por «{callada.evaluacion.nombre}» de {callada.materia} en unos días.</p>}
       {preguntas.length > 0 && (
         <ul class="evaluaciones" aria-label="Notas que faltan">
           {preguntas.map(x => {
@@ -34,7 +34,7 @@ export function PreguntasNota({ m, preguntas }: { m: Modelo; preguntas: Evaluaci
                 <strong>{e.nombre} fue el {fechaDicha(x.fecha, m.hoy)}. ¿Ya tenés {e.conceptual ? 'el resultado' : 'la nota'}?</strong>
                 <div class="botonera">
                   <a class="boton boton--primario boton--chico" href={enlaces.cargar(x.materiaId, undefined, e.id)} aria-label={`Cargar ${e.nombre} de ${x.materia}`}>Cargar</a>
-                  <Boton chico aria-label={`Todavía no: ${e.nombre} de ${x.materia}`} onClick={() => { setCallada(e.nombre); callarNota(x.clave, m.hoy); }}>Todavía no</Boton>
+                  <Boton chico aria-label={`Todavía no: ${e.nombre} de ${x.materia}`} onClick={() => { setCallada(x); callarNota(x.clave, m.hoy); }}>Todavía no</Boton>
                 </div>
               </li>
             );
@@ -54,20 +54,21 @@ export function LoQueViene({ m, proximas }: { m: Modelo; proximas: EvaluacionFec
       <h3 class="evaluaciones__titulo">Lo que viene</h3>
       <ul class="evaluaciones" aria-label="Lo que viene">
         {proximas.slice(0, EN_INICIO).map(x => (
-          <li key={x.clave}>
-            <span class="fila__detalle">{x.materia}</span>
-            <strong>{x.evaluacion.nombre}</strong>
-            <span>{relativo(x.fecha, m.hoy)} · {fechaLista(x.fecha, m.hoy)}</span>
-            <Boton chico aria-label={`Agregar a mi calendario: ${x.evaluacion.nombre} de ${x.materia}`} onClick={() => bajar([x])}><Icono nombre="calendario" tam={16} /> Agregar a mi calendario</Boton>
+          <li key={x.clave} class="evaluaciones__proxima">
+            <div>
+              <strong>{x.evaluacion.nombre}</strong>
+              <span class="fila__detalle">{x.materia}</span>
+              <span>{relativo(x.fecha, m.hoy)} · {fechaLista(x.fecha, m.hoy)}</span>
+            </div>
+            {/* Con una sola, el botón va abajo con su texto */}
+            {proximas.length > 1 && <button type="button" class="boton boton--icono" aria-label={`Agregar a mi calendario: ${x.evaluacion.nombre} de ${x.materia}`} onClick={() => bajar([x])}><Icono nombre="calendario" /></button>}
           </li>
         ))}
       </ul>
-      {proximas.length > 1 && (
-        <div class="botonera">
-          <Boton chico onClick={() => bajar(proximas)}><Icono nombre="descargar" tam={16} /> Agregar todas a mi calendario</Boton>
-          {proximas.length > EN_INICIO && <a class="enlace-seccion" href={enlaces.calendario()}>Ver todas <Icono nombre="der" tam={14} /></a>}
-        </div>
-      )}
+      <div class="botonera">
+        <Boton chico onClick={() => bajar(proximas)}><Icono nombre="calendario" tam={16} /> {proximas.length > 1 ? 'Agregar todas a mi calendario' : 'Agregar a mi calendario'}</Boton>
+        {proximas.length > EN_INICIO && <a class="enlace-seccion" href={enlaces.calendario()}>Ver todas <Icono nombre="der" tam={14} /></a>}
+      </div>
       {bajado && <Aviso tipo="ok">Se bajó {bajado}. Abrilo con tu app de calendario. {NOTA_ICS_EVALUACIONES}</Aviso>}
     </div>
   );

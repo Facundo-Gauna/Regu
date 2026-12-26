@@ -1135,9 +1135,12 @@ a.fila:hover, .acceso:hover { border-color: var(--borde-campo); }
 .notas-mini strong { font-family: var(--fuente-serif); font-size: 1.6rem; font-weight: 700; line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
 /* Parciales y entregas: primero lo que hay que contestar, después lo que viene */
 .evaluaciones { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
-.evaluaciones__titulo { font-size: 0.9rem; font-weight: 700; }
+.evaluaciones__titulo { margin-bottom: 6px; font-size: 0.9rem; font-weight: 700; }
 .evaluaciones li { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 10px 14px; border-radius: var(--radio-chico); background: var(--superficie-2); overflow-wrap: anywhere; }
 .evaluaciones li > * { max-width: 100%; }
+.evaluaciones .evaluaciones__proxima { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 6px 8px 14px; }
+.evaluaciones__proxima > div { display: flex; flex-direction: column; min-width: 0; font-size: 0.9rem; }
+.evaluaciones__proxima > button { flex: none; }
 .evaluaciones__pregunta { outline: 2px solid var(--cursando-fuerte); }
 .turnos-mini { display: flex; flex-direction: column; gap: 6px; }
 .turnos-mini li { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: var(--radio-chico); background: var(--superficie-2); }

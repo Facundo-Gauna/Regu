@@ -1525,7 +1525,7 @@
     const viene = () => hallar('.lo-que-viene li', 'Entrega final, parte 1');
     await esperar(viene, '«Lo que viene»');
     afirmar(texto(viene()).includes('Ingeniería y Sociedad') && texto(viene()).includes('en 8 días'), texto(viene()));
-    await clic(viene().querySelector('button'), 'Agregar a mi calendario');
+    await clic(hallar('.lo-que-viene button', 'Agregar a mi calendario'), 'Agregar a mi calendario');
     await esperar(() => /Se bajó regu-calendario_.*puede quedar repetido/.test(texto(doc().querySelector('.lo-que-viene'))), 'el aviso');
     await comprobarAnchos('Inicio con lo que viene');
 
