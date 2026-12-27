@@ -7,7 +7,9 @@ import { estructuraDeCatedra, leerPorcentaje } from './estructura.ts';
 import { aplicarPlantilla, plantillasPara, PLANTILLAS, type ClavePlantilla } from './plantillas.ts';
 import { formatearNota, PARTE_PUNTOS, seguimientoCursada } from './seguimiento.ts';
 import { cargada, errorDeCursada, reemplazaA } from './opciones.ts';
-import { aplicarSistema, describirCriterio, formaDeCursada, SISTEMAS_GENERICOS, type FormaNotas } from './sistemas.ts';
+import type { Compartido } from './enlace-notas.ts';
+import { juntar, motivo } from './enlace-regla.ts';
+import { aplicarSistema, describirCriterio, formaDeCursada, instanciasCon, SISTEMAS_GENERICOS, type FormaNotas } from './sistemas.ts';
 
 /** La única «parte» de una lista sin estructura: existe solo en el borrador. */
 export const PARTE_LISTA = 'lista';
@@ -359,7 +361,7 @@ function condicion(n: CamposNivel): CondicionNotas | null {
 
 const techo = (c: CondicionNotas) => c.promedioMin ?? c.cadaInstanciaMin!;
 
-function leerCriterio(campos: CamposCriterio, sinEstructura: boolean): CriterioAprobacion | string {
+export function leerCriterio(campos: CamposCriterio, sinEstructura: boolean): CriterioAprobacion | string {
   const { promocion, regular, instancias } = campos;
   if (!promocion.modo || !regular.modo) return 'Elegí qué se pide para promocionar y para regularizar';
   const p = condicion(promocion);
@@ -524,6 +526,7 @@ export type Partida = {
   | { tipo: 'plantilla'; plantilla: ClavePlantilla }
   | { tipo: 'sistema'; sistema: SistemaNotas }
   | { tipo: 'forma'; forma: FormaNotas; criterio?: CriterioAprobacion }
+  | { tipo: 'enlace'; enlace: Compartido; /** La de esta materia, si es la del enlace. */ regla: ReglaCursada | undefined; materiaId: Id | undefined }
 );
 export interface GrupoPartida { titulo: string; opciones: Partida[] }
 
@@ -561,8 +564,45 @@ export function puntosDePartida(d: DatosUsuario, materiaId: Id, regla: ReglaCurs
   ].filter(g => g.opciones.length);
 }
 
+/**
+ * Lo que queda al usar un enlace, con la regla igual a la de quien lo compartió: lo cargado y lo que tiene fecha se
+ * conserva, las reglas propias de las que coinciden se reemplazan, y lo que no está en el enlace queda «sin parte» con
+ * las suyas.
+ */
+function cursadaDeEnlace(actual: Cursada, { enlace, regla, materiaId }: Extract<Partida, { tipo: 'enlace' }>, nuevoId: () => Id): { cursada: Cursada; criterio: BorradorNotas['criterio'] } {
+  const { estructura: armada, delEnlace, resto } = juntar(actual, enlace, nuevoId);
+  const misma = materiaId === enlace.materiaId;
+  // Las partes de la regla llevan sus ids, así se calcula con ella. Acá ya se sabe que es la misma regla
+  const de = enlace.soloRegla && enlace.partes.length ? estructuraDeCatedra(regla!) : null;
+  const ids = new Map((armada?.partes ?? []).map((p, i) => {
+    const c = enlace.partes[i]!.catedra;
+    return [p.id, c === 'puntos' ? PARTE_PUNTOS : de ? de.estructura.partes[c!]!.id : p.id];
+  }));
+  const conSuParte = (e: Evaluacion) => (e.parte ? { ...e, parte: ids.get(e.parte)! } : e);
+  const evaluaciones = [...delEnlace, ...resto].map(conSuParte);
+  const estructura = armada && {
+    partes: armada.partes.map(p => ({ ...p, id: ids.get(p.id)! })),
+    ...(enlace.minimoParte === undefined ? {} : { minimoParte: enlace.minimoParte }),
+    ...(enlace.sinMinimo ? { sinMinimo: true } : {}),
+    ...(de?.estructura.referencias ? { referencias: de.estructura.referencias } : {}),
+  };
+  const cursada: Cursada = { ...actual, evaluaciones, estructura: estructura ?? undefined };
+  const porDefecto = { cursada, criterio: { origen: 'defecto' as const, campos: null } };
+  if (!enlace.criterio) return porDefecto;
+  const pide = enlace.criterio.instancias;
+  const instancias = pide && !armada ? instanciasCon(pide, delEnlace, resto) : pide;
+  // En la misma materia, la regla de notas de acá; y si lo de acá por defecto ya es lo mismo, sigue «sin confirmar»
+  // Con notas de referencia propias, lo de acá es otra cosa: van las del enlace
+  if (enlace.origen && misma && !actual.umbrales && instancias === pide) {
+    if (regla?.tipo === 'notas' && (armada || (regla.promocion && regla.regular))) return porDefecto;
+    if (armada && mismosDatos(seguimientoCursada({ evaluaciones: [], estructura: estructura! }, regla, materiaId).criterio, enlace.criterio)) return porDefecto;
+  }
+  const elegido = { ...enlace.criterio, ...(instancias ? { instancias } : {}) };
+  return { cursada, criterio: { origen: 'elegido' as const, elegido, campos: null } };
+}
+
 /** El borrador que queda al usar un punto de partida sobre la cursada armada, con las mismas acciones de siempre. */
-function cursadaCon(actual: Cursada, p: Exclude<Partida, { tipo: 'plantilla' }>, nuevoId: () => Id): { cursada: Cursada; criterio: BorradorNotas['criterio'] | null } {
+function cursadaCon(actual: Cursada, p: Exclude<Partida, { tipo: 'plantilla' | 'enlace' }>, nuevoId: () => Id): { cursada: Cursada; criterio: BorradorNotas['criterio'] | null } {
   const d = datosDe(actual);
   const elegido = (c: Cursada) => ({ cursada: c, criterio: { origen: 'elegido' as const, elegido: c.criterio, campos: null } });
   const porDefecto = (c: Cursada) => ({ cursada: c, criterio: { origen: 'defecto' as const, campos: null } });
@@ -587,8 +627,21 @@ export function aplicarPartida(b: BorradorNotas, c: Cursada, p: Partida, nuevoId
     const r = aplicarPlantilla(p.plantilla, evaluaciones, nuevoId);
     return { ...borradorDe(r), criterio: b.criterio };
   }
-  const { cursada, criterio } = cursadaCon(actual, p, nuevoId);
+  // Lo que no se puede usar acá no cambia nada
+  if (p.tipo === 'enlace' && motivo(p.enlace, p.regla, actual)) return b;
+  const { cursada, criterio } = p.tipo === 'enlace' ? cursadaDeEnlace(actual, p, nuevoId) : cursadaCon(actual, p, nuevoId);
   return { ...borradorDe(cursada), criterio: criterio ?? b.criterio };
+}
+
+/** Por qué lo de un enlace no se puede usar sobre este borrador, o null. */
+export function motivoEnlace(b: BorradorNotas, c: Cursada, p: Partida): string | null {
+  return p.tipo === 'enlace' ? motivo(p.enlace, p.regla, { ...c, evaluaciones: b.items.map(conMinimo) }) : null;
+}
+
+/** Lo de un enlace va sobre lo guardado: los cambios sin guardar no se mezclan y quedan para «Deshacer». */
+export function recibirEnlace(c: Cursada, p: Partida, sinGuardar: BorradorNotas | null, nuevoId: () => Id): { previo: BorradorNotas; nuevo: BorradorNotas; habiaCambios: boolean } {
+  const guardado = borradorDe(c);
+  return { previo: sinGuardar ?? guardado, nuevo: aplicarPartida(guardado, c, p, nuevoId), habiaCambios: sinGuardar !== null };
 }
 
 // ---------- Borrador sin guardar ----------

@@ -1,6 +1,6 @@
 {
   "name": "regu",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "private": true,
   "license": "MIT",
   "description": "Regu: tu cursada en la UTN FRVM, en un solo lugar",
@@ -33,7 +33,8 @@
     "workbox-window": "^7.4.1"
   },
   "dependencies": {
-    "preact": "^10.29.8"
+    "preact": "^10.29.8",
+    "uqr": "0.1.3"
   },
   "repository": {
     "type": "git",

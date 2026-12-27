@@ -2,6 +2,7 @@
 // Son un punto de partida: la planificación de cada cátedra manda, y todo se puede ajustar después.
 
 import type { CondicionNotas, CriterioAprobacion, Cursada, EstructuraCursada, Evaluacion, Id, SistemaNotas, TipoEvaluacion } from '../motor/tipos.ts';
+import { reemplazaA } from './opciones.ts';
 
 const ev = (nombre: string, tipo: TipoEvaluacion = 'parcial') => ({ nombre, tipo });
 
@@ -75,6 +76,19 @@ export function sistemaDeCursada(c: Cursada, nombre: string, id: Id): SistemaNot
 }
 
 /**
+ * «¿Cuántas notas se toman?» en una lista con las que ya había: cada obligatoria con número suma una (un recuperatorio
+ * ocupa el lugar de la que reemplaza). Con cualquiera con número de más (también opcional, que puede subir el promedio),
+ * nunca se piden menos que las nuevas: mientras falte una de ellas, no se llega a «cumplís».
+ */
+export function instanciasCon(pide: number, nuevas: Evaluacion[], resto: Evaluacion[]): number {
+  const todas = [...nuevas, ...resto];
+  const deMas = resto.filter(e => !e.conceptual && !reemplazaA(e, todas));
+  if (!deMas.length) return pide;
+  const obligatorias = nuevas.filter(e => !e.conceptual && !e.opcional && !reemplazaA(e, todas)).length;
+  return Math.min(60, Math.max(pide, obligatorias) + deMas.filter(e => !e.opcional).length);
+}
+
+/**
  * Lo que queda en la cursada al usar un sistema: las notas que ya había se conservan (y si se llaman igual que una del
  * sistema, ocupan su lugar); las que faltan se agregan vacías.
  */
@@ -104,5 +118,7 @@ export function aplicarSistema(c: Cursada, s: SistemaNotas, nuevoId: () => Id): 
   });
   // Las que no coinciden con ninguna quedan: con partes van a la primera para que sigan contando
   const resto = existentes.filter(e => !usadas.has(e.id)).map(e => (partes[0] && !e.reemplazaA ? { ...e, parte: partes[0].id } : e));
-  return { estructura: partes.length ? { partes } : null, evaluaciones: [...delSistema, ...resto], criterio: structuredClone(s.criterio) };
+  const criterio = structuredClone(s.criterio);
+  if (criterio.instancias && !partes.length) criterio.instancias = instanciasCon(criterio.instancias, delSistema, resto);
+  return { estructura: partes.length ? { partes } : null, evaluaciones: [...delSistema, ...resto], criterio };
 }

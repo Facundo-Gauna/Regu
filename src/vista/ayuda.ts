@@ -32,7 +32,7 @@ export const AYUDAS: Record<Ruta['nombre'], Ayuda | null> = {
       { titulo: 'Las pestañas', texto: 'Estado: qué te falta. Notas: tu cursada. Correlativas: qué necesita y qué desbloquea. Historial: cursadas y finales.' },
       { titulo: 'Cargar una nota', texto: 'Tocá «Cargar nota». Si todavía no te la dieron, dejala vacía; la fecha puede ser más adelante.' },
       { titulo: 'Si tu cátedra pondera', texto: 'En «Personalizar mis notas» armás partes (por ejemplo, RA) y porcentajes. Después tocás la casilla y elegís el número. En «Más opciones» una nota puede ser de aprobado o desaprobado, opcional o con mínimo propio; y una parte puede contar solo las mejores.' },
-      { titulo: 'Sistema de notas', texto: 'Con «Empezar de otra forma» elegís uno común, uno tuyo o el de otra materia, y lo ves antes de guardar. Cómo se aprueba se cambia con «Ajustar».' },
+      { titulo: 'Sistema de notas', texto: 'Con «Empezar de otra forma» elegís uno común, uno tuyo o el de otra materia, y lo ves antes de guardar. Cómo se aprueba se cambia con «Ajustar». «Compartir cómo se califica» manda un enlace sin tus notas; si te pasan uno, abrilo o pegalo ahí.' },
       { titulo: 'Cuando sepas el resultado', texto: 'Tocá «Regularicé», «Promocioné» (aprobás sin final), «Quedé libre» o «Todavía no sé».' },
     ],
   },
@@ -80,6 +80,7 @@ export const AYUDAS: Record<Ruta['nombre'], Ayuda | null> = {
   },
   calendario: null,
   ajustes: null,
+  usar: null,
   mas: null,
   contanos: null,
 };

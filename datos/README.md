@@ -207,3 +207,7 @@ La fuente de verdad de la forma de los datos es el código: `DatosUsuario` en `s
    `{ id: 'utn-frvm-isi-2008', plan: isi2008, reglas: reglasIsi2008, oferta: ofertaIsi2008 }`. La bienvenida lo ofrece sola.
 6. Correr `node herramientas/validar-datos.mjs` hasta tener 0 errores.
 7. Subir `versionDatos` en cada cambio.
+
+## Enlace para compartir cómo se califica
+
+`#/usar?s=…` no es un dato guardado: es un formato propio, con versión, que lleva solo cómo se califica (nunca notas, fechas, ids, horarios ni datos del perfil). Está descripto y validado en `src/vista/enlace-notas.ts`, y lo que depende de la regla de una cátedra, en `src/vista/enlace-regla.ts`. Ante la duda, quien recibe nunca ve «cumplís» antes que quien comparte. Una vez publicado, si cambia sube la versión.

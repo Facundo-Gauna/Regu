@@ -6,6 +6,7 @@ import * as A from '../src/datos/acciones.ts';
 import { crearBackup, leerBackup } from '../src/datos/backup.ts';
 import { SISTEMAS_GENERICOS, describirCriterio, sistemaDeCursada } from '../src/vista/sistemas.ts';
 import { seguimientoCursada } from '../src/vista/seguimiento.ts';
+import { resumenCursada } from '../src/vista/resumen-cursada.ts';
 import { plan, usuario } from './ayuda.ts';
 
 const ID = 'analisis-matematico-1';
@@ -73,4 +74,23 @@ test('backup: los sistemas propios se exportan e importan; uno roto se descarta 
   const r2 = leerBackup(roto, plan);
   assert.ok(r2.ok);
   assert.equal(r2.datos.sistemasNotas?.length, 1);
+});
+
+test('usar un sistema en una lista: una nota que ya había no ocupa el lugar de una que falta', () => {
+  const vieja = A.guardarEvaluacion(base(), ID, '2026-1C', { id: 'v', nombre: 'TP viejo', tipo: 'tp', nota: 9 });
+  const c = cursadaDe(A.usarSistemaNotas(vieja, ID, '2026-1C', SISTEMAS_GENERICOS[0]!, nuevoId));
+  assert.equal(c.criterio!.instancias, 3);
+  const estados = (x: typeof c) => { const v = resumenCursada(x, undefined, ID).veredicto!; return [v.promocion?.estado, v.regular?.estado]; };
+  assert.deepEqual(estados(c), ['pendiente', 'pendiente'], 'falta el Parcial 2');
+  assert.deepEqual(estados({ ...c, evaluaciones: c.evaluaciones!.map(e => ({ ...e, nota: 9 })) }), ['cumple', 'cumple']);
+  // Volver a usarlo no suma de nuevo, y el sistema no cambia
+  const dosVeces = A.usarSistemaNotas(A.usarSistemaNotas(vieja, ID, '2026-1C', SISTEMAS_GENERICOS[0]!, nuevoId), ID, '2026-1C', SISTEMAS_GENERICOS[0]!, nuevoId);
+  assert.equal(cursadaDe(dosVeces).criterio!.instancias, 3);
+  assert.equal(SISTEMAS_GENERICOS[0]!.criterio.instancias, 2);
+});
+
+test('usar un sistema en una lista: un recuperatorio o una conceptual que ya había no piden una nota más', () => {
+  let d = A.guardarEvaluacion(base(), ID, '2026-1C', { id: 'r', nombre: 'Recu', tipo: 'recuperatorio', nota: 8, reemplazaA: 'p1' });
+  d = A.guardarEvaluacion(d, ID, '2026-1C', { id: 'l', nombre: 'Lab', tipo: 'tp', nota: null, conceptual: true, resultado: 'aprobado' });
+  assert.equal(cursadaDe(A.usarSistemaNotas(d, ID, '2026-1C', SISTEMAS_GENERICOS[0]!, nuevoId)).criterio!.instancias, 2);
 });

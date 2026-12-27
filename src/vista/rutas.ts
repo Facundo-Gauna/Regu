@@ -13,6 +13,8 @@ export type Ruta =
   | { nombre: 'progreso' }
   | { nombre: 'planificar' }
   | { nombre: 'ajustes' }
+  /** Lo que llega en un enlace compartido. */
+  | { nombre: 'usar'; s: string }
   | { nombre: 'cargar'; materiaId?: string; parte?: string; evaluacionId?: string }
   | { nombre: 'contanos'; preguntas?: true; desde?: 'regla'; titulo?: string; materiaId?: string; dato?: DatoAviso }
   | { nombre: 'mas'; tramites?: true };
@@ -47,6 +49,7 @@ export function parseRuta(hash: string): Ruta {
     case 'progreso': return { nombre: 'progreso' };
     case 'planificar': return { nombre: 'planificar' };
     case 'ajustes': return { nombre: 'ajustes' };
+    case 'usar': return { nombre: 'usar', s: params.get('s') ?? '' };
     case 'contanos': {
       if (partes[1] === 'preguntas') return { nombre: 'contanos', preguntas: true };
       const t = params.get('t');
@@ -72,6 +75,8 @@ export const enlaces = {
   progreso: () => '#/progreso',
   planificar: () => '#/planificar',
   ajustes: () => '#/ajustes',
+  /** `s`: lo compartido, en base64url (no necesita codificarse). */
+  usar: (s: string) => `#/usar?s=${s}`,
   mas: () => '#/mas',
   /** La guía corta de trámites. */
   tramites: () => '#/mas/tramites',
@@ -89,7 +94,8 @@ export function pestaña(r: Ruta): 'inicio' | 'materias' | 'plan' | 'finales' | 
   switch (r.nombre) {
     case 'inicio': return 'inicio';
     case 'materias':
-    case 'materia': return 'materias';
+    case 'materia':
+    case 'usar': return 'materias';
     case 'plan': return 'plan';
     case 'finales': return 'finales';
     case 'cargar': return 'inicio';
