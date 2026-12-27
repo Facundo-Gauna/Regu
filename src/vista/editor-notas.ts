@@ -592,7 +592,8 @@ function cursadaDeEnlace(actual: Cursada, { enlace, regla, materiaId }: Extract<
   const pide = enlace.criterio.instancias;
   const instancias = pide && !armada ? instanciasCon(pide, delEnlace, resto) : pide;
   // En la misma materia, la regla de notas de acá; y si lo de acá por defecto ya es lo mismo, sigue «sin confirmar»
-  if (enlace.origen && misma && instancias === pide) {
+  // Con notas de referencia propias, lo de acá es otra cosa: van las del enlace
+  if (enlace.origen && misma && !actual.umbrales && instancias === pide) {
     if (regla?.tipo === 'notas' && (armada || (regla.promocion && regla.regular))) return porDefecto;
     if (armada && mismosDatos(seguimientoCursada({ evaluaciones: [], estructura: estructura! }, regla, materiaId).criterio, enlace.criterio)) return porDefecto;
   }

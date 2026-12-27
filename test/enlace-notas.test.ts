@@ -401,6 +401,22 @@ test('G10e: lo que se calcula por defecto también viaja; el «más de 8» de la
   assert.equal(leido(armado(lista).s).criterio, undefined, 'una lista sin forma de aprobar sigue sin decirla');
 });
 
+test('G10e: las notas de referencia más bajas de quien recibe no reemplazan a las que viajan', () => {
+  const partes: Cursada = { ...vacia(), evaluaciones: [ev('x', 'Parcial', { parte: 'q' })], estructura: { partes: [{ id: 'q', nombre: 'Teoría', peso: 1 }] } };
+  const lista: Cursada = { ...vacia(), evaluaciones: [ev('x', 'Parcial')] };
+  const deNotas = reglaDeLa('arquitectura-computadoras');
+  for (const [c, materia, regla] of [[partes, 'ingles-1', undefined], [partes, deNotas.materiaId, deNotas], [lista, deNotas.materiaId, deNotas]] as const) {
+    const a = L.armarEnlace(c, 'A', materia, regla);
+    assert.ok(a.ok, a.ok ? '' : a.error);
+    const conPropias: Cursada = { ...vacia(), umbrales: { promocion: 6, regular: 4 } };
+    const r = usar(conPropias, a.s, materia, regla)!;
+    assert.deepEqual(r.criterio, a.compartido.criterio, materia);
+    const con5 = (x: Cursada) => niveles(notas(x, { Parcial: 5 }), regla, materia);
+    assert.ok(!con5(c).includes('cumple'));
+    assert.deepEqual(con5(r), con5(c), materia);
+  }
+});
+
 test('G10f: un recuperatorio que ya tenías no ocupa el lugar de una evaluación del enlace', () => {
   const mia: Cursada = { ...vacia(), evaluaciones: [ev('o', 'P2 original', { nota: 3 }), ev('r', 'Parcial 2', { tipo: 'recuperatorio', reemplazaA: 'o', nota: 9 })] };
   const enviada: Cursada = { ...vacia(), evaluaciones: [ev('x', 'Primer parcial'), ev('y', 'Parcial 2')] };
