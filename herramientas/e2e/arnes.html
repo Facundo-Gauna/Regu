@@ -66,6 +66,8 @@
     await navegar(() => { marco.src = 'about:blank'; }, 'página en blanco');
     await navegar(() => { marco.src = url; }, url);
   };
+  /** La dirección de un enlace compartido leído de la pantalla: se arma acá, solo con su código. */
+  const deEnlace = enlace => `${BASE}#/usar?s=${encodeURIComponent(enlace.split('#/usar?s=')[1])}`;
   const recargar = () => navegar(() => ventana().location.reload(), 'recarga');
   const irA = hash => { ventana().location.hash = hash; };
 
@@ -1754,7 +1756,7 @@
     // Sin perfil: espera a que termine la bienvenida
     await navegar(() => { marco.src = 'about:blank'; }, 'página en blanco');
     await new Promise((ok, mal) => { const r = indexedDB.deleteDatabase('regu'); r.onsuccess = ok; r.onerror = mal; });
-    await cargar(enlace);
+    await cargar(deEnlace(enlace));
     await esperar(() => hallar('.bienvenida .aviso', 'Te pasaron cómo se califica'), 'el aviso en la bienvenida');
     irA('#/');
     await pausa(200);
@@ -1769,7 +1771,7 @@
     // También si la bienvenida termina importando un backup
     await navegar(() => { marco.src = 'about:blank'; }, 'página en blanco');
     await new Promise((ok, mal) => { const r = indexedDB.deleteDatabase('regu'); r.onsuccess = ok; r.onerror = mal; });
-    await cargar(enlace);
+    await cargar(deEnlace(enlace));
     await esperar(() => hallar('.bienvenida .aviso', 'Te pasaron cómo se califica'), 'el aviso en la bienvenida');
     irA('#/');
     await enviarBackup(backup({ perfil, materias: [], electivasElegidas: [], requisitos: [] }));
