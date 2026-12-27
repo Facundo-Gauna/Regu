@@ -12,6 +12,7 @@ import { enlaces, parseRuta } from '../src/vista/rutas.ts';
 import type { Cursada, Evaluacion, ReglaCursada } from '../src/motor/tipos.ts';
 import { usuario } from './ayuda.ts';
 import { encode } from 'uqr';
+import { huella } from '../src/vista/enlace-regla.ts';
 import { qrDe } from '../src/vista/qr.ts';
 
 const ID = 'analisis-matematico-1';
@@ -377,6 +378,18 @@ test('G10d: las partes de la regla de una cátedra solo se usan donde está esa 
   assert.ok(!r.ok && /puntos/.test(r.error), JSON.stringify(r));
 });
 
+test('G10d: un enlace armado a mano con la huella correcta y partes que la regla no tiene se rechaza sin romper', () => {
+  for (const materia of ['algebra-geometria-analitica', 'algoritmos-estructuras-datos']) {
+    const regla = reglaDeLa(materia);
+    for (const partes of [[['A', 1, 0, 12]], [['A', 1, 0, 1]], [['A', 1, 0, -1]], [['A', 1, 0, 1], ['B', 1, 0, 9]]]) {
+      if (regla.tipo === 'puntos' && partes[0]![3] === -1) continue;
+      const s = de([1, 'M', materia, partes, partes.map((_, i) => [`x${i}`, 0, i]), 0, 0, huella(regla)]);
+      assert.ok(L.leerEnlace(s).ok, 'se lee: recién al usarlo se conoce la regla');
+      assert.equal(usar(vacia(), s, materia, regla), null, JSON.stringify([materia, partes]));
+    }
+  }
+});
+
 test('G10e: lo que se calcula por defecto también viaja; el «más de 8» de la regla va como 8,01', () => {
   const enviada: Cursada = { ...vacia(), evaluaciones: [ev('x', 'Parcial', { parte: 'q' })], estructura: { partes: [{ id: 'q', nombre: 'Teoría', peso: 1 }] } };
   // Sin regla a mano, Inglés (no es básica) calcula con 8 y 6; Física, con 7 y 6
@@ -506,7 +519,8 @@ test('garantía: con las mismas notas, quien recibe nunca ve «cumplís» donde 
     const materiaId = misma ? emisor.materiaId : elegirDe(z, ['fisica-1', 'ingles-1', 'arquitectura-computadoras', 'algoritmos-estructuras-datos', 'algebra-geometria-analitica', 'economia']);
     const regla = z.si(0.7) ? todasLasReglas.find(r => r.materiaId === materiaId && (!misma || r === emisor.regla || !emisor.regla)) : undefined;
     const reglaAca = misma && regla ? (emisor.regla ?? regla) : regla;
-    const mia = quienRecibe(z, [...van]);
+    // Una de cada cuatro ya tenía sus notas de referencia, más bajas
+    const mia: Cursada = { ...quienRecibe(z, [...van]), ...(semilla % 4 ? {} : { umbrales: { promocion: 6, regular: 4 } }) };
     const x = leido(enlace.s);
     const partida = L.partidaDeEnlace(x, materiaId === x.materiaId ? reglaAca : undefined, materiaId);
     const inicial = E.borradorDe(mia);
@@ -577,5 +591,6 @@ test('garantía: con las mismas notas, quien recibe nunca ve «cumplís» donde 
     }
   }
   t.diagnostic(JSON.stringify(cuenta));
+  assert.equal(cuenta.sinGuardar, 0, 'lo que se puede usar siempre se puede guardar');
   assert.ok(cuenta.comparados > 1000 && cuenta.iguales > 200 && cuenta.listas > 500 && cuenta.veredictos > 20_000, JSON.stringify(cuenta));
 });

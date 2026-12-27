@@ -3,6 +3,7 @@
 
 import type { CondicionRegla, CriterioAprobacion, Cursada, Evaluacion, Id, ReglaCursada } from '../motor/tipos.ts';
 import type { Compartido } from './enlace-notas.ts';
+import { estructuraDeCatedra } from './estructura.ts';
 import { aplica, cargada, NIVELES, reemplazaA } from './opciones.ts';
 import { aplicarSistema } from './sistemas.ts';
 
@@ -86,11 +87,19 @@ export function instanciasCon(pide: number, delEnlace: Evaluacion[], resto: Eval
   return deMas ? Math.min(60, Math.max(pide, sumanNota(delEnlace).length) + sumanNota(resto).length) : pide;
 }
 
+/** La huella la puede calcular cualquiera: que las partes sean justo las de la regla se revisa aparte. */
+function sonLasDeLaRegla(enlace: Compartido, regla: ReglaCursada): boolean {
+  if (regla.tipo === 'puntos') return enlace.partes.every(p => p.catedra === 'puntos');
+  const n = estructuraDeCatedra(regla)?.estructura.partes.length;
+  return enlace.partes.length === n && enlace.partes.every(p => typeof p.catedra === 'number' && p.catedra < n);
+}
+
 /** Por qué ese enlace no se puede usar acá, o null. `regla`: la de esta materia, solo si es la del enlace. */
 export function motivo(enlace: Compartido, regla: ReglaCursada | undefined, actual: Cursada): string | null {
   if (!enlace.soloRegla) return null;
   if (!regla || huella(regla) !== enlace.soloRegla) return `Se calcula con la regla de la cátedra de ${enlace.nombre}, que esta materia no tiene.`;
-  if (enlace.partes.length || !regla.instancias) return null;
+  if (enlace.partes.length) return sonLasDeLaRegla(enlace, regla) ? null : 'Este enlace nombra partes que la regla de la cátedra no tiene.';
+  if (!regla.instancias) return null;
   let n = 0;
   const { delEnlace, resto } = juntar(actual, enlace, () => `m${++n}`);
   if (instanciasCon(regla.instancias, delEnlace, resto) === regla.instancias) return null;

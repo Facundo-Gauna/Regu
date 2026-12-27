@@ -123,9 +123,10 @@ function textoLlegada(b: E.BorradorNotas, x: Compartido, deOtra: string): string
   const nombres = (items: E.ItemBorrador[]) => items.map(i => `«${i.nombre}»`).join(', ');
   const resto = nombres(demas);
   const frenan = nombres(demas.filter(i => !i.e.opcional && (i.e.conceptual || i.minimo !== undefined)));
+  const porPuntos = x.partes.some(p => p.catedra === 'puntos');
   return [
     `Así quedaría con lo que te pasaron${deOtra ? ` (es de ${deOtra})` : ''}. Lo armó otra persona: confirmalo con tu cátedra. Falta guardar.`,
-    resto && (E.esLista(b) ? `Lo que ya tenías sigue y cuenta: ${resto}.` : `Lo que ya tenías y no está en el enlace queda «sin parte» y no suma: ${resto}.`),
+    resto && (E.esLista(b) ? `Lo que ya tenías sigue y cuenta en el promedio, así que puede darte distinto que a quien te lo pasó: ${resto}. Si no va, borralo.` : `Lo que ya tenías y no está en el enlace queda «sin parte»${porPuntos ? ': hasta que lo pongas en la parte con sus puntos o lo borres, falta para el resultado' : ' y no suma'}: ${resto}.`),
     !E.esLista(b) && frenan && `Lo que frenaba sigue frenando: ${frenan}.`,
   ].filter(Boolean).join(' ');
 }
