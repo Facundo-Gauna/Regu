@@ -43,7 +43,7 @@ function Recibido({ m, x }: { m: Modelo; x: Compartido }) {
 
   return (
     <>
-      <h1>Cómo se califica {x.nombre}</h1>
+      <h1 class="pagina__titulo">Cómo se califica {x.nombre}</h1>
       <Aviso tipo="alerta">Lo armó otra persona: confirmalo con tu cátedra. No trae notas de nadie.</Aviso>
       <ComoSeCalifica x={x} />
       <div class="formulario">
