@@ -8,8 +8,8 @@ import { aplicarPlantilla, plantillasPara, PLANTILLAS, type ClavePlantilla } fro
 import { formatearNota, PARTE_PUNTOS, seguimientoCursada } from './seguimiento.ts';
 import { cargada, errorDeCursada, reemplazaA } from './opciones.ts';
 import type { Compartido } from './enlace-notas.ts';
-import { instanciasCon, juntar, motivo } from './enlace-regla.ts';
-import { aplicarSistema, describirCriterio, formaDeCursada, SISTEMAS_GENERICOS, type FormaNotas } from './sistemas.ts';
+import { juntar, motivo } from './enlace-regla.ts';
+import { aplicarSistema, describirCriterio, formaDeCursada, instanciasCon, SISTEMAS_GENERICOS, type FormaNotas } from './sistemas.ts';
 
 /** La única «parte» de una lista sin estructura: existe solo en el borrador. */
 export const PARTE_LISTA = 'lista';

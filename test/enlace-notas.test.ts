@@ -378,6 +378,14 @@ test('G10d: las partes de la regla de una cátedra solo se usan donde está esa 
   assert.ok(!r.ok && /puntos/.test(r.error), JSON.stringify(r));
 });
 
+test('G10c: un recuperatorio de una que el enlace nombra no pide una nota más', () => {
+  const enviada: Cursada = { ...vacia(), criterio: { promocion: { cadaInstanciaMin: 8 }, regular: { cadaInstanciaMin: 6 }, instancias: 2 }, evaluaciones: [ev('x', 'Parcial 1'), ev('y', 'Parcial 2')] };
+  const mia: Cursada = { ...vacia(), evaluaciones: [ev('a', 'Parcial 1', { nota: 3 }), ev('r', 'Recu', { tipo: 'recuperatorio', nota: 9, reemplazaA: 'a' })] };
+  const r = usar(mia, armado(enviada).s)!;
+  assert.equal(r.criterio!.instancias, 2);
+  assert.equal(niveles(notas(r, { 'Parcial 2': 9 }))[0], 'cumple');
+});
+
 test('G10d: un enlace armado a mano con la huella correcta y partes que la regla no tiene se rechaza sin romper', () => {
   for (const materia of ['algebra-geometria-analitica', 'algoritmos-estructuras-datos']) {
     const regla = reglaDeLa(materia);

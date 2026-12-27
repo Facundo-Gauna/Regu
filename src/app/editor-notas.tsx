@@ -117,6 +117,14 @@ function Partidas({ grupos, onElegir, onPegado, onVolver }: { grupos: E.GrupoPar
   );
 }
 
+/** En una lista, lo que ya había y el sistema no nombra cuenta como una nota más. */
+function sigueContando(b: E.BorradorNotas, p: E.Partida): string {
+  if (!E.esLista(b) || (p.tipo !== 'sistema' && p.tipo !== 'forma')) return '';
+  const nuevas = (p.tipo === 'sistema' ? p.sistema : p.forma).evaluaciones.length;
+  const demas = b.items.slice(nuevas).filter(i => !E.esReemplazo(b, i));
+  return demas.length ? ` Lo que ya tenías sigue y cuenta: ${demas.map(i => `«${i.nombre}»`).join(', ')}. Si no va, borralo.` : '';
+}
+
 /** Qué dice el aviso al usar lo que llegó por un enlace, con lo que ya había y el enlace no nombra. */
 function textoLlegada(b: E.BorradorNotas, x: Compartido, deOtra: string): string {
   const demas = b.items.slice(x.evaluaciones.length).filter(i => !E.esReemplazo(b, i));
@@ -137,7 +145,7 @@ export function EditorNotas({ m, materiaId, cursada, regla, inicio, llegada, onL
   const nombreDe = (id: Id) => m.items.find(i => i.id === id)?.nombre ?? id;
   const avisoDe = (nuevo: E.BorradorNotas, p: E.Partida) => (p.tipo === 'enlace'
     ? textoLlegada(nuevo, p.enlace, p.enlace.materiaId === materiaId ? '' : p.enlace.nombre)
-    : `Así quedaría con «${p.nombre}». Falta guardar.`);
+    : `Así quedaría con «${p.nombre}». Falta guardar.${sigueContando(nuevo, p)}`);
   const [deEnlace] = useState(() => (llegada ? E.recibirEnlace(cursada, llegada, recuperable, idNuevo) : null));
   const [b, setB] = useState(() => deEnlace?.nuevo ?? recuperable ?? E.borradorDe(cursada));
   const [recuperado, setRecuperado] = useState(!deEnlace && recuperable !== null);

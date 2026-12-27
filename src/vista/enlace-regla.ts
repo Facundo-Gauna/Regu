@@ -5,7 +5,7 @@ import type { CondicionRegla, CriterioAprobacion, Cursada, Evaluacion, Id, Regla
 import type { Compartido } from './enlace-notas.ts';
 import { estructuraDeCatedra } from './estructura.ts';
 import { aplica, cargada, NIVELES, reemplazaA } from './opciones.ts';
-import { aplicarSistema } from './sistemas.ts';
+import { aplicarSistema, instanciasCon } from './sistemas.ts';
 
 /** Para saber si donde se recibe está «esa misma regla»: cambia si cambia algo con lo que se calcula. */
 export function huella(r: ReglaCursada): string {
@@ -74,19 +74,6 @@ export function juntar(actual: Cursada, enlace: Compartido, nuevoId: () => Id) {
   return { estructura: r.estructura, criterio: r.criterio, delEnlace, resto: [...resto, ...recus] };
 }
 
-/** Las que ya había y en una lista cuentan como una nota más. */
-export const sumanNota = (resto: Evaluacion[]) => resto.filter(e => !e.conceptual && !e.opcional && !reemplazaA(e, resto));
-
-/**
- * «¿Cuántas notas se toman?» con las que ya había: cada obligatoria con número suma una. Con cualquiera con número de
- * más (también opcional, que puede subir el promedio), nunca se piden menos que las del enlace: mientras falte una de
- * ellas, no se llega a «cumplís».
- */
-export function instanciasCon(pide: number, delEnlace: Evaluacion[], resto: Evaluacion[]): number {
-  const deMas = resto.some(e => !e.conceptual && !reemplazaA(e, resto));
-  return deMas ? Math.min(60, Math.max(pide, sumanNota(delEnlace).length) + sumanNota(resto).length) : pide;
-}
-
 /** La huella la puede calcular cualquiera: que las partes sean justo las de la regla se revisa aparte. */
 function sonLasDeLaRegla(enlace: Compartido, regla: ReglaCursada): boolean {
   if (regla.tipo === 'puntos') return enlace.partes.every(p => p.catedra === 'puntos');
@@ -103,6 +90,6 @@ export function motivo(enlace: Compartido, regla: ReglaCursada | undefined, actu
   let n = 0;
   const { delEnlace, resto } = juntar(actual, enlace, () => `m${++n}`);
   if (instanciasCon(regla.instancias, delEnlace, resto) === regla.instancias) return null;
-  const contarian = resto.filter(e => !e.conceptual && !reemplazaA(e, resto));
+  const contarian = resto.filter(e => !e.conceptual && !reemplazaA(e, [...delEnlace, ...resto]));
   return contarian.length ? `La regla de la cátedra cuenta ${regla.instancias} notas, y las que ya tenés (${contarian.map(e => `«${e.nombre}»`).join(', ')}) entrarían en esa cuenta.` : null;
 }
