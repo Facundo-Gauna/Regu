@@ -101,7 +101,7 @@ export function App() {
   const pideRecorrido = !s.cargando && !!s.datos && s.modo === 'normal' && !s.prefs.tutorialVisto;
   useEffect(() => {
     if (!pideRecorrido) setEnRecorrido(false);
-    else if (ruta.nombre === 'inicio' && parseRuta(location.hash).nombre === 'inicio') setEnRecorrido(true); // no al irse de Inicio
+    else if (ruta.nombre === 'inicio' && parseRuta(location.hash).nombre === 'inicio' && !pendiente()) setEnRecorrido(true); // no al irse de Inicio, ni si espera algo compartido
   }, [pideRecorrido, ruta]);
 
   // Sin perfil, lo que llegó por un enlace espera (lo que dure la pestaña) a que termine la bienvenida
@@ -109,6 +109,16 @@ export function App() {
   useEffect(() => {
     if (sinPerfil && ruta.nombre === 'usar' && ruta.s) dejarPendiente(ruta.s);
   }, [sinPerfil, ruta]);
+  // Vale para cualquier forma de terminarla: perfil nuevo, backup, Drive o el ejemplo
+  const esperoPerfil = useRef(false);
+  useEffect(() => {
+    if (sinPerfil) esperoPerfil.current = true;
+    else if (s.datos && esperoPerfil.current) {
+      esperoPerfil.current = false;
+      const guardado = pendiente();
+      if (guardado) location.hash = enlaces.usar(guardado);
+    }
+  }, [sinPerfil, s.datos]);
 
   if (!referencia.ok) {
     return (

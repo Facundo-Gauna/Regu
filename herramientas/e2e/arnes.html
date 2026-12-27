@@ -1719,6 +1719,18 @@
     afirmar(!doc().querySelector('.recorrido__tarjeta'), 'el recorrido no tapa lo recibido');
     afirmar(texto(doc().querySelector('.pagina')).includes('tenés que estar cursando'), 'sin materias en curso');
     await comprobarAnchos('Lo recibido sin materias en curso');
+
+    // También si la bienvenida termina importando un backup
+    await navegar(() => { marco.src = 'about:blank'; }, 'página en blanco');
+    await new Promise((ok, mal) => { const r = indexedDB.deleteDatabase('regu'); r.onsuccess = ok; r.onerror = mal; });
+    await cargar(enlace);
+    await esperar(() => hallar('.bienvenida .aviso', 'Te pasaron cómo se califica'), 'el aviso en la bienvenida');
+    irA('#/');
+    await enviarBackup(backup({ perfil, materias: [], electivasElegidas: [], requisitos: [] }));
+    await esperar(() => hallar('.aviso--ok', 'es válido'), 'el backup válido');
+    await clic(hallar('button', 'Importar'));
+    await esperar(() => texto(doc().querySelector('h1')) === 'Cómo se califica Ingeniería y Sociedad', 'que se abra tras importar');
+    afirmar(!doc().querySelector('.recorrido__tarjeta'), 'el recorrido tapa lo recibido');
   });
 
   await prueba('Sin errores de JavaScript durante todos los flujos', async () => {

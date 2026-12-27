@@ -132,17 +132,13 @@ export function EditorNotas({ m, materiaId, cursada, regla, inicio, llegada, onL
   const avisoDe = (nuevo: E.BorradorNotas, p: E.Partida) => (p.tipo === 'enlace'
     ? textoLlegada(nuevo, p.enlace, p.enlace.materiaId === materiaId ? '' : p.enlace.nombre)
     : `Así quedaría con «${p.nombre}». Falta guardar.`);
-  const [deEnlace] = useState(() => {
-    if (!llegada) return null;
-    const previo = recuperable ?? E.borradorDe(cursada);
-    return { previo, nuevo: E.aplicarPartida(previo, cursada, llegada, idNuevo) };
-  });
+  const [deEnlace] = useState(() => (llegada ? E.recibirEnlace(cursada, llegada, recuperable, idNuevo) : null));
   const [b, setB] = useState(() => deEnlace?.nuevo ?? recuperable ?? E.borradorDe(cursada));
   const [recuperado, setRecuperado] = useState(!deEnlace && recuperable !== null);
   const [vista, setVista] = useState<'editor' | 'partidas'>(inicio === 'partidas' ? 'partidas' : 'editor');
   const [abierta, setAbierta] = useState<Id | null>(null);
   const [anuncio, setAnuncio] = useState('');
-  const [deshacible, setDeshacible] = useState<Deshacible | null>(() => (deEnlace ? { previo: deEnlace.previo, texto: avisoDe(deEnlace.nuevo, llegada!), arriba: true } : null));
+  const [deshacible, setDeshacible] = useState<Deshacible | null>(() => (deEnlace ? { previo: deEnlace.previo, texto: `${avisoDe(deEnlace.nuevo, llegada!)}${deEnlace.habiaCambios ? ' Tenías cambios sin guardar acá: con «Deshacer» volvés a ellos.' : ''}`, arriba: true } : null));
   const [error, setError] = useState('');
   /** Cambiar cómo se califica borraría algo cargado: se espera el sí. */
   const [confirmar, setConfirmar] = useState<{ id: Id; texto: string } | null>(null);

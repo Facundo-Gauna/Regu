@@ -319,3 +319,23 @@ test('recibir con partes: lo que ya tenías y el enlace no nombra no frena nada,
   assert.equal(r.evaluaciones!.find(e => e.nombre === 'Coloquio')!.resultado, 'desaprobado');
   assert.equal(r.evaluaciones!.find(e => e.nombre === 'Informe')!.nota, 2);
 });
+
+test('ida y vuelta: con notas de referencia propias y sin decir cómo se aprueba, el veredicto es el mismo', () => {
+  const evaluaciones: Evaluacion[] = [{ id: 'a', nombre: 'P1', tipo: 'parcial', nota: null, parte: 'p' }, { id: 'b', nombre: 'P2', tipo: 'parcial', nota: null, parte: 'p' }];
+  const c: Cursada = { ...vacia(), umbrales: { promocion: 9, regular: 7 }, estructura: { partes: [{ id: 'p', nombre: 'Todo', peso: 1 }] }, evaluaciones };
+  const otra = recibir(vacia(), armado(c).s);
+  for (const nota of [6, 7, 8.5, 9]) {
+    const con = (x: Cursada) => resumenCursada({ ...x, evaluaciones: x.evaluaciones!.map(e => ({ ...e, nota })) }, undefined, ID).veredicto;
+    assert.deepEqual([con(otra)?.promocion?.estado, con(otra)?.regular?.estado], [con(c)?.promocion?.estado, con(c)?.regular?.estado], `con ${nota}`);
+  }
+});
+
+test('recibir con cambios sin guardar: parte de lo guardado, y «Deshacer» vuelve a esos cambios', () => {
+  const c = conGenerico(0);
+  const sinGuardar = E.agregarItem(E.borradorDe(c), E.borradorDe(c).partes[0]!.id, () => 'nueva');
+  const r = E.recibirEnlace(c, L.partidaDeEnlace(leido(armado(conGenerico(1)).s)), sinGuardar, nuevoId);
+  assert.equal(r.previo, sinGuardar);
+  assert.equal(r.habiaCambios, true);
+  assert.ok(!r.nuevo.items.some(x => x.e.id === 'nueva'), 'lo que no se guardó no se mezcla');
+  assert.equal(E.recibirEnlace(c, L.partidaDeEnlace(leido(armado(conGenerico(1)).s)), null, nuevoId).habiaCambios, false);
+});

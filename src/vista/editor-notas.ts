@@ -648,6 +648,12 @@ export function aplicarPartida(b: BorradorNotas, c: Cursada, p: Partida, nuevoId
   return { ...borradorDe(cursada), criterio: criterio ?? b.criterio };
 }
 
+/** Lo de un enlace va sobre lo guardado: los cambios sin guardar no se mezclan y quedan para «Deshacer». */
+export function recibirEnlace(c: Cursada, p: Partida, sinGuardar: BorradorNotas | null, nuevoId: () => Id): { previo: BorradorNotas; nuevo: BorradorNotas; habiaCambios: boolean } {
+  const guardado = borradorDe(c);
+  return { previo: sinGuardar ?? guardado, nuevo: aplicarPartida(guardado, c, p, nuevoId), habiaCambios: sinGuardar !== null };
+}
+
 // ---------- Borrador sin guardar ----------
 
 // En memoria: cerrar la hoja sin guardar no pierde lo escrito mientras la app siga abierta
