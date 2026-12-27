@@ -1,10 +1,12 @@
 // El enlace para compartir cómo se califica una cursada. Formato propio, compacto y con versión (no es el guardado):
 //
-//   [1, nombre, materia, partes, evaluaciones, mínimo por parte, cómo se aprueba]
+//   [1, nombre, materia, partes, evaluaciones, mínimo por parte, cómo se aprueba, regla]
 //   partes:       [nombre, peso, mejores, cátedra]   (cátedra: n = parte n de la regla, desde 1; -1 = puntos; 0 = propia)
 //   evaluaciones: [nombre, tipo, parte, porcentaje, marcas, mínimo]   (marcas: 1 conceptual, 2 opcional, 4 frena)
 //   mínimo:       0 sin decir, -1 no se pide, o la nota
-//   aprobar:      0, o [promo en cada, promo promedio, regular en cada, regular promedio, instancias, de la cátedra]
+//   aprobar:      0, o [promo en cada, promo promedio, regular en cada, regular promedio, instancias, origen]
+//                 (origen: 0 lo fijó la persona, 1 la regla de la cátedra, 2 por defecto, sin confirmar)
+//   regla:        0, o la huella de la regla sin la que no se puede usar (partes de cátedra, o lo que un criterio no dice)
 //
 // Los valores por defecto del final de cada lista se omiten. Va en base64url de UTF-8.
 //
@@ -13,8 +15,10 @@
 
 import type { CriterioAprobacion, Cursada, Evaluacion, Id, ReglaCursada, SistemaNotas, TipoEvaluacion } from '../motor/tipos.ts';
 import { aplicarPartida, armar, borradorDe, leerCriterio, type Modo, type Partida } from './editor-notas.ts';
+import { criterioDeRegla, huella, sinEstricto } from './enlace-regla.ts';
 import { estructuraDeCatedra } from './estructura.ts';
-import { errorDeEvaluacion, PARTE_PUNTOS } from './opciones.ts';
+import { errorDeEvaluacion, PARTE_PUNTOS, reemplazaA } from './opciones.ts';
+import { reglaEnCursada, seguimientoCursada, umbralesDeRegla } from './seguimiento.ts';
 import type { FormaNotas } from './sistemas.ts';
 
 export const ENLACE_INVALIDO = 'Este enlace está incompleto o no es de Regu';
@@ -45,9 +49,14 @@ export interface Compartido {
   minimoParte?: number;
   sinMinimo?: true;
   criterio?: CriterioAprobacion | undefined;
-  /** El criterio es el de la regla de la cátedra, no uno que fijó la persona. */
-  deCatedra?: true;
+  /** De dónde sale el criterio si no lo fijó la persona. */
+  origen?: Origen;
+  /** La huella de la regla sin la que no se puede usar. */
+  soloRegla?: string;
 }
+
+export type Origen = 'catedra' | 'sin-confirmar';
+const ORIGENES = [undefined, 'catedra', 'sin-confirmar'] as const;
 
 export type Leido = { ok: true; compartido: Compartido } | { ok: false; error: string };
 export type Enlace = { ok: true; s: string; compartido: Compartido } | { ok: false; error: string };
@@ -61,23 +70,38 @@ function recortar(valores: unknown[], porDefecto: unknown[], minimo: number): un
   return valores.slice(0, n);
 }
 
-/** Las partes de la regla de la cátedra, si la cursada usa justo esas. */
-function catedraDe(ids: Id[], regla: ReglaCursada | undefined): (number | undefined)[] {
-  if (ids.length === 1 && ids[0] === PARTE_PUNTOS) return [-1];
-  const de = regla && estructuraDeCatedra(regla);
-  const suyas = de?.estructura.partes.map(p => p.id) ?? [];
-  const coincide = ids.length === suyas.length && suyas.every(id => ids.includes(id));
-  return ids.map(id => (coincide ? suyas.indexOf(id) + 1 : undefined));
+interface Aprobar { criterio?: CriterioAprobacion | undefined; origen?: Origen | undefined; soloRegla?: string; catedra: number[] }
+
+/** Con partes: lo que fijó la persona, o las notas con las que se le está calculando. */
+function aprobarPartes(c: Cursada, regla: ReglaCursada | undefined, materiaId: Id): Aprobar {
+  if (c.criterio) return { criterio: c.criterio, catedra: [] };
+  const { umbrales, origenUmbrales } = seguimientoCursada(c, regla, materiaId);
+  const deRegla = origenUmbrales === 'planificacion' && !!umbralesDeRegla(regla);
+  const de = (nivel: 'promocion' | 'regular') => ({ promedioMin: deRegla ? sinEstricto(umbrales[nivel], regla![nivel]?.estricto) : umbrales[nivel] });
+  return { criterio: { promocion: de('promocion'), regular: de('regular') }, origen: deRegla ? 'catedra' : c.umbrales ? undefined : 'sin-confirmar', catedra: [] };
 }
 
-/** Cómo se aprueba: lo que fijó la persona o, con partes, las notas de referencia con las que calcula. */
-function aprobarDe(c: Cursada, deCatedra: boolean): unknown {
-  const referencias = c.umbrales ?? c.estructura?.referencias;
-  const criterio: CriterioAprobacion | undefined = c.criterio
-    ?? (c.estructura && referencias ? { promocion: { promedioMin: referencias.promocion }, regular: { promedioMin: referencias.regular } } : undefined);
+/**
+ * Lo que se manda de cómo se aprueba: lo mismo que está calculando la app de quien comparte. Con la estructura de la
+ * cátedra decide su regla (lo propio no se usa); sin nada propio, con una lista, la regla de notas.
+ */
+function aprobarDe(c: Cursada, regla: ReglaCursada | undefined, materiaId: Id): Aprobar {
+  const calcula = !!regla && reglaEnCursada(c, regla).modo === 'calcula';
+  const ids = c.estructura?.partes.map(p => p.id) ?? [];
+  if (ids.length) {
+    if (!calcula || (regla!.tipo !== 'partes' && regla!.tipo !== 'puntos')) return aprobarPartes(c, regla, materiaId);
+    const suyas = estructuraDeCatedra(regla!)!.estructura.partes.map(p => p.id);
+    return { soloRegla: huella(regla!), catedra: ids.map(id => (regla!.tipo === 'puntos' ? -1 : suyas.indexOf(id) + 1)) };
+  }
+  if (c.criterio || !calcula) return { criterio: c.criterio, catedra: [] };
+  const criterio = criterioDeRegla(regla!, queViajan(c));
+  return criterio ? { criterio, origen: 'catedra', catedra: [] } : { soloRegla: huella(regla!), catedra: [] };
+}
+
+function escribirAprobar({ criterio, origen }: Aprobar, conPartes: boolean): unknown {
   if (!criterio) return 0;
   const { promocion: p, regular: r, instancias } = criterio;
-  return recortar([p.cadaInstanciaMin ?? 0, p.promedioMin ?? 0, r.cadaInstanciaMin ?? 0, r.promedioMin ?? 0, c.estructura ? 0 : (instancias ?? 0), !c.criterio && !c.umbrales && deCatedra ? 1 : 0], [0, 0, 0, 0, 0, 0], 4);
+  return recortar([p.cadaInstanciaMin ?? 0, p.promedioMin ?? 0, r.cadaInstanciaMin ?? 0, r.promedioMin ?? 0, conPartes ? 0 : (instancias ?? 0), ORIGENES.indexOf(origen)], [0, 0, 0, 0, 0, 0], 4);
 }
 
 /** Las que forman parte de la regla: sin recuperatorios y, con partes, sin las que quedaron fuera. */
@@ -86,10 +110,37 @@ function queViajan(c: Cursada): Evaluacion[] {
   return (c.evaluaciones ?? []).filter(e => e.tipo !== 'recuperatorio' && !e.reemplazaA && (!partes.length || partes.some(p => p.id === e.parte)));
 }
 
+/** Los nombres de lo que se queda: recuperatorios y lo que está sin parte. */
+export function noViajan(c: Cursada): string[] {
+  const van = new Set(queViajan(c));
+  return (c.evaluaciones ?? []).filter(e => !van.has(e)).map(e => e.nombre);
+}
+
+/**
+ * Por qué algo que se quedaría afuera cambiaría la regla de quien recibe: frena (aprobado o desaprobado, o mínima), o es
+ * un recuperatorio que no reemplaza a ninguna y cuenta como una nota más.
+ */
+function problemaDeLoQueQueda(c: Cursada): string | null {
+  const todas = c.evaluaciones ?? [];
+  const van = new Set(queViajan(c));
+  const conPartes = !!c.estructura?.partes.length;
+  const puntos = !!c.estructura?.partes.some(p => p.id === PARTE_PUNTOS);
+  for (const e of todas) {
+    if (van.has(e) || e.opcional || reemplazaA(e, todas)) continue;
+    const frena = !!e.conceptual || e.minimo !== undefined;
+    const recu = e.tipo === 'recuperatorio' || !!e.reemplazaA;
+    const enParte = conPartes && !!c.estructura!.partes.some(p => p.id === e.parte);
+    if (recu && (frena || enParte || puntos)) return `«${e.nombre}» es un recuperatorio que no reemplaza a ninguna y cuenta: elegí cuál reemplaza o cambiale el tipo para compartir`;
+    if (!recu && (frena || puntos)) return `«${e.nombre}» está sin parte y cuenta para aprobar: ponela en una parte en «Personalizar mis notas» para compartir`;
+  }
+  return null;
+}
+
 function problemaDeTamaño(partes: { nombre: string }[], evaluaciones: Evaluacion[]): string | null {
   if (!evaluaciones.length && !partes.length) return 'Todavía no hay evaluaciones para compartir';
   if (partes.length > MAX_PARTES) return `Se pueden compartir hasta ${MAX_PARTES} partes`;
   if (evaluaciones.length > MAX_EVALUACIONES) return `Se pueden compartir hasta ${MAX_EVALUACIONES} evaluaciones`;
+  if ([...partes, ...evaluaciones].some(x => !seVe(x.nombre))) return 'Hay un nombre vacío o que no se ve: corregilo para compartirlo';
   const largo = [...partes, ...evaluaciones].find(x => x.nombre.trim().length > MAX_NOMBRE);
   return largo ? `«${largo.nombre.trim().slice(0, 30)}…» tiene más de ${MAX_NOMBRE} letras: acortalo para compartirlo` : null;
 }
@@ -104,18 +155,22 @@ function base64url(texto: string): string {
 export function armarEnlace(c: Cursada, nombre: string, materiaId: Id, regla?: ReglaCursada): Enlace {
   const partes = c.estructura?.partes ?? [];
   const evaluaciones = queViajan(c);
-  const problema = problemaDeTamaño(partes, evaluaciones);
+  const problema = problemaDeTamaño(partes, evaluaciones) ?? problemaDeLoQueQueda(c);
   if (problema) return { ok: false, error: problema };
-  const catedra = catedraDe(partes.map(p => p.id), regla);
+  const aprobar = aprobarDe(c, regla, materiaId);
+  if (partes.some(p => p.id === PARTE_PUNTOS) && !aprobar.catedra.length) {
+    return { ok: false, error: 'Regu no tiene acá la regla por puntos de tu cátedra, así que no se puede compartir' };
+  }
   const marcas = (e: Evaluacion) => (e.conceptual ? 1 : 0) | (e.opcional ? 2 : 0) | (e.frena ? 4 : 0);
   const s = base64url(JSON.stringify([
     VERSION,
     nombre.trim().slice(0, MAX_NOMBRE).trim(),
     materiaId,
-    partes.map((p, i) => recortar([p.nombre.trim(), p.peso, p.mejores ?? 0, catedra[i] ?? 0], ['', 0, 0, 0], 2)),
+    partes.map((p, i) => recortar([p.nombre.trim(), p.peso, p.mejores ?? 0, aprobar.catedra[i] ?? 0], ['', 0, 0, 0], 2)),
     evaluaciones.map(e => recortar([e.nombre.trim(), Math.max(0, TIPOS.indexOf(e.tipo)), partes.findIndex(p => p.id === e.parte), e.peso ?? 0, marcas(e), e.minimo ?? 0], ['', 0, -1, 0, 0, 0], 1)),
     c.estructura?.sinMinimo ? -1 : (c.estructura?.minimoParte ?? 0),
-    aprobarDe(c, catedra.some(x => x !== undefined)),
+    escribirAprobar(aprobar, partes.length > 0),
+    aprobar.soloRegla ?? 0,
   ]));
   const leido = leerEnlace(s);
   if (leido.ok) return { ok: true, s, compartido: leido.compartido };
@@ -152,8 +207,11 @@ const entero = (x: unknown, desde: number, hasta: number, porDefecto?: number): 
 /** Sin caracteres de control, ni los que dan vuelta el texto, ni medio carácter. */
 const RAROS = /[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]|\p{Surrogate}/u;
 
+/** Algo que se ve: no solo espacios, marcas de dirección, uniones de ancho cero o rellenos. */
+const seVe = (x: string) => x.replace(/[\s\p{Cf}\p{Z}\p{M}\p{Default_Ignorable_Code_Point}\u2800]/gu, '') !== '';
+
 function texto(x: unknown): string {
-  exigir(typeof x === 'string' && x.length <= MAX_NOMBRE && !RAROS.test(x) && x.trim());
+  exigir(typeof x === 'string' && x.length <= MAX_NOMBRE && !RAROS.test(x) && seVe(x));
   return x.trim();
 }
 
@@ -185,9 +243,9 @@ function leerEvaluacion(x: unknown, partes: number): FormaNotas['evaluaciones'][
 }
 
 /** Con la misma lectura que «Cómo se aprueba» del editor. */
-function leerAprobar(x: unknown, conPartes: boolean): Pick<Compartido, 'criterio' | 'deCatedra'> {
+function leerAprobar(x: unknown, conPartes: boolean): Pick<Compartido, 'criterio' | 'origen'> {
   if (x === 0) return {};
-  const [pc, pp, rc, rp, instancias, catedra] = lista(x, 4, 6);
+  const [pc, pp, rc, rp, instancias, deDonde] = lista(x, 4, 6);
   const nivel = (cada: unknown, promedio: unknown) => {
     const c = numero(cada);
     const p = numero(promedio);
@@ -197,7 +255,17 @@ function leerAprobar(x: unknown, conPartes: boolean): Pick<Compartido, 'criterio
   const total = entero(instancias, 0, 60, 0);
   const criterio = leerCriterio({ promocion: nivel(pc, pp), regular: nivel(rc, rp), instancias: total ? String(total) : '' }, !conPartes);
   exigir(typeof criterio !== 'string');
-  return { criterio, ...(entero(catedra, 0, 1, 0) ? { deCatedra: true as const } : {}) };
+  const origen = ORIGENES[entero(deDonde, 0, 2, 0)];
+  return { criterio, ...(origen ? { origen } : {}) };
+}
+
+/** Las partes de cátedra piden su regla y no llevan criterio; las propias lo llevan y no piden regla. */
+function leerRegla(x: unknown, partes: ParteCompartida[], aprobar: Pick<Compartido, 'criterio' | 'origen'>): Pick<Compartido, 'soloRegla'> {
+  exigir(x === 0 || (typeof x === 'string' && /^[0-9a-z]{1,8}$/.test(x)));
+  const deCatedra = partes.some(p => p.catedra !== undefined);
+  if (partes.length) exigir(deCatedra ? x !== 0 && !aprobar.criterio : x === 0 && !!aprobar.criterio);
+  else exigir(x === 0 || !aprobar.criterio);
+  return x === 0 ? {} : { soloRegla: x as string };
 }
 
 function leerPartes(x: unknown): ParteCompartida[] {
@@ -210,17 +278,19 @@ function leerPartes(x: unknown): ParteCompartida[] {
 }
 
 function leerContenido(x: unknown[]): Compartido {
-  const [, nombre, materia, lasPartes, lasEvaluaciones, minimo, aprobar] = lista(x, 7, 7);
+  const [, nombre, materia, lasPartes, lasEvaluaciones, minimo, aprobar, regla] = lista(x, 8, 8);
   exigir(typeof materia === 'string' && materia.length <= MAX_NOMBRE && /^[a-z0-9-]+$/.test(materia));
   const partes = leerPartes(lasPartes);
   const evaluaciones = lista(lasEvaluaciones, 0, MAX_EVALUACIONES).map(e => leerEvaluacion(e, partes.length));
   exigir(partes.length || evaluaciones.length);
   const m = numero(minimo);
   exigir(partes.length || m === 0);
+  const comoSeAprueba = leerAprobar(aprobar, partes.length > 0);
   return {
     nombre: texto(nombre), materiaId: materia, partes, evaluaciones,
     ...(m === -1 ? { sinMinimo: true as const } : m ? { minimoParte: m } : {}),
-    ...leerAprobar(aprobar, partes.length > 0),
+    ...comoSeAprueba,
+    ...leerRegla(regla, partes, comoSeAprueba),
   };
 }
 
@@ -229,7 +299,9 @@ function sePuedeGuardar(compartido: Compartido): boolean {
   let n = 0;
   const nuevoId = () => `x${++n}`;
   const vacia: Cursada = { id: 'x', ciclo: 2000, cuatrimestre: '1C', resultado: 'cursando' };
-  const b = aplicarPartida(borradorDe(vacia), vacia, partidaDeEnlace(compartido), nuevoId);
+  // Lo de una cátedra se revisa como si fuera propio: acá no está su regla
+  const { soloRegla: _, ...suelto } = compartido;
+  const b = aplicarPartida(borradorDe(vacia), vacia, partidaDeEnlace(suelto), nuevoId);
   return armar(b, vacia, undefined, nuevoId).ok;
 }
 
@@ -257,13 +329,13 @@ export function enlaceEn(pegado: string): string | null {
 // ---------- Usar ----------
 
 /** Lo que trae el enlace como punto de partida del editor. `regla`: la de la materia donde se usa, si es la misma. */
-export function partidaDeEnlace(enlace: Compartido, regla?: ReglaCursada): Partida {
-  return { tipo: 'enlace', enlace, regla, clave: 'enlace', nombre: enlace.nombre, detalle: '' };
+export function partidaDeEnlace(enlace: Compartido, regla?: ReglaCursada, materiaId?: Id): Partida {
+  return { tipo: 'enlace', enlace, regla, materiaId, clave: 'enlace', nombre: enlace.nombre, detalle: '' };
 }
 
-/** Para «Tus sistemas». null si no dice cómo se aprueba, o si es por puntos (un sistema no lo guarda). */
+/** Para «Tus sistemas». null si no dice cómo se aprueba, o si depende de la regla de una cátedra. */
 export function sistemaDeEnlace(x: Compartido, id: Id): SistemaNotas | null {
-  if (!x.criterio || x.partes.some(p => p.catedra === 'puntos')) return null;
+  if (!x.criterio || x.soloRegla) return null;
   const partes = x.partes.map(({ catedra: _, ...p }) => p);
   return { id, nombre: x.nombre, evaluaciones: structuredClone(x.evaluaciones), ...(partes.length ? { partes } : {}), criterio: structuredClone(x.criterio) };
 }

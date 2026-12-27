@@ -31,7 +31,8 @@ const leido = (s: string) => {
 };
 /** Lo que queda en la cursada del que recibe, por el mismo camino que la pantalla. */
 function recibir(c: Cursada, s: string, regla?: ReglaCursada): Cursada {
-  const b = E.aplicarPartida(E.borradorDe(c), c, L.partidaDeEnlace(leido(s), regla), nuevoId);
+  const x = leido(s);
+  const b = E.aplicarPartida(E.borradorDe(c), c, L.partidaDeEnlace(x, regla, x.materiaId), nuevoId);
   const r = E.armar(b, c, regla, nuevoId, ID);
   assert.ok(r.ok, r.ok ? '' : r.error);
   return r.previa;
@@ -49,8 +50,10 @@ const conGenerico = (i = 0): Cursada => {
 
 /** Azar repetible: si falla, la semilla dice cuál. */
 function azar(semilla: number) {
-  let s = semilla;
+  // Se revuelve la semilla: con una chica, los primeros números saldrían siempre cerca de cero
+  let s = (semilla * 2654435761) % 2147483647 || 1;
   const r = () => (s = (s * 48271) % 2147483647) / 2147483647;
+  for (let i = 0; i < 4; i++) r();
   const entre = (a: number, b: number) => a + Math.floor(r() * (b - a + 1));
   return { r, entre, si: (p: number) => r() < p };
 }
@@ -170,7 +173,7 @@ test('privacidad: ni notas, resultados, fechas, ids, horarios, perfil ni recuper
       { id: 'PRIV-e1', nombre: 'Parcial 1', tipo: 'parcial', nota: 9.87, fecha: '2931-05-06', parte: 'PRIV-parte' },
       { id: 'PRIV-e2', nombre: 'Coloquio', tipo: 'otra', nota: null, conceptual: true, resultado: 'desaprobado', fecha: '2931-07-08', parte: 'PRIV-parte' },
       { id: 'PRIV-e3', nombre: 'PRIV-recu', tipo: 'recuperatorio', nota: 8.76, reemplazaA: 'PRIV-e1', parte: 'PRIV-parte' },
-      { id: 'PRIV-e4', nombre: 'PRIV-recu-suelto', tipo: 'recuperatorio', nota: null, parte: 'PRIV-parte' },
+      { id: 'PRIV-e4', nombre: 'PRIV-recu-suelto', tipo: 'recuperatorio', nota: null, parte: 'PRIV-parte', opcional: true },
       { id: 'PRIV-e5', nombre: 'PRIV-sin-parte', tipo: 'otra', nota: 6.54 },
     ],
   } as unknown as Cursada;
@@ -183,7 +186,7 @@ test('privacidad: ni notas, resultados, fechas, ids, horarios, perfil ni recuper
 
 // ---------- Lo hostil ----------
 
-const bueno = [1, 'Álgebra', ID, [], [['Parcial 1'], ['Parcial 2']], 0, [8, 0, 6, 0]];
+const bueno = [1, 'Álgebra', ID, [], [['Parcial 1'], ['Parcial 2']], 0, [8, 0, 6, 0], 0];
 const con = (i: number, v: unknown) => bueno.map((x, k) => (k === i ? v : x));
 
 test('hostil: un enlace roto o inventado se rechaza entero, sin excepciones', () => {
@@ -192,20 +195,22 @@ test('hostil: un enlace roto o inventado se rechaza entero, sin excepciones', ()
   const malos: Record<string, string> = {
     vacío: '', 'no es base64': '¡hola!', 'con relleno': `${de(bueno)}==`, truncado: s.slice(0, -7), 'un solo carácter': 'a',
     'no es JSON': b64('hola'), 'UTF-8 inválido': b64(new Uint8Array([0x5b, 0x22, 0xff, 0xfe, 0x22, 0x5d])),
-    objeto: de({ v: 1 }), número: de(1), nulo: de(null), 'versión rara': de(con(0, '2')), 'versión 0': de(con(0, 0)), 'falta un campo': de(bueno.slice(0, 6)), 'sobra un campo': de([...bueno, 1]),
+    objeto: de({ v: 1 }), número: de(1), nulo: de(null), 'versión rara': de(con(0, '2')), 'versión 0': de(con(0, 0)), 'falta un campo': de(bueno.slice(0, 7)), 'sobra un campo': de([...bueno, 1]),
     'nombre no texto': de(con(1, 5)), 'nombre vacío': de(con(1, '  ')), 'nombre larguísimo': de(con(1, 'x'.repeat(81))), 'materia rara': de(con(2, '../x')), 'materia con mayúsculas': de(con(2, '__proto__')),
     'partes no lista': de(con(3, {})), 'evaluaciones no lista': de(con(4, 'x')), 'sin nada': de(con(4, [])),
-    'evaluación objeto': de(con(4, [{ nombre: 'x' }])), '__proto__': b64(`[1,"a","${ID}",[],[{"__proto__":{"nombre":"x"}}],0,0]`),
-    'nombre de evaluación no texto': de(con(4, [[1]])), 'nombre con control': de(con(4, [['a\u0000b']])), 'nombre que da vuelta el texto': de(con(4, [['a\u202eb']])), 'medio carácter': b64(`[1,"a","${ID}",[],[["\\ud800"]],0,0]`),
+    'evaluación objeto': de(con(4, [{ nombre: 'x' }])), '__proto__': b64(`[1,"a","${ID}",[],[{"__proto__":{"nombre":"x"}}],0,0,0]`),
+    'nombre de evaluación no texto': de(con(4, [[1]])), 'nombre con control': de(con(4, [['a\u0000b']])), 'nombre que da vuelta el texto': de(con(4, [['a\u202eb']])), 'medio carácter': b64(`[1,"a","${ID}",[],[["\\ud800"]],0,0,0]`),
     'tipo recuperatorio': de(con(4, [['a', 3]])), 'parte sin partes': de(con(4, [['a', 0, 0]])), 'porcentaje sin partes': de(con(4, [['a', 0, -1, 50]])),
-    'número enorme': b64(`[1,"a","${ID}",[["P",1e999]],[["a",0,0]],0,0]`), 'peso texto': de(con(3, [['P', '1']])), 'peso negativo': de([1, 'a', ID, [['P', -1]], [['a', 0, 0]], 0, 0]),
-    'NaN': b64(`[1,"a","${ID}",[],[["a",0,-1,0,0,NaN]],0,0]`), 'flags raros': de(con(4, [['a', 0, -1, 0, 8]])), 'mínimo 11': de(con(4, [['a', 0, -1, 0, 0, 11]])),
-    'opcional con mínimo': de(con(4, [['a'], ['b', 0, -1, 0, 2, 6]])), 'parte inexistente': de([1, 'a', ID, [['P', 1]], [['a', 0, 1]], 0, 0]), 'sin parte': de([1, 'a', ID, [['P', 1]], [['a']], 0, 0]),
-    'no suman 100': de([1, 'a', ID, [['P', 1]], [['a', 0, 0, 30], ['b', 0, 0, 30]], 0, 0]), 'mejores con porcentajes': de([1, 'a', ID, [['P', 1, 1]], [['a', 0, 0, 50], ['b', 0, 0, 50]], 0, 0]),
-    'mejores 61': de([1, 'a', ID, [['P', 1, 61]], [['a', 0, 0]], 0, 0]), 'puntos acompañados': de([1, 'a', ID, [['P', 1, 0, -1], ['Q', 1]], [['a', 0, 0], ['b', 0, 1]], 0, 0]),
-    'mínimo por parte sin partes': de(con(5, 6)), 'mínimo por parte 12': de([1, 'a', ID, [['P', 1]], [['a', 0, 0]], 12, 0]),
+    'número enorme': b64(`[1,"a","${ID}",[["P",1e999]],[["a",0,0]],0,[0,8,0,6],0]`), 'peso texto': de(con(3, [['P', '1']])), 'peso negativo': de([1, 'a', ID, [['P', -1]], [['a', 0, 0]], 0, [0, 8, 0, 6], 0]),
+    'NaN': b64(`[1,"a","${ID}",[],[["a",0,-1,0,0,NaN]],0,0,0]`), 'flags raros': de(con(4, [['a', 0, -1, 0, 8]])), 'mínimo 11': de(con(4, [['a', 0, -1, 0, 0, 11]])),
+    'opcional con mínimo': de(con(4, [['a'], ['b', 0, -1, 0, 2, 6]])), 'parte inexistente': de([1, 'a', ID, [['P', 1]], [['a', 0, 1]], 0, [0, 8, 0, 6], 0]), 'sin parte': de([1, 'a', ID, [['P', 1]], [['a']], 0, [0, 8, 0, 6], 0]),
+    'no suman 100': de([1, 'a', ID, [['P', 1]], [['a', 0, 0, 30], ['b', 0, 0, 30]], 0, [0, 8, 0, 6], 0]), 'mejores con porcentajes': de([1, 'a', ID, [['P', 1, 1]], [['a', 0, 0, 50], ['b', 0, 0, 50]], 0, [0, 8, 0, 6], 0]),
+    'mejores 61': de([1, 'a', ID, [['P', 1, 61]], [['a', 0, 0]], 0, [0, 8, 0, 6], 0]), 'puntos acompañados': de([1, 'a', ID, [['P', 1, 0, -1], ['Q', 1]], [['a', 0, 0], ['b', 0, 1]], 0, [0, 8, 0, 6], 0]),
+    'mínimo por parte sin partes': de(con(5, 6)), 'mínimo por parte 12': de([1, 'a', ID, [['P', 1]], [['a', 0, 0]], 12, [0, 8, 0, 6], 0]),
     'regular pide más': de(con(6, [6, 0, 8, 0])), 'criterio sin regular': de(con(6, [8, 0, 0, 0])), 'criterio 20': de(con(6, [20, 0, 6, 0])), 'instancias 61': de(con(6, [8, 0, 6, 0, 61])), 'criterio texto': de(con(6, ['8', 0, 6, 0])),
-    '13 partes': de([1, 'a', ID, Array.from({ length: 13 }, (_, i) => [`P${i}`, 1]), [['a', 0, 0]], 0, 0]),
+    'regla rara': de(con(7, 'NO VA')), 'regla con criterio propio': de(con(7, 'abc')), 'partes propias sin criterio': de([1, 'a', ID, [['P', 1]], [['a', 0, 0]], 0, 0, 0]),
+    'partes de cátedra sin regla': de([1, 'a', ID, [['P', 1, 0, 1]], [['a', 0, 0]], 0, 0, 0]), 'origen raro': de(con(6, [8, 0, 6, 0, 0, 3])),
+    '13 partes': de([1, 'a', ID, Array.from({ length: 13 }, (_, i) => [`P${i}`, 1]), [['a', 0, 0]], 0, [0, 8, 0, 6], 0]),
     '61 evaluaciones': de(con(4, Array.from({ length: 61 }, (_, i) => [`E${i}`]))),
     '10.000 evaluaciones': de(con(4, Array.from({ length: 10_000 }, (_, i) => [`E${i}`]))),
     'textos enormes': de(con(1, 'x'.repeat(5_000_000))), 'anidado': b64('['.repeat(20_000) + ']'.repeat(20_000)),
@@ -303,39 +308,258 @@ test('QR: el trazo tiene exactamente los módulos negros de la librería, con ma
   assert.equal(qrDe('a'.repeat(700), encode), null);
 });
 
-test('recibir con partes: lo que ya tenías y el enlace no nombra no frena nada, y conserva su nota o resultado', () => {
-  const mio: Cursada = {
-    ...vacia(),
-    evaluaciones: [
-      { id: 'a', nombre: 'Coloquio', tipo: 'otra', nota: null, conceptual: true, resultado: 'desaprobado' },
-      { id: 'b', nombre: 'Informe', tipo: 'tp', nota: 2, minimo: 6, frena: 'promocion' },
-    ],
-  };
-  const enviada: Cursada = { ...vacia(), evaluaciones: [{ id: 'x', nombre: 'Parcial 1', tipo: 'parcial', nota: null, parte: 'q' }], estructura: { partes: [{ id: 'q', nombre: 'Teoría', peso: 1 }] } };
-  const conNota = (c: Cursada): Cursada => ({ ...c, evaluaciones: c.evaluaciones!.map(e => (e.nombre === 'Parcial 1' ? { ...e, nota: 9 } : e)) });
-  const r = recibir(mio, armado(enviada).s);
-  const dice = (c: Cursada) => { const v = resumenCursada(conNota(c), undefined, ID).veredicto!; return [v.promocion!.estado, v.regular!.estado]; };
-  assert.deepEqual(dice(r), dice(recibir(vacia(), armado(enviada).s)));
-  assert.equal(r.evaluaciones!.find(e => e.nombre === 'Coloquio')!.resultado, 'desaprobado');
-  assert.equal(r.evaluaciones!.find(e => e.nombre === 'Informe')!.nota, 2);
-});
+// ---------- G10: ante la duda, quien recibe nunca ve «cumplís» antes ----------
 
-test('ida y vuelta: con notas de referencia propias y sin decir cómo se aprueba, el veredicto es el mismo', () => {
-  const evaluaciones: Evaluacion[] = [{ id: 'a', nombre: 'P1', tipo: 'parcial', nota: null, parte: 'p' }, { id: 'b', nombre: 'P2', tipo: 'parcial', nota: null, parte: 'p' }];
-  const c: Cursada = { ...vacia(), umbrales: { promocion: 9, regular: 7 }, estructura: { partes: [{ id: 'p', nombre: 'Todo', peso: 1 }] }, evaluaciones };
-  const otra = recibir(vacia(), armado(c).s);
-  for (const nota of [6, 7, 8.5, 9]) {
-    const con = (x: Cursada) => resumenCursada({ ...x, evaluaciones: x.evaluaciones!.map(e => ({ ...e, nota })) }, undefined, ID).veredicto;
-    assert.deepEqual([con(otra)?.promocion?.estado, con(otra)?.regular?.estado], [con(c)?.promocion?.estado, con(c)?.regular?.estado], `con ${nota}`);
+const reglasDeAqui: ReglaCursada[] = JSON.parse(readFileSync('datos/reglas/utn-frvm-isi-2026.json', 'utf8')).reglas;
+const reglaDeLa = (materiaId: string) => reglasDeAqui.find(r => r.materiaId === materiaId)!;
+const notas = (c: Cursada, valores: Record<string, number>): Cursada => ({ ...c, evaluaciones: c.evaluaciones!.map(e => (valores[e.nombre] === undefined ? e : { ...e, nota: valores[e.nombre]! })) });
+const niveles = (c: Cursada, regla?: ReglaCursada, materiaId = ID) => {
+  const v = resumenCursada(c, regla, materiaId).veredicto;
+  return [v?.promocion?.estado, v?.regular?.estado];
+};
+const ev = (id: string, nombre: string, mas: Partial<Evaluacion> = {}): Evaluacion => ({ id, nombre, tipo: 'parcial', nota: null, ...mas });
+/** Como la pantalla de recibir: con la regla solo si es la misma materia. null si no se puede usar. */
+function usar(mia: Cursada, s: string, materiaId = ID, regla?: ReglaCursada): Cursada | null {
+  const x = leido(s);
+  const p = L.partidaDeEnlace(x, materiaId === x.materiaId ? regla : undefined, materiaId);
+  const inicial = E.borradorDe(mia);
+  if (E.motivoEnlace(inicial, mia, p)) return null;
+  const r = E.armar(E.aplicarPartida(inicial, mia, p, nuevoId), mia, regla, nuevoId, materiaId);
+  assert.ok(r.ok, r.ok ? '' : r.error);
+  return r.previa;
+}
+
+test('G10a: una obligatoria sin parte que frena impide armar el enlace y se dice cuál; lo demás que no viaja se nombra', () => {
+  const base = (e: Partial<Evaluacion>): Cursada => ({ ...vacia(), estructura: { partes: [{ id: 't', nombre: 'Teoría', peso: 1 }], sinMinimo: true }, criterio: { promocion: { cadaInstanciaMin: 6 }, regular: { cadaInstanciaMin: 6 } }, evaluaciones: [ev('a', 'Parcial', { parte: 't' }), ev('b', 'Laboratorio', e)] });
+  for (const e of [{ conceptual: true as const }, { minimo: 8 }]) {
+    const r = L.armarEnlace(base(e), 'A', ID);
+    assert.ok(!r.ok && /«Laboratorio».*parte/.test(r.error), JSON.stringify(r));
   }
+  assert.deepEqual(L.noViajan(base({})), ['Laboratorio']);
+  assert.equal(L.armarEnlace(base({}), 'A', ID).ok, true);
 });
 
-test('recibir con cambios sin guardar: parte de lo guardado, y «Deshacer» vuelve a esos cambios', () => {
-  const c = conGenerico(0);
-  const sinGuardar = E.agregarItem(E.borradorDe(c), E.borradorDe(c).partes[0]!.id, () => 'nueva');
-  const r = E.recibirEnlace(c, L.partidaDeEnlace(leido(armado(conGenerico(1)).s)), sinGuardar, nuevoId);
-  assert.equal(r.previo, sinGuardar);
-  assert.equal(r.habiaCambios, true);
-  assert.ok(!r.nuevo.items.some(x => x.e.id === 'nueva'), 'lo que no se guardó no se mezcla');
-  assert.equal(E.recibirEnlace(c, L.partidaDeEnlace(leido(armado(conGenerico(1)).s)), null, nuevoId).habiaCambios, false);
+test('G10b: lo que el enlace no nombra queda sin parte con sus reglas, y si frenaba sigue frenando', () => {
+  const mia: Cursada = { ...vacia(), evaluaciones: [ev('a', 'Lab obligatorio', { conceptual: true, resultado: 'desaprobado' })] };
+  const enviada: Cursada = { ...vacia(), evaluaciones: [ev('x', 'Parcial', { parte: 'q' })], estructura: { partes: [{ id: 'q', nombre: 'Teoría', peso: 1 }] } };
+  const r = usar(mia, armado(enviada).s)!;
+  const lab = r.evaluaciones!.find(e => e.nombre === 'Lab obligatorio')!;
+  assert.deepEqual([lab.parte, lab.opcional, lab.resultado], [undefined, undefined, 'desaprobado']);
+  assert.deepEqual(niveles(notas(r, { Parcial: 10 })), ['no-cumple', 'no-cumple']);
+});
+
+test('G10c: en una lista con cantidad de notas, las que ya tenías suman a esa cantidad', () => {
+  const criterio = { promocion: { promedioMin: 8 }, regular: { promedioMin: 6 }, instancias: 2 };
+  const enviada: Cursada = { ...vacia(), evaluaciones: [ev('x', 'Parcial 1'), ev('y', 'Parcial 2')], criterio };
+  const r = usar({ ...vacia(), evaluaciones: [ev('a', 'TP viejo', { nota: 9 })] }, armado(enviada).s)!;
+  assert.equal(r.criterio!.instancias, 3);
+  assert.deepEqual(niveles(notas(r, { 'Parcial 1': 9 })), ['pendiente', 'pendiente']);
+});
+
+test('G10d: las partes de la regla de una cátedra solo se usan donde está esa misma regla', () => {
+  for (const materia of ['algoritmos-estructuras-datos', 'paradigmas-programacion', 'algebra-geometria-analitica']) {
+    const regla = reglaDeLa(materia);
+    let c = A.usarEstructuraDeRegla(A.agregarCursada(usuario([]), ID, { ciclo: 2026, cuatrimestre: '1C', resultado: 'cursando' }), ID, '2026-1C', regla, nuevoId).materias[0]!.cursadas[0]!;
+    if (regla.tipo === 'puntos') c = { ...c, evaluaciones: [ev('p', 'Integrador', { parte: 'puntos', peso: 100 })] };
+    // Lo que fijó la persona no se usa con la regla de la cátedra: tampoco viaja
+    c = { ...c, criterio: { promocion: { promedioMin: 2 }, regular: { promedioMin: 2 } } };
+    const r = L.armarEnlace(c, 'Nombre', materia, regla);
+    assert.ok(r.ok, r.ok ? '' : r.error);
+    assert.equal(r.compartido.criterio, undefined);
+    assert.equal(L.sistemaDeEnlace(r.compartido, 'z'), null);
+    assert.equal(usar(vacia(), r.s, 'fisica-1', reglaDeLa('fisica-1')), null, 'otra materia');
+    assert.equal(usar(vacia(), r.s, materia, undefined), null, 'un ciclo sin la regla');
+    assert.equal(usar(vacia(), r.s, materia, { ...regla, promocion: { ...regla.promocion, puntosMin: 1, promedioMin: 1 } }), null, 'otra regla');
+    assert.ok(usar(vacia(), r.s, materia, regla), materia);
+  }
+  const sinRegla = { ...vacia(), evaluaciones: [ev('p', 'Integrador', { parte: 'puntos', peso: 100 })], estructura: { partes: [{ id: 'puntos', nombre: 'Puntos', peso: 1 }], sinMinimo: true as const } };
+  const r = L.armarEnlace(sinRegla, 'A', ID);
+  assert.ok(!r.ok && /puntos/.test(r.error), JSON.stringify(r));
+});
+
+test('G10e: lo que se calcula por defecto también viaja; el «más de 8» de la regla va como 8,01', () => {
+  const enviada: Cursada = { ...vacia(), evaluaciones: [ev('x', 'Parcial', { parte: 'q' })], estructura: { partes: [{ id: 'q', nombre: 'Teoría', peso: 1 }] } };
+  // Sin regla a mano, Inglés (no es básica) calcula con 8 y 6; Física, con 7 y 6
+  const a = L.armarEnlace(enviada, 'A', 'ingles-1');
+  assert.ok(a.ok);
+  assert.deepEqual([a.compartido.criterio, a.compartido.origen], [{ promocion: { promedioMin: 8 }, regular: { promedioMin: 6 } }, 'sin-confirmar']);
+  const r = usar(vacia(), a.s, 'fisica-1')!;
+  assert.equal(niveles(notas(r, { Parcial: 7.5 }), undefined, 'fisica-1')[0], 'no-cumple');
+
+  const regla = reglaDeLa('arquitectura-computadoras');
+  const lista: Cursada = { ...vacia(), evaluaciones: [ev('x', 'Parcial')] };
+  for (const c of [lista, enviada]) {
+    const a = L.armarEnlace(c, 'Arqui', regla.materiaId, regla);
+    assert.ok(a.ok, a.ok ? '' : a.error);
+    assert.equal(a.compartido.origen, 'catedra');
+    assert.equal(a.compartido.criterio!.promocion.promedioMin, 8.01);
+    const otra = usar(vacia(), a.s, 'ingles-1')!;
+    assert.notEqual(niveles(notas(otra, { Parcial: 8 }), undefined, 'ingles-1')[0], 'cumple');
+    // En la misma materia vale la regla de acá
+    assert.equal(usar(vacia(), a.s, regla.materiaId, regla)!.criterio, undefined);
+  }
+  assert.equal(leido(armado(lista).s).criterio, undefined, 'una lista sin forma de aprobar sigue sin decirla');
+});
+
+test('G10f: un recuperatorio que ya tenías no ocupa el lugar de una evaluación del enlace', () => {
+  const mia: Cursada = { ...vacia(), evaluaciones: [ev('o', 'P2 original', { nota: 3 }), ev('r', 'Parcial 2', { tipo: 'recuperatorio', reemplazaA: 'o', nota: 9 })] };
+  const enviada: Cursada = { ...vacia(), evaluaciones: [ev('x', 'Primer parcial'), ev('y', 'Parcial 2')] };
+  const r = usar(mia, armado(enviada).s)!;
+  const nuevos = r.evaluaciones!.filter(e => e.nombre === 'Parcial 2');
+  assert.deepEqual(nuevos.map(e => [e.tipo, e.nota, e.reemplazaA]).sort(), [['parcial', null, undefined], ['recuperatorio', 9, 'o']]);
+});
+
+test('G10g: un nombre que solo tiene caracteres invisibles se rechaza', () => {
+  for (const invisible of ['\u200b', '\u200e', '\u200f', '\u061c', '\u2060', ' \u200b\u2060 ', '\u3164', '\u2800']) {
+    assert.equal(L.leerEnlace(de([1, 'a', ID, [], [[invisible]], 0, 0, 0])).ok, false, JSON.stringify(invisible));
+    assert.equal(L.leerEnlace(de([1, invisible, ID, [], [['a']], 0, 0, 0])).ok, false, JSON.stringify(invisible));
+  }
+  assert.equal(L.leerEnlace(de([1, 'a', ID, [], [['👩\u200d🔬 Lab']], 0, 0, 0])).ok, true);
+});
+
+// ---------- La garantía general ----------
+
+const todasLasReglas: ReglaCursada[] = ['isi-2026', 'isi-2008-2026', 'electronica-2026']
+  .flatMap(a => JSON.parse(readFileSync(`datos/reglas/utn-frvm-${a}.json`, 'utf8')).reglas);
+
+type Azar = ReturnType<typeof azar>;
+const elegirDe = <T>(z: Azar, xs: T[]) => xs[z.entre(0, xs.length - 1)]!;
+
+/** Quien comparte: una cursada cualquiera, a veces con la regla o la estructura de su cátedra. */
+function quienComparte(z: Azar, semilla: number): { c: Cursada; materiaId: string; regla?: ReglaCursada } {
+  const estrictas = todasLasReglas.filter(r => r.promocion?.estricto);
+  const regla = z.si(0.55) ? elegirDe(z, z.si(0.2) ? estrictas : todasLasReglas) : undefined;
+  const materiaId = regla?.materiaId ?? elegirDe(z, ['fisica-1', 'ingles-1', 'analisis-matematico-1', 'economia']);
+  let c = alAzar(semilla);
+  if (regla && (regla.tipo === 'partes' || regla.tipo === 'puntos') && z.si(0.75)) {
+    let d = A.agregarCursada(usuario([]), ID, { ciclo: 2026, cuatrimestre: '1C', resultado: 'cursando' });
+    d = A.usarEstructuraDeRegla(d, ID, '2026-1C', regla, nuevoId);
+    const de = d.materias[0]!.cursadas[0]!;
+    const evaluaciones = regla.tipo === 'puntos'
+      ? [30, 30, 40].map((peso, k): Evaluacion => ({ id: `p${k}`, nombre: `Nota ${k + 1}`, tipo: 'otra', nota: null, parte: 'puntos', peso, ...(k === 2 && z.si(0.3) ? { minimo: z.entre(4, 8) } : {}) }))
+      : (de.evaluaciones ?? []).map((e, k) => ({ ...e, nombre: `Nota ${k + 1}` }));
+    c = { ...de, evaluaciones, ...(z.si(0.3) ? { criterio: c.criterio } : {}) };
+  } else if (regla?.tipo === 'notas' && z.si(0.6)) {
+    delete c.criterio;
+    if (!c.estructura && z.si(0.5)) c.evaluaciones = c.evaluaciones!.map(({ minimo, frena, ...e }) => (e.conceptual && frena ? { ...e, frena } : z.si(0.25) && !e.conceptual && !e.opcional ? { ...e, minimo: minimo ?? z.entre(4, 8), ...(frena ? { frena } : {}) } : e));
+  }
+  if (!c.estructura && c.criterio && z.si(0.6)) c.criterio = { ...c.criterio, instancias: z.entre(2, 3) };
+  if (z.si(0.25) && !c.estructura) {
+    const cuantas = regla?.tipo === 'notas' && regla.instancias ? Math.min(regla.instancias, 5) : z.entre(2, 3);
+    c.evaluaciones = Array.from({ length: cuantas }, (_, k): Evaluacion => ({ id: `n${k}`, nombre: `Nota ${k + 1}`, tipo: 'parcial', nota: null, ...(z.si(0.2) ? { minimo: z.entre(4, 7) } : {}) }));
+    if (c.criterio) c.criterio = { ...c.criterio, instancias: cuantas };
+  }
+  if (z.si(0.2)) c.umbrales = { promocion: z.entre(6, 9), regular: z.entre(4, 6) };
+  // Lo que queda afuera: sin parte y recuperatorios
+  if (c.estructura && z.si(0.25)) c.evaluaciones = [...c.evaluaciones!, { id: 'suelta', nombre: 'Suelta', tipo: 'otra', nota: null, ...(z.si(0.3) ? { conceptual: true as const } : z.si(0.3) ? { minimo: 6 } : z.si(0.4) ? { opcional: true as const } : {}) }];
+  if (z.si(0.15) && c.evaluaciones?.length) {
+    const otra = c.evaluaciones[0]!;
+    c.evaluaciones = [...c.evaluaciones, { id: 'recu', nombre: 'Recu', tipo: 'recuperatorio', nota: null, ...(otra.parte ? { parte: otra.parte } : {}), ...(z.si(0.5) && !otra.conceptual ? { reemplazaA: otra.id } : {}) }];
+  }
+  return { c, materiaId, ...(regla ? { regla } : {}) };
+}
+
+/** Quien recibe: sin nada, o con notas suyas que coinciden o no, mínimos, conceptuales, fechas y recuperatorios. */
+function quienRecibe(z: Azar, nombres: string[]): Cursada {
+  if (z.si(0.4)) return vacia();
+  const propias: Evaluacion[] = Array.from({ length: z.entre(1, 4) }, (_, i) => {
+    const e: Evaluacion = { id: `m${i}`, nombre: z.si(0.5) && nombres.length ? elegirDe(z, nombres) : `Mía ${i + 1}`, tipo: 'parcial', nota: null };
+    if (z.si(0.2)) return { ...e, conceptual: true, ...(z.si(0.7) ? { resultado: z.si(0.5) ? 'aprobado' as const : 'desaprobado' as const } : {}), ...(z.si(0.3) ? { frena: 'promocion' as const } : {}) };
+    if (z.si(0.2)) e.opcional = true;
+    else if (z.si(0.2)) e.minimo = z.entre(4, 9);
+    if (z.si(0.75)) e.nota = z.si(0.5) ? 10 : z.entre(2, 10);
+    else e.fecha = '2026-09-01';
+    return e;
+  });
+  const primera = propias[0]!;
+  if (z.si(0.2) && !primera.conceptual) propias.push({ id: 'mr', nombre: z.si(0.7) && nombres.length ? elegirDe(z, nombres) : 'Mi recu', tipo: 'recuperatorio', reemplazaA: primera.id, nota: z.entre(6, 10) });
+  return { ...vacia(), evaluaciones: propias };
+}
+
+test('garantía: con las mismas notas, quien recibe nunca ve «cumplís» donde quien comparte no', t => {
+  const cuenta = { listas: 0, armados: 0, sinEnlace: 0, sinUsar: 0, sinGuardar: 0, comparados: 0, iguales: 0, veredictos: 0 };
+  for (let semilla = 1; semilla <= 3000; semilla++) {
+    const z = azar(semilla * 7919 + 13);
+    const emisor = quienComparte(z, semilla);
+    const enlace = L.armarEnlace(emisor.c, 'Materia', emisor.materiaId, emisor.regla);
+    if (!enlace.ok) { cuenta.sinEnlace++; continue; }
+    cuenta.armados++;
+    if (!enlace.compartido.partes.length) cuenta.listas++;
+    const van = new Set(enlace.compartido.evaluaciones.map(e => e.nombre));
+    const misma = z.si(0.6);
+    const materiaId = misma ? emisor.materiaId : elegirDe(z, ['fisica-1', 'ingles-1', 'arquitectura-computadoras', 'algoritmos-estructuras-datos', 'algebra-geometria-analitica', 'economia']);
+    const regla = z.si(0.7) ? todasLasReglas.find(r => r.materiaId === materiaId && (!misma || r === emisor.regla || !emisor.regla)) : undefined;
+    const reglaAca = misma && regla ? (emisor.regla ?? regla) : regla;
+    const mia = quienRecibe(z, [...van]);
+    const x = leido(enlace.s);
+    const partida = L.partidaDeEnlace(x, materiaId === x.materiaId ? reglaAca : undefined, materiaId);
+    const inicial = E.borradorDe(mia);
+    if (E.motivoEnlace(inicial, mia, partida)) { cuenta.sinUsar++; continue; }
+    const armadoAca = E.armar(E.aplicarPartida(inicial, mia, partida, nuevoId), mia, reglaAca, nuevoId, materiaId);
+    if (!armadoAca.ok) { cuenta.sinGuardar++; t.diagnostic(`sin guardar ${semilla}: ${armadoAca.error} ${JSON.stringify({ x, mia })}`); continue; }
+    const recibida = armadoAca.previa;
+    const propias = new Set((mia.evaluaciones ?? []).map(e => e.id));
+    const nuevaVacia = !mia.evaluaciones?.length;
+    cuenta.comparados++;
+    if (nuevaVacia && materiaId === emisor.materiaId && reglaAca === emisor.regla) cuenta.iguales++;
+    for (let carga = 0; carga < 10; carga++) {
+      // De la 6 en adelante, la misma nota en todo: los bordes (8 justo, 7,5…)
+      const pareja = carga < 6 ? null : [10, 7.5, 8, 9][carga - 6]!;
+      // Las del enlace, con las mismas notas de los dos lados (también las que quien recibe ya tenía)
+      const cargaTodo = carga === 0 ? 1 : carga === 1 ? 0.85 : carga < 6 ? 0.5 : carga === 6 ? 0.7 : 1;
+      const valores = new Map([...van].map(nombre => [nombre, z.r() < cargaTodo
+        ? { nota: pareja ?? (carga === 0 ? z.entre(7, 10) : carga === 1 ? elegirDe(z, [7.5, 8, 8, 10, 6]) : z.entre(3, 10)), resultado: pareja !== null || z.si(0.85) ? 'aprobado' as const : 'desaprobado' as const }
+        : null]));
+      // Las que quien recibe ya tenía cargadas valen lo mismo para los dos
+      const compartida = (e: Evaluacion) => van.has(e.nombre) && e.tipo !== 'recuperatorio';
+      const suya = new Map<string, Evaluacion>();
+      const conCarga = (e: Evaluacion): Evaluacion => {
+        const v = valores.get(e.nombre);
+        if (!compartida(e) || suya.has(e.nombre)) return e;
+        const nueva = !v ? e : e.conceptual ? { ...e, resultado: e.resultado ?? v.resultado } : { ...e, nota: e.nota ?? v.nota };
+        suya.set(e.nombre, nueva);
+        return nueva;
+      };
+      const alla: Cursada = { ...recibida, evaluaciones: recibida.evaluaciones!.map(conCarga) };
+      const aca: Cursada = {
+        ...emisor.c,
+        evaluaciones: emisor.c.evaluaciones!.map(e => {
+          const s = van.has(e.nombre) ? suya.get(e.nombre) : undefined;
+          return s ? (e.conceptual ? { ...e, ...(s.resultado ? { resultado: s.resultado } : {}) } : { ...e, nota: s.nota }) : e;
+        }),
+      };
+      // Un recuperatorio que ya tenía sobre una del enlace también lo tendría quien comparte
+      for (const e of alla.evaluaciones!) {
+        const original = e.tipo === 'recuperatorio' ? alla.evaluaciones!.find(o => o.id === e.reemplazaA) : undefined;
+        if (!original || !compartida(original) || suya.get(original.nombre) !== original) continue;
+        const suyaAlla = aca.evaluaciones!.find(o => o.nombre === original.nombre)!;
+        aca.evaluaciones = [...aca.evaluaciones!, { ...e, id: `recu-${e.id}`, reemplazaA: suyaAlla.id, ...(suyaAlla.parte ? { parte: suyaAlla.parte } : {}) }];
+      }
+      const de = resumenCursada(aca, emisor.regla, emisor.materiaId);
+      const r = resumenCursada(alla, reglaAca, materiaId);
+      const donde = `semilla ${semilla}, carga ${carga}\n${JSON.stringify({ emisor, enlace: x, mia, materiaId, alla }, null, 0)}`;
+      const pendienteCompartida = alla.evaluaciones!.some(e => compartida(e) && !e.opcional && (e.conceptual ? !e.resultado : e.nota === null));
+      // En una lista, lo que ya tenía con nota cuenta: ahí la promesa vale mientras falte algo del enlace
+      const cuentanLasSuyas = !alla.estructura && alla.evaluaciones!.some(e => propias.has(e.id) && !compartida(e) && !e.conceptual && e.nota !== null);
+      const sinReglasCompartidas = !x.criterio && !x.soloRegla;
+      for (const nivel of ['promocion', 'regular'] as const) {
+        cuenta.veredictos++;
+        const suyo = de.veredicto?.[nivel]?.estado;
+        if (r.veredicto?.[nivel]?.estado !== 'cumple' || sinReglasCompartidas) continue;
+        if (!cuentanLasSuyas || pendienteCompartida) assert.equal(suyo, 'cumple', `${nivel}: ${donde}`);
+      }
+      // Con partes, una conceptual que ya tenía desaprobada y el enlace no nombra sigue frenando
+      const frenan = alla.estructura ? (mia.evaluaciones ?? []).filter(e => !van.has(e.nombre) && e.resultado === 'desaprobado') : [];
+      for (const e of frenan) {
+        for (const nivel of e.frena ? ['promocion'] as const : ['promocion', 'regular'] as const) assert.notEqual(r.veredicto?.[nivel]?.estado, 'cumple', `${nivel}, frena «${e.nombre}»: ${donde}`);
+      }
+      const mismaRegla = materiaId === emisor.materiaId && reglaAca === emisor.regla;
+      if (nuevaVacia && mismaRegla) {
+          for (const nivel of ['promocion', 'regular'] as const) assert.equal(r.veredicto?.[nivel]?.estado, de.veredicto?.[nivel]?.estado, `${nivel}: ${donde}`);
+        assert.equal(r.total === null ? null : Math.round(r.total * 1e6), de.total === null ? null : Math.round(de.total * 1e6), `total: ${donde}`);
+      }
+    }
+  }
+  t.diagnostic(JSON.stringify(cuenta));
+  assert.ok(cuenta.comparados > 1000 && cuenta.iguales > 200 && cuenta.listas > 500 && cuenta.veredictos > 20_000, JSON.stringify(cuenta));
 });

@@ -1346,3 +1346,4 @@ a.fila:hover, .acceso:hover { border-color: var(--borde-campo); }
 .marcador__titulo, .marcador small, .marcador strong { overflow-wrap: anywhere; min-width: 0; }
 .sistema__usar .fila__detalle, .editor-notas__partida { overflow-wrap: anywhere; }
 .editor-notas__partida .aviso__texto { min-width: 0; }
+.compartido__afuera { overflow-wrap: anywhere; }

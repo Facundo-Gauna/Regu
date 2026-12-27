@@ -1705,6 +1705,52 @@
     await esperar(() => hallar('dialog[open] .editor-notas__partida', 'es de Ingeniería y Sociedad'), 'lo pegado, sin guardar');
     await cerrar();
 
+    // Lo que ya tenía y el enlace no nombra, si frenaba sigue frenando; lo que no se manda se nombra
+    const aEnlace = payload => `#/usar?s=${btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(payload)))).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')}`;
+    await cursando('logica-estructuras-discretas', 'Lógica y Estructuras Discretas');
+    await clic(await esperar(() => seccion('Cómo viene la cursada').querySelector('button'), 'Cargar nota'), 'Cargar nota');
+    await esperar(hoja, 'la hoja de la nota');
+    await escribir(hoja().querySelector('input[type=text]'), 'Lab obligatorio', 'el nombre');
+    await clic(hallar('dialog[open] button[type=submit]', 'Cargar nota'));
+    await esperarHojaCerrada();
+    await clic(await esperar(() => hallar('button', 'Personalizar mis notas'), 'Personalizar'), 'Personalizar');
+    await clic(await esperar(() => doc().querySelector('dialog[open] button[aria-label="Más opciones de Lab obligatorio"]'), 'las opciones'), 'las opciones');
+    await clic(await esperar(() => hallarExacto('dialog[open] label.segmentado__opcion', 'Aprobado o desaprobado'), 'Aprobado o desaprobado'), 'Aprobado o desaprobado');
+    await clic(hallar('dialog[open] button[type=submit]', 'Guardar'), 'Guardar');
+    await esperarHojaCerrada();
+    irA('#/cargar?m=logica-estructuras-discretas');
+    await clic(await esperar(() => doc().querySelector('button[aria-label^="Resultado de Lab obligatorio"]'), 'la casilla'), 'la casilla');
+    await clic(await esperar(() => hallarExacto('dialog[open] .teclado__tecla', 'Desaprobado'), 'Desaprobado'), 'Desaprobado');
+    await esperarHojaCerrada();
+    irA(aEnlace([1, 'Lógica y Estructuras Discretas', 'logica-estructuras-discretas', [['Teoría', 1]], [['Parcial A', 0, 0]], 0, [0, 8, 0, 6], 0]));
+    await clic(await esperar(() => boton('Ver cómo queda'), 'Ver cómo queda'), 'Ver cómo queda');
+    await esperar(() => hallar('dialog[open] .editor-notas__partida', 'Lo que frenaba sigue frenando: «Lab obligatorio»'), 'el aviso de lo que frena');
+    await clic(hallar('dialog[open] button[type=submit]', 'Guardar'), 'Guardar');
+    await esperar(() => ventana().location.hash === '#/materia/logica-estructuras-discretas', 'ir a la materia');
+    await pestania('Notas');
+    const niveles = () => todos('.marcador .condicion').map(texto).join(' | ');
+    await esperar(() => /Para regularizar.*no alcanza.*Lab obligatorio/.test(niveles()), `sigue frenando: ${niveles()}`);
+    await clic(await esperar(() => boton('Compartir cómo se califica'), 'compartir'), 'compartir');
+    await esperar(() => texto(hoja()).includes('está sin parte y cuenta para aprobar'), 'que diga cuál hay que poner en una parte');
+    await cerrar();
+
+    // La regla de una cátedra por puntos solo se usa donde Regu la tiene
+    await cursando('algoritmos-estructuras-datos', 'Algoritmos y Estructuras de Datos');
+    await clic(await esperar(() => hallar('button', 'Usar la estructura de la cátedra'), 'la estructura de la cátedra'), 'la estructura de la cátedra');
+    await clic(await esperar(() => boton('Compartir cómo se califica'), 'compartir'), 'compartir');
+    const dePuntos = (await esperar(() => doc().querySelector('dialog[open] .enlace-compartido'), 'el enlace')).value;
+    afirmar(texto(hoja()).includes('Se calcula con la regla de la cátedra de Algoritmos'), texto(hoja()));
+    await cerrar();
+    irA(dePuntos.slice(dePuntos.indexOf('#')));
+    await esperar(() => texto(doc().querySelector('h1')) === 'Cómo se califica Algoritmos y Estructuras de Datos', 'lo recibido');
+    // Elige primero la que lo puede usar
+    await esperar(() => texto(doc().querySelector('.pagina [role=combobox]')).includes('Algoritmos') && !boton('Ver cómo queda').disabled, 'la materia que lo puede usar');
+    afirmar(!boton('Guardar en Tus sistemas'), 'una regla de cátedra no va a Tus sistemas');
+    await clic(doc().querySelector('.pagina [role=combobox]'), 'la lista de materias');
+    await clic(await esperar(() => hallarExacto('[role=option]', 'Física I'), 'Física I'), 'Física I');
+    await esperar(() => hallar('.pagina .aviso', 'que esta materia no tiene') && boton('Ver cómo queda').disabled, 'por qué no se puede');
+    await comprobarAnchos('Lo recibido que no se puede usar');
+
     // Sin perfil: espera a que termine la bienvenida
     await navegar(() => { marco.src = 'about:blank'; }, 'página en blanco');
     await new Promise((ok, mal) => { const r = indexedDB.deleteDatabase('regu'); r.onsuccess = ok; r.onerror = mal; });

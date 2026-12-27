@@ -210,4 +210,4 @@ La fuente de verdad de la forma de los datos es el código: `DatosUsuario` en `s
 
 ## Enlace para compartir cómo se califica
 
-`#/usar?s=…` no es un dato guardado: es un formato propio, con versión, que lleva solo cómo se califica (nunca notas, fechas, ids, horarios ni datos del perfil). Está descripto y validado en `src/vista/enlace-notas.ts`; si cambia, sube la versión.
+`#/usar?s=…` no es un dato guardado: es un formato propio, con versión, que lleva solo cómo se califica (nunca notas, fechas, ids, horarios ni datos del perfil). Está descripto y validado en `src/vista/enlace-notas.ts`, y lo que depende de la regla de una cátedra, en `src/vista/enlace-regla.ts`. Ante la duda, quien recibe nunca ve «cumplís» antes que quien comparte. Una vez publicado, si cambia sube la versión.

@@ -68,14 +68,15 @@ function GuardarSistema({ previa, nombreMateria }: { previa: Cursada; nombreMate
 }
 
 /** En el iPhone el enlace abre Safari, que tiene sus propios datos: acá se pega y se usa en la app. */
-function PegarEnlace({ onLeido }: { onLeido: (x: Compartido) => void }) {
+function PegarEnlace({ onLeido }: { /** Devuelve por qué no se puede usar acá, o null. */ onLeido: (x: Compartido) => string | null }) {
   const [pegado, setPegado] = useState('');
   const [error, setError] = useState('');
   const ver = () => {
     const s = enlaceEn(pegado);
     const leido = s ? leerEnlace(s) : null;
     if (!leido?.ok) return setError(leido?.error ?? ENLACE_INVALIDO);
-    onLeido(leido.compartido);
+    const motivo = onLeido(leido.compartido);
+    if (motivo) setError(motivo.replace(/\.$/, ''));
   };
   return (
     <div class="formulario sistemas__guardar">
@@ -89,7 +90,7 @@ function PegarEnlace({ onLeido }: { onLeido: (x: Compartido) => void }) {
   );
 }
 
-function Partidas({ grupos, onElegir, onPegado, onVolver }: { grupos: E.GrupoPartida[]; onElegir: (p: E.Partida) => void; onPegado: (x: Compartido) => void; onVolver: () => void }) {
+function Partidas({ grupos, onElegir, onPegado, onVolver }: { grupos: E.GrupoPartida[]; onElegir: (p: E.Partida) => void; onPegado: (x: Compartido) => string | null; onVolver: () => void }) {
   return (
     <div class="formulario">
       <Boton variante="texto" data-foco="volver" onClick={onVolver}><Icono nombre="editar" tam={16} /> Armarlo a mano</Boton>
@@ -118,10 +119,14 @@ function Partidas({ grupos, onElegir, onPegado, onVolver }: { grupos: E.GrupoPar
 
 /** Qué dice el aviso al usar lo que llegó por un enlace, con lo que ya había y el enlace no nombra. */
 function textoLlegada(b: E.BorradorNotas, x: Compartido, deOtra: string): string {
-  const resto = b.items.slice(x.evaluaciones.length).filter(i => !E.esReemplazo(b, i)).map(i => `«${i.nombre}»`).join(', ');
+  const demas = b.items.slice(x.evaluaciones.length).filter(i => !E.esReemplazo(b, i));
+  const nombres = (items: E.ItemBorrador[]) => items.map(i => `«${i.nombre}»`).join(', ');
+  const resto = nombres(demas);
+  const frenan = nombres(demas.filter(i => !i.e.opcional && (i.e.conceptual || i.minimo !== undefined)));
   return [
     `Así quedaría con lo que te pasaron${deOtra ? ` (es de ${deOtra})` : ''}. Lo armó otra persona: confirmalo con tu cátedra. Falta guardar.`,
-    resto && (E.esLista(b) ? `Lo que ya tenías sigue y cuenta: ${resto}.` : `Lo que ya tenías y no está en el enlace queda «sin parte» y no cuenta: ${resto}.`),
+    resto && (E.esLista(b) ? `Lo que ya tenías sigue y cuenta: ${resto}.` : `Lo que ya tenías y no está en el enlace queda «sin parte» y no suma: ${resto}.`),
+    !E.esLista(b) && frenan && `Lo que frenaba sigue frenando: ${frenan}.`,
   ].filter(Boolean).join(' ');
 }
 
@@ -211,6 +216,13 @@ export function EditorNotas({ m, materiaId, cursada, regla, inicio, llegada, onL
     cambiarMucho(nuevo, avisoDe(nuevo, p), true);
     irA('editor');
     enfocar('aviso');
+  };
+
+  const pegado = (x: Compartido) => {
+    const partida = partidaDeEnlace(x, x.materiaId === materiaId ? regla : undefined, materiaId);
+    const motivo = E.motivoEnlace(b, cursada, partida);
+    if (!motivo) usar(partida);
+    return motivo;
   };
 
   const armado = E.armar(b, cursada, regla, idNuevo, materiaId);
@@ -373,7 +385,7 @@ export function EditorNotas({ m, materiaId, cursada, regla, inicio, llegada, onL
   return (
     <div class="editor-notas" ref={raiz}>
       {vista === 'partidas' ? (
-        <Partidas grupos={E.puntosDePartida(m.datos, materiaId, regla, nombreDe)} onElegir={usar} onPegado={x => usar(partidaDeEnlace(x, x.materiaId === materiaId ? regla : undefined))} onVolver={() => { irA('editor'); enfocar('partidas'); }} />
+        <Partidas grupos={E.puntosDePartida(m.datos, materiaId, regla, nombreDe)} onElegir={usar} onPegado={pegado} onVolver={() => { irA('editor'); enfocar('partidas'); }} />
       ) : (
         <form class="formulario" onSubmit={guardar} noValidate>
           {recuperado && (

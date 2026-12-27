@@ -3,6 +3,7 @@
 
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import * as A from '../../datos/acciones.ts';
+import { borradorDe, motivoEnlace } from '../../vista/editor-notas.ts';
 import { leerEnlace, olvidarPendiente, partidaDeEnlace, sistemaDeEnlace, type Compartido } from '../../vista/enlace-notas.ts';
 import { NO_SE_PUDO } from '../../vista/evaluacion.ts';
 import { enlaces } from '../../vista/rutas.ts';
@@ -32,14 +33,20 @@ function GuardarEnSistemas({ x }: { x: Compartido }) {
 }
 
 function Recibido({ m, x }: { m: Modelo; x: Compartido }) {
-  const enCurso = m.items.filter(i => i.resumen.estado.estado === 'cursando' && i.resumen.estado.cursadaVigente);
   const propia = m.items.find(i => i.id === x.materiaId);
   const [elegida, setElegida] = useState('');
   const [abierta, setAbierta] = useState(false);
-  const id = elegida || (enCurso.find(i => i.id === x.materiaId) ?? enCurso[0])?.id;
-  const item = enCurso.find(i => i.id === id);
-  const cursada = item?.resumen.estado.cursadaVigente;
-  const regla = item && cursada ? reglaDe(item.id, cursada.ciclo) : undefined;
+  // Cada materia en curso, con lo que se aplicaría ahí y, si no se puede, por qué
+  const enCurso = m.items.flatMap(i => {
+    const cursada = i.resumen.estado.estado === 'cursando' ? i.resumen.estado.cursadaVigente : undefined;
+    if (!cursada) return [];
+    const regla = reglaDe(i.id, cursada.ciclo);
+    const partida = partidaDeEnlace(x, i.id === x.materiaId ? regla : undefined, i.id);
+    return [{ id: i.id, nombre: i.nombre, cursada, regla, partida, motivo: motivoEnlace(borradorDe(cursada), cursada, partida) }];
+  });
+  // Primero una que lo pueda usar: la del enlace, o cualquiera
+  const usables = enCurso.filter(i => !i.motivo);
+  const item = enCurso.find(i => i.id === elegida) ?? usables.find(i => i.id === x.materiaId) ?? usables[0] ?? enCurso.find(i => i.id === x.materiaId) ?? enCurso[0];
 
   return (
     <>
@@ -50,9 +57,10 @@ function Recibido({ m, x }: { m: Modelo; x: Compartido }) {
         {enCurso.length ? (
           <>
             <Campo etiqueta="¿En qué materia lo usás?">
-              <Selector valor={id!} onCambio={setElegida} opciones={enCurso.map(i => ({ valor: i.id, etiqueta: i.nombre }))} />
+              <Selector valor={item!.id} onCambio={setElegida} opciones={enCurso.map(i => ({ valor: i.id, etiqueta: i.nombre }))} />
             </Campo>
-            <Boton variante="primario" onClick={() => setAbierta(true)}>Ver cómo queda</Boton>
+            {item!.motivo && <Aviso tipo="alerta">{item!.motivo} Acá no se puede usar.</Aviso>}
+            <Boton variante="primario" disabled={!!item!.motivo} onClick={() => setAbierta(true)}>Ver cómo queda</Boton>
           </>
         ) : (
           <p>
@@ -62,10 +70,10 @@ function Recibido({ m, x }: { m: Modelo; x: Compartido }) {
         )}
         <GuardarEnSistemas x={x} />
       </div>
-      <Hoja abierta={abierta && !!cursada} titulo="Personalizar mis notas" onCerrar={() => setAbierta(false)}>
-        {item && cursada && (
-          <EditorNotas key={JSON.stringify(cursada)} m={m} materiaId={item.id} cursada={cursada} regla={regla} inicio="evaluaciones"
-            llegada={partidaDeEnlace(x, item.id === x.materiaId ? regla : undefined)}
+      <Hoja abierta={abierta && !!item} titulo="Personalizar mis notas" onCerrar={() => setAbierta(false)}>
+        {item && (
+          <EditorNotas key={JSON.stringify(item.cursada)} m={m} materiaId={item.id} cursada={item.cursada} regla={item.regla} inicio="evaluaciones"
+            llegada={item.partida}
             onListo={() => location.replace(enlaces.materia(item.id))} />
         )}
       </Hoja>
