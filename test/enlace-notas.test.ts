@@ -529,7 +529,8 @@ test('garantía: con las mismas notas, quien recibe nunca ve «cumplís» donde 
     if (!armadoAca.ok) { cuenta.sinGuardar++; t.diagnostic(`sin guardar ${semilla}: ${armadoAca.error} ${JSON.stringify({ x, mia })}`); continue; }
     const recibida = armadoAca.previa;
     const propias = new Set((mia.evaluaciones ?? []).map(e => e.id));
-    const nuevaVacia = !mia.evaluaciones?.length;
+    // Con notas de referencia propias van las del enlace, que pueden ser más exigentes (8,01), nunca menos
+    const nuevaVacia = !mia.evaluaciones?.length && !mia.umbrales;
     cuenta.comparados++;
     if (nuevaVacia && materiaId === emisor.materiaId && reglaAca === emisor.regla) cuenta.iguales++;
     for (let carga = 0; carga < 10; carga++) {
